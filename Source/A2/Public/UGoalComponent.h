@@ -107,9 +107,9 @@ public:
 	FTimerHandle QueuedGoalTimerHandle; // shipping +0x508
 
 protected:
-	// shipping 0x1453af7c0[22284]: disables tick and sends the "<NetworkGUId>_GoalComponent_PostGoalWithDisc" net event.
+	// 0x145405eb0: disables tick; local listener call (rollback netcode) or the "<NetworkGUId>_GoalComponent_PostGoalWithDisc" net event.
 	void PostGoal(const FGoalInfo& GoalInfo);
-	/** 0x1453af990[22284]: the "_GoalComponent_PostGoalWithDisc" listener (slot 199): OnGoalScored, then OnGoalScoredWithDisc with a disc. */
+	/** 0x145406040: the "_GoalComponent_PostGoalWithDisc" listener (slot 200): OnGoalScored, then OnGoalScoredWithDisc with a disc. */
 	void OnPostGoalWithDisc(FGoalInfo GoalInfo, ADiscEntity* Disc);
 	/** shipping +0x478: the listener delegate returned by AddListener in slot 199 (non-null -> slot 200 removes this object's listeners). */
 	void* PostGoalListener = nullptr;
@@ -118,13 +118,14 @@ public:
 	virtual void OnRegister() override;                                                     // slot 102, 0x145407e50
 	virtual void BeginPlay() override;                                                      // slot 118, 0x1453ecc20
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14541ec50
-	virtual void LuauSlot196_OnGameDataChanged() override;                                  // slot 196, 0x1453ab070[22284]
-	virtual void LuauSlot200_BindGameData() override;                                       // slot 200, 0x145392640[22284]
-	virtual void LuauSlot201_UnbindNetVars() override;                                      // slot 201, 0x1453e94a0
-	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a4880[22284]
-	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 204, 0x1453fe8b0
+	virtual void LuauSlot196_OnGameDataChanged() override;                                  // slot 196, 0x145403d20
+	virtual void LuauSlot200_BindGameData() override;                                       // slot 200, 0x1453e94a0
+	virtual void LuauSlot201_UnbindNetVars() override;                                      // slot 201, 0x1453efbb0
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453fe8b0
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 204, 0x145400890
+	virtual void LuauSlot207_DrawImGuiDebug() override;                                     // slot 207, 0x145412d40
 
 protected:
-	// shipping 0x1453b4170[22284]: timer callback that posts the queued goal.
+	// 0x14540e000: timer callback that posts the queued goal.
 	void OnQueuedGoalTimer();
 };

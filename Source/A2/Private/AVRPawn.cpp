@@ -4479,9 +4479,12 @@ FMatrix AVRPawn::GetSocketTransform(const FName& SocketName)
 // native thunk 0x1453a9ef0 (inline)
 FString AVRPawn::GetStoredName() const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	// impl 0x1455b3790: CL 31419 dropped the replicated storedName; the name is the player state's (+0x2C0, APlayerState::GetPlayerName 0x143d69880).
+	if (APlayerState* State = GetPlayerState())
+	{
+		return State->GetPlayerName();
+	}
+	return FString(TEXT(""));
 }
 
 // native thunk 0x1453a9f70
