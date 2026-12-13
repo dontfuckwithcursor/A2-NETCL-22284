@@ -10,15 +10,13 @@ void UA2MassEnergyStorageComponent::GetLifetimeReplicatedProps(TArray<FLifetimeP
 // native thunk 0x142f34500
 int32 UA2MassEnergyStorageComponent::GetEnergy()
 {
-	// TODO: reconstruct from IDA
-	return int32();
+	return Energy; // +0xAC (read inline by the thunk)
 }
 
 // native thunk 0x142f34520
 int32 UA2MassEnergyStorageComponent::GetMaxEnergy()
 {
-	// TODO: reconstruct from IDA
-	return int32();
+	return MaxEnergy; // +0xA8 (read inline by the thunk)
 }
 
 // native thunk 0x145494130

@@ -71,7 +71,7 @@ void UA2MusicManagerComponent::BeginPlay()
 					GeneralStationMusicComponent.Get(), DelayedMusicSource.Get() })
 				{
 					Source->SubscribeToPlayerEnterExitArena(LocalPawn);
-					Source->UpdateMultiplePositions(); // 0x145420fa0
+					Source->UpdatePositionAndOrientation(); // 0x145420fa0
 				}
 			}
 		}), 20.0f, false, -1.0f);
@@ -241,7 +241,7 @@ void UA2MusicManagerComponent::RegisterDistrictSpeakerLocation(const FTransform&
 	{
 		// the first speaker moves the district source there
 		Source->SetWorldLocation(WorldLocation.GetTranslation(), false, nullptr, ETeleportType::None); // 0x1457e9f10
-		Source->UpdateMultiplePositions(); // 0x145420fa0
+		Source->UpdatePositionAndOrientation(); // 0x145420fa0
 	}
 	DistrictSpeakerPlaced.FindOrAdd(District) = true;
 }

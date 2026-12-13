@@ -111,6 +111,7 @@ protected:
 	bool bBlockerActive = false;        // shipping +0x2BE (non-reflected; written by UTeamChangeComponent next to the blocker-collision toggle)
 	bool bInteriorCheckEnabled = false; // shipping +0x2BF (non-reflected; gates the interior collider handlers)
 	friend class UTeamChangeComponent;  // bin3 #3, Theo-approved
+	friend class UA2PlayerTeamComponent;  // CL 31419: the team component writes bInteriorCheckEnabled (0x1453bf580 / 0x1453c0140)
 	friend class AVRPawn;  // mc #43, Theo-approved (AVRPawn writes bInteriorCheckEnabled at 0x1454e3b57[22284] / 0x1454e4658[22284])
 
 	bool IsValidLocalPlayerBody(AActor* OtherActor, UPrimitiveComponent* OtherComp) const;

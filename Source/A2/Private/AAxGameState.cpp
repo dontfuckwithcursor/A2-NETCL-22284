@@ -150,45 +150,113 @@ void AAxGameState::FAxTickFunction::ExecuteTick(float DeltaTime, ELevelTick Tick
 	}
 }
 
-// 0x1453eb700[22284]
+// slot 239, 0x145441380
 void AAxGameState::HandleBeginPlay()
 {
+	// slot 239, 0x145441380 (CL 31419): the local-pawn exit-loading-screen request is gone; the transition subsystem pulls the game up.
 	UWorld* World = GetWorld();
-	if (World->GetNetMode() != NM_Client || World->IsPlayingReplay())
+	if (World->GetNetMode() != NM_Client || World->IsPlayingReplay()) // 0x14402cf90 / 0x14402d4a0
 	{
-		UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>();
-		NetVarsManager->InitNetVarSystem(GetWorld(), true);
-		UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>();
-		FeatureFlags->BindToWorld(GetWorld()); // 0x145379f90[22284]
-		// 0x140faaeb0: shipping tests a bool query on GetWorld() that is folded to `return false` in this build, so the block always runs.
+		UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>(); // 0x1434f8f10 / 0x144794cd0
+		NetVarsManager->InitNetVarSystem(GetWorld(), true); // 0x1446d0e20
+		UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>(); // 0x1454254a0
+		FeatureFlags->BindToWorld(GetWorld()); // 0x1453ce970
+		GEngine->GetEngineSubsystem<UA2TransitionSubsystem>()->PullUpGame(0.f); // 0x145425520 / 0x14544b860
+	}
+	Super::HandleBeginPlay(); // tail call 0x14390ee30
+}
+
+// slot 242, 0x145449c40
+void AAxGameState::OnRep_ReplicatedHasBegunPlay()
+{
+	// slot 242, 0x145449c40 (CL 31419)
+	UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>(); // 0x1434f8f10 / 0x144794cd0
+	UWorld* World = GetWorld();
+	const bool bAuthority = World->GetNetMode() != NM_Client || World->IsPlayingReplay();
+	NetVarsManager->InitNetVarSystem(GetWorld(), bAuthority); // 0x1446d0e20
+	if (!NetVarsManager->IsNetVarSystemReady()) // 0x1446e53d0
+	{
+		bWorldReadyPending = true;
+		return;
+	}
+	Super::OnRep_ReplicatedHasBegunPlay(); // 0x1439174b0
+	GEngine->GetEngineSubsystem<UA2TransitionSubsystem>()->PullUpGame(0.f); // 0x145425520 / tail 0x14544b860
+}
+
+// slot 158, 0x1454577c0
+void AAxGameState::Tick(float DeltaSeconds)
+{
+	// slot 158, 0x1454577c0 (CL 31419)
+	Super::Tick(DeltaSeconds); // 0x143511db0
+
+	UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>(); // 0x1434f8f10 / 0x144794cd0
+	if (bWorldReadyPending && NetVarsManager->IsNetVarSystemReady()) // 0x1446e53d0
+	{
+		// Deferred path of OnRep_ReplicatedHasBegunPlay: NetVars became ready after the replicated begin-play.
+		bWorldReadyPending = false;
+		AGameStateBase::OnRep_ReplicatedHasBegunPlay(); // 0x1439174b0
+		// 0x140faad80(NetVarsManager, GetWorld()): an empty COMDAT; no effect.
+		UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>(); // 0x1454254a0
+		FeatureFlags->BindToWorld(GetWorld()); // 0x1453ce970
+		// TODO(ida31419 0x1454c3f30): AA2PlayerEntityNetManager for this world (0x1454bcd60) registers its Iris callback 0x1454cae50
+		// (packs the players' quaternions, 0x145327f80) on both replication bridges of the world's ReplicationSystem (0x143b77b10 ->
+		// 0x141e96070 -> 0x141ec3a20 / 0x141ec3a10, list +0x38, add 0x145495650). AA2PlayerEntityNetManager is not reconstructed yet.
+		bPullUpPending = true;
+	}
+	if (bPullUpPending && NetVarsManager->IsClientDoneSyncing) // +0x84
+	{
+		GEngine->GetEngineSubsystem<UA2TransitionSubsystem>()->PullUpGame(1.0f); // 0x145425520 / 0x14544b860
+		bPullUpPending = false;
+	}
+
+	NetVarsManager->TickDataChannel(); // 0x1446f5eb0 (shipping leaves DeltaSeconds in xmm1; the callee doesn't read it)
+	if (UAxMassEntitySystem* Mass = GetWorld()->GetSubsystem<UAxMassEntitySystem>()) // 0x14521af80
+	{
+		Mass->ExecutePostPhysicsProcessors(DeltaSeconds); // 0x14521b820
+	}
+
+	// Speaker update budget (UA2AudioSubsystem state is driven from here).
+	if (UA2AudioSubsystem* Audio = GetWorld()->GetSubsystem<UA2AudioSubsystem>()) // 0x1453d7830
+	{
+		++Audio->FramesSinceSort;
+		Audio->UpdatesThisFrame = 0;
+		APlayerController* PC = Audio->GetWorld()->GetFirstPlayerController(); // 0x144027dc0
+		if (PC != nullptr && IsValid(PC))
 		{
-			UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>();
-			AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld());
-			// 0x1453eb7be[22284]: a Transition call is inlined here whose only remaining instruction is a virtual GetWorld() (UObject slot 49); no effect.
-			(void)Transition;
-			if (LocalPawn)
+			APawn* Listener = PC->GetPawnOrSpectator(); // 0x143d15b50
+			if (Listener != nullptr && IsValid(Listener))
 			{
-				LocalPawn->Server_RequestExitLoadingScreen();
+				if (Audio->FramesSinceSort > 360)
+				{
+					const FVector ListenerLocation = Listener->GetActorLocation(); // RootComponent(+0x1B0) translation, else ZeroVector
+					// 0x145426ac0 = Algo::IntroSort with the predicate capturing ListenerLocation: ascending squared distance to the listener.
+					Algo::Sort(Audio->SoundComponents, [ListenerLocation](const UAxSoundComponent* A, const UAxSoundComponent* B)
+					{
+						return (A->GetComponentLocation() - ListenerLocation).SizeSquared() < (B->GetComponentLocation() - ListenerLocation).SizeSquared();
+					});
+					Audio->FramesSinceSort = 0;
+				}
+				// Shipping walks indices 0..50 from the start of the array (byte offsets 0..400 step 8).
+				for (int32 Index = 0; Index <= 50; ++Index)
+				{
+					if (Index >= Audio->SoundComponents.Num() || Audio->UpdatesThisFrame >= Audio->MaxUpdatesPerFrame)
+					{
+						break;
+					}
+					UAxSoundComponent* Component = Audio->SoundComponents[Index];
+					if (Component != nullptr && IsValid(Component) && Component->UpdatePositionAndOrientation()) // 0x145420fa0
+					{
+						++Audio->UpdatesThisFrame;
+					}
+				}
 			}
 		}
 	}
-	Super::HandleBeginPlay();
-}
 
-// 0x1453f1070[22284]
-void AAxGameState::OnRep_ReplicatedHasBegunPlay()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::OnRep_ReplicatedHasBegunPlay();
-}
-
-// 0x1453f8eb0[22284]
-void AAxGameState::Tick(float DeltaSeconds)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Tick(DeltaSeconds); // 0x143511db0
+	if (UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>()) // world +0x838 collection
+	{
+		ReplaySystem->Tick(DeltaSeconds); // 0x145514bf0
+	}
 }
 
 // 0x14531cd80
@@ -264,111 +332,3 @@ void AAxGameState::NotifyReplicatedServerTimings()
 {
 	// empty in shipping (exec thunk calls a folded empty function)
 }
-
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1453f1070[22284]
-void AAxGameState::OnRep_ReplicatedHasBegunPlay()
-{
-	UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>();
-	UWorld* World = GetWorld();
-	bool bAuthority = true;
-	if (World->GetNetMode() == NM_Client && !GetWorld()->IsPlayingReplay())
-	{
-		bAuthority = false;
-	}
-	NetVarsManager->InitNetVarSystem(GetWorld(), bAuthority);
-	if (NetVarsManager->IsNetVarSystemReady())
-	{
-		Super::OnRep_ReplicatedHasBegunPlay();
-		GEngine->GetEngineSubsystem<UA2TransitionSubsystem>()->FadeFromBlack(); // inlined body of 0x1453e9810[22284] ("FadeFromBlack", A2TransitionSubsystem.cpp:189)
-		UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>();
-		AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld());
-		// 0x1453f1070[22284]: the same inlined Transition call (only a virtual GetWorld() remains); no effect.
-		(void)Transition;
-		if (LocalPawn)
-		{
-			LocalPawn->Server_RequestExitLoadingScreen();
-		}
-	}
-	else
-	{
-		bWorldReadyPending = true;
-	}
-}
-// 0x1453f8eb0[22284]
-void AAxGameState::Tick(float DeltaSeconds)
-{
-	Super::Tick(DeltaSeconds); // 0x143511db0
-
-	UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>(); // 0x1434f8f10 / 0x144794cd0
-	if (bWorldReadyPending && NetVarsManager->IsNetVarSystemReady())
-	{
-		// Deferred path of OnRep_ReplicatedHasBegunPlay: NetVars became ready after the replicated begin-play.
-		bWorldReadyPending = false;
-		AGameStateBase::OnRep_ReplicatedHasBegunPlay(); // 0x1439174b0
-		UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>(); // 0x1454254a0
-		FeatureFlags->BindToWorld(GetWorld()); // 0x145379f90[22284]
-		UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>(); // 0x145425520
-		AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
-		// 0x1453f8eb0[22284]: Transition->vtable +0x188 (GetWorld), the same no-effect residue as in OnRep_ReplicatedHasBegunPlay.
-		(void)Transition;
-		if (LocalPawn)
-		{
-			LocalPawn->Server_RequestExitLoadingScreen(); // UHT caller 0x14534c5a0[22284]
-		}
-	}
-
-	NetVarsManager->TickDataChannel(); // 0x144679c40[22284] (shipping leaves DeltaSeconds in xmm1; the callee doesn't read it)
-	if (UAxMassEntitySystem* Mass = GetWorld()->GetSubsystem<UAxMassEntitySystem>()) // 0x14521af80
-	{
-		Mass->ExecutePostPhysicsProcessors(DeltaSeconds); // 0x144e5dc60[22284]
-	}
-
-	// Speaker update budget (UA2AudioSubsystem state is driven from here).
-	if (UA2AudioSubsystem* Audio = GetWorld()->GetSubsystem<UA2AudioSubsystem>())
-	{
-		++Audio->FramesSinceSort;
-		Audio->UpdatesThisFrame = 0;
-		if (Audio->UpdateCursor >= Audio->SoundComponents.Num())
-		{
-			Audio->UpdateCursor = 0;
-		}
-		APlayerController* PC = Audio->GetWorld()->GetFirstPlayerController();
-		if (APawn* Listener = PC ? PC->GetPawnOrSpectator() : nullptr) // 0x143d15b50
-		{
-			const FVector ListenerLocation = Listener->GetActorLocation(); // RootComponent(+0x1A8) ComponentToWorld translation, else ZeroVector
-			if (Audio->FramesSinceSort > 360)
-			{
-				// 0x1453d1440[22284] = Algo::IntroSort(Data, Num, FIdentityFunctor, Pred) with Pred capturing ListenerLocation by value.
-				// Comparator from the partition loops: ascending squared distance of ComponentToWorld translation (+0x1F0..+0x200)
-				// to the listener, each term computed as (Component - Listener)^2 in X, Y, Z order.
-				Algo::Sort(Audio->SoundComponents, [ListenerLocation](const UA2SoundComponent* A, const UA2SoundComponent* B)
-				{
-					return (A->GetComponentLocation() - ListenerLocation).SizeSquared() < (B->GetComponentLocation() - ListenerLocation).SizeSquared();
-				});
-				Audio->FramesSinceSort = 0;
-			}
-			// Shipping walks indices 0..50 from the start of the array (UpdateCursor is only wrapped above).
-			for (int32 Index = 0; Index <= 50; ++Index)
-			{
-				if (Index >= Audio->SoundComponents.Num() || Audio->UpdatesThisFrame >= Audio->MaxUpdatesPerFrame)
-				{
-					break;
-				}
-				// 0x145420fa0; shipping calls through the element without a null check.
-				if (Audio->SoundComponents[Index]->UpdateMultiplePositions())
-				{
-					++Audio->UpdatesThisFrame;
-				}
-			}
-		}
-	}
-
-	if (UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>()) // 0x1453d78b0
-	{
-		ReplaySystem->Tick(DeltaSeconds); // 0x145487560[22284] (bin1 #7)
-	}
-}
-#endif // CL 22284 reference (stubbed)

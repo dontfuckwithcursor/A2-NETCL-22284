@@ -3,15 +3,13 @@
 // native thunk 0x145598cd0
 bool UA2Button::GetIsSelected() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return IsSelected; // +0x5A5 (read inline by the thunk)
 }
 
 // native thunk 0x145598cf0
 bool UA2Button::GetUseSelectedColorForContents() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return UseSelectedColorForContents; // +0x5A6 (read inline by the thunk)
 }
 
 // native thunk 0x145598d10

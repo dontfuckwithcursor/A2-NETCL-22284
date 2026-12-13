@@ -2,7 +2,6 @@
 // TODO(ida31419 0x1453488b0): owned function CHANGED since CL 22284 (0x1453000f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14548a180): cited-game function CHANGED since CL 22284 (0x1454452c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14551fc80): owned function CHANGED since CL 22284 (0x145455410); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1455241d0): cited-game function CHANGED since CL 22284 (0x14545a2c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14545b7d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14545b190): owned function CHANGED since CL 22284 (0x145461d40); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145482f00); re-reconstruct from the 31419 binary
@@ -15,6 +14,8 @@
 #include "UA2ReplaySystem.h"
 #include "ASpectatorCameraManagerPawn.h"
 #include "Engine/World.h"
+
+namespace A2BallSim { FQuat DecompressQuat(uint32 Packed); } // shipping 0x145370bd0 (ABallSimManagerSimulate.cpp)
 
 // vtable slot 62, shipping 0x14552e5f0
 void UA2SpectatorEntity::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -68,8 +69,15 @@ void UA2SpectatorEntity::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 // its rotation slerps toward LocalData.rotation, both by clamp(DeltaTime * 10, 0, 1); no sweep, no teleport.
 void UA2SpectatorEntity::UpdateRemotePawnTransform(float DeltaTime)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (Pawn == nullptr || renderer == nullptr || Pawn->IsLocallyControlled()) // +0xF0, +0xB8, vtable +0x7D8
+	{
+		return;
+	}
+	const double Alpha = FMath::Clamp(DeltaTime * 10.0f, 0.0f, 1.0f);
+	const FVector Current = Pawn->GetActorLocation();
+	const FVector NewLocation = Current + (RepData.position - Current) * Alpha; // +0xF8
+	const FQuat NewRotation = FQuat::Slerp(Pawn->GetActorQuat(), A2BallSim::DecompressQuat(LocalData.rotation.CompressedValue), Alpha); // +0xE8 (0x145370bd0), slerp 0x1410b1870 + normalize
+	Pawn->SetActorLocationAndRotation(NewLocation, NewRotation, false, nullptr, ETeleportType::None); // 0x14350ccc0
 }
 
 // ctor 0x14551fc80 (shipping; UA2Entity() 0x145465e10 first). LocalData / RepData are copied from zero-vector statics (struct defaults).
@@ -77,21 +85,3 @@ UA2SpectatorEntity::UA2SpectatorEntity()
 {
 	PrimaryComponentTick.bCanEverTick = true; // byte +0x42 |= 2
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1455241d0: only for a pawn that is not locally controlled (and with a renderer): the pawn location moves toward RepData.position and
-// its rotation slerps toward LocalData.rotation, both by clamp(DeltaTime * 10, 0, 1); no sweep, no teleport.
-void UA2SpectatorEntity::UpdateRemotePawnTransform(float DeltaTime)
-{
-	if (Pawn == nullptr || renderer == nullptr || Pawn->IsLocallyControlled()) // +0x100, +0xB8, vtable +0x7D8
-	{
-		return;
-	}
-	const double Alpha = FMath::Clamp(DeltaTime * 10.0f, 0.0f, 1.0f);
-	const FVector Current = Pawn->GetActorLocation();
-	const FVector NewLocation = Current + (RepData.position - Current) * Alpha; // +0x108
-	const FQuat NewRotation = FQuat::Slerp(Pawn->GetActorQuat(), LocalData.rotation.Quaternion(), Alpha); // +0xE8
-	Pawn->SetActorLocationAndRotation(NewLocation, NewRotation, false, nullptr, ETeleportType::None);
-}
-#endif // CL 22284 reference (stubbed)

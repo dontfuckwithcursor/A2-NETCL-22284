@@ -134,8 +134,25 @@ const TSet<FGuid>* AA2HeartBallReceptacleActor::GetActiveQuestIds(AVRPawn* Pawn)
 // native thunk 0x14531dcb0
 void AA2HeartBallReceptacleActor::OnBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// impl 0x1454fd030 (thunk 0x14531dcb0)
+	ADiscEntity* Disc = Cast<ADiscEntity>(OtherActor);
+	if (!IsValid(Disc) || !Disc->bIsHeartBall)
+	{
+		return;
+	}
+	if (bPreventUsageWithoutActiveQuest)
+	{
+		const TSet<FGuid>* ActiveQuests = GetActiveQuestIds(Disc->PlayerWhoSpawnedThisBall);
+		if (ActiveQuests && !ActiveQuests->Contains(RequiredActiveQuestID))
+		{
+			return;
+		}
+	}
+	Disc->Freeze(true, true); // 0x1453f9240
+	Disc->SetHidden(false);
+	FScopeLock Lock(&HeartBallsLock);
+	HeartBalls.Add(Disc, EHeartBallInReceptacleState::InterpolatingToEntry);
+	SetActorTickEnabled(true);
 }
 
 // native thunk 0x14531ea50
@@ -159,29 +176,3 @@ void AA2HeartBallReceptacleActor::SetLocked(const bool bLockedNotUnlocked)
 		BoxComponent->SetGenerateOverlapEvents(true);
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x14531dcb0
-void AA2HeartBallReceptacleActor::OnBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	ADiscEntity* Disc = Cast<ADiscEntity>(OtherActor);
-	if (!IsValid(Disc) || !Disc->bIsHeartBall)
-	{
-		return;
-	}
-	if (bPreventUsageWithoutActiveQuest)
-	{
-		const TSet<FGuid>* ActiveQuests = GetActiveQuestIds(Disc->PlayerWhoSpawnedThisBall);
-		if (ActiveQuests && !ActiveQuests->Contains(RequiredActiveQuestID))
-		{
-			return;
-		}
-	}
-	Disc->Freeze(true);
-	Disc->SetHidden(false);
-	FScopeLock Lock(&HeartBallsLock);
-	HeartBalls.Add(Disc, EHeartBallInReceptacleState::InterpolatingToEntry);
-	SetActorTickEnabled(true);
-}
-#endif // CL 22284 reference (stubbed)

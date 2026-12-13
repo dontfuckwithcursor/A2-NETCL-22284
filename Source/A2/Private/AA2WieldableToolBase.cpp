@@ -3,8 +3,7 @@
 // native thunk 0x143313f30
 AVRPawn* AA2WieldableToolBase::GetVRPawn() const
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+	return HoldingPawn; // +0x2B0 (read inline by the thunk)
 }
 
 // native thunk 0x14534d290

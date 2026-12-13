@@ -4088,7 +4088,7 @@ void AVRPawn::FinishLoadingScreen()
 	{
 		if (UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>()) // 0x145425520
 		{
-			Transition->PullUpGame(); // 0x14544b860
+			Transition->PullUpGame(0.f); // 0x14544b860 (tail call, xmm1 = 0)
 		}
 	}
 }
@@ -4114,8 +4114,7 @@ FA2CosmeticMaterialMetadata AVRPawn::GetCosmeticMaterialMetadata() const
 // native thunk 0x1453a8c10
 UA2CTFParticipantComponent* AVRPawn::GetCTFParticipant() const
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+	return CTFParticipant; // +0x1AA0 (read inline by the thunk)
 }
 
 // native thunk 0x1453a8d10
@@ -4498,8 +4497,7 @@ FString AVRPawn::GetStoredName() const
 // native thunk 0x1453a9f70
 UA2PlayerTeamComponent* AVRPawn::GetTeamComponent() const
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+	return TeamComponent; // +0x1A28 (read inline by the thunk)
 }
 
 // native thunk 0x1453a9f90
@@ -4642,8 +4640,7 @@ bool AVRPawn::IsPositionNearSocket(const FVector& Pos, const FName& SocketName, 
 // native thunk 0x1453aa890
 bool AVRPawn::IsTouchUIEnabled() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return WidgetInteractionActiveCounter > 0; // +0x9BC (read inline by the thunk)
 }
 
 // native thunk 0x1453aaa20

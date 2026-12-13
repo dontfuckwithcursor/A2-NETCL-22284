@@ -35,7 +35,7 @@ void UA2SpeakerManagerComponent::RegisterSpeakerLocation(const FTransform& World
 		const FVector Position = WorldLocation.GetTranslation();
 		Announcer->GaiaAnnouncerSoundComponent->AddAdditionalStationarySoundPosition(Position, FwdVector, UpVector);
 		Announcer->GaiaAnnouncerSoundComponent->SetWorldTransform(WorldLocation, false, nullptr, ETeleportType::None);
-		Announcer->GaiaAnnouncerSoundComponent->UpdateMultiplePositions(); // 0x145420fa0 (0x145376b27[22284]), result unused
+		Announcer->GaiaAnnouncerSoundComponent->UpdatePositionAndOrientation(); // 0x145420fa0 (0x145376b27[22284]), result unused
 		Announcer->bGaiaAnnouncerPlaced = true;
 	}
 	MusicManager->RegisterDistrictSpeakerLocation(WorldLocation, District);

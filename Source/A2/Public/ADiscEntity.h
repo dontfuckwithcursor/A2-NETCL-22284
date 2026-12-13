@@ -261,7 +261,6 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	virtual void Tick(float DeltaSeconds) override;
 	virtual bool IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const override;
 
 	// shipping 0x14536b1f0[22284] (no UFUNCTION): stops the movement simulation (inverse of ForceUpdate); hides a heart ball.

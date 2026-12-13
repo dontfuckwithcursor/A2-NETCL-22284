@@ -17,8 +17,7 @@ bool UA2CTFParticipantComponent::IsCarryingEnemyFlag() const
 // native thunk 0x1453147b0
 bool UA2CTFParticipantComponent::IsOnATeam() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return CTFGame != nullptr; // +0xB0 (read inline by the thunk)
 }
 
 // native thunk 0x1453153b0

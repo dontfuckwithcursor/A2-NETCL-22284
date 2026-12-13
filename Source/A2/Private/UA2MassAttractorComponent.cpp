@@ -9,8 +9,7 @@ void UA2MassAttractorComponent::ApplyEffect()
 // native thunk 0x145494230
 bool UA2MassAttractorComponent::IsTriggered() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return bTriggered; // +0x1D0 (read inline by the thunk)
 }
 
 // native thunk 0x1454943d0

@@ -15,7 +15,6 @@
 // TODO(ida31419 0x14470b6b0): owned function CHANGED since CL 22284 (0x14468bae0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14468bb87); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14468bcdd); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14470ba40): cited-game function CHANGED since CL 22284 (0x14468be60); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14468c710); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144712580): cited-game function CHANGED since CL 22284 (0x1446910d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144712d10): cited-game function CHANGED since CL 22284 (0x144692f30); re-reconstruct from the 31419 binary
@@ -105,8 +104,74 @@ void UServerProgression::UpdateQuests(APawn* Pawn, EA2QuestRepetition Repetition
 // 0x14470ba40
 void UServerProgression::InitializePlayerQuests(UA2PlayerQuestComponent* Component, const FA2QuestProgression& Progression)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Component->ProgressionTags.Reset(); // 0x143387f30 (+0x110)
+	Component->QuestProgression = Progression; // 0x1447058a0 (+0x130)
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerQuestComponent, QuestProgression, Component); // 0x141e31d10, rep index 2
+	Component->bIsInitialized = true; // +0x160
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerQuestComponent, bIsInitialized, Component); // rep index 3
+	// CL 31419: a standalone or listen server applies the stored progression locally right away
+	const ENetMode NetMode = Component->GetNetMode(); // 0x14370de70
+	if (NetMode == NM_Standalone || NetMode == NM_ListenServer)
+	{
+		Component->OnRep_QuestProgression(); // 0x14470d8a0
+	}
+
+	const TWeakObjectPtr<UA2PlayerQuestComponent> Key(Component);
+	PlayerInstances.Add(Key, FAAPlayerQuestInstance()); // 0x1447011e0 (replaces an existing instance)
+	FAAPlayerQuestInstance& Instance = PlayerInstances.FindChecked(Key);
+	Instance.bIsInitialized = true;
+	for (const FA2QuestStorage& Quest : Component->QuestProgression.Quests) // stride 0x30
+	{
+		Instance.QuestProgression.Add(Quest.ID, Quest); // 0x144700fd0
+	}
+	for (const FA2TransmissionEchoStorage& Echo : Component->QuestProgression.TransmissionEchos) // CL 31419, stride 0x14
+	{
+		Instance.TransmissionEchoes.Add(Echo.ID, Echo); // 0x1417bba60
+	}
+
+	// delegate instance vtable 0x1480f1e20, Execute 0x144709620 -> 0x144706110
+	Instance.OnGrantQuestRewards.BindLambda([this, Component](const FGuid& QuestID)
+	{
+		// CL 31419: the entry's optional Reward (+0x80, IsSet +0xA0) grants the tag of each item reward. Shipping reads the entry without a
+		// null check (FindQuestEntry 0x1447027c0 miss -> reads address 0xA0).
+		if (const FAAQuestEntry* Entry = QuestEntries.Find(QuestID))
+		{
+			if (Entry->Reward.IsSet())
+			{
+				for (const FItemReward Reward : Entry->Reward->QuestRewards) // stride 0xC, copied
+				{
+					Component->ProgressionTags.AddTag(Reward.Tag); // 0x14337f070
+				}
+			}
+		}
+	});
+	// delegate instance vtable 0x1480f1e88, Execute 0x144709640 -> 0x1447061e0
+	Instance.OnQuestProgressionChanged.BindLambda([this, Component]()
+	{
+		const FAAPlayerQuestInstance& Current = PlayerInstances.FindChecked(TWeakObjectPtr<UA2PlayerQuestComponent>(Component));
+		FA2QuestProgression NewProgression;
+		NewProgression.LastUpdate = Current.LastUpdate;
+		NewProgression.SavedQuestProgressionVersion = 3;
+		for (const TPair<FGuid, FA2QuestStorage>& Pair : Current.QuestProgression)
+		{
+			NewProgression.Quests.Add(Pair.Value);
+		}
+		for (const TPair<FGuid, FA2TransmissionEchoStorage>& Pair : Current.TransmissionEchoes) // CL 31419
+		{
+			NewProgression.TransmissionEchos.Add(Pair.Value);
+		}
+		Component->QuestProgression = MoveTemp(NewProgression); // 0x1447058a0
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerQuestComponent, QuestProgression, Component); // 0x141e31d10
+	});
+
+	UpdateQuestInstance(PlayerInstances.FindChecked(Key), false, false, TSet<FGuid>());
+
+	for (const TPair<FString, FAAQuestBundle>& Pair : QuestBundles) // +0x38 (interface +0x08)
+	{
+		Component->Client_SetQuests(Pair.Value, false); // 0x144707f30
+	}
+
+	Component->ReplicateQuestProgression();
 }
 
 // 0x144707b60
@@ -233,58 +298,3 @@ bool UServerProgression::GetQuestDataByID(const FGuid& QuestID, FAAQuestEntry& Q
 {
 	return ISharedProgression::GetQuestDataByID(QuestID, QuestEntry);
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x14470ba40
-void UServerProgression::InitializePlayerQuests(UA2PlayerQuestComponent* Component, const FA2QuestProgression& Progression)
-{
-	Component->ProgressionTags.Reset(); // 0x143387f30
-	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerQuestComponent, QuestProgression, Component); // 0x141e31d10, rep index 2
-	Component->QuestProgression = Progression; // 0x144686fd0[22284]
-	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerQuestComponent, IsInitialized, Component); // rep index 3
-	Component->IsInitialized = true;
-
-	const TWeakObjectPtr<UA2PlayerQuestComponent> Key(Component);
-	PlayerInstances.Add(Key, FAAPlayerQuestInstance()); // 0x144683500[22284] (replaces an existing instance)
-	FAAPlayerQuestInstance& Instance = PlayerInstances.FindChecked(Key);
-	Instance.bIsInitialized = true;
-	for (const FA2QuestStorage& Quest : Component->QuestProgression.Quests)
-	{
-		Instance.QuestProgression.Add(Quest.ID, Quest); // 0x144683220[22284]
-	}
-
-	// delegate instance vtable 0x14802FAE0[22284], Execute 0x14468a4d0[22284] -> 0x144682f70[22284]
-	Instance.OnGrantQuestRewards.BindLambda([this, Component](const FGuid& QuestID)
-	{
-		// shipping dereferences the entry without a null check (FindQuestEntry miss -> &nullptr->Rewards)
-		if (const FAAQuestEntry* Entry = QuestEntries.Find(QuestID))
-		{
-			Component->ProgressionTags.AppendTags(Entry->Rewards); // 0x1453ea820[22284]
-		}
-	});
-	// delegate instance vtable 0x14802FB48[22284], Execute 0x14468a4f0[22284] -> 0x1446877a0[22284]
-	Instance.OnQuestProgressionChanged.BindLambda([this, Component]()
-	{
-		const FAAPlayerQuestInstance& Current = PlayerInstances.FindChecked(TWeakObjectPtr<UA2PlayerQuestComponent>(Component));
-		FA2QuestProgression NewProgression;
-		NewProgression.LastUpdate = Current.LastUpdate;
-		NewProgression.SavedQuestProgressionVersion = 3;
-		for (const TPair<FGuid, FA2QuestStorage>& Pair : Current.QuestProgression)
-		{
-			NewProgression.Quests.Add(Pair.Value);
-		}
-		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerQuestComponent, QuestProgression, Component);
-		Component->QuestProgression = MoveTemp(NewProgression);
-	});
-
-	UpdateQuestInstance(PlayerInstances.FindChecked(Key), false, false, TSet<FGuid>());
-
-	for (const TPair<FString, FAAQuestBundle>& Pair : QuestBundles) // +0x38 (interface +0x08)
-	{
-		Component->Client_SetQuests(Pair.Value, false); // 0x144689030[22284]
-	}
-
-	Component->ReplicateQuestProgression();
-}
-#endif // CL 22284 reference (stubbed)

@@ -27,6 +27,11 @@ public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTicketAction);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FLocalPlayerEnteredGamemode, AModuleSlot*, Slot);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FLocalPlayerExitedGamemode);
+	// Non-reflected (ctor 0x1453b7fe0 zeroes +0xB8..+0xD7; dtor 0x14532c430 frees both invocation lists). Names INFERRED from the
+	// delegate types: +0xB8 is broadcast with the slot when the local player joins a gamemode (Client_TicketCheckSuccess), +0xC8 with
+	// no arguments when it leaves (Client_TeamClearSuccess).
+	FLocalPlayerEnteredGamemode LocalPlayerEnteredGamemode; // shipping +0xB8
+	FLocalPlayerExitedGamemode LocalPlayerExitedGamemode;   // shipping +0xC8
 	UPROPERTY()
 	float MoveSpeed = 0.f; // 0x00D8
 	UPROPERTY()
@@ -69,6 +74,9 @@ public:
 	int32 PawnCurrentTicket = 0; // 0x01A8
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	UA2PlayerTeamComponent(); // 0x1453b7fe0
+	virtual void BeginPlay() override; // slot 118, 0x1453ba650
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453d1310
 
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void ArenaSignUpReadyAlert();

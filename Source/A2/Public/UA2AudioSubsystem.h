@@ -19,8 +19,8 @@ public:
 
 	UA2AudioSubsystem();
 
-	void RegisterSoundComponent(UA2SoundComponent* SoundComponent);   // shipping 0x1453f2e90[22284]
-	void UnregisterSoundComponent(UA2SoundComponent* SoundComponent); // shipping 0x145404120[22284]
+	void RegisterSoundComponent(UAxSoundComponent* SoundComponent);   // shipping 0x14544bfd0 (Add, no uniqueness check)
+	void UnregisterSoundComponent(UAxSoundComponent* SoundComponent); // shipping 0x14545b190 (Remove: every occurrence, order kept)
 	UPROPERTY()
 	TArray<TObjectPtr<UAxSoundComponent>> SoundComponents; // 0x0030
 	int32 FramesSinceSort = 0;                  // +0x40 (re-sort by listener distance via sub_1453d1440 after 360 frames)

@@ -280,8 +280,13 @@ void AA2TetherTool::ApplyTetherForce()
 // 0x1454c7460[22284]
 void AA2TetherTool::SetAdjustedMaxDistance(float NewMaxDistance)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: inlined into OnRep_AdjustedMaxDistance 0x145577c90 (HoldingPawn +0x2C8, IsLocallyControlled vtable +0x7D8, Role +0x160, store +0x360, broadcast +0x370)
+	if (HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled() && GetLocalRole() != ROLE_Authority)
+	{
+		Server_SetAdjustedMaxDistance(NewMaxDistance); // 0x14534c3b0
+	}
+	AdjustedMaxDistance = NewMaxDistance;
+	OnTetherMaxDistanceChanged.Broadcast(AdjustedMaxDistance); // +0x318
 }
 // 0x145569c60
 bool AA2TetherTool::UpdateTracePreview(float Distance)
@@ -320,19 +325,19 @@ bool AA2TetherTool::UpdateTracePreview(float Distance)
 // native thunk 0x14534db20
 void AA2TetherTool::Server_Destroy_Implementation()
 {
-	// TODO: reconstruct from IDA
+	Destroy(); // slot 239 = the shared AActor-destroy body 0x1434ff000
 }
 
 // native thunk 0x14534db60
 void AA2TetherTool::Server_SetAdjustedMaxDistance_Implementation(const float NewMaxDistance)
 {
-	// TODO: reconstruct from IDA
+	AdjustedMaxDistance = NewMaxDistance; // slot 238 0x14557ee00: +0x360
 }
 
 // native thunk 0x14534dbf0
 void AA2TetherTool::Server_SetTetherAttached_Implementation(const FHitResult& HitResult)
 {
-	// TODO: reconstruct from IDA
+	ApplyWallHit(HitResult); // slot 237 0x14557f180 -> 0x145585300
 }
 
 
@@ -380,15 +385,5 @@ void AA2TetherTool::ApplyWallHit(const FHitResult& Hit)
 	{
 		ReleaseTether();
 	}
-}
-// 0x1454c7460[22284]
-void AA2TetherTool::SetAdjustedMaxDistance(float NewMaxDistance)
-{
-	if (HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled() && GetLocalRole() != ROLE_Authority)
-	{
-		ServerSetAdjustedMaxDistance(NewMaxDistance); // 0x14534c3b0
-	}
-	AdjustedMaxDistance = NewMaxDistance;
-	OnTetherMaxDistanceChanged.Broadcast(AdjustedMaxDistance); // +0x318
 }
 #endif // CL 22284 reference (stubbed)

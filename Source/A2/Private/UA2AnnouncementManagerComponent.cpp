@@ -109,7 +109,7 @@ void UA2AnnouncementManagerComponent::BeginPlay()
 			if (AVRPawn* LocalPawn = AVRPawn::GetLocalInstanceWithWorld(GetWorld()))
 			{
 				GaiaAnnouncerSoundComponent->SubscribeToPlayerEnterExitArena(LocalPawn); // 0x1453cea60
-				GaiaAnnouncerSoundComponent->UpdateMultiplePositions(); // 0x145420fa0 (tail call; result unused)
+				GaiaAnnouncerSoundComponent->UpdatePositionAndOrientation(); // 0x145420fa0 (tail call; result unused)
 			}
 		}), 15.f, false, -1.f);
 	}

@@ -17,8 +17,7 @@ float UMetaXRHapticsPlayerComponent::GetClipDuration() const
 // native thunk 0x144ae9060
 EMetaXRHapticController UMetaXRHapticsPlayerComponent::GetController() const
 {
-	// TODO: reconstruct from IDA
-	return EMetaXRHapticController();
+	return Controller; // +0xB0 (read inline by the thunk)
 }
 
 // native thunk 0x144ae9080
@@ -31,8 +30,7 @@ float UMetaXRHapticsPlayerComponent::GetFrequencyShift() const
 // native thunk 0x1433d5e70
 UMetaXRHapticClip* UMetaXRHapticsPlayerComponent::GetHapticClip() const
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+	return HapticClip; // +0xA8 (read inline by the thunk)
 }
 
 // native thunk 0x144ae9130

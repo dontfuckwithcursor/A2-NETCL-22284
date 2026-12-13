@@ -16,6 +16,11 @@ class SANDBOXENGINE_API USandboxQuestFile : public USandboxProjectFile
 public:
 
 	virtual FString GetDataFilePath() override;   // slot 87, 0x14475e070
-	virtual bool SaveProjectFile() override;      // slot 88, 0x144785820
+	virtual bool SaveProjectFile(USandboxProjectDataBundle* Bundle) override; // slot 88, 0x144785820
+
+	// 0x1447856c0 (CL 31419; name INFERRED): runs first in SaveProjectFile; registers or updates Bundle->ProjectData's settings (+0x68)
+	// under its DataSource (+0xC0) in SandboxEngine->SandboxProjectManager (+0x170; lookup 0x1447c3c90, update +0x118 0x144776cb0,
+	// add to the map +0x168 0x144737cb0). Returns false when Bundle or its ProjectData is null.
+	bool UpdateProjectManagerSettings(USandboxProjectDataBundle* Bundle);
 	virtual FString GetDataFolderPath() override; // slot 89, 0x14475e250
 };

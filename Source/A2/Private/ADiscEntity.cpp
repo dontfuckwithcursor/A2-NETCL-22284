@@ -330,13 +330,6 @@ void ADiscEntity::FillReplayBall(FReplayBall& OutBall)
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-// vtable slot 158, shipping 0x14537adc0[22284]
-void ADiscEntity::Tick(float DeltaSeconds)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Tick(DeltaSeconds);
-}
 // vtable slot 160, shipping 0x1453fd630
 bool ADiscEntity::IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const
 {
@@ -931,57 +924,5 @@ void ADiscEntity::FillReplayBall(FReplayBall& OutBall)
 		ReplayBall.Color2 = PlayerWhoSpawnedThisBall->CosmeticData.MaterialMetadata.MaskColor2.ToFColorSRGB(); // AVRPawn +0x1DC0
 	}
 	OutBall = ReplayBall;
-}
-// vtable slot 158, shipping 0x14537adc0[22284]
-void ADiscEntity::Tick(float DeltaSeconds)
-{
-	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
-	{
-		SetActorTickEnabled(false);
-	}
-
-	Super::Tick(DeltaSeconds);
-
-	const float Radius = sphereComponent->GetScaledSphereRadius();
-	if (Radius != MovementComponent->EffectiveRadius)
-	{
-		MovementComponent->EffectiveRadius = Radius;
-	}
-
-	if (physicsSync && SleepTimeBeforeReset < physicsSync->SleepTimer)
-	{
-		if ((bIsHeartBall || bIsPersonalBall) && !bIsFrozen)
-		{
-			bool bShouldReset = PlayerWhoSpawnedThisBall == nullptr;
-			if (!bShouldReset && !bIsHeartBall)
-			{
-				bShouldReset = FVector::DistSquared(PlayerWhoSpawnedThisBall->GetActorLocation(), GetActorLocation()) > 36000000.0;
-			}
-			if (bShouldReset)
-			{
-				if (Spawner)
-				{
-					if (bIsHeartBall)
-					{
-						Spawner->ResetHeartBall_Server();
-					}
-					else if (bIsPersonalBall)
-					{
-						Spawner->KillPersonalBallUsingDisc(this);
-					}
-					else
-					{
-						Spawner->DestroyBall(this);
-					}
-				}
-				else
-				{
-					ConditionalBeginDestroy();
-				}
-				physicsSync->SleepTimer = 0.f;
-			}
-		}
-	}
 }
 #endif // CL 22284 reference (stubbed)

@@ -33,8 +33,10 @@ class A2_API AAxGameState : public AGameStateBase
 	GENERATED_BODY()
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGameWorldReady);
-	// Non-reflected; first own member (layout: nfix #1). ctor 0x1453d5f2e[22284] `mov byte [rdi+0x2f0],0`.
-	bool bWorldReadyPending = false; // shipping +0x2F0 (set by OnRep_ReplicatedHasBegunPlay when NetVars wasn't ready; consumed in Tick)
+	// Non-reflected; first own members. CL 31419: AGameStateBase is 0x2F8 (reflection) instead of 0x2F0, so these sit at +0x2F8 / +0x2F9
+	// (ctor 0x14542c7a0 `mov word [rdi+0x2f8],0`); the UE_A2 engine's AGameStateBase keeps the CL 22284 size (D-31419-ENGINE).
+	bool bWorldReadyPending = false; // shipping +0x2F8 (consumed in Tick 0x1454577c0 once NetVars is ready)
+	bool bPullUpPending = false;     // shipping +0x2F9 (CL 31419, name inferred: set once the world is ready; Tick pulls the game up when NetVars reports IsClientDoneSyncing)
 	UPROPERTY()
 	FOnGameWorldReady OnGameWorldReady; // 0x0300
 	UPROPERTY(ReplicatedUsing=NotifyReplicatedServerTimings)

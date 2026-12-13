@@ -1,7 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14530e3d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14557ebf0): cited-game function CHANGED since CL 22284 (0x1454c1b20); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14557ed30): cited-game function CHANGED since CL 22284 (0x1454c1cd0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c9680); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14558e930): cited-game function CHANGED since CL 22284 (0x1454ca270); re-reconstruct from the 31419 binary
 // NOTE: done: GetLifetimeReplicatedProps, GrabBlock, OnBallThrown (impl 0x1455729e0), OnGoal, OnRep_DifficultyLevel
@@ -94,8 +93,18 @@ void ATrainingModeMiniGame::ServerGrabBlock_Implementation(ETrainingBlock blockG
 // native thunk 0x1434525e0, impl vtable slot 227 0x14557ed30: the scored ball freezes; scaling (non-challenge) mode moves up one level (1..10)
 void ATrainingModeMiniGame::ServerOnGoal_Implementation()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (ballSpawnerComponent != nullptr && ballSpawnerComponent->SpawnedBalls.Num() > 0)
+	{
+		if (ADiscEntity* Ball = Cast<ADiscEntity>(ballSpawnerComponent->SpawnedBalls[0])) // +0x4F0
+		{
+			Ball->Freeze(true, true); // 0x1453f9240
+		}
+	}
+	if (bScalingDifficulty && !bChallengeMode) // +0x2A0 / +0x2A1
+	{
+		difficultyLevel = FMath::Max((difficultyLevel + 1) % 11, 1); // +0x2A4
+		UpdateDifficulty(); // 0x145581070
+	}
 }
 
 // slot 114, 0x145563ff0
@@ -264,23 +273,3 @@ ATrainingModeMiniGame::ATrainingModeMiniGame()
 	goalMaxRad = 700.f;                   // +0x2C8
 	ballSpawnerComponent = CreateDefaultSubobject<UBallSpawnerComponent>(TEXT("BallSpawner")); // +0x298
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x1434525e0, impl vtable slot 227 0x14557ed30: the scored ball freezes; scaling (non-challenge) mode moves up one level (1..10)
-void ATrainingModeMiniGame::ServerOnGoal_Implementation()
-{
-	if (ballSpawnerComponent != nullptr && ballSpawnerComponent->SpawnedBalls.Num() > 0)
-	{
-		if (ADiscEntity* Ball = Cast<ADiscEntity>(ballSpawnerComponent->SpawnedBalls[0])) // +0x4F0
-		{
-			Ball->Freeze(true);
-		}
-	}
-	if (bScalingDifficulty && !bChallengeMode) // +0x2A0 / +0x2A1
-	{
-		difficultyLevel = FMath::Max((difficultyLevel + 1) % 11, 1); // +0x2A4
-		UpdateDifficulty();
-	}
-}
-#endif // CL 22284 reference (stubbed)

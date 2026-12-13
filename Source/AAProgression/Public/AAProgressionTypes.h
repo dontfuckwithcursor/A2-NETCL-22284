@@ -198,11 +198,15 @@ struct AAPROGRESSION_API FAAPlayerQuestInstance
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	TMap<FGuid, FA2QuestStorage> QuestProgression; // 0x0000
 
-	// shipping +0x50 (non-reflected): bound by UServerProgression::InitializePlayerQuests 0x14470ba40 to the lambda 0x144682f70[22284]
+	// shipping +0x50 (non-reflected, new in CL 31419): the player's transmission echoes by series ID, filled from the stored
+	// FA2QuestProgression::TransmissionEchos by UServerProgression::InitializePlayerQuests 0x14470ba40 and written back by the
+	// progression-changed lambda 0x1447061e0. Name INFERRED.
+	TMap<FGuid, FA2TransmissionEchoStorage> TransmissionEchoes;
+	// shipping +0xA0 (non-reflected; +0x50 in CL 22284): bound by UServerProgression::InitializePlayerQuests 0x14470ba40 to the lambda 0x144706110
 	// (Component->ProgressionTags.AppendTags(QuestEntries[QuestID].Rewards)); no executor found in AAProgression. Name INFERRED.
 	TDelegate<void(const FGuid&)> OnGrantQuestRewards;
-	// shipping +0x60 (non-reflected): executed at the end of ISharedProgression::UpdateQuestInstance 0x14470e660; the server binds it to
-	// 0x1446877a0[22284] (rebuilds the component's replicated QuestProgression from this instance). Name INFERRED.
+	// shipping +0xB0 (non-reflected; +0x60 in CL 22284): executed at the end of ISharedProgression::UpdateQuestInstance 0x14470e660; the server binds it to
+	// 0x1447061e0 (rebuilds the component's replicated QuestProgression from this instance). Name INFERRED.
 	TDelegate<void()> OnQuestProgressionChanged;
 
 	UPROPERTY()

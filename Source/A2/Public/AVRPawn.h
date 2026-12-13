@@ -204,6 +204,7 @@ class A2_API AVRPawn : public APawn, public ILuauPlugin, public IImGuiDebuggable
 	GENERATED_BODY()
 	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
 	friend class UA2OutOfBoundsComponent; // HandleOutOfBoundsRecovery (0x145485fe0) uses GetFragmentHeadTransWorld (0x1454EA210[22284])
+	friend class UA2PlayerTeamComponent; // CL 31419 team logic (0x1453d1310 / 0x1453c72b0 / 0x1453c74d0) reads GetTeamIndexInternal and the cosmetics fragment
 	friend class UA2ToolSpawnerComponent; // the tick helper 0x1454a3730[22284] reads the fragment hand transforms (0x1455b1db0 / 0x1455b3570)
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2OnSettingsAndSafetyUpdated, const FA2SettingsAndSafety&, NewSettingsAndSafety);

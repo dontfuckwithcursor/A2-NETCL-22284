@@ -10,7 +10,7 @@ FString USandboxProjectFile::GetDataFilePath()
 }
 
 // slot 88, 0x140faaeb0 (shared "return false" body)
-bool USandboxProjectFile::SaveProjectFile()
+bool USandboxProjectFile::SaveProjectFile(USandboxProjectDataBundle* Bundle)
 {
 	return false;
 }

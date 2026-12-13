@@ -10,16 +10,17 @@
 // NOTE: MaxUpdatesPerFrame components per frame (sub_14537d510).
 #include "UA2AudioSubsystem.h"
 #include "UA2SoundComponent.h"
+#include "UAxSoundComponent.h"
 
 UA2AudioSubsystem::UA2AudioSubsystem()
 {
 	MaxUpdatesPerFrame = 50;
 }
-void UA2AudioSubsystem::RegisterSoundComponent(UA2SoundComponent* SoundComponent)
+void UA2AudioSubsystem::RegisterSoundComponent(UAxSoundComponent* SoundComponent)
 {
 	SoundComponents.Add(SoundComponent);
 }
-void UA2AudioSubsystem::UnregisterSoundComponent(UA2SoundComponent* SoundComponent)
+void UA2AudioSubsystem::UnregisterSoundComponent(UAxSoundComponent* SoundComponent)
 {
 	SoundComponents.Remove(SoundComponent);
 }

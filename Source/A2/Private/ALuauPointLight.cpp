@@ -1,4 +1,5 @@
 #include "ALuauPointLight.h"
+#include "Components/PointLightComponent.h"
 
 // native thunk 0x145384850
 void ALuauPointLight::DestroyAndRemove()
@@ -9,8 +10,8 @@ void ALuauPointLight::DestroyAndRemove()
 // native thunk 0x145384870
 float ALuauPointLight::GetAttenuationRadius()
 {
-	// TODO: reconstruct from IDA
-	return float();
+	// read inline by the thunk: PointLightComponent (+0x2B0) AttenuationRadius (+0x38C), else 0
+	return PointLightComponent != nullptr ? PointLightComponent->AttenuationRadius : 0.0f;
 }
 
 // native thunk 0x1453848b0
@@ -23,15 +24,14 @@ FVector ALuauPointLight::GetColor()
 // native thunk 0x145384930
 float ALuauPointLight::GetIntensity()
 {
-	// TODO: reconstruct from IDA
-	return float();
+	// read inline by the thunk: PointLightComponent (+0x2B0) Intensity (+0x254), else 0
+	return PointLightComponent != nullptr ? PointLightComponent->Intensity : 0.0f;
 }
 
 // native thunk 0x1435191c0
 FVector ALuauPointLight::GetPosition()
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+	return GetActorLocation(); // read inline by the thunk: RootComponent (+0x1B0) translation, else FVector::ZeroVector
 }
 
 // native thunk 0x1453853e0

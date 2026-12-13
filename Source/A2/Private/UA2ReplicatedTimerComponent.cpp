@@ -27,8 +27,7 @@ float UA2ReplicatedTimerComponent::GetTimeRemaining() const
 // native thunk 0x1453350d0
 float UA2ReplicatedTimerComponent::GetTimerLength() const
 {
-	// TODO: reconstruct from IDA
-	return float();
+	return TimerLength; // +0xD8 (read inline by the thunk)
 }
 
 // native thunk 0x1453359f0

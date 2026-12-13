@@ -53,8 +53,8 @@ public:
 
 	// Interface subobject layout (UServerProgression/UClientProgression put the subobject at +0x30). +0x00 is the interface vptr.
 	TMap<FString, FAAQuestBundle> QuestBundles;        // +0x08 (pair stride 0x58), by UniqueID
-	// +0x58: the glyph textures (UA2DataAssetSubsystem::GetQuestAssets), set by UA2ProgressionBinderSystem::OnWorldBeginPlay on the
-	// client (UClientProgression +0x88). A raw pointer in shipping too (the asset is held by the data asset subsystem).
+	// +0xF8 in CL 31419 (+0x58 in CL 22284): the glyph textures (UA2DataAssetSubsystem::GetQuestAssets), set by UA2ProgressionBinderSystem::OnWorldBeginPlay
+	// 0x145500960 on the client (UClientProgression +0x128). A raw pointer in shipping too (the asset is held by the data asset subsystem).
 	class UQuestAssets* QuestAssets = nullptr;
 	TArray<FAAQuestFolder> Folders;                    // +0x60: flattened FolderMap
 	TMap<FGuid, FAAQuestFolder> FolderMap;             // +0x70 (pair stride 0x80)

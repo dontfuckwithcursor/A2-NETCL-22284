@@ -4,7 +4,6 @@
 // TODO(ida31419 0x1454163c0): cited-game function CHANGED since CL 22284 (0x145379060); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145379f70); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14546d120): owned function CHANGED since CL 22284 (0x1453de3f0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145480a30): cited-game function CHANGED since CL 22284 (0x1453f25a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145482e30): cited-game function CHANGED since CL 22284 (0x1453f3f40); re-reconstruct from the 31419 binary
 // NOTE: Done: ctor (0x1454658a0), BeginPlay (0x14546d120), PutTrainingBallBackInPool (0x145480a30),
 // NOTE: RequestTrainingBallAtLocation (0x145482e30). Original source: A2/Private/Game/Subsystems/ObjectPoolingManager.cpp.
@@ -28,17 +27,61 @@ AObjectPoolingManager::AObjectPoolingManager()
 
 void AObjectPoolingManager::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// slot 114, 0x14546d120
 	Super::BeginPlay();
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	const FVector SpawnLocation = GetActorLocation();
+	FActorSpawnParameters SpawnParams;
+	SpawnParams.ObjectFlags |= RF_Transient;
+	SpawnParams.Owner = this;
+	for (int32 Index = 0; Index < TrainingBallsToPool; ++Index)
+	{
+		UClass* BallClass = TrainingBallClass && TrainingBallClass->IsChildOf(ADiscEntity::StaticClass()) ? TrainingBallClass.Get() : nullptr;
+		ADiscEntity* Ball = GetWorld()->SpawnActor<ADiscEntity>(BallClass, SpawnLocation, FRotator::ZeroRotator, SpawnParams);
+		if (Ball)
+		{
+			TrainingBallScale = Ball->GetActorScale3D();
+			Ball->Freeze(true, true); // 0x1453f9240
+			Ball->SetIsPooled(true);
+			PooledTrainingBalls.Add(Ball);
+		}
+	}
 }
 
 // native thunk 0x145385120
 // impl 0x145480a30
 void AObjectPoolingManager::PutTrainingBallBackInPool(ADiscEntity* TrainingBall)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() == NM_Client)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Can't call AObjectPoolingManager::PutTrainingBallBackInPool without World Authority!"));
+		return;
+	}
+	if (!TrainingBall || !TrainingBall->IsValidLowLevel())
+	{
+		UE_LOG(LogTemp, Error, TEXT("Calling AObjectPoolingManager::PutTrainingBallBackInPool with a nullptr! returning..."));
+		return;
+	}
+	if (!ActiveTrainingBalls.Contains(TrainingBall))
+	{
+		return;
+	}
+	TrainingBall->SetActorEnableCollision(false); // 0x14350c900 (CL 31419)
+	TrainingBall->SetOwnerServer(); // 0x1454166e0
+	TrainingBall->SetActorLocationAndRotation(GetActorLocation(), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
+	TrainingBall->Freeze(true, true); // 0x1453f9240
+	TrainingBall->DisableSimulation();            // 0x1453f3f70
+	TrainingBall->StopBallSound();                // 0x14541b9b0
+	TrainingBall->EnterAllOneillGravityVolumes(); // 0x1453ef490
+	TrainingBall->ModuleSlot = nullptr; // +0x3A0
+	TrainingBall->SetIsPooled(true); // 0x1454163c0
+	ActiveTrainingBalls.RemoveSwap(TrainingBall);
+	PooledTrainingBalls.Add(TrainingBall);
 }
 
 // native thunk 0x1453852e0
@@ -71,62 +114,3 @@ ADiscEntity* AObjectPoolingManager::RequestTrainingBallAtLocation(const FVector&
 	Ball->SetIsPooled(false);
 	return Ball;
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-void AObjectPoolingManager::BeginPlay()
-{
-	Super::BeginPlay();
-	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
-	{
-		return;
-	}
-	const FVector SpawnLocation = GetActorLocation();
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.ObjectFlags |= RF_Transient;
-	SpawnParams.Owner = this;
-	for (int32 Index = 0; Index < TrainingBallsToPool; ++Index)
-	{
-		UClass* BallClass = TrainingBallClass && TrainingBallClass->IsChildOf(ADiscEntity::StaticClass()) ? TrainingBallClass.Get() : nullptr;
-		ADiscEntity* Ball = GetWorld()->SpawnActor<ADiscEntity>(BallClass, SpawnLocation, FRotator::ZeroRotator, SpawnParams);
-		if (Ball)
-		{
-			TrainingBallScale = Ball->GetActorScale3D();
-			Ball->Freeze(true);
-			Ball->SetIsPooled(true);
-			PooledTrainingBalls.Add(Ball);
-		}
-	}
-}
-// native thunk 0x145385120
-// impl 0x145480a30
-void AObjectPoolingManager::PutTrainingBallBackInPool(ADiscEntity* TrainingBall)
-{
-	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
-	{
-		UE_LOG(LogTemp, Error, TEXT("Can't call AObjectPoolingManager::PutTrainingBallBackInPool without World Authority!"));
-		return;
-	}
-	if (!TrainingBall || !TrainingBall->IsValidLowLevel())
-	{
-		UE_LOG(LogTemp, Error, TEXT("Calling AObjectPoolingManager::PutTrainingBallBackInPool with a nullptr! returning..."));
-		return;
-	}
-	if (!ActiveTrainingBalls.Contains(TrainingBall))
-	{
-		return;
-	}
-	TrainingBall->SetOwnerServer();
-	TrainingBall->SetActorLocationAndRotation(GetActorLocation(), FRotator::ZeroRotator, false, nullptr, ETeleportType::ResetPhysics);
-	TrainingBall->Freeze(true);
-	TrainingBall->DisableSimulation();
-	TrainingBall->StopBallSound();
-	TrainingBall->EnterAllOneillGravityVolumes();
-	TrainingBall->ModuleSlot = nullptr;
-	TrainingBall->SetIsPooled(true);
-	ActiveTrainingBalls.RemoveSwap(TrainingBall);
-	PooledTrainingBalls.Add(TrainingBall);
-}
-#endif // CL 22284 reference (stubbed)
