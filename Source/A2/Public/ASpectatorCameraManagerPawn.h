@@ -84,8 +84,8 @@ public:
 	void SetHideNearestHead(bool Value); // thunk 0x145398460
 
 	ASpectatorCameraManagerPawn();                                           // 0x14551f4a0
-	virtual void BeginPlay() override;                                       // 0x1454a1180[22284]
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x1454a9dc0[22284]
+	virtual void BeginPlay() override;                                       // 0x1455257e0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14552b7e0
 	virtual void Tick(float DeltaSeconds) override;                          // 0x1454cc8a0[22284]
 	virtual void PossessedBy(AController* NewController) override;           // 0x1454bc600[22284]
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override; // 0x1454c9c20[22284]
@@ -111,14 +111,18 @@ public:
 	// shipping +0x480..+0x49F (non-reflected): the BeginPlay NetVars subscription (registry +0x480, id +0x488, debug name +0x490), released
 	// by EndPlay 0x1454a9dc0[22284] unless the reason is Quit.
 	FNetVarSubscriptionHandle NetVarsSubscription;
-	bool bFlag4A0 = false;               // shipping +0x4A0 (non-reflected; cleared in the ctor, meaning unknown)
-	bool bHideNearestHead = false;       // shipping +0x4E8 (non-reflected)
-	APlayerRenderer* HiddenHeadEntity = nullptr; // shipping +0x4F0 (non-reflected; the renderer found by FindNearestPlayerRenderer)
+	bool bFlag4A0 = false;               // CL 22284 +0x4A0 (allowSpectatorVoip); gone in CL 31419 (+0x4A0 is GameUserSettings). Kept for the stubbed HandleEnableMic reference.
+	bool bHideNearestHead = false;       // shipping +0x4F0 (non-reflected; SetHideNearestHead 0x14554d090)
+	APlayerRenderer* HiddenHeadEntity = nullptr; // shipping +0x4F8 (non-reflected; the renderer found by FindNearestPlayerRenderer)
+	TArray<FName> EmptyItemSlots;        // shipping +0x500 (non-reflected, new in CL 31419; name INFERRED): 24 NAME_None item ids, set in BeginPlay; applied to a
+	                                     // renderer to clear its wearables (SetRendererHiddenForSpectator)
 
 	// 0x14552d090: the APlayerRenderer (TActorIterator) whose head component (+0x388) is closest to this pawn's root. Name INFERRED.
 	APlayerRenderer* FindNearestPlayerRenderer() const;
+	// 0x145531690 (CL 31419; name INFERRED): hides (bHide) or restores the renderer's head, wearables and name tag for this spectator.
+	void SetRendererHiddenForSpectator(APlayerRenderer* Renderer, bool bHide);
 
-	// 0x14549e340[22284]: NetVars config.spectator subscription callback (bFlag4A0 = allowSpectatorVoip; local spectators without it are muted).
+	// 0x14549e340[22284], no CL 31419 counterpart (the 31419 BeginPlay has no config.spectator subscription): NetVars config.spectator subscription callback (bFlag4A0 = allowSpectatorVoip; local spectators without it are muted).
 	void OnSpectatorConfigChanged();
 	// Enhanced-input handlers bound by SetupPlayerInputComponent 0x1454c9c20[22284].
 	void HandleExitSpectatorInput();      // folded empty function 0x140faad80

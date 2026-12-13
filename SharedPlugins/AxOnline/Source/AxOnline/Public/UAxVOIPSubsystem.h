@@ -35,5 +35,8 @@ public:
 	FString SigningKey; // 0x0240
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void MuteInput(const bool bMute); // thunk 0x1452195d0
+	void MuteInput(const bool bMute); // thunk 0x1452195d0, impl 0x145214fa0 (Vivox client +0x260 -> vt+0x28 input devices -> vt+0x58 SetMuted)
+
+	// 0x145214fe0 (non-reflected; name INFERRED): the same on the output devices (client vt+0x30).
+	void MuteOutput(const bool bMute);
 };

@@ -22,7 +22,6 @@
 // TODO(ida31419 0x145553700): cited-game function CHANGED since CL 22284 (0x145489260); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145490fa0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454935a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14551f4a0): owned function CHANGED since CL 22284 (0x1454968d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145497750); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14549e340); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454a1180); re-reconstruct from the 31419 binary
@@ -37,7 +36,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ab4d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454bc600); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c1db0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14554d090): cited-game function CHANGED since CL 22284 (0x1454c4fc0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c6750); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1455aaed0): cited-game function CHANGED since CL 22284 (0x1454c6910); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c7350); re-reconstruct from the 31419 binary
@@ -66,12 +64,16 @@
 #include "ULuauInputPlugin.h"
 #include "UA2SpectatorEntity.h"
 #include "UA2GravityComponent.h"
+#include "UA2PlayerModerationComponent.h"
+#include "UAxMothershipTransactionComponent.h"
 #include "USpectatorManager.h"
 #include "GameFramework/Controller.h"
 #include "GameFramework/PlayerController.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "APlayerRenderer.h"
+#include "UNameTagSubsystem.h"
+#include "UAxTextRenderComponent.h"
 #include "AA2GameModeBase.h"
 #include "A2NetVarUtils.h"
 #include "GameFramework/PlayerState.h"
@@ -82,6 +84,7 @@
 #include "UA2CharacterSceneManagerComponent.h"
 #include "UA2GameUserSettings.h"
 #include "UA2VOIPSubsystem.h"
+#include "Engine/Engine.h"
 #include "UOverlayUISubsystem.h"
 #include "UAPIServerSubsystem.h"
 #include "ASpectatorRenderer.h"
@@ -101,13 +104,13 @@
 
 // byte 0x149c5ce20[22284]: set by ScheduleSpectatorCodeLODs, cleared by SetSpectatorCodeLODs; the delayed re-apply only runs while set.
 static bool GSpectatorCodeLODsPending = false;
+// ctor 0x14551f4a0
 ASpectatorCameraManagerPawn::ASpectatorCameraManagerPawn()
 {
 	NetVarsSubscription.DebugName = TEXT(""); // +0x490
 	PrimaryActorTick.bCanEverTick = true;           // +0x3A |= 2
 	bReplicates = true;                             // +0x63 |= 8
 	bOnlyRelevantToOwner = false;                   // +0x60 &= ~4
-	bFlag4A0 = false;
 	PrimaryActorTick.TickGroup = TG_PostPhysics;    // +0x38 = 4
 
 	scriptRunner = CreateDefaultSubobject<ULuauScriptRunner>(TEXT("Script Runner"));
@@ -118,6 +121,12 @@ ASpectatorCameraManagerPawn::ASpectatorCameraManagerPawn()
 	cameraLoader->scriptRunner = scriptRunner;
 	cameraLoader->rootFolder = TEXT("Scripts/Cameras");
 	gravityComponent = CreateDefaultSubobject<UA2GravityComponent>(TEXT("Gravity"));
+	// CL 31419 (ctor 0x14551f4a0): moderation and Mothership transaction components (FName ctor 0x141149e70, wide names); each gets
+	// component byte +0x91 |= 0x80 = bNeverNeedsRenderUpdate by the UE_A2 UActorComponent bitfield order.
+	PlayerModerationComponent = CreateDefaultSubobject<UA2PlayerModerationComponent>(TEXT("Moderation")); // +0x4A8
+	PlayerModerationComponent->bNeverNeedsRenderUpdate = true;
+	MothershipTransactionComponent = CreateDefaultSubobject<UAxMothershipTransactionComponent>(TEXT("MothershipTransactions")); // +0x4B0
+	MothershipTransactionComponent->bNeverNeedsRenderUpdate = true;
 }
 // 0x1454c6750[22284] (World, bEnable): the spectator "code LODs" toggle. Callers: BeginPlay 0x1454a1180[22284], the spectator settings ImGui
 // 0x14547ea20[22284] ("Enable LODs") and the delayed re-apply timer lambdas 0x1454aaa90[22284] / 0x1454ab180[22284] (ScheduleSpectatorCodeLODs).
@@ -186,35 +195,42 @@ void ScheduleSpectatorCodeLODs(UObject* SpectatorManager, bool bEnable)
 		}
 	}), 5.0f, false, -1.0f);
 }
-// 0x1454a1180[22284]
+// 0x1455257e0 (CL 31419; was 0x1454a1180[22284])
 void ASpectatorCameraManagerPawn::BeginPlay()
 {
 	Super::BeginPlay(); // APawn::BeginPlay 0x143c74e80
 	AddTickPrerequisiteComponent(cameraLoader); // vtable +0x378
+	EmptyItemSlots.Empty(); // +0x500 (CL 31419)
+	for (int32 Index = 0; Index < 24; ++Index)
+	{
+		EmptyItemSlots.Add(NAME_None);
+	}
 
 	if (IsLocallyControlled()) // vtable +0x7D8
 	{
-		GameUserSettings = Cast<UA2GameUserSettings>(UGameUserSettings::GetGameUserSettings()); // +0x4A8
+		GameUserSettings = Cast<UA2GameUserSettings>(GEngine->GetGameUserSettings()); // +0x4A0 (0x143fae800); stored null when the cast fails
 		if (GameUserSettings)
 		{
+			GameUserSettings->SetResolutionScaleNormalized(1.0f); // 0x143922800 (CL 31419)
 			if (!GameUserSettings->EnableLods) // +0x160
 			{
-				SetSpectatorCodeLODs(GetWorld(), false); // 0x1454c6750[22284]
+				SetSpectatorCodeLODs(GetWorld(), false); // 0x14554d220
 				if (USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>()) // 0x14551e220
 				{
-					ScheduleSpectatorCodeLODs(SpectatorManager, false); // 0x1455aaed0
+					ScheduleSpectatorCodeLODs(SpectatorManager, false); // inlined here in CL 31419 (timer handle SpectatorManager +0x750, 5 s, one shot)
 				}
 			}
-			// TODO(vivox 0x1454339d0[22284]): VOIPSubsystem (0x14551e0a0) -> VivoxCore IClient (+0x158) vt+0x30 (audio input devices) vt+0x58
-			// SetMuted(!GameUserSettings->EnableVoip (+0x161)).
+			// CL 31419: spectators always have their mic muted, and hear nobody while EnableVoip (+0x161) is off
+			GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->MuteOutput(!GameUserSettings->EnableVoip); // 0x14551e0a0, 0x145214fe0
+			GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->MuteInput(true);                          // 0x145214fa0
 		}
-		if (AVRPlayerController* PlayerController = Cast<AVRPlayerController>(Controller)) // +0x2D0
+		if (AVRPlayerController* PlayerController = Cast<AVRPlayerController>(Controller)) // +0x2D8
 		{
-			PlayerController->LoginToStationDashboardFromClient(); // 0x14550e790[22284]
+			PlayerController->LoginToStationDashboardFromClient(); // 0x1455d1d00
 		}
 		else
 		{
-			UE_LOG(LogTemp, Error, TEXT("PlayerController is null"));
+			UE_LOG(LogTemp, Error, TEXT("PlayerController is null")); // SpectatorCameraManagerPawn.cpp:100
 		}
 	}
 	else
@@ -228,27 +244,22 @@ void ASpectatorCameraManagerPawn::BeginPlay()
 		cameraLoader->SetComponentTickEnabled(false);
 		inputPlugin->DestroyComponent(false);
 		inputPlugin->SetComponentTickEnabled(false);
+		SetActorEnableCollision(false); // 0x14350c900 (CL 31419)
 	}
 
-	// config.spectator (0x145358380[22284], FNames 0x149d70ad8 / 0x149C54CA8[22284]): plain subscription bound to 0x14549e340[22284], run once, handle -> +0x480.
-	{
-		FNetVarRef SpectatorConfigRef = FNetVarRef::FindOrAddObject(UNetVarsManager::Get(GetWorld())->netVarSystem->GetRootRef(),
-			FName(TEXT("config")), FName(TEXT("spectator")));
-		FNetVarSubscriptionHandle Handle = SpectatorConfigRef.Holder->SubscriptionManager->Subscribe(SpectatorConfigRef, this,
-			&ASpectatorCameraManagerPawn::OnSpectatorConfigChanged); // 0x14473bd00
-		OnSpectatorConfigChanged();
-		NetVarsSubscription = MoveTemp(Handle);
-	}
-
-	Entity->Pawn = this; // 0x141f74ad0[22284] (setter of +0x100)
+	Entity->Pawn = this; // +0x4E0 -> +0xF0
 }
 // 0x14549e340[22284]: bAllowSpectatorVoip (+0x4A0) = config.spectator.allowSpectatorVoip; a local spectator without it is muted.
 void ASpectatorCameraManagerPawn::OnSpectatorConfigChanged()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// No CL 31419 counterpart: the 31419 BeginPlay 0x1455257e0 no longer subscribes to config.spectator (kept for the CL 22284 shape; not called).
+	bFlag4A0 = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::allowSpectatorVoip) != 0; // key 0x149c55048[22284]
+	if (IsLocallyControlled() && !bFlag4A0)
+	{
+		GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->MuteInput(true); // 0x14551e0a0 / thunk 0x14530a560[22284]
+	}
 }
-// 0x1454a9dc0[22284]
+// 0x14552b7e0 (unchanged from 0x1454a9dc0[22284])
 void ASpectatorCameraManagerPawn::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason); // 0x143c7c0f0
@@ -523,26 +534,55 @@ void ASpectatorCameraManagerPawn::Server_ExitSpectator_Implementation(APlayerCon
 // native thunk 0x145398460, impl 0x14554d090
 void ASpectatorCameraManagerPawn::SetHideNearestHead(bool Value)
 {
-	if (bHideNearestHead == Value)
+	if (bHideNearestHead == Value) // +0x4F0
 	{
 		return;
 	}
 	if (Value)
 	{
-		HiddenHeadEntity = FindNearestPlayerRenderer(); // 0x14552d090 (+0x4F0)
-		// NOTE: shipping does not check the result; the check here avoids a crash when no renderer exists.
-		if (HiddenHeadEntity)
-		{
-			// 0x145424b80[22284]: cachedCosmetics.CosmeticMeshMetadataName (+0x810); re-applied with ForceDirty and ForceFirstPerson (head hidden).
-			HiddenHeadEntity->ApplyCosmeticMeshMetadata(HiddenHeadEntity->cachedCosmetics.CosmeticMeshMetadataName, true, true); // 0x1454ad630
-		}
+		HiddenHeadEntity = FindNearestPlayerRenderer(); // 0x14552d090 (+0x4F8)
+		SetRendererHiddenForSpectator(HiddenHeadEntity, true); // 0x145531690 (null-checked inside)
 	}
 	else if (HiddenHeadEntity != nullptr)
 	{
-		HiddenHeadEntity->ApplyCosmeticMeshMetadata(HiddenHeadEntity->cachedCosmetics.CosmeticMeshMetadataName, true, false); // head shown again
+		SetRendererHiddenForSpectator(HiddenHeadEntity, false);
 		HiddenHeadEntity = nullptr;
 	}
 	bHideNearestHead = Value;
+}
+
+// 0x145531690 (CL 31419; name INFERRED)
+void ASpectatorCameraManagerPawn::SetRendererHiddenForSpectator(APlayerRenderer* Renderer, bool bHide)
+{
+	if (!IsValid(Renderer)) // null or garbage (ObjectFlags bit 30)
+	{
+		return;
+	}
+	Renderer->isLocalPlayer = bHide; // +0x4B0: rendered as a first-person (headless) player
+	FName Chassis = Renderer->ItemIdsPerSlot[0]; // 0x1454bcf70 (+0x9C0 element 0)
+	if (Chassis.IsNone())
+	{
+		Chassis = FName("ChassisDefault");
+	}
+	const TArray<FName> SavedItems = Renderer->ItemIdsPerSlot; // 0x1454bce70
+	Renderer->ApplyEquippedItems(EmptyItemSlots); // 0x1454acb10: clear every slot (+0x500)
+	Renderer->ApplyEquippedItems(SavedItems);     // then re-apply the saved items
+	Renderer->ApplyCosmeticMeshMetadata(Chassis, true, bHide); // 0x1454ad630
+	if (UWorld* World = GetWorld())
+	{
+		if (UNameTagSubsystem* NameTags = World->GetSubsystem<UNameTagSubsystem>()) // 0x145498130
+		{
+			if (bHide)
+			{
+				NameTags->UnregisterNameTag(Renderer->NameTagText); // 0x145492dc0 (+0x488)
+				Renderer->NameTagText->SetVisibility(false, true); // 0x1437e13f0
+			}
+			else
+			{
+				NameTags->RegisterNameTag(Renderer->NameTagText); // 0x145482510
+			}
+		}
+	}
 }
 
 
@@ -565,15 +605,6 @@ APlayerRenderer* ASpectatorCameraManagerPawn::FindNearestPlayerRenderer() const
 }
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x14549e340[22284]: bAllowSpectatorVoip (+0x4A0) = config.spectator.allowSpectatorVoip; a local spectator without it is muted.
-void ASpectatorCameraManagerPawn::OnSpectatorConfigChanged()
-{
-	bFlag4A0 = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::allowSpectatorVoip) != 0; // key 0x149c55048[22284]
-	if (IsLocallyControlled() && !bFlag4A0)
-	{
-		GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->MuteInput(true); // 0x14551e0a0 / thunk 0x14530a560[22284]
-	}
-}
 // 0x1454cc8a0[22284]
 void ASpectatorCameraManagerPawn::Tick(float DeltaSeconds)
 {
@@ -601,18 +632,18 @@ void ASpectatorCameraManagerPawn::Tick(float DeltaSeconds)
 	FQuat TargetRotation = (CameraRoot ? CameraRoot->GetComponentRotation() : FRotator::ZeroRotator).Quaternion(); // 0x1410a9780
 	float FieldOfView = activeCamera->CurrentFieldOfView; // +0x290
 
-	if (bHideNearestHead) // +0x4E8: keep the nearest player's head hidden as the camera moves
+	if (bHideNearestHead) // +0x4F0: keep the nearest player's head hidden as the camera moves
 	{
 		APlayerRenderer* Nearest = FindNearestPlayerRenderer(); // 0x14552d090
-		if (Nearest != HiddenHeadEntity) // +0x4F0
+		if (Nearest != HiddenHeadEntity) // +0x4F8
 		{
 			if (HiddenHeadEntity != nullptr)
 			{
-				HiddenHeadEntity->ApplyCosmeticMeshMetadata(HiddenHeadEntity->cachedCosmetics.CosmeticMeshMetadataName, true, false); // 0x145424b80[22284] / 0x1454ad630
+				SetRendererHiddenForSpectator(HiddenHeadEntity, false); // 0x145531690
 			}
 			if (Nearest != nullptr)
 			{
-				Nearest->ApplyCosmeticMeshMetadata(Nearest->cachedCosmetics.CosmeticMeshMetadataName, true, true);
+				SetRendererHiddenForSpectator(Nearest, true);
 			}
 			HiddenHeadEntity = Nearest;
 		}

@@ -71,8 +71,31 @@ void UA2BallEntity::TickComponent(float DeltaTime, ELevelTick TickType, FActorCo
 // shipping 0x1453792f0[22284] (called with true by ABallSimManager 0x14545ccb0[22284], false by 0x1454619f0[22284])
 void UA2BallEntity::SetInBallSim(bool bInSim)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// TODO(ida31419 unverified): CL 22284 body restored; the 31419 counterpart of this helper is not located yet.
+	if (bNonReflected_100)
+	{
+		NonReflected_E0[0] = bInSim;
+		return;
+	}
+	if (bInSim)
+	{
+		SpawnRenderer(); // 0x145485ba0
+	}
+	else
+	{
+		DestroyRenderer(); // 0x145476980
+	}
+	GetOwner()->GetRootComponent()->SetVisibility(!bInSim); // 0x1437e13f0
+	if (bInSim)
+	{
+		UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(BallMeshComponent); // 0x145492c70
+		NonReflected_E0[0] = true;
+	}
+	else
+	{
+		UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(BallMeshComponent, true); // 0x1454824b0
+		NonReflected_E0[0] = false;
+	}
 }
 
 // shipping 0x145379aa0[22284]
@@ -105,35 +128,3 @@ void UA2BallEntity::AddRenderOffset(bool bStartInterpolation, const FVector& Off
 	}
 	InitialOwnerLocation = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector; // +0xE8
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// shipping 0x1453792f0[22284] (called with true by ABallSimManager 0x14545ccb0[22284], false by 0x1454619f0[22284])
-void UA2BallEntity::SetInBallSim(bool bInSim)
-{
-	if (bNonReflected_100)
-	{
-		NonReflected_E0[0] = bInSim;
-		return;
-	}
-	if (bInSim)
-	{
-		SpawnRenderer(); // 0x145485ba0
-	}
-	else
-	{
-		DestroyRenderer(); // 0x145476980
-	}
-	GetOwner()->GetRootComponent()->SetVisibility(!bInSim); // 0x1437e13f0
-	if (bInSim)
-	{
-		UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(BallMeshComponent); // 0x145492c70
-		NonReflected_E0[0] = true;
-	}
-	else
-	{
-		UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(BallMeshComponent, true); // 0x1454824b0
-		NonReflected_E0[0] = false;
-	}
-}
-#endif // CL 22284 reference (stubbed)

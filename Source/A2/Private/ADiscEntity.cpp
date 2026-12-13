@@ -869,11 +869,16 @@ void ADiscEntity::PlayHandHitSound(float Volume)
 	}
 	ballSoundComponent->PostAkEvent(playerHandHitAkAudioEvent, 0, FOnAkPostEventCallback()); // vtable +0x600
 }
-// shipping 0x145375a80[22284] (config.ballSettings subscription callback, also run once from BeginPlay)
+// shipping 0x14540c8a0 (config ballSettings subscription "ADiscEntity::PlayerConfigNetVarsChanged", also run once from BeginPlay 0x1453eaa90)
 void ADiscEntity::OnBallSettingsChanged()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	GrabOverride500 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::speedLimitWhileHolding));            // +0x5B0
+	GrabOverride4FC = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::brakeStrengthWhileHolding));         // +0x5AC
+	GrabOverride508 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::thrusterBeginStrengthWhileHolding)); // +0x5B8
+	GrabOverride504 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::pushOffClampDeltaMulti));            // +0x5B4
+	GrabOverride4F8 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::ballHolderTerminalVelocity));        // +0x4F8
+	MovementComponent->MaxSpeed = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::maxSpeed));              // +0x4C8 -> +0x12C
+	MovementComponent->GlobalGravityScale = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::gravityScale)); // +0x4C8 -> +0x564
 }
 // native thunk 0x14536c860
 void ADiscEntity::UpdateBallSettings(const FBallSettings& NewSettings)
@@ -978,16 +983,5 @@ void ADiscEntity::Tick(float DeltaSeconds)
 			}
 		}
 	}
-}
-// shipping 0x145375a80[22284] (config.ballSettings subscription callback, also run once from BeginPlay)
-void ADiscEntity::OnBallSettingsChanged()
-{
-	GrabOverride500 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::speedLimitWhileHolding));            // +0x500
-	GrabOverride4FC = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::brakeStrengthWhileHolding));         // +0x4FC
-	GrabOverride508 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::thrusterBeginStrengthWhileHolding)); // +0x508
-	GrabOverride504 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::pushOffClampDeltaMulti));            // +0x504
-	GrabOverride4F8 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::ballHolderTerminalVelocity));        // +0x4F8
-	MovementComponent->MaxSpeed = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::maxSpeed));              // +0x4C8 -> +0x12C
-	MovementComponent->GlobalGravityScale = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::gravityScale)); // +0x4C8 -> +0x564
 }
 #endif // CL 22284 reference (stubbed)

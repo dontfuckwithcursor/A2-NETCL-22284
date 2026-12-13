@@ -299,15 +299,114 @@ bool UGrabComponent::GrabOrSwap(UGrabbableComponent* Grabbable)
 // shipping 0x1454bb270[22284]
 UGrabbableComponent* UGrabComponent::FindOverrideGrabbable(bool bForce)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// TODO(ida31419 unverified): CL 22284 body restored; the 31419 counterpart of this helper is not located yet.
+	// UA2Config bool "canHold" (offset global dword_149C54F34)
+	const bool bAllowDiscOverride = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canHold) || bForce;
+	for (UPrimitiveComponent* Primitive : potentialGrabs)
+	{
+		if (!Primitive)
+		{
+			continue;
+		}
+		UGrabbableComponent* Grabbable = GetGrabbableForPrimitive(Primitive);
+		if (!Grabbable || !Grabbable->bAllowOverrideGrab || Grabbable->bIsFrozen)
+		{
+			continue;
+		}
+		const bool bGrabbableNow = !Grabbable->bDisableGrabbing && Grabbable->UnknownFloat3E0 <= GetWorld()->TimeSeconds;
+		if (!bGrabbableNow && !Grabbable->bAllowPaddling)
+		{
+			continue;
+		}
+		if (!bAllowDiscOverride)
+		{
+			continue;
+		}
+		if (ADiscEntity* Disc = Cast<ADiscEntity>(Grabbable->GetOwner()))
+		{
+			if (!Disc->bIsPersonalBall)
+			{
+				return Grabbable;
+			}
+			if (Disc->PlayerWhoSpawnedThisBall && Disc->PlayerWhoSpawnedThisBall->PlayerIndex == Pawn->PlayerIndex)
+			{
+				return Grabbable;
+			}
+		}
+	}
 	return nullptr;
 }
 // shipping 0x1454bae40[22284]
 UGrabbableComponent* UGrabComponent::FindBestGrabbable()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// TODO(ida31419 unverified): CL 22284 body restored; the 31419 counterpart of this helper is not located yet.
+	if (UGrabbableComponent* OverrideGrabbable = FindOverrideGrabbable(false))
+	{
+		return OverrideGrabbable;
+	}
+
+	for (UPrimitiveComponent* Primitive : potentialGrabs)
+	{
+		if (!Primitive)
+		{
+			continue;
+		}
+
+		// "TeamOnly" actors / components are only grabbable by the team whose index is also a tag on them.
+		bool bBlockedByTeamTag = false;
+		if (Primitive->GetOwner()->ActorHasTag(FName("TeamOnly"))
+			&& !Primitive->GetOwner()->ActorHasTag(FName(FStringView(FString::FromInt(Pawn->GetPawnTeamIndex())))))
+		{
+			bBlockedByTeamTag = true;
+		}
+		if (!bBlockedByTeamTag && Primitive->ComponentHasTag(FName("TeamOnly"))
+			&& !Primitive->ComponentHasTag(FName(FStringView(FString::FromInt(Pawn->GetPawnTeamIndex())))))
+		{
+			bBlockedByTeamTag = true;
+		}
+		if (bBlockedByTeamTag)
+		{
+			continue;
+		}
+
+		// UA2Config bool "enableEnemyPlayerGrab" (dword_149C54DEC): otherwise other pawns are only grabbable by teammates.
+		if (AVRPawn* OtherPawn = Cast<AVRPawn>(Primitive->GetOwner()))
+		{
+			if (!*A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableEnemyPlayerGrab)
+				&& OtherPawn->GetPawnTeamIndex() != Pawn->GetPawnTeamIndex())
+			{
+				continue;
+			}
+		}
+		// UA2Config bool "canHold" (dword_149C54F34) gates holding discs.
+		if (Cast<ADiscEntity>(Primitive->GetOwner()) && !*A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canHold))
+		{
+			continue;
+		}
+
+		UGrabbableComponent* Grabbable = GetGrabbableForPrimitive(Primitive);
+		if (!Grabbable)
+		{
+			// Plain static / spline meshes get a pooled AGrabbableActor snapped onto them.
+			if (!Primitive->IsA(UStaticMeshComponent::StaticClass()) && !Primitive->IsA(USplineMeshComponent::StaticClass()))
+			{
+				continue;
+			}
+			if (bRequireGrabLineOfSight && !CanReachPrimitive(Primitive))
+			{
+				continue;
+			}
+			UGrabbableComponentCache* Cache = GetWorld()->GetSubsystem<UGrabbableComponentCache>(); // 0x145493520[22284]
+			// NOTE: shipping does not handle an empty pool: it dereferences a null grabbable below.
+			Grabbable = Cache->GrabPool.Num() != 0 ? Cache->GrabPool.Pop()->grabbableComp.Get() : nullptr;
+			Grabbable->GetOwner()->AttachToComponent(Primitive, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
+			Grabbable->GetOwner()->SetActorLocation(HandScene->GetComponentLocation());
+		}
+		if (!Grabbable->bIsFrozen && !Grabbable->bDisableGrabbing && Grabbable->UnknownFloat3E0 <= GetWorld()->TimeSeconds)
+		{
+			return Grabbable;
+		}
+	}
 	return nullptr;
 }
 // shipping 0x1454ad800[22284]: the grabbable attached directly below a primitive (or the grabbable a UGrabbableReference points at).
@@ -599,116 +698,5 @@ bool UGrabComponent::TryGrab(UGrabbableComponent* Grabbable)
 	grabbable->bIsGrabbed = true;
 	grabbable->OnGrabbed.Broadcast(this);
 	return currentGrabbable != nullptr;
-}
-// shipping 0x1454bb270[22284]
-UGrabbableComponent* UGrabComponent::FindOverrideGrabbable(bool bForce)
-{
-	// UA2Config bool "canHold" (offset global dword_149C54F34)
-	const bool bAllowDiscOverride = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canHold) || bForce;
-	for (UPrimitiveComponent* Primitive : potentialGrabs)
-	{
-		if (!Primitive)
-		{
-			continue;
-		}
-		UGrabbableComponent* Grabbable = GetGrabbableForPrimitive(Primitive);
-		if (!Grabbable || !Grabbable->bAllowOverrideGrab || Grabbable->bIsFrozen)
-		{
-			continue;
-		}
-		const bool bGrabbableNow = !Grabbable->bDisableGrabbing && Grabbable->UnknownFloat3E0 <= GetWorld()->TimeSeconds;
-		if (!bGrabbableNow && !Grabbable->bAllowPaddling)
-		{
-			continue;
-		}
-		if (!bAllowDiscOverride)
-		{
-			continue;
-		}
-		if (ADiscEntity* Disc = Cast<ADiscEntity>(Grabbable->GetOwner()))
-		{
-			if (!Disc->bIsPersonalBall)
-			{
-				return Grabbable;
-			}
-			if (Disc->PlayerWhoSpawnedThisBall && Disc->PlayerWhoSpawnedThisBall->PlayerIndex == Pawn->PlayerIndex)
-			{
-				return Grabbable;
-			}
-		}
-	}
-	return nullptr;
-}
-// shipping 0x1454bae40[22284]
-UGrabbableComponent* UGrabComponent::FindBestGrabbable()
-{
-	if (UGrabbableComponent* OverrideGrabbable = FindOverrideGrabbable(false))
-	{
-		return OverrideGrabbable;
-	}
-
-	for (UPrimitiveComponent* Primitive : potentialGrabs)
-	{
-		if (!Primitive)
-		{
-			continue;
-		}
-
-		// "TeamOnly" actors / components are only grabbable by the team whose index is also a tag on them.
-		bool bBlockedByTeamTag = false;
-		if (Primitive->GetOwner()->ActorHasTag(FName("TeamOnly"))
-			&& !Primitive->GetOwner()->ActorHasTag(FName(FStringView(FString::FromInt(Pawn->GetPawnTeamIndex())))))
-		{
-			bBlockedByTeamTag = true;
-		}
-		if (!bBlockedByTeamTag && Primitive->ComponentHasTag(FName("TeamOnly"))
-			&& !Primitive->ComponentHasTag(FName(FStringView(FString::FromInt(Pawn->GetPawnTeamIndex())))))
-		{
-			bBlockedByTeamTag = true;
-		}
-		if (bBlockedByTeamTag)
-		{
-			continue;
-		}
-
-		// UA2Config bool "enableEnemyPlayerGrab" (dword_149C54DEC): otherwise other pawns are only grabbable by teammates.
-		if (AVRPawn* OtherPawn = Cast<AVRPawn>(Primitive->GetOwner()))
-		{
-			if (!*A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableEnemyPlayerGrab)
-				&& OtherPawn->GetPawnTeamIndex() != Pawn->GetPawnTeamIndex())
-			{
-				continue;
-			}
-		}
-		// UA2Config bool "canHold" (dword_149C54F34) gates holding discs.
-		if (Cast<ADiscEntity>(Primitive->GetOwner()) && !*A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canHold))
-		{
-			continue;
-		}
-
-		UGrabbableComponent* Grabbable = GetGrabbableForPrimitive(Primitive);
-		if (!Grabbable)
-		{
-			// Plain static / spline meshes get a pooled AGrabbableActor snapped onto them.
-			if (!Primitive->IsA(UStaticMeshComponent::StaticClass()) && !Primitive->IsA(USplineMeshComponent::StaticClass()))
-			{
-				continue;
-			}
-			if (bRequireGrabLineOfSight && !CanReachPrimitive(Primitive))
-			{
-				continue;
-			}
-			UGrabbableComponentCache* Cache = GetWorld()->GetSubsystem<UGrabbableComponentCache>(); // 0x145493520[22284]
-			// NOTE: shipping does not handle an empty pool: it dereferences a null grabbable below.
-			Grabbable = Cache->GrabPool.Num() != 0 ? Cache->GrabPool.Pop()->grabbableComp.Get() : nullptr;
-			Grabbable->GetOwner()->AttachToComponent(Primitive, FAttachmentTransformRules::SnapToTargetNotIncludingScale);
-			Grabbable->GetOwner()->SetActorLocation(HandScene->GetComponentLocation());
-		}
-		if (!Grabbable->bIsFrozen && !Grabbable->bDisableGrabbing && Grabbable->UnknownFloat3E0 <= GetWorld()->TimeSeconds)
-		{
-			return Grabbable;
-		}
-	}
-	return nullptr;
 }
 #endif // CL 22284 reference (stubbed)
