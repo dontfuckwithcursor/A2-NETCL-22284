@@ -6,7 +6,6 @@
 // TODO(ida31419 0x144712580): cited-game function CHANGED since CL 22284 (0x1446910d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446915a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144691710); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144718600): owned function CHANGED since CL 22284 (0x1446950b0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144718630): owned function CHANGED since CL 22284 (0x1446951d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144695240); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144695253); re-reconstruct from the 31419 binary
@@ -30,9 +29,22 @@
 // native thunk 0x144718600
 uint8 UA2QuestProgressComponent::GetProgressOnLocalClient() const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	if (GetWorld())
+	{
+		UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00
+		if (ClientProgression && ClientProgression->PlayerQuestComponent && ClientProgression->PlayerQuestComponent->bIsInitialized)
+		{
+			for (const FA2QuestStorage& Quest : ClientProgression->PlayerQuestComponent->QuestProgression.Quests)
+			{
+				if (Quest.ID == QuestID)
+				{
+					return Quest.Progress;
+				}
+			}
+		}
+		UE_LOG(LogA2Progression, Warning, TEXT("UA2QuestProgressComponent::GetProgressOnLocalClient: Could not get quest progress."));
+	}
+	return 0;
 }
 
 // native thunk 0x144718630 (body inlined)
@@ -134,27 +146,3 @@ UA2QuestProgressComponent::UA2QuestProgressComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	DefaultProgress = 0xFF; // +0xB8 = -1
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x144718600
-uint8 UA2QuestProgressComponent::GetProgressOnLocalClient() const
-{
-	if (GetWorld())
-	{
-		UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00
-		if (ClientProgression && ClientProgression->PlayerQuestComponent && ClientProgression->PlayerQuestComponent->IsInitialized)
-		{
-			for (const FA2QuestStorage& Quest : ClientProgression->PlayerQuestComponent->QuestProgression.Quests)
-			{
-				if (Quest.ID == QuestID)
-				{
-					return Quest.Progress;
-				}
-			}
-		}
-		UE_LOG(LogA2Progression, Warning, TEXT("UA2QuestProgressComponent::GetProgressOnLocalClient: Could not get quest progress."));
-	}
-	return 0;
-}
-#endif // CL 22284 reference (stubbed)

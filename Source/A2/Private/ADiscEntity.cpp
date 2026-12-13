@@ -6,7 +6,6 @@
 // TODO(ida31419 0x1453693c0): owned function CHANGED since CL 22284 (0x1453168f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145369520): owned function CHANGED since CL 22284 (0x145316a70); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145369ee0): owned function CHANGED since CL 22284 (0x145317a50); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14536a050): owned function CHANGED since CL 22284 (0x145317b80); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145317f80); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14536a920): owned function CHANGED since CL 22284 (0x145318280); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145358380); re-reconstruct from the 31419 binary
@@ -69,6 +68,10 @@
 // NOTE: Replay (bin1 #9): RegisterBall 0x14547b2b0[22284] / UnregisterBall 0x14548d4e0[22284] wired in BeginPlay/EndPlay; record filter 0x145373ae0[22284]
 // NOTE: (ShouldRecordInReplay) and fill 0x145371030[22284] (FillReplayBall) reconstructed and called from UA2ReplaySystem::TickRecording.
 #include "ADiscEntity.h"
+#include "ABallRenderer.h"
+#include "UA2BallEntity.h"
+#include "UA2EntityRenderer.h"
+#include "UA2BatchableStaticMeshComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "AVRPawn.h"
@@ -476,8 +479,14 @@ void ADiscEntity::Freeze(bool hideOutline, bool freezeGrabbable)
 // native thunk 0x14536a050 (dispatches through the IA2CosmeticInterface vtable)
 UA2CosmeticLoadout* ADiscEntity::GetCosmeticLoadout() const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419 impl 0x1453f9da0: no loadout of its own; the ball renderer's mesh provides it (0x14552d6b0)
+	if (BallEntity != nullptr && BallEntity->renderer != nullptr) // +0x578, entity +0xB8
+	{
+		if (ABallRenderer* Renderer = Cast<ABallRenderer>(BallEntity->renderer->GetOwner()))
+		{
+			return Renderer->BallMeshComponent != nullptr ? Renderer->BallMeshComponent->GetCosmeticLoadout() : nullptr; // +0x2F8, I-vtable +0x5F0 slot 2
+		}
+	}
 	return nullptr;
 }
 
@@ -969,13 +978,6 @@ void ADiscEntity::Tick(float DeltaSeconds)
 			}
 		}
 	}
-}
-// native thunk 0x14536a050 (dispatches through the IA2CosmeticInterface vtable)
-UA2CosmeticLoadout* ADiscEntity::GetCosmeticLoadout() const
-{
-	// IA2CosmeticInterface vtable at +0x2C8 (off_14A4D80D8, set in the ctor 0x14535dd87[22284]), slot 2 = 0x143f3b6a0: returns interface + 0x248 =
-	// CosmeticLoadout (+0x510).
-	return CosmeticLoadout;
 }
 // shipping 0x145375a80[22284] (config.ballSettings subscription callback, also run once from BeginPlay)
 void ADiscEntity::OnBallSettingsChanged()

@@ -12,7 +12,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14468ec70); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1447108e0): cited-game function CHANGED since CL 22284 (0x14468f600); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144690bf0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144712c30): cited-game function CHANGED since CL 22284 (0x144690ff0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144692cc0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144714f70): cited-game function CHANGED since CL 22284 (0x144692ec0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144693840); re-reconstruct from the 31419 binary
@@ -206,8 +205,26 @@ bool UClientProgression::GetQuestDataByID(const FGuid& QuestID, FAAQuestEntry& Q
 // 0x144712c30
 void UClientProgression::SetPlayerQuestComponent(UA2PlayerQuestComponent* NewPlayerQuestComponent)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (NewPlayerQuestComponent == PlayerQuestComponent)
+	{
+		return;
+	}
+
+	NewPlayerQuestComponent->bIsClientProgressionComponent = true;
+	if (UA2PlayerQuestComponent* OldPlayerQuestComponent = PlayerQuestComponent)
+	{
+		OldPlayerQuestComponent->bIsClientProgressionComponent = false;
+		if (OldPlayerQuestComponent->bIsInitialized) // +0x160
+		{
+			NewPlayerQuestComponent->CacheAndSendQuestProgression(OldPlayerQuestComponent->QuestProgression);
+		}
+		else if (OldPlayerQuestComponent->bHasCachedQuestProgression)
+		{
+			// shipping passes the TOptional's storage directly (no IsSet check)
+			NewPlayerQuestComponent->CacheAndSendQuestProgression(OldPlayerQuestComponent->CachedQuestProgression.GetValue());
+		}
+	}
+	PlayerQuestComponent = NewPlayerQuestComponent;
 }
 
 // 0x14470ca30
@@ -291,31 +308,3 @@ void UClientProgression::SetPersistedQuestProgression(const FA2QuestProgression&
 		PlayerQuestComponent->CacheAndSendQuestProgression(Filtered); // inlined 0x144714f70
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x144712c30
-void UClientProgression::SetPlayerQuestComponent(UA2PlayerQuestComponent* NewPlayerQuestComponent)
-{
-	if (NewPlayerQuestComponent == PlayerQuestComponent)
-	{
-		return;
-	}
-
-	NewPlayerQuestComponent->bIsClientProgressionComponent = true;
-	if (UA2PlayerQuestComponent* OldPlayerQuestComponent = PlayerQuestComponent)
-	{
-		OldPlayerQuestComponent->bIsClientProgressionComponent = false;
-		if (OldPlayerQuestComponent->IsInitialized)
-		{
-			NewPlayerQuestComponent->CacheAndSendQuestProgression(OldPlayerQuestComponent->QuestProgression);
-		}
-		else if (OldPlayerQuestComponent->bHasCachedQuestProgression)
-		{
-			// shipping passes the TOptional's storage directly (no IsSet check)
-			NewPlayerQuestComponent->CacheAndSendQuestProgression(OldPlayerQuestComponent->CachedQuestProgression.GetValue());
-		}
-	}
-	PlayerQuestComponent = NewPlayerQuestComponent;
-}
-#endif // CL 22284 reference (stubbed)

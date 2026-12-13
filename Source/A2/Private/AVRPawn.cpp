@@ -222,8 +222,6 @@
 // TODO(ida31419 0x145579390): cited-game function CHANGED since CL 22284 (0x1454db9f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1455a4940): cited-game function CHANGED since CL 22284 (0x1454dbb40); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454dbc20); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1455a4c00): cited-game function CHANGED since CL 22284 (0x1454dbcc0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1455a4cf0): cited-game function CHANGED since CL 22284 (0x1454dbe90); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454dc010); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454dc060); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454dc22b); re-reconstruct from the 31419 binary
@@ -791,22 +789,25 @@ void AVRPawn::AddImpulse(const FVector& move, bool bAddToPushOffMomentum)
 	}
 }
 
+static int32 AddItemAndLinkedItems(AVRPawn* Pawn, FName ItemId); // defined with AddOneItemToCatalog below
 // native thunk 0x1453a6fa0
 // impl 0x1455a4c00
 int32 AVRPawn::AddItemToInventoryByGameplayTag(EA2ItemType InItemType, const FGameplayTag& InGameplayTag)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	TArray<FName> ItemIds;
+	UA2ItemManager::GetAllCatalogItemsOfTypeThatMatchGameplayTag(this, InItemType, InGameplayTag, ItemIds);
+	for (const FName& ItemId : ItemIds)
+	{
+		AddItemAndLinkedItems(this, ItemId); // CL 31419: linked items too (inlined)
+	}
+	return ItemIds.Num();
 }
 
 // native thunk 0x1453a7070
 // impl 0x1455a4cf0
 int32 AVRPawn::AddItemToInventoryById(FName InItemId)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	return AddItemAndLinkedItems(this, InItemId);
 }
 
 // native thunk 0x1453a7110
@@ -5766,6 +5767,22 @@ static int32 AddOneItemToCatalog(AVRPawn* Pawn, FName ItemId)
 	// shipping returns an uninitialized register here
 	return 0;
 }
+// CL 31419 (inlined in AddItemToInventoryById 0x1455a4cf0 / ByGameplayTag 0x1455a4c00): after a successful add, every row the item's
+// metadata links to (FA2ItemMetadataBase::LinkedItems +0x48, TableRowHandle.RowName) is added as well. The add helper is 0x1455a5170,
+// the catalog lookup 0x1455b1820, the metadata lookup 0x1446b3a90 (FindItemMetadataForState; shipping dereferences it unchecked).
+static int32 AddItemAndLinkedItems(AVRPawn* Pawn, FName ItemId)
+{
+	const int32 Count = AddOneItemToCatalog(Pawn, ItemId);
+	if (Count > 0)
+	{
+		const FA2ItemState* State = Pawn->ItemCatalog.Catalog.Find(ItemId);
+		for (int32 Index = 0; Index < UA2ItemManager::FindItemMetadataForState(*State)->LinkedItems.Num(); ++Index)
+		{
+			AddOneItemToCatalog(Pawn, UA2ItemManager::FindItemMetadataForState(*State)->LinkedItems[Index].TableRowHandle.RowName);
+		}
+	}
+	return Count;
+}
 // native thunk 0x1453b0820
 // impl 0x1455abbb0
 void AVRPawn::UpdateBallIndicators(bool bEnable, ADiscEntity* Ball)
@@ -6550,24 +6567,6 @@ void AVRPawn::TurnOffAndDisableDebugBoost()
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
 
-// native thunk 0x1453a6fa0
-// impl 0x1455a4c00
-int32 AVRPawn::AddItemToInventoryByGameplayTag(EA2ItemType InItemType, const FGameplayTag& InGameplayTag)
-{
-	TArray<FName> ItemIds;
-	UA2ItemManager::GetAllCatalogItemsOfTypeThatMatchGameplayTag(this, InItemType, InGameplayTag, ItemIds);
-	for (const FName& ItemId : ItemIds)
-	{
-		AddOneItemToCatalog(this, ItemId);
-	}
-	return ItemIds.Num();
-}
-// native thunk 0x1453a7070
-// impl 0x1455a4cf0
-int32 AVRPawn::AddItemToInventoryById(FName InItemId)
-{
-	return AddOneItemToCatalog(this, InItemId);
-}
 // ---------------------------------------------------------------------------------------------
 // Engine virtual overrides
 // ---------------------------------------------------------------------------------------------
