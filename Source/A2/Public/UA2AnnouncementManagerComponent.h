@@ -187,10 +187,14 @@ public:
 	virtual void BeginPlay() override;
 
 	// Non-reflected members (shipping offsets)
-	FTimerHandle AnnouncementTimerHandle; // shipping +0x238 (server; looping, TimeBetweenNonUrgentAnnouncements)
-	TArray<TObjectPtr<UAkAudioEvent>> PendingAnnouncements; // shipping +0x240 (3 null entries built in the ctor; played first)
-	// shipping +0x250 (0x50 bytes): key = address of one of the event-array UPROPERTYs (PointerHash), value = the last two
-	//   indices picked from it ({-1, -1} from ctor 0x1453e1920). Used by the no-repeat picker 0x14540b760.
+	bool bUnknown258 = false; // shipping +0x258 (CL 31419; zeroed by the ctor, no other use found)
+	FTimerHandle AnnouncementTimerHandle; // shipping +0x260 (server; looping, TimeBetweenNonUrgentAnnouncements)
+	// shipping +0x268: CL 31419 ctor adds 4 null entries (3 in CL 22284); slots are filled by the queued announcements
+	// (0 NewChallengeAvailable, 1 DriftballTournamentSignUpAvailable, 2 EventBoardsUpdated, 3 InfoBoardsUpdated) and played first.
+	TArray<TObjectPtr<UAkAudioEvent>> PendingAnnouncements;
+	// shipping +0x278 (0x50 bytes): key = address of one of the event-array UPROPERTYs (PointerHash), value = the last two
+	//   indices picked from it. CL 31419: entries are added on demand with {-1, -1} by 0x14540b670 (CL 22284 prefilled them in the
+	//   ctor). Used by the no-repeat picker 0x14540b760.
 	struct FAnnouncementPickState
 	{
 		int32 LastIndex = -1;     // +0x0 (TSet element +0x08: key ptr @0, this value @8, HashNextId @0x10)
@@ -199,7 +203,11 @@ public:
 	TMap<const TArray<TObjectPtr<UAkAudioEvent>>*, FAnnouncementPickState> AnnouncementArrayState;
 
 private:
-	void PlayNextAnnouncement(); // shipping 0x145374300[22284] (timer callback)
+	void PlayNextAnnouncement(); // shipping 0x145401f10 (timer callback; 0x145374300[22284])
+	// shipping 0x1454139f0 (CL 31419; name INFERRED): server only; (re)starts the looping AnnouncementTimerHandle timer.
+	void RestartAnnouncementTimer();
+	// shipping 0x14540b670 (CL 31419; name INFERRED): FindOrAdd(&Events, {-1, -1}) in AnnouncementArrayState, then the picker 0x14540b760.
+	UAkAudioEvent* PickAnnouncement(const TArray<TObjectPtr<UAkAudioEvent>>& Events);
 public:
 	UFUNCTION(Server, Reliable)
 	void PlayTier0Announcement(UAkAudioEvent* Tier0AkEvent); // thunk 0x145310210

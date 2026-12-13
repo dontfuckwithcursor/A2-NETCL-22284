@@ -11,6 +11,9 @@ A2_API DECLARE_LOG_CATEGORY_EXTERN(LogA2, Log, All);
 A2_API DECLARE_LOG_CATEGORY_EXTERN(LogA2Moderation, Log, All);
 // CL 31419: LogGenericPooling (shipping global 0x149d7cab0, static initializer at 0x140f1b1b6; 17 references).
 A2_API DECLARE_LOG_CATEGORY_EXTERN(LogGenericPooling, Log, All);
+// CL 31419: LogA2Audio (shipping global 0x149d7b360, static initializer at 0x140f153d0); shared by UA2SoundComponent and
+// UA2AnnouncementManagerComponent (file-static in the CL 22284 reconstruction).
+A2_API DECLARE_LOG_CATEGORY_EXTERN(LogA2Audio, Log, All);
 
 // CL 31419 log shape: record format "%s(%s): %s" = (function, line, message). Shipping builds the message with FString::Printf
 // (0x140fd9340), the line with FString::FromInt (0x140fd14e0) and the function from an ANSI literal (0x140fcdf50); Function/Line are

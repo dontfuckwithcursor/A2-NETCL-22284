@@ -8,7 +8,7 @@
 #include "AVRPawn.h"
 #include "Kismet/GameplayStatics.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogA2Audio, Log, All); // 0x149D7B360 (static init 0x140f153d0)
+#include "A2Log.h" // LogA2Audio: 0x149D7B360 (static init 0x140f153d0), shared with UA2AnnouncementManagerComponent in CL 31419
 
 namespace
 {
