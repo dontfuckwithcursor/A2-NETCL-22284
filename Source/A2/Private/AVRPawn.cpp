@@ -626,6 +626,7 @@
 #include "AA2DiscInteractionDebug.h"
 #include "ABallSimManager.h"
 #include "UA2ItemManager.h"
+#include "AA2WieldableToolBase.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "AkGameplayStatics.h"
 #include "AkAudioEvent.h"
@@ -3766,20 +3767,27 @@ void AVRPawn::Client_UpdateWorldTime_Implementation(double clientTimestamp, doub
 // native thunk 0x1453a7700
 bool AVRPawn::ClientEquipIntegrityToolToPreferredHand()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	// impl 0x1455aa330
+	static const FName IntegrityToolItemId(TEXT("WieldableIntegrityToolA")); // qword_149D7CE10 (static init 0x140f1c6e0)
+	LocalUnequipItemFromAllSlots(IntegrityToolItemId); // 0x1455b7fe0
+	if (!LocalEquipItemById(IntegrityToolItemId, PreferredHand != 0 ? EA2ItemSlot::RightHand : EA2ItemSlot::LeftHand)) // +0x1A98
+	{
+		return false;
+	}
+	entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
+	return true;
 }
 
 // native thunk 0x1453a7730
 // impl 0x1455aa3a0
 bool AVRPawn::ClientEquipItemById(FName InItemId, EA2ItemSlot InItemSlot)
 {
-	if (!LocalEquipItemByIdInternal(InItemId, InItemSlot)) // shipping sub_1454F0E00
+	// impl 0x1455aa3a0
+	if (!LocalEquipItemById(InItemId, InItemSlot)) // 0x1455b7690
 	{
 		return false;
 	}
-	// 0x1454d4fd0 = UA2PlayerEntity::SetEquippedItems (local fragment write + Server_SetEquippedItems)
-	entity->SetEquippedItems(ItemSlots.Slots);
+	entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
 	return true;
 }
 
@@ -3788,81 +3796,79 @@ static int32 GetWearableSlotSockets(const FA2ItemWearableMetadata& Wearable, TAr
 // shipping sub_1454F0E00
 bool AVRPawn::LocalEquipItemByIdInternal(FName InItemId, EA2ItemSlot InItemSlot)
 {
+	// 0x1455b7850
 	bool bEquipped = false;
-	FA2ItemState* State = ItemCatalog.Catalog.Find(InItemId); // sub_1454EA300
+	FA2ItemState* State = ItemCatalog.Catalog.Find(InItemId); // 0x1455b1820
 	if (State == nullptr)
 	{
 		return false;
 	}
-	if (!State->SupportedSlots.Contains(InItemSlot)) // sub_145430BF0
+	if (!State->SupportedSlots.Contains(InItemSlot)) // 0x1446b3c00
 	{
 		return false;
 	}
-	// shipping sub_145424AA0: GetWorld() -> item catalog table -> FindRow<FA2CatalogItemMetadata>(InItemId, TEXT(""), false)
-	UDataTable* CatalogTable = GetPawnItemCatalogTable(GetWorld());
-	const FA2CatalogItemMetadata* CatalogItem = CatalogTable ? CatalogTable->FindRow<FA2CatalogItemMetadata>(InItemId, TEXT(""), false) : nullptr;
-	if (CatalogItem == nullptr)
+	const FA2ItemMetadataBase* ItemMetadata = UA2ItemManager::FindItemMetadataForState(*State); // 0x1446b3a90
+	if (ItemMetadata != nullptr)
 	{
-		return false;
-	}
-	// shipping sub_145407E50 == FDataTableRowHandle::GetRow<FA2ItemMetadataBase>
-	const FA2ItemMetadataBase* ItemMetadata = CatalogItem->ItemMetadataHandle.TableRowHandle.GetRow<FA2ItemMetadataBase>(TEXT(""));
-	if (ItemMetadata == nullptr)
-	{
-		return false;
-	}
-	// unequip whatever is in the slot (sub_1454F11B0), put the item there, mark it equipped (sub_145440260)
-	auto EquipInSlot = [this, State, InItemId, &bEquipped](EA2ItemSlot Slot)
-	{
-		LocalUnequipItemById(ItemSlots.Slots[(uint8)Slot]);
-		ItemSlots.Slots[(uint8)Slot] = InItemId;
-		State->bIsEquipped = true;
-		bEquipped = true;
-	};
-	switch (ItemMetadata->ItemType)
-	{
-	case EA2ItemType::Color:
-	case EA2ItemType::Team:
-		EquipInSlot(InItemSlot);
-		break;
-	case EA2ItemType::ColorPalette:
-		EquipInSlot(EA2ItemSlot::ColorPalette);
-		break;
-	case EA2ItemType::ColorPreset:
-		EquipInSlot(EA2ItemSlot::ColorPreset);
-		break;
-	case EA2ItemType::ChassisType:
-		EquipInSlot(EA2ItemSlot::Chassis);
-		break;
-	case EA2ItemType::ChassisPattern:
-		EquipInSlot(EA2ItemSlot::ChassisPattern);
-		break;
-	case EA2ItemType::ChassisEyes:
-		EquipInSlot(EA2ItemSlot::ChassisEyes);
-		break;
-	case EA2ItemType::Wearable:
-	{
-		// the type was checked above, so the row is a FA2ItemWearableMetadata
-		TArray<FA2ItemWearableSlotToSocket> SlotSockets;
-		if (GetWearableSlotSockets(*static_cast<const FA2ItemWearableMetadata*>(ItemMetadata), SlotSockets) != 0)
+		switch (ItemMetadata->ItemType) // +0x20
 		{
-			for (const FA2ItemWearableSlotToSocket& SlotSocket : SlotSockets)
+		case EA2ItemType(1): case EA2ItemType(2): case EA2ItemType(3): case EA2ItemType(4):
+		case EA2ItemType(5): case EA2ItemType(6): case EA2ItemType(9): case EA2ItemType(10):
+			LocalUnequipItemByIdInternal(ItemSlots.Slots[(uint8)InItemSlot]); // 0x1455b8300
+			ItemSlots.Slots[(uint8)InItemSlot] = InItemId;
+			State->bIsEquipped = true; // 0x1433f5500
+			bEquipped = true;
+			break;
+		case EA2ItemType::Wearable: // 8
+		{
+			TArray<FA2ItemWearableSlotToSocket> SlotSockets;
+			if (GetWearableSlotSockets(*static_cast<const FA2ItemWearableMetadata*>(ItemMetadata), SlotSockets) != 0) // 0x1446b38d0
 			{
-				if (SlotSocket.ItemSlot == InItemSlot)
+				for (const FA2ItemWearableSlotToSocket& SlotSocket : SlotSockets)
 				{
-					EquipInSlot(InItemSlot);
+					if (SlotSocket.ItemSlot == InItemSlot) // +0x50
+					{
+						LocalUnequipItemByIdInternal(ItemSlots.Slots[(uint8)InItemSlot]);
+						ItemSlots.Slots[(uint8)InItemSlot] = InItemId;
+						State->bIsEquipped = true;
+						State->WieldableBehavior = static_cast<const FA2ItemWearableMetadata*>(ItemMetadata)->WieldableBehavior; // +0x48 = +0xD8
+						bEquipped = true;
+						break;
+					}
 				}
 			}
+			break;
 		}
-		break;
+		default:
+			break;
+		}
+		bItemSlotsDirty = true; // +0x193A
 	}
-	case EA2ItemType::Badge:
-		EquipInSlot(EA2ItemSlot::Badge);
-		break;
-	default:
-		break;
+	if (InItemSlot == EA2ItemSlot::LeftHand || InItemSlot == EA2ItemSlot::RightHand)
+	{
+		const bool bLeft = InItemSlot == EA2ItemSlot::LeftHand;
+		UClass* WieldableClass = State->WieldableBehavior.Get();
+		if (WieldableClass != nullptr && WieldableClass->IsChildOf(AActor::StaticClass()))
+		{
+			TObjectPtr<AA2WieldableToolBase>& Wieldable = bLeft ? LeftHandWieldableBehavior : RightHandWieldableBehavior; // +0x1A88 / +0x1A90
+			if (Wieldable != nullptr)
+			{
+				Wieldable->Destroy(false); // 0x1434eda20
+			}
+			const FMatrix SocketMatrix = GetSocketTransform(bLeft ? FName(TEXT("HandLSocket")) : FName(TEXT("HandRSocket")));
+			const FVector Location = SocketMatrix.GetOrigin();
+			const FRotator Rotation = SocketMatrix.ToQuat().Rotator(); // 0x1410b26e0, 0x1410ad8b0
+			// shipping stores the spawned actor without a class check (0x143aabd40)
+			Wieldable = static_cast<AA2WieldableToolBase*>(GetWorld()->SpawnActor(WieldableClass, &Location, &Rotation, FActorSpawnParameters()));
+			if (Wieldable != nullptr)
+			{
+				Wieldable->AttachToComponent(bLeft ? leftHandCollision : rightHandCollision,
+					FAttachmentTransformRules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::SnapToTarget, false)); // 0x10201, 0x1434e83e0
+				Wieldable->SetHoldingPawn(this);
+				Wieldable->OnGrabbed(bLeft ? LeftGrabber : RightGrabber); // vtable +0x720
+			}
+		}
 	}
-	bItemSlotsDirty = true; // shipping sets +0x2072 whenever the item metadata was found, even for unhandled types
 	return bEquipped;
 }
 // shipping sub_1454EFC70 (takes &CosmeticData): exact compare of the four colors and both atlas offsets (TeamLogoIndex is not compared)
@@ -4005,8 +4011,14 @@ void AVRPawn::GrantItemBundle(FName BundleId, bool bEquip)
 // native thunk 0x1453a7800
 bool AVRPawn::ClientEquipItemToPreferredHand(FName InItemId)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	// impl 0x1455aa3e0
+	LocalUnequipItemFromAllSlots(InItemId); // 0x1455b7fe0
+	if (!LocalEquipItemById(InItemId, PreferredHand != 0 ? EA2ItemSlot::RightHand : EA2ItemSlot::LeftHand)) // +0x1A98, 0x1455b7690
+	{
+		return false;
+	}
+	entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
+	return true;
 }
 
 // native thunk 0x1453a78a0
@@ -4039,12 +4051,12 @@ bool AVRPawn::ClientUnequipItemById(FName InItemId)
 // impl 0x1455aad30
 bool AVRPawn::ClientUnequipItemBySlot(EA2ItemSlot InItemSlot)
 {
-	// shipping calls the same helper as LocalUnequipItemById (sub_1454F11B0) with the item id at the slot
-	if (!LocalUnequipItemBySlot(InItemSlot))
+	// impl 0x1455aad30
+	if (!LocalUnequipItemById(ItemSlots.Slots[(uint8)InItemSlot])) // 0x1455b81b0
 	{
 		return false;
 	}
-	entity->SetEquippedItems(ItemSlots.Slots);
+	entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
 	return true;
 }
 
@@ -4718,25 +4730,24 @@ bool AVRPawn::IsTouchUIEnabled() const
 // impl sub_1454F11B0 (14 callers)
 bool AVRPawn::LocalUnequipItemById(FName InItemId)
 {
-	for (int32 Index = 0; Index < ItemSlots.Slots.Num(); ++Index)
+	// impl 0x1455b81b0: linked items first, then the item itself
+	const FA2ItemState* State = ItemCatalog.Catalog.Find(InItemId); // 0x1455b1820
+	if (State == nullptr)
 	{
-		if (!ItemSlots.Slots[Index].IsNone() && ItemSlots.Slots[Index] == InItemId)
-		{
-			// shipping sub_1454EA300 == ItemCatalog.Catalog.Find, sub_145440260 == FA2ItemState::bIsEquipped setter
-			FA2ItemState* State = ItemCatalog.Catalog.Find(InItemId);
-			State->bIsEquipped = false;
-			ItemSlots.Slots[Index] = NAME_None;
-			bItemSlotsDirty = true;
-			return true;
-		}
+		return false;
 	}
-	return false;
+	for (int32 Index = 0; Index < State->LinkedItemIds.Num(); ++Index)
+	{
+		LocalUnequipItemByIdInternal(State->LinkedItemIds[Index]); // 0x1455b8300
+	}
+	return LocalUnequipItemByIdInternal(InItemId);
 }
 
 // native thunk 0x1453aaac0
 // impl 0x1455b8250
 bool AVRPawn::LocalUnequipItemBySlot(EA2ItemSlot InItemSlot)
 {
+	// impl 0x1455b8250 (LocalUnequipItemById inlined)
 	return LocalUnequipItemById(ItemSlots.Slots[(uint8)InItemSlot]);
 }
 
@@ -5151,6 +5162,131 @@ void AVRPawn::WriteInventoryPersistentData()
 		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteInventoryPersistentData: Failed to write, unable to convert object to JSON."));
 	}
 }
+// 0x1455b7690
+bool AVRPawn::LocalEquipItemById(FName InItemId, EA2ItemSlot InItemSlot)
+{
+	const FA2ItemState* State = ItemCatalog.Catalog.Find(InItemId); // 0x1455b1820
+	if (State == nullptr || !LocalEquipItemByIdInternal(InItemId, InItemSlot))
+	{
+		return false;
+	}
+	for (int32 LinkedIndex = 0; LinkedIndex < State->LinkedItemIds.Num(); ++LinkedIndex) // +0x30
+	{
+		const FName LinkedId = State->LinkedItemIds[LinkedIndex];
+		const FA2ItemState* LinkedState = ItemCatalog.Catalog.Find(LinkedId);
+		if (LinkedState == nullptr)
+		{
+			continue;
+		}
+		for (int32 SlotIndex = 0; SlotIndex < LinkedState->SupportedSlots.Num(); ++SlotIndex)
+		{
+			FA2ItemState InSlot;
+			if (!GetItemFromInventoryBySlot(LinkedState->SupportedSlots[SlotIndex], InSlot) || InSlot.ItemId != LinkedId) // 0x1455b14f0
+			{
+				LocalEquipItemByIdInternal(LinkedId, LinkedState->SupportedSlots[SlotIndex]);
+				break;
+			}
+		}
+	}
+	return true;
+}
+
+// 0x1455b14f0
+bool AVRPawn::GetItemFromInventoryBySlot(EA2ItemSlot InItemSlot, FA2ItemState& OutItem) const
+{
+	const FName ItemId = ItemSlots.Slots[(uint8)InItemSlot]; // +0x1910
+	if (ItemId.IsNone())
+	{
+		return false;
+	}
+	const FA2ItemState* State = ItemCatalog.Catalog.Find(ItemId);
+	if (State == nullptr)
+	{
+		return false;
+	}
+	OutItem = *State;
+	return true;
+}
+
+// 0x1455b8300
+bool AVRPawn::LocalUnequipItemByIdInternal(FName InItemId)
+{
+	for (int32 Index = 0; Index < ItemSlots.Slots.Num(); ++Index)
+	{
+		if (ItemSlots.Slots[Index].IsNone() || ItemSlots.Slots[Index] != InItemId)
+		{
+			continue;
+		}
+		ItemCatalog.Catalog.Find(InItemId)->bIsEquipped = false; // 0x1455b1820 (unchecked), 0x1433f5500
+		if (Index == (int32)EA2ItemSlot::LeftHand && LeftHandWieldableBehavior != nullptr)
+		{
+			LeftHandWieldableBehavior->Destroy(false);
+		}
+		else if (Index == (int32)EA2ItemSlot::RightHand && RightHandWieldableBehavior != nullptr)
+		{
+			RightHandWieldableBehavior->Destroy(false);
+		}
+		ItemSlots.Slots[Index] = NAME_None;
+		if (InItemId.IsNone()) // shipping keeps this (unreachable: the id matched a set slot): re-equip the slot's default item
+		{
+			TArray<FA2ItemState> SlotItems;
+			if (GetItemsFromInventoryBySlot((EA2ItemSlot)Index, SlotItems) != 0)
+			{
+				for (const FA2ItemState& Item : SlotItems)
+				{
+					if (Item.bDefaultSet && LocalEquipItemByIdInternal(Item.ItemId, (EA2ItemSlot)Index))
+					{
+						break;
+					}
+				}
+			}
+		}
+		bItemSlotsDirty = true; // +0x193A
+		return true;
+	}
+	return false;
+}
+
+// 0x1455b7fe0
+bool AVRPawn::LocalUnequipItemFromAllSlots(FName InItemId)
+{
+	bool bUnequipped = false;
+	for (int32 Index = 0; Index < ItemSlots.Slots.Num(); ++Index)
+	{
+		if (ItemSlots.Slots[Index].IsNone() || ItemSlots.Slots[Index] != InItemId)
+		{
+			continue;
+		}
+		ItemCatalog.Catalog.Find(InItemId)->bIsEquipped = false;
+		if (Index == (int32)EA2ItemSlot::LeftHand && LeftHandWieldableBehavior != nullptr)
+		{
+			LeftHandWieldableBehavior->Destroy(false);
+		}
+		else if (Index == (int32)EA2ItemSlot::RightHand && RightHandWieldableBehavior != nullptr)
+		{
+			RightHandWieldableBehavior->Destroy(false);
+		}
+		ItemSlots.Slots[Index] = NAME_None;
+		if (InItemId.IsNone()) // as LocalUnequipItemByIdInternal
+		{
+			TArray<FA2ItemState> SlotItems;
+			if (GetItemsFromInventoryBySlot((EA2ItemSlot)Index, SlotItems) != 0)
+			{
+				for (const FA2ItemState& Item : SlotItems)
+				{
+					if (Item.bDefaultSet && LocalEquipItemByIdInternal(Item.ItemId, (EA2ItemSlot)Index))
+					{
+						break;
+					}
+				}
+			}
+		}
+		bItemSlotsDirty = true;
+		bUnequipped = true;
+	}
+	return bUnequipped;
+}
+
 // 0x1455ae4d0
 void AVRPawn::Respawn()
 {
@@ -10445,7 +10581,7 @@ void AVRPawn::ClientPersistenceSubsystemOnLoadInventory(FString UserId, FString 
 	{
 		for (int32 SlotIndex = 0; SlotIndex < LoadedSlots.Slots.Num(); ++SlotIndex)
 		{
-			if (LocalEquipItemByIdInternal(LoadedSlots.Slots[SlotIndex], (EA2ItemSlot)SlotIndex)) // 0x1455b7690
+			if (LocalEquipItemById(LoadedSlots.Slots[SlotIndex], (EA2ItemSlot)SlotIndex)) // 0x1455b7690
 			{
 				entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0 (entity +0x928, ItemSlots +0x2038), unchecked
 			}

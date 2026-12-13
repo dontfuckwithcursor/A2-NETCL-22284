@@ -1013,7 +1013,15 @@ private:
 	/** shipping sub_145425A80 + sub_144754EA0: the entity's FA2PlayerCosmeticsFragment. */
 	FA2PlayerCosmeticsFragment* GetCosmeticsFragment() const;
 	/** shipping sub_1454F0E00 */
-	bool LocalEquipItemByIdInternal(FName InItemId, EA2ItemSlot InItemSlot);
+	bool LocalEquipItemByIdInternal(FName InItemId, EA2ItemSlot InItemSlot); // shipping 0x1455b7850 (CL 31419 hand slots spawn the wieldable)
+	/** shipping 0x1455b7690 (name INFERRED): LocalEquipItemByIdInternal, then each LinkedItemIds entry into the first supported slot not already holding it. */
+	bool LocalEquipItemById(FName InItemId, EA2ItemSlot InItemSlot);
+	/** shipping 0x1455b8300 (name INFERRED): clears the first slot holding the item (destroying a hand wieldable). */
+	bool LocalUnequipItemByIdInternal(FName InItemId);
+	/** shipping 0x1455b7fe0 (name INFERRED): like LocalUnequipItemByIdInternal but clears every slot holding the item. */
+	bool LocalUnequipItemFromAllSlots(FName InItemId);
+	/** shipping 0x1455b14f0 (name INFERRED): copies the catalog state of the item in InItemSlot; false when the slot is empty or unknown. */
+	bool GetItemFromInventoryBySlot(EA2ItemSlot InItemSlot, FA2ItemState& OutItem) const;
 	/** shipping sub_1454EFC70 */
 	bool IsCosmeticMaterialMetadataUnchanged(const FA2CosmeticMaterialMetadata& NewMetadata) const;
 	/** shipping sub_14542CE10 + sub_145425A80 + sub_144754EA0: the entity's FA2PlayerTransformsFragment. */
@@ -1291,7 +1299,7 @@ public:
 	FDelegateHandle InventoryLoadSucceededHandle; // shipping +0x2058
 	FDelegateHandle InventoryLoadFailedHandle;    // shipping +0x2060
 	bool bInventoryLoaded = false;          // shipping +0x2071
-	bool bItemSlotsDirty = false;           // shipping +0x2072 (set when ItemSlots changes)
+	bool bItemSlotsDirty = false;           // shipping +0x193A (CL 31419; +0x2072 in CL 22284; set when ItemSlots changes)
 	bool bInventoryPersistenceEnabled = false; // shipping +0x2073
 
 	double ServerTimeOffset = 0.0;                    // shipping +0xD60 (server world time = local TimeSeconds + offset)
