@@ -62,5 +62,10 @@ protected:
 	bool bUniqueClientTimerRunning = false; // shipping +0x2EC
 public:
 	UFUNCTION(BlueprintPure, Category="A2")
-	UA2CosmeticLoadout* GetCosmeticLoadout() const; // thunk 0x144bfed90
+	UA2CosmeticLoadout* GetCosmeticLoadout() const; // thunk 0x144bfed90 (I-vtable impl 0x140fb7c60, shared)
+
+	// IGlyphMeshInterface (CL 31419; identical folded code in AA2TimedQuestActor and AA2ProgressionButtonGlyphActor)
+	virtual void SetGlyphDifficulty(int32 Difficulty) override; // 0x145510640
+	virtual void SetGlyphIndex(int32 GlyphIndex) override;      // 0x1455105e0
+	virtual void SetGlyphColor(const FLinearColor& Color) override; // 0x145510610
 };

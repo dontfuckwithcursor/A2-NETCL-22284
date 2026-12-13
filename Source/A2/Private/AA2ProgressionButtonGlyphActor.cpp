@@ -7,6 +7,7 @@
 // NOTE:   attached to RootComponent, wired to the quest component, no cast shadow, no overlap events, LDMaxDrawDistance 10000.
 // NOTE: Left: BeginPlay 0x14545ad20[22284] (overrides.json).
 #include "AA2ProgressionButtonGlyphActor.h"
+#include "UA2CosmeticLoadout.h"
 #include "UA2GlyphMeshComponent.h"
 #include "UA2QuestProgressComponent.h"
 
@@ -25,7 +26,21 @@ AA2ProgressionButtonGlyphActor::AA2ProgressionButtonGlyphActor()
 // native thunk 0x144bfed90
 UA2CosmeticLoadout* AA2ProgressionButtonGlyphActor::GetCosmeticLoadout() const
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+	return CosmeticLoadout; // 0x140fb7c60 (shared: interface this +0x20)
 }
 
+// IGlyphMeshInterface +0x10, 0x145510640 (folded): the difficulty's ones and tens digits go into the PlayerId vec2 parameter
+void AA2ProgressionButtonGlyphActor::SetGlyphDifficulty(int32 Difficulty)
+{
+	GetCosmeticLoadout()->SetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::PlayerId, FVector2D((float)(Difficulty % 10), (float)(Difficulty / 10))); // 0x145416540
+}
+// IGlyphMeshInterface +0x18, 0x1455105e0 (folded)
+void AA2ProgressionButtonGlyphActor::SetGlyphIndex(int32 GlyphIndex)
+{
+	GetCosmeticLoadout()->SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::PatternTextureIndex, (float)GlyphIndex); // 0x145416530
+}
+// IGlyphMeshInterface +0x20, 0x145510610 (folded)
+void AA2ProgressionButtonGlyphActor::SetGlyphColor(const FLinearColor& Color)
+{
+	GetCosmeticLoadout()->SetMaterialVector4ParameterWithLinearColor(EA2CosmeticMaterialVec4Param::Color1, Color); // 0x145416580
+}
