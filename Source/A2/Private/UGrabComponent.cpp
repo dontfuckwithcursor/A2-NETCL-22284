@@ -52,7 +52,7 @@
 #include "AGrabbableActor.h"
 #include "UGrabbableReference.h"
 #include "UGrabbableComponentCache.h"
-// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
+#include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "A2ConfigSchema.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SplineMeshComponent.h"

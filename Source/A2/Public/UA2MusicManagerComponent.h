@@ -28,6 +28,17 @@ public:
 	TObjectPtr<UA2SoundComponent> ClubDistrictMusicComponent; // 0x0258
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2SoundComponent> DelayedMusicSource; // 0x0260
+	// Non-reflected state (ctor 0x1453e2080), CL 31419 offsets. Names INFERRED.
+	struct FTrackHistory
+	{
+		int32 LastIndex = -1;     // +0x00
+		int32 PreviousIndex = -1; // +0x04
+	};
+	TMap<const TArray<TObjectPtr<UAkAudioEvent>>*, FTrackHistory> TrackHistory; // +0x268, one entry per district track list
+	TMap<EDistrictAudioZone, FTimerHandle> DistrictTimers;                     // +0x2B8, one per district
+	TMap<EDistrictAudioZone, int32> UnknownMap308;                             // +0x308: default-initialised only (no reader found; value type unknown)
+	TMap<EDistrictAudioZone, bool> DistrictSpeakerPlaced;                       // +0x358, one per district
+	bool bStationMusicEnabled = true;                                           // +0x3A8 (ctor 1; Enable/DisableStationMusic; gates PlayNextDistrictTrack)
 	UPROPERTY(EditDefaultsOnly, Category="A2")
 	double MinSecondsBetweenMusicStarts = 0.0; // 0x03B0
 	UPROPERTY(EditDefaultsOnly, Category="A2")
@@ -65,14 +76,4 @@ private:
 	// 0x14540b760: two tracks alternate; three or more are drawn at random, never repeating the last two picks.
 	UAkAudioEvent* PickNextTrack(const TArray<TObjectPtr<UAkAudioEvent>>* Tracks);
 
-	// Non-reflected state (ctor 0x1453e2080). Names INFERRED.
-	struct FTrackHistory
-	{
-		int32 LastIndex = -1;     // +0x00
-		int32 PreviousIndex = -1; // +0x04
-	};
-	TMap<const TArray<TObjectPtr<UAkAudioEvent>>*, FTrackHistory> TrackHistory; // +0x258, one entry per district track list
-	TMap<EDistrictAudioZone, FTimerHandle> DistrictTimers;                     // +0x2A8, one per district
-	// +0x2F8: a fourth map, default-initialised only (no reader found).
-	TMap<EDistrictAudioZone, bool> DistrictSpeakerPlaced;                       // +0x348, one per district
 };

@@ -3,7 +3,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453703d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14540a3c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145422660); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454ca7d0): cited-game function CHANGED since CL 22284 (0x1454363d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144782100): cited-game function CHANGED since CL 22284 (0x1454488c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145449020); re-reconstruct from the 31419 binary
 // NOTE: Real vtable 0x148550058 (decomp\virtuals entry is a sibling's). Overrides: Initialize 0x1454c4270, Deinitialize 0x1454b8cb0.
@@ -14,7 +13,7 @@
 #include "UNetVarSystem.h"
 #include "A2NetVarUtils.h"
 #include "A2ConfigSchema.h"
-// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
+#include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "AModuleSlot.h"
@@ -88,8 +87,17 @@ void UA2NetFilteringSubsystem::HandleNetVarSystemCreated()
 // 0x1454ca7d0
 void UA2NetFilteringSubsystem::HandleNetVarSystemReady()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	UNetVarSystem* System = A2NetFilteringGetNetVarsManager(this)->netVarSystem;
+	TOptional<FNetVarRef> Config = System->GetRootRef().FindChild(FName(TEXT("config")), false); // 0x1446b9ff0; result unused
+	bNetFilteringEnabled = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::enableNetFiltering) != 0; // 0x14543f970, key 0x149d718f0
+	// 0x14549c3a0: config.networkingSettings.enableNetFiltering (FNames 0x149d70ad8 / 0x149d710d8 / 0x149d710e0), bool value subscription;
+	// CL 31419 passes a debug name "OnNetFilteringToggled" that A2SubscribeConfigValue does not take. The returned handle is dropped.
+	A2SubscribeConfigValue<FNetworkedBool, bool>(this, FName(TEXT("networkingSettings")), FName(TEXT("enableNetFiltering")), GNetVarTypeId_Bool,
+		[this](const bool& bValue)
+		{
+			bNetFilteringEnabled = bValue; // +0x30
+			RefreshFilters();             // 0x145449020[22284]
+		});
 }
 
 // 0x145449020[22284]
@@ -101,21 +109,6 @@ void UA2NetFilteringSubsystem::RefreshFilters()
 
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1454ca7d0
-void UA2NetFilteringSubsystem::HandleNetVarSystemReady()
-{
-	UNetVarSystem* System = A2NetFilteringGetNetVarsManager(this)->netVarSystem;
-	TOptional<FNetVarRef> Config = System->GetRootRef().FindChild(FName(TEXT("config")), false); // 0x1446401d0[22284]; result unused
-	bNetFilteringEnabled = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::enableNetFiltering) != 0; // 0x1453703d0[22284], key 0x149C54FC8[22284]
-	// 0x14540a3c0[22284]: config.networkingSettings.enableNetFiltering (FNames 0x149d70ad8 / 0x149C54B88[22284] / 0x149C54B90[22284]), bool value subscription;
-	// the functor 0x145422660[22284] stores the value and refilters. The returned handle is dropped.
-	A2SubscribeConfigValue<FNetworkedBool, bool>(this, FName(TEXT("networkingSettings")), FName(TEXT("enableNetFiltering")), GNetVarTypeId_Bool,
-		[this](const bool& bValue)
-		{
-			bNetFilteringEnabled = bValue; // +0x30
-			RefreshFilters();             // 0x145449020[22284]
-		});
-}
 // 0x145449020[22284]
 void UA2NetFilteringSubsystem::RefreshFilters()
 {

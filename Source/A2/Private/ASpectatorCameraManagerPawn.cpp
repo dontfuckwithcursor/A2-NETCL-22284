@@ -78,7 +78,7 @@
 #include "AAxGameState.h"
 #include "AVRPlayerController.h"
 #include "A2ConfigSchema.h"
-// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
+#include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "UA2CharacterSceneManagerComponent.h"
 #include "UA2GameUserSettings.h"
 #include "UA2VOIPSubsystem.h"

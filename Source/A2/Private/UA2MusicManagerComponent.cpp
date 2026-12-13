@@ -2,9 +2,7 @@
 // TODO(ida31419 0x145209ae0): cited-game function CHANGED since CL 22284 (0x1452ed880); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14534e290); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453e2080): owned function CHANGED since CL 22284 (0x14535fe50); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145406c60): cited-game function CHANGED since CL 22284 (0x1453746d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14540b760): cited-game function CHANGED since CL 22284 (0x1453753e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453758c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145376820); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145414390): cited-game function CHANGED since CL 22284 (0x1453779d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145420fa0): cited-game function CHANGED since CL 22284 (0x14537d510); re-reconstruct from the 31419 binary
@@ -28,7 +26,7 @@ UA2MusicManagerComponent::UA2MusicManagerComponent()
 	PrimaryComponentTick.bCanEverTick = false;
 	MinSecondsBetweenMusicStarts = 600.0;
 	MaxSecondsBetweenMusicStarts = 900.0;
-	// 0x1453e2080: TrackHistory gets one {-1, -1} entry per track list (+0x3A8 / +0x3B8 / +0x3C8 / +0x3D8), DistrictSpeakerPlaced a false
+	// 0x1453e2080: bStationMusicEnabled (+0x3A8) starts true (member initializer); TrackHistory gets one {-1, -1} entry per track list, DistrictSpeakerPlaced a false
 	// entry and DistrictTimers an empty handle for each district 0..3.
 	TrackHistory.Add(&GeneralStationTracks, FTrackHistory());
 	TrackHistory.Add(&DriftballDistrictTracks, FTrackHistory());
@@ -79,23 +77,52 @@ void UA2MusicManagerComponent::BeginPlay()
 		}), 20.0f, false, -1.0f);
 	}
 }
-// native thunk 0x145322850
+// native thunk 0x145322850, impl 0x1453f3fc0
 void UA2MusicManagerComponent::DisableStationMusic()
 {
-	// TODO: reconstruct from IDA
+	bStationMusicEnabled = false; // impl 0x1453f3fc0, +0x3A8
 }
 
-// native thunk 0x145322870
+// native thunk 0x145322870, impl 0x144996ae0
 void UA2MusicManagerComponent::EnableStationMusic()
 {
-	// TODO: reconstruct from IDA
+	bStationMusicEnabled = true; // impl 0x144996ae0, +0x3A8
 }
 
-// slot 190 (PlayDistrictMusic_Implementation), 0x1453758c0[22284]
+// slot 190 (PlayDistrictMusic_Implementation), 0x14540c530
 void UA2MusicManagerComponent::PlayDistrictMusic_Implementation(UAkAudioEvent* EventToPlay, EDistrictAudioZone District)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetOwner()->GetLocalRole() != ROLE_Authority)
+	{
+		UA2SoundComponent* Source;
+		switch (District)
+		{
+		case EDistrictAudioZone::DRIFTBALLDISTRICT: Source = DriftballDistrictMusicComponent; break;
+		case EDistrictAudioZone::PARKOUR:   Source = ParkourDistrictMusicComponent; break;
+		case EDistrictAudioZone::CLUB:      Source = ClubDistrictMusicComponent; break;
+		default:                            Source = GeneralStationMusicComponent; break;
+		}
+		Source->PostAkEvent(EventToPlay, 0, FOnAkPostEventCallback());
+	}
+
+	UAkAudioEvent* DelayedEvent;
+	if (EventToPlay == DriftballDistrictTracks[0])
+	{
+		DelayedEvent = DriftballDistrictTracksDelayed[0];
+	}
+	else if (EventToPlay == DriftballDistrictTracks[1])
+	{
+		DelayedEvent = DriftballDistrictTracksDelayed[1];
+	}
+	else if (EventToPlay == DriftballDistrictTracks[2])
+	{
+		DelayedEvent = DriftballDistrictTracksDelayed[2];
+	}
+	else
+	{
+		return;
+	}
+	DelayedMusicSource->PostAkEvent(DelayedEvent, 0, FOnAkPostEventCallback());
 }
 
 
@@ -134,8 +161,24 @@ void UA2MusicManagerComponent::StartDistrictMusicSchedule(EDistrictAudioZone Dis
 // 0x145406c60
 void UA2MusicManagerComponent::PlayNextDistrictTrack(EDistrictAudioZone District)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: only while station music is enabled, and only for the four districts that have track lists
+	if (bStationMusicEnabled) // +0x3A8
+	{
+		const TArray<TObjectPtr<UAkAudioEvent>>* Tracks = nullptr;
+		switch (District)
+		{
+		case EDistrictAudioZone::GENERAL:           Tracks = &GeneralStationTracks; break;    // +0x3C0
+		case EDistrictAudioZone::DRIFTBALLDISTRICT: Tracks = &DriftballDistrictTracks; break; // +0x3D0
+		case EDistrictAudioZone::PARKOUR:           Tracks = &ParkourDistrictTracks; break;   // +0x3E0
+		case EDistrictAudioZone::CLUB:              Tracks = &ClubDistrictTracks; break;      // +0x3F0
+		default: break;
+		}
+		if (Tracks != nullptr)
+		{
+			PlayDistrictMusic(PickNextTrack(Tracks), District); // 0x14540b760 (TrackHistory +0x268), multicast caller 0x145321e10
+		}
+	}
+	StartDistrictMusicSchedule(District); // 0x145414390
 }
 // 0x14540b760
 UAkAudioEvent* UA2MusicManagerComponent::PickNextTrack(const TArray<TObjectPtr<UAkAudioEvent>>* Tracks)
@@ -176,41 +219,6 @@ UAkAudioEvent* UA2MusicManagerComponent::PickNextTrack(const TArray<TObjectPtr<U
 }
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 190 (PlayDistrictMusic_Implementation), 0x1453758c0[22284]
-void UA2MusicManagerComponent::PlayDistrictMusic_Implementation(UAkAudioEvent* EventToPlay, EDistrictAudioZone District)
-{
-	if (GetOwner()->GetLocalRole() != ROLE_Authority)
-	{
-		UA2SoundComponent* Source;
-		switch (District)
-		{
-		case EDistrictAudioZone::DRIFTBALL: Source = DriftballDistrictMusicComponent; break;
-		case EDistrictAudioZone::PARKOUR:   Source = ParkourDistrictMusicComponent; break;
-		case EDistrictAudioZone::CLUB:      Source = ClubDistrictMusicComponent; break;
-		default:                            Source = GeneralStationMusicComponent; break;
-		}
-		Source->PostAkEvent(EventToPlay, 0, FOnAkPostEventCallback());
-	}
-
-	UAkAudioEvent* DelayedEvent;
-	if (EventToPlay == DriftballDistrictTracks[0])
-	{
-		DelayedEvent = DriftballDistrictTracksDelayed[0];
-	}
-	else if (EventToPlay == DriftballDistrictTracks[1])
-	{
-		DelayedEvent = DriftballDistrictTracksDelayed[1];
-	}
-	else if (EventToPlay == DriftballDistrictTracks[2])
-	{
-		DelayedEvent = DriftballDistrictTracksDelayed[2];
-	}
-	else
-	{
-		return;
-	}
-	DelayedMusicSource->PostAkEvent(DelayedEvent, 0, FOnAkPostEventCallback());
-}
 // 0x145376820[22284]
 void UA2MusicManagerComponent::RegisterDistrictSpeakerLocation(const FTransform& WorldLocation, EDistrictAudioZone District)
 {
@@ -236,19 +244,5 @@ void UA2MusicManagerComponent::RegisterDistrictSpeakerLocation(const FTransform&
 		Source->UpdateMultiplePositions(); // 0x145420fa0
 	}
 	DistrictSpeakerPlaced.FindOrAdd(District) = true;
-}
-// 0x145406c60
-void UA2MusicManagerComponent::PlayNextDistrictTrack(EDistrictAudioZone District)
-{
-	const TArray<TObjectPtr<UAkAudioEvent>>* Tracks;
-	switch (District)
-	{
-	case EDistrictAudioZone::DRIFTBALL: Tracks = &DriftballDistrictTracks; break;
-	case EDistrictAudioZone::PARKOUR:   Tracks = &ParkourDistrictTracks; break;
-	case EDistrictAudioZone::CLUB:      Tracks = &ClubDistrictTracks; break;
-	default:                            Tracks = &GeneralStationTracks; break;
-	}
-	PlayDistrictMusic(PickNextTrack(Tracks), District); // multicast caller 0x14534e290[22284]
-	StartDistrictMusicSchedule(District);
 }
 #endif // CL 22284 reference (stubbed)

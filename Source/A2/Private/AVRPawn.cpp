@@ -627,7 +627,7 @@
 #include "AkAudioEvent.h"
 #include "UA2PersistenceSubsystem.h"
 #include "UA2VOIPSubsystem.h"
-// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
+#include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "A2ConfigSchema.h"
 #include "Kismet/GameplayStatics.h"
 #include "JsonObjectConverter.h"

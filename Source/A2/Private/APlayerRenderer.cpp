@@ -215,7 +215,7 @@
 #include "UA2GameObjectSceneManagerComponent.h"
 #include "UA2LODComponent.h"
 #include "UA2CharacterSceneManagerComponent.h"
-// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
+#include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "UNameTagSubsystem.h"
 #include "UA2PlayerEntity.h"
 #include "UA2SoundComponent.h"
