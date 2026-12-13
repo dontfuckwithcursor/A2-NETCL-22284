@@ -4,8 +4,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145493420); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14555d7c0): owned function CHANGED since CL 22284 (0x1454966b0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453eb9a0): owned function CHANGED since CL 22284 (0x1454a0b30); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145574fa0): cited-game function CHANGED since CL 22284 (0x1454b8710); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1455751d0): cited-game function CHANGED since CL 22284 (0x1454b8dd0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c1700); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c7fb0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
@@ -79,21 +77,50 @@ void ARosterParent::OnForwardPageButtonClicked()
 // native thunk 0x145392cc0, impl 0x145574fa0
 void ARosterParent::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (OtherActor == nullptr)
+	{
+		return;
+	}
+	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
+	if (Pawn == nullptr || !Pawn->IsLocallyControlled() || OtherComp != Pawn->rootCollision) // vtable +0x7D8, +0x1958
+	{
+		return;
+	}
+	Pawn->SetWidgetInteractionActive(true); // 0x1455c69e0
+	SetRosterUIActive(true); // 0x145585840
+	GetWorld()->GetTimerManager().SetTimer(RefreshTimerHandle, FTimerDelegate::CreateUObject(this, &ARosterParent::UpdateRoster), 1.0f, true, -1.0f); // 0x143fb9430
+	UpdateRoster();
 }
 
 // native thunk 0x145392f20, impl 0x1455751d0
 void ARosterParent::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (OtherActor == nullptr)
+	{
+		return;
+	}
+	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
+	if (Pawn == nullptr || !Pawn->IsLocallyControlled() || OtherComp != Pawn->rootCollision)
+	{
+		return;
+	}
+	Pawn->SetWidgetInteractionActive(false); // 0x1455c69e0
+	SetRosterUIActive(false); // 0x145585840
+	GetWorld()->GetTimerManager().ClearTimer(RefreshTimerHandle); // 0x143fada60 / 0x143fb8fa0, handle zeroed
 }
 
 // native thunk 0x1453944b0
 void ARosterParent::UpdateRoster()
 {
-	// TODO: reconstruct from IDA
+	// TODO: reconstruct from IDA (impl 0x1455967e0)
+}
+
+// 0x145585840
+void ARosterParent::SetRosterUIActive(bool bActive)
+{
+	// TODO(ida31419 0x145585840): drives UAxWidgetCoreComponent internals (+0x6A0 attached flag, +0x6B0 / +0x6D0 transforms, +0x718
+	// child array; SetWorldTransform 0x1437e21e0, SetVisibility 0x1437e13f0, 0x1432bd700 / 0x1432bade0) that are not reconstructed yet
+	// (AxCore). Shipping returns at once when RosterUIComponent is null, and for bActive also when TargetPoint is null.
 }
 
 
@@ -201,56 +228,5 @@ void ARosterParent::BeginPlay()
 	SetRoster();
 
 	GetWorld()->GetTimerManager().SetTimer(RefreshTimerHandle, FTimerDelegate::CreateUObject(this, &ARosterParent::SetRoster), 5.0f, true, -1.0f);
-}
-// native thunk 0x145392cc0, impl 0x145574fa0
-void ARosterParent::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	if (!OtherActor || !OtherComp)
-	{
-		return;
-	}
-	APawn* Pawn = Cast<APawn>(OtherActor);
-	if (!Pawn)
-	{
-		return;
-	}
-	AVRPawn* VRPawn = Cast<AVRPawn>(OtherActor);
-	if (VRPawn && OtherComp != VRPawn->rootCollision)
-	{
-		return;
-	}
-	if (!Pawn->IsLocallyControlled())
-	{
-		return;
-	}
-	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
-	TimerManager.ClearTimer(RefreshTimerHandle);
-	TimerManager.SetTimer(RefreshTimerHandle, FTimerDelegate::CreateUObject(this, &ARosterParent::SetRoster), 1.0f, true, -1.0f);
-	SetRoster();
-}
-// native thunk 0x145392f20, impl 0x1455751d0
-void ARosterParent::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
-{
-	if (!OtherActor || !OtherComp)
-	{
-		return;
-	}
-	APawn* Pawn = Cast<APawn>(OtherActor);
-	if (!Pawn)
-	{
-		return;
-	}
-	AVRPawn* VRPawn = Cast<AVRPawn>(OtherActor);
-	if (VRPawn && OtherComp != VRPawn->rootCollision)
-	{
-		return;
-	}
-	if (!Pawn->IsLocallyControlled())
-	{
-		return;
-	}
-	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
-	TimerManager.ClearTimer(RefreshTimerHandle);
-	TimerManager.SetTimer(RefreshTimerHandle, FTimerDelegate::CreateUObject(this, &ARosterParent::SetRoster), 5.0f, true, -1.0f);
 }
 #endif // CL 22284 reference (stubbed)

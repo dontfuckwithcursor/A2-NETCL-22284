@@ -1,4 +1,4 @@
-// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// @reconstructed (CL 31419)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -72,4 +72,9 @@ public:
 	void Team3ButtonHitOnClient(const AVRPawn* LocalPawn); // thunk 0x14534e370
 	UFUNCTION()
 	void Team4ButtonHitOnClient(const AVRPawn* LocalPawn); // thunk 0x14534e400
+
+private:
+	// CL 31419 0x145442bf0 (name INFERRED), called by BeginOverlap: the overlapped button picks the team (Team1..4Button +0x2B0..+0x2C8,
+	// Team1..4Color +0x2E4..+0x2F0, index 0..3) and SetPlayerColor runs with the zone colour (Team<N>ButtonHitOnClient inlined).
+	void HandleTeamButtonOverlap(AVRPawn* LocalPawn, UPrimitiveComponent* OverlappedComponent);
 };

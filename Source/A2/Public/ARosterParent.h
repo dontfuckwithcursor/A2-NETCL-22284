@@ -29,6 +29,8 @@ public:
 	FDelegateRosterChanged OnRosterChanged; // 0x02B8
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int32 PlayerCount = 0; // 0x02C8
+	// non-reflected, shipping +0x2D0: the in-range refresh timer (UpdateRoster every 1 s while the local pawn is inside Bounds)
+	FTimerHandle RefreshTimerHandle;
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<URosterUI> RosterWidget; // 0x02D8
 	UPROPERTY(EditDefaultsOnly, Category="A2")
@@ -61,4 +63,7 @@ public:
 	void OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x145392f20
 	UFUNCTION()
 	void UpdateRoster(); // thunk 0x1453944b0
+
+	// CL 31419 0x145585840 (name INFERRED): shows (true) or hides (false) the roster UI through RosterUIComponent (+0x300) and TargetPoint (+0x2F8).
+	void SetRosterUIActive(bool bActive);
 };

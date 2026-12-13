@@ -17,10 +17,7 @@
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453adea0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14544a2a0): cited-game function CHANGED since CL 22284 (0x1453b16f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14544a310): cited-game function CHANGED since CL 22284 (0x1453b1760); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14544b080): cited-game function CHANGED since CL 22284 (0x1453b3810); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453b3fa0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14544c4f0): cited-game function CHANGED since CL 22284 (0x1453b4920); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14545b450): cited-game function CHANGED since CL 22284 (0x1453ca930); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453cc2d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ccf20); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453dee30); re-reconstruct from the 31419 binary
@@ -40,6 +37,7 @@
 #include "UNetEventsManager.h"
 #include "ATeamChangeActor.h"
 #include "ATicketManager.h"
+#include "UA2PlayerTeamComponent.h"
 #include "AModuleSlot.h"
 #include "UModuleState.h"
 #include "AVRPawn.h"
@@ -212,22 +210,111 @@ void UTeamChangeComponent::OnTicketManagerSpawned(ATicketManager* Manager)
 // native thunk 0x1453ac490, impl 0x14544b080
 void UTeamChangeComponent::PopulateVRPawnTeamChangerArray()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It) // 0x144028ab0
+	{
+		APlayerController* PC = It->Get();
+		if (PC == nullptr)
+		{
+			continue;
+		}
+		AVRPawn* Pawn = Cast<AVRPawn>(PC->GetPawn());
+		if (Pawn == nullptr || TeamChangeActor == nullptr)
+		{
+			continue;
+		}
+
+		Pawn->TeamComponent->TeamChangeComponents.AddUnique(TeamChangeActor); // CL 31419: team component +0x1A28 -> +0x180 (0x1411064a0)
+		if (TeamSize == TeamMaxSize && Pawn->TeamComponent->GetPawnTeamIndex() == -1) // 0x1453c74d0
+		{
+			Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, false); // 0x1455c6400
+			TeamChangeActor->bBlockerActive = false;
+		}
+		else if (TeamSize < TeamMaxSize)
+		{
+			Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, true);
+			TeamChangeActor->bBlockerActive = true;
+		}
+	}
 }
 
 // native thunk 0x1453ac980, impl 0x14544c4f0
 void UTeamChangeComponent::RemoveSelfFromVRPawnTeamChangersArray()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It) // 0x144028ab0
+	{
+		APlayerController* PC = It->Get();
+		if (PC == nullptr)
+		{
+			continue;
+		}
+		AVRPawn* Pawn = Cast<AVRPawn>(PC->GetPawn());
+		if (Pawn != nullptr && TeamChangeActor != nullptr && Pawn->TeamComponent->TeamChangeComponents.Num() != 0) // CL 31419: +0x1A28 -> +0x180
+		{
+			Pawn->TeamComponent->TeamChangeComponents.Remove(TeamChangeActor); // inlined RemoveAll
+		}
+	}
 }
 
 // native thunk 0x1453b08f0, body 0x14545b450 (also called from the +0x748 lambda)
 void UTeamChangeComponent::UpdateClientsideComponents()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (TicketManager == nullptr)
+	{
+		return;
+	}
+	if (TeamChangeActor == nullptr || TeamChangeActor->BlockerCollider == nullptr)
+	{
+		return;
+	}
+	AVRPawn* Pawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
+	if (Pawn == nullptr || Pawn->bSkipNetVarsSubscriptions) // CL 31419: AVRPawn +0xFA8 (was +0x1280)
+	{
+		return;
+	}
+
+	bool bArmBlocker = false;
+	if (TeamSize == TeamMaxSize)
+	{
+		if (!TeamChangeActor->bInteriorCheckEnabled)
+		{
+			Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, false);
+		}
+		bArmBlocker = true;
+	}
+	else if (TeamSize < TeamMaxSize && !Pawn->rootCollision->IsOverlappingComponent(TeamChangeActor->TeamSwitcherMesh))
+	{
+		// CL 31419: with a team whitelist in use the blocker only lets whitelisted players through
+		bool bIgnore = true;
+		if (TicketManager->bUseTeam0Whitelist || TicketManager->bUseTeam1Whitelist) // +0x2EB, +0x2EC
+		{
+			bIgnore = TicketManager->CheckWhitelist(TeamIndex, Pawn->GetStoredName()); // 0x1447b2310, 0x1455b3790
+		}
+		Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, bIgnore);
+		bArmBlocker = true;
+	}
+	if (bArmBlocker)
+	{
+		TeamChangeActor->SavedPawn = Pawn;
+		TeamChangeActor->SetActorTickEnabled(true); // vtable +0x480
+	}
+
+	if (TeamChangeActor->TeamSizeText != nullptr && TicketManager != nullptr)
+	{
+		if (TicketManager->bUseTeam0Whitelist || TicketManager->bUseTeam1Whitelist) // CL 31419 (was bUseWhitelist)
+		{
+			const FString Open = TEXT("Open");
+			const FString Locked = TEXT("Locked");
+			const bool bWhitelisted = TicketManager->CheckWhitelist(TeamIndex, Pawn->GetStoredName());
+			TeamChangeActor->TeamSizeText->SetText(FText::FromString(bWhitelisted ? Open : Locked)); // 0x14381d5f0
+		}
+		else
+		{
+			TArray<FText> Parts;
+			Parts.Add(FText::AsNumber(TeamSize));
+			Parts.Add(FText::AsNumber(TeamMaxSize));
+			TeamChangeActor->TeamSizeText->SetText(FText::Join(FText::FromString(TEXT(" / ")), Parts));
+		}
+	}
 }
 
 // native thunk 0x1453b0910, impl 0x14545b8c0
@@ -369,107 +456,3 @@ void UTeamChangeComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 	AddTeamChangeValue<FNetworkedNumber>(Defaults, TEXT("teamIndex"), 0.f, &NetVarTrackNumberAllocation);
 	AddTeamChangeValue<FNetworkedBool>(Defaults, TEXT("bUseTeamSwitcherEntranceDelay"), false, &NetVarTrackBoolAllocation);
 }
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x1453ac490, impl 0x14544b080
-void UTeamChangeComponent::PopulateVRPawnTeamChangerArray()
-{
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-	{
-		APlayerController* PC = It->Get();
-		if (PC == nullptr)
-		{
-			continue;
-		}
-		AVRPawn* Pawn = Cast<AVRPawn>(PC->GetPawn());
-		if (Pawn == nullptr || TeamChangeActor == nullptr)
-		{
-			continue;
-		}
-
-		Pawn->TeamChangeComponents.AddUnique(TeamChangeActor);
-		if (TeamSize == TeamMaxSize && (uint8)Pawn->GetPawnTeamIndex() == 0xFF)
-		{
-			Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, false);
-			TeamChangeActor->bBlockerActive = false;
-		}
-		else if (TeamSize < TeamMaxSize)
-		{
-			Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, true);
-			TeamChangeActor->bBlockerActive = true;
-		}
-	}
-}
-// native thunk 0x1453ac980, impl 0x14544c4f0
-void UTeamChangeComponent::RemoveSelfFromVRPawnTeamChangersArray()
-{
-	for (FConstPlayerControllerIterator It = GetWorld()->GetPlayerControllerIterator(); It; ++It)
-	{
-		APlayerController* PC = It->Get();
-		if (PC == nullptr)
-		{
-			continue;
-		}
-		AVRPawn* Pawn = Cast<AVRPawn>(PC->GetPawn());
-		if (Pawn != nullptr && TeamChangeActor != nullptr && Pawn->TeamChangeComponents.Num() != 0)
-		{
-			Pawn->TeamChangeComponents.Remove(TeamChangeActor);
-		}
-	}
-}
-// native thunk 0x1453b08f0, body 0x14545b450 (also called from the +0x748 lambda)
-void UTeamChangeComponent::UpdateClientsideComponents()
-{
-	if (TicketManager == nullptr)
-	{
-		return;
-	}
-	if (TeamChangeActor == nullptr || TeamChangeActor->BlockerCollider == nullptr)
-	{
-		return;
-	}
-	AVRPawn* Pawn = AVRPawn::GetLocalPlayer(GetWorld());
-	if (Pawn == nullptr || Pawn->bSkipNetVarsSubscriptions) // AVRPawn +0x1280
-	{
-		return;
-	}
-
-	bool bArmBlocker = false;
-	if (TeamSize == TeamMaxSize)
-	{
-		if (!TeamChangeActor->bInteriorCheckEnabled)
-		{
-			Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, false);
-		}
-		bArmBlocker = true;
-	}
-	else if (TeamSize < TeamMaxSize && !Pawn->rootCollision->IsOverlappingComponent(TeamChangeActor->TeamSwitcherMesh))
-	{
-		Pawn->SetIgnoreComponentWhileMoving(TeamChangeActor->BlockerCollider, true);
-		bArmBlocker = true;
-	}
-	if (bArmBlocker)
-	{
-		TeamChangeActor->SavedPawn = Pawn;
-		TeamChangeActor->SetActorTickEnabled(true);
-	}
-
-	if (TeamChangeActor->TeamSizeText != nullptr && TicketManager != nullptr)
-	{
-		if (TicketManager->bUseWhitelist)
-		{
-			const FString Open = TEXT("Open");
-			const FString Locked = TEXT("Locked");
-			const bool bWhitelisted = TicketManager->CheckWhitelist(TeamIndex, Pawn->storedName);
-			TeamChangeActor->TeamSizeText->SetText(FText::FromString(bWhitelisted ? Open : Locked));
-		}
-		else
-		{
-			TArray<FText> Parts;
-			Parts.Add(FText::AsNumber(TeamSize));
-			Parts.Add(FText::AsNumber(TeamMaxSize));
-			TeamChangeActor->TeamSizeText->SetText(FText::Join(FText::FromString(TEXT(" / ")), Parts));
-		}
-	}
-}
-#endif // CL 22284 reference (stubbed)

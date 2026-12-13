@@ -1,10 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 0x145387260): cited-game function CHANGED since CL 22284 (0x14532f660); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453d2ff0): cited-game function CHANGED since CL 22284 (0x14537dd30); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454ae500): cited-game function CHANGED since CL 22284 (0x1454154b0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454c8c50): cited-game function CHANGED since CL 22284 (0x145434830); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454c8e80): cited-game function CHANGED since CL 22284 (0x145434a50); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454dcb60): cited-game function CHANGED since CL 22284 (0x145449600); re-reconstruct from the 31419 binary
 // NOTE: mc helper #30 + #35. All own code real.
 // NOTE: Real: ctor 0x1454a5be0 (FObjectInitializer forwarded, ictor 0x1453870a0), BeginPlay (slot 114, 0x1454afe80; inlines
 // NOTE:   UpdateRotationVectors), Tick (slot 158, 0x1454da000), OnEnterGravityVolume 0x1454c8c50, OnExitGravityVolume 0x1454c8e80,
@@ -155,8 +151,66 @@ namespace
 // 0x1454ae500
 void AOneillGravityActor::UpdateHardCodedVolume()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator) // 0x144028ab0
+	{
+		APlayerController* PlayerController = Iterator->Get();
+		if (PlayerController == nullptr || PlayerController->GetPawn() == nullptr)
+		{
+			continue;
+		}
+		if (AVRPawn* Pawn = Cast<AVRPawn>(PlayerController->GetPawn()))
+		{
+			if (VolumeType != EOneillVolumeType::HARD_CODED_CYLINDER)
+			{
+				continue;
+			}
+			const bool bInside = IsInsideHardCodedCylinder(*this, Pawn->GetActorLocation(), GetActorLocation());
+			if (bInside)
+			{
+				ApplyGravityToPawn(Pawn);
+			}
+			else if (bLocalPawnInside)
+			{
+				Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
+				Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
+			}
+			bLocalPawnInside = bInside;
+			continue;
+		}
+		if (ASpectatorCameraManagerPawn* Spectator = Cast<ASpectatorCameraManagerPawn>(PlayerController->GetPawn()))
+		{
+			// No VolumeType check on this path in shipping.
+			const bool bInside = IsInsideHardCodedCylinder(*this, Spectator->GetActorLocation(), GetActorLocation());
+			if (bInside)
+			{
+				ApplyGravityToSpectator(Spectator);
+			}
+			else if (bLocalPawnInside)
+			{
+				Spectator->gravityComponent->RemoveGravityModifier(GravityModifierName);
+			}
+			bLocalPawnInside = bInside;
+		}
+	}
+
+	UWorld* World = GetWorld();
+	if ((World == nullptr || World->GetNetMode() != NM_Client) && (ImpactedPawns.Num() != 0 || ImpactedPropGravComps.Num() != 0)) // CL 31419: Num checks
+	{
+		if (VolumeType == EOneillVolumeType::VOLUMES)
+		{
+			for (AVRPawn* Pawn : ImpactedPawns)
+			{
+				ApplyGravityToPawn(Pawn);
+			}
+		}
+		for (UA2GravityComponent* GravityComp : ImpactedPropGravComps)
+		{
+			if (GravityComp)
+			{
+				ApplyGravityToComponent(GravityComp);
+			}
+		}
+	}
 }
 
 // 0x1454b2340
@@ -442,22 +496,102 @@ void AOneillGravityActor::ApplyGravityToSpectator(ASpectatorCameraManagerPawn* S
 // 0x1454dcb60
 void AOneillGravityActor::SetPawnGravityModifiers(AVRPawn* Pawn, const FA2Gravity& Gravity, const FA2Gravity& Orientation)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Pawn->GravityComponent->SetGravityModifier(GravityModifierName, Gravity);          // +0x1A20, 0x1453cd940
+	Pawn->GravityComponent->SetGravityModifier(OrientationModifierName, Orientation);
+	// TODO(ida31419 0x14554e3a0): CL 31419 inserts, when the byte behind the pawn's non-reflected pointer +0xF28 is set,
+	// 0x14554e3a0(RollbackPlayerComponent(+0x7B0) + 0x1090, RollbackPlayerComponent + 0xB0, RotationMode, 0, true): a rollback-side
+	// rotation-mode set whose types are not reconstructed yet.
+	if (Pawn->rotationMode != RotationMode)
+	{
+		Pawn->bQueuedToUpdateRotationMode = true;
+		Pawn->QueuedRotationMode = RotationMode;
+	}
+	Pawn->manualReorientScale = ManualReorientationScale;
+	Pawn->smoothReorientationSpeed = ReorientationSpeed;
+	Pawn->HandReorientationParams = HandReorientationParams;
 }
 
 // native thunk 0x145388a90, impl 0x1454c8c50
 void AOneillGravityActor::OnEnterGravityVolume(AActor* otherActor)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (otherActor == nullptr || otherActor == this)
+	{
+		return;
+	}
+	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
+	{
+		if (VolumeType != EOneillVolumeType::VOLUMES)
+		{
+			return;
+		}
+		if (Pawn->GravityComponent)
+		{
+			ImpactedPawns.AddUnique(Pawn);
+			Pawn->SetRotationMode(RotationMode, false, true); // CL 31419: 0x1453af3d0 impl (was the queued update)
+			Pawn->manualReorientScale = ManualReorientationScale; // +0xA04
+			Pawn->smoothReorientationSpeed = ReorientationSpeed;   // +0xA08
+			ApplyGravityToPawn(Pawn);
+			return;
+		}
+	}
+	UWorld* World = GetWorld();
+	if (World == nullptr || World->GetNetMode() != NM_Client)
+	{
+		if (UPropMovementComponent* Movement = Cast<UPropMovementComponent>(otherActor->FindComponentByClass(UPropMovementComponent::StaticClass()))) // 0x1434f7b60
+		{
+			if (UA2GravityComponent* GravityComp = Movement->GetGravityComponent())
+			{
+				if (!IsActorTickEnabled()) // CL 31419: 0x1434fdef0
+				{
+					SetActorTickEnabled(true); // vtable +0x480
+				}
+				ImpactedPropGravComps.AddUnique(GravityComp);
+				ApplyGravityToComponent(GravityComp);
+			}
+		}
+	}
 }
 
 // native thunk 0x145388b20, impl 0x1454c8e80
 void AOneillGravityActor::OnExitGravityVolume(AActor* otherActor)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (otherActor == nullptr || otherActor == this)
+	{
+		return;
+	}
+	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
+	{
+		if (ImpactedPawns.Contains(Pawn))
+		{
+			ImpactedPawns.Remove(Pawn); // 0x141207070
+			Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
+			Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
+		}
+	}
+	if (ASpectatorCameraManagerPawn* Spectator = Cast<ASpectatorCameraManagerPawn>(otherActor))
+	{
+		if (ImpactedPropGravComps.Contains(Spectator->gravityComponent))
+		{
+			Spectator->gravityComponent->RemoveGravityModifier(GravityModifierName);
+			ImpactedPropGravComps.Remove(Spectator->gravityComponent);
+		}
+	}
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client) // CL 31419: the prop path runs off clients only
+	{
+		return;
+	}
+	if (UPropMovementComponent* Movement = Cast<UPropMovementComponent>(otherActor->FindComponentByClass(UPropMovementComponent::StaticClass())))
+	{
+		if (UA2GravityComponent* GravityComp = Movement->GetGravityComponent())
+		{
+			if (ImpactedPropGravComps.Contains(GravityComp))
+			{
+				GravityComp->RemoveGravityModifier(GravityModifierName);
+				ImpactedPropGravComps.Remove(GravityComp);
+			}
+		}
+	}
 }
 
 // native thunk 0x14538aaa0, impl 0x1454def50
@@ -486,165 +620,3 @@ void AOneillGravityActor::UpdateRotationVectors()
 	}
 	RotationLeft = -LeftSource->RotateAngleAxis(DegreesOffset, RotationAxis);
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1454ae500
-void AOneillGravityActor::UpdateHardCodedVolume()
-{
-	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator) // 0x144028ab0
-	{
-		APlayerController* PlayerController = Iterator->Get();
-		if (PlayerController == nullptr || PlayerController->GetPawn() == nullptr)
-		{
-			continue;
-		}
-		if (AVRPawn* Pawn = Cast<AVRPawn>(PlayerController->GetPawn()))
-		{
-			if (VolumeType != EOneillVolumeType::HARD_CODED_CYLINDER)
-			{
-				continue;
-			}
-			const bool bInside = IsInsideHardCodedCylinder(*this, Pawn->GetActorLocation(), GetActorLocation());
-			if (bInside)
-			{
-				ApplyGravityToPawn(Pawn);
-			}
-			else if (bLocalPawnInside)
-			{
-				Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
-				Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
-				Pawn->bEnableSoccerChin = true;
-			}
-			bLocalPawnInside = bInside;
-			continue;
-		}
-		if (ASpectatorCameraManagerPawn* Spectator = Cast<ASpectatorCameraManagerPawn>(PlayerController->GetPawn()))
-		{
-			// No VolumeType check on this path in shipping.
-			const bool bInside = IsInsideHardCodedCylinder(*this, Spectator->GetActorLocation(), GetActorLocation());
-			if (bInside)
-			{
-				ApplyGravityToSpectator(Spectator);
-			}
-			else if (bLocalPawnInside)
-			{
-				Spectator->gravityComponent->RemoveGravityModifier(GravityModifierName);
-			}
-			bLocalPawnInside = bInside;
-		}
-	}
-
-	UWorld* World = GetWorld();
-	if (World == nullptr || World->GetNetMode() != NM_Client)
-	{
-		if (VolumeType == EOneillVolumeType::VOLUMES)
-		{
-			for (AVRPawn* Pawn : ImpactedPawns)
-			{
-				ApplyGravityToPawn(Pawn);
-			}
-		}
-		for (UA2GravityComponent* GravityComp : ImpactedPropGravComps)
-		{
-			if (GravityComp)
-			{
-				ApplyGravityToComponent(GravityComp);
-			}
-		}
-	}
-}
-// 0x1454dcb60
-void AOneillGravityActor::SetPawnGravityModifiers(AVRPawn* Pawn, const FA2Gravity& Gravity, const FA2Gravity& Orientation)
-{
-	Pawn->GravityComponent->SetGravityModifier(GravityModifierName, Gravity);
-	Pawn->GravityComponent->SetGravityModifier(OrientationModifierName, Orientation);
-	if (Pawn->rotationMode != RotationMode)
-	{
-		Pawn->bQueuedToUpdateRotationMode = true;
-		Pawn->QueuedRotationMode = RotationMode;
-	}
-	Pawn->manualReorientScale = ManualReorientationScale;
-	Pawn->smoothReorientationSpeed = ReorientationSpeed;
-	Pawn->HandReorientationParams = HandReorientationParams;
-	Pawn->bEnableSoccerChin = bEnableSoccerChin;
-}
-// native thunk 0x145388a90, impl 0x1454c8c50
-void AOneillGravityActor::OnEnterGravityVolume(AActor* otherActor)
-{
-	if (otherActor == nullptr || otherActor == this)
-	{
-		return;
-	}
-	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
-	{
-		if (VolumeType != EOneillVolumeType::VOLUMES)
-		{
-			return;
-		}
-		if (Pawn->GravityComponent)
-		{
-			ImpactedPawns.AddUnique(Pawn);
-			if (Pawn->rotationMode != RotationMode)
-			{
-				Pawn->bQueuedToUpdateRotationMode = true;
-				Pawn->QueuedRotationMode = RotationMode;
-			}
-			Pawn->manualReorientScale = ManualReorientationScale;
-			Pawn->smoothReorientationSpeed = ReorientationSpeed;
-			Pawn->bEnableSoccerChin = bEnableSoccerChin;
-			ApplyGravityToPawn(Pawn);
-			return;
-		}
-	}
-	UWorld* World = GetWorld();
-	if (World == nullptr || World->GetNetMode() != NM_Client)
-	{
-		if (UPropMovementComponent* Movement = Cast<UPropMovementComponent>(otherActor->FindComponentByClass(UPropMovementComponent::StaticClass()))) // 0x1434f7b60
-		{
-			if (UA2GravityComponent* GravityComp = Movement->GetGravityComponent())
-			{
-				ImpactedPropGravComps.AddUnique(GravityComp);
-				ApplyGravityToComponent(GravityComp);
-			}
-		}
-	}
-}
-// native thunk 0x145388b20, impl 0x1454c8e80
-void AOneillGravityActor::OnExitGravityVolume(AActor* otherActor)
-{
-	if (otherActor == nullptr || otherActor == this)
-	{
-		return;
-	}
-	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
-	{
-		if (ImpactedPawns.Contains(Pawn))
-		{
-			ImpactedPawns.Remove(Pawn); // 0x141207070
-			Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
-			Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
-			Pawn->bEnableSoccerChin = true;
-		}
-	}
-	if (ASpectatorCameraManagerPawn* Spectator = Cast<ASpectatorCameraManagerPawn>(otherActor))
-	{
-		if (ImpactedPropGravComps.Contains(Spectator->gravityComponent))
-		{
-			Spectator->gravityComponent->RemoveGravityModifier(GravityModifierName);
-			ImpactedPropGravComps.Remove(Spectator->gravityComponent);
-		}
-	}
-	if (UPropMovementComponent* Movement = Cast<UPropMovementComponent>(otherActor->FindComponentByClass(UPropMovementComponent::StaticClass())))
-	{
-		if (UA2GravityComponent* GravityComp = Movement->GetGravityComponent())
-		{
-			if (ImpactedPropGravComps.Contains(GravityComp))
-			{
-				GravityComp->RemoveGravityModifier(GravityModifierName);
-				ImpactedPropGravComps.Remove(GravityComp);
-			}
-		}
-	}
-}
-#endif // CL 22284 reference (stubbed)

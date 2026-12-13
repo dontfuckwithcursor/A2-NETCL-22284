@@ -153,7 +153,7 @@ public:
 protected:
 	int32 ExclusionVolumeCount = 0; // shipping +0x528 (non-reflected; number of exclusion volumes the pawn is in; grip and reset only act when <= 0)
 
-	void HandleCoreGrabbed(UGrabComponent* Grabber); // shipping 0x145573170 ("OnGrab - Activating")
+	void HandleCoreGrabbed(URollbackGrabberRef* Grabber); // shipping 0x145573170 (CL 31419: takes the rollback grabber ref) ("OnGrab - Activating")
 	void HandleCoreReleased();                      // shipping 0x145572d60 ("OnDisengage - AVAILABLE")
 
 	// Core state (+0x258): 0 available, 1 activating (grabbed, detection timer running), 2 active (pledged, pulsing), 3 pulled (ball spawned).
@@ -181,7 +181,7 @@ protected:
 	void PlayOnGrabAudio();           // 0x1454bc370[22284]
 	void PlayInitialBuildupAudio();   // 0x1454bc340[22284]
 	void StartPulse();                // 0x1454b9480[22284]
-	void StartHeartbeat();            // 0x1454b9760[22284]
+	void StartHeartbeat();            // 0x145576c30
 	void StopHandHaptic(EControllerHand Hand) const;
 
 	int32 AttachedAnimationInstanceId = -1;   // +0x238 (animation instance the core is attached to; -1 until the renderer has one)

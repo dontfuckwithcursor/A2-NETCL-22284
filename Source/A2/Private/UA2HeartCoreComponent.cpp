@@ -2,16 +2,13 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145316740); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14534ca40); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453f9b10); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1455654d0): cited-game function CHANGED since CL 22284 (0x1454a2a90); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454abe20); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14556d350): cited-game function CHANGED since CL 22284 (0x1454adc10); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b0ab0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145572d60): cited-game function CHANGED since CL 22284 (0x1454b74f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145573170): cited-game function CHANGED since CL 22284 (0x1454b76d0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145576340): cited-game function CHANGED since CL 22284 (0x1454b90f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b9480); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b9760); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145576da0): cited-game function CHANGED since CL 22284 (0x1454b9810); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ba620); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454bc340); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454bc370); re-reconstruct from the 31419 binary
@@ -37,6 +34,7 @@
 #include "A2ConfigSchema.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
+#include "URollbackGrabberRef.h"
 #include "APlayerRenderer.h"
 #include "ADiscEntity.h"
 #include "Components/StaticMeshComponent.h"
@@ -46,6 +44,21 @@
 #include "TimerManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHeartCoreNew, Log, All);
+
+namespace
+{
+	// CL 31419: the grabber is a URollbackGrabberRef; its Hand (+0x28) is the left hand when 0 (the hand maps key on Hand != 0).
+	bool GrabberIsLeft(const URollbackGrabberRef* Grabber)
+	{
+		return Grabber->Hand == PlayerLeftHand;
+	}
+	// config player.enableHeartBall: shipping reads the config value block inline (0x1452ffb20(this) +0x130, key 0x149d71358).
+	// TODO(ida31419 0x1452ffb20): the CL 31419 UA2Config accessor is not reconstructed; this returns the schema default (true).
+	bool HeartBallEnabled(const UObject* Context)
+	{
+		return true;
+	}
+}
 static const TCHAR* HeartCoreHandName(EControllerHand Hand)
 {
 	// shipping: StaticEnum<EControllerHand>() (0x1453f9b10[22284]) -> GetDisplayNameTextByValue (0x1452b7bb0[22284]) -> FText::ToString
@@ -168,8 +181,22 @@ void UA2HeartCoreComponent::OnBounceLocal(const FHitResult& ImpactResult, const 
 // native thunk 0x14531e560, impl 0x14557a9b0
 void UA2HeartCoreComponent::ReceiveGripAction(AVRPawn* GripOwner, URollbackGrabberRef* Grabber, bool ActionState)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (ExclusionVolumeCount <= 0 && Grabber)
+	{
+		const EControllerHand Hand = GrabberIsLeft(Grabber) ? EControllerHand::Left : EControllerHand::Right;
+		if (InInner.FindChecked(Hand))
+		{
+			if (ActionState)
+			{
+				ActiveGrabber = Grabber;
+				HandleCoreGrabbed(Grabber);
+			}
+			else
+			{
+				HandleCoreReleased();
+			}
+		}
+	}
 }
 
 // native thunk 0x14531e830, impl 0x14557d7b0
@@ -242,14 +269,14 @@ void UA2HeartCoreComponent::SetCoreState(uint8 NewState)
 	}
 }
 // shipping 0x145573170
-void UA2HeartCoreComponent::HandleCoreGrabbed(UGrabComponent* Grabber)
+void UA2HeartCoreComponent::HandleCoreGrabbed(URollbackGrabberRef* Grabber)
 {
 	if (bLogStateChanges)
 	{
 		UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnGrab - Activating"), *GetOwner()->GetName());
 	}
 	SetCoreState(StateActivating); // inlined
-	const bool bLeft = Grabber->isLeftHand; // +0xEC
+	const bool bLeft = GrabberIsLeft(Grabber); // CL 31419: URollbackGrabberRef::Hand +0x28
 	if (bExcluded)
 	{
 		SoundComponent->PostAkEvent(ErrorAudioEvent, 0, FOnAkPostEventCallback());
@@ -318,8 +345,22 @@ void UA2HeartCoreComponent::HandleCoreReleased()
 // shipping 0x145576340
 void UA2HeartCoreComponent::HandleDetectionDelayElapsed()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: only the pawn's heart ball and the spawner are checked (no SpawnedHeartBall / exclusion count), and the pawn must be valid
+	if (IsValid(OwningPawn) && OwningPawn->HeartBall != nullptr && HeartBallSpawner != nullptr) // +0x280, pawn +0x1B98, +0x258
+	{
+		HeartBallSpawner->ResetHeartBall_Server(); // 0x14535cab0
+	}
+	if (!bExcluded) // +0x534
+	{
+		if (bLogStateChanges) // +0x550
+		{
+			UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) State Change - OnPledge - ACTIVE"), *GetOwner()->GetName()); // LOGREC 0x148681968 (A2HeartCoreComponent.cpp:227)
+		}
+		SetCoreState(StateActive); // 0x145581d90 (2)
+		bAudioEngaged = true; // +0x288
+		SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback()); // +0x528, vtable +0x600
+		GetWorld()->GetTimerManager().SetTimer(StateTimerHandle, FTimerDelegate::CreateUObject(this, &UA2HeartCoreComponent::StartPulse), 0.1f, false, -1.f); // StartPulse 0x145576850
+	}
 }
 // 0x1454b9480[22284]
 void UA2HeartCoreComponent::StartPulse()
@@ -332,20 +373,103 @@ void UA2HeartCoreComponent::StartPulse()
 // 0x1454b9760[22284]
 void UA2HeartCoreComponent::StartHeartbeat()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const EControllerHand Hand = ActiveGrabber != nullptr ? (GrabberIsLeft(ActiveGrabber) ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
+	StopHandHaptic(Hand);
+	SoundComponent->PostAkEvent(ReadyLoopAudioEvent, 0, FOnAkPostEventCallback());
+	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
+	{
+		OwningPawn->vrController->PlayHapticEffect(HeartbeatHaptic, Hand, 1.f, true);
+	}
 }
 // shipping 0x145576da0
 void UA2HeartCoreComponent::HandleCorePulled()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	bAudioEngaged = false; // +0x288
+	bPulsing = false;      // +0x552
+	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
+	if (TimerManager.TimerExists(StateTimerHandle)) // +0x270
+	{
+		TimerManager.ClearTimer(StateTimerHandle);
+	}
+	StateTimerHandle.Invalidate();
+	if (bExcluded) // +0x534
+	{
+		SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback()); // vtable +0x600
+		return;
+	}
+	if (ExclusionVolumeCount <= 0) // +0x530
+	{
+		FVector SpawnLocation;
+		if (ActiveGrabber != nullptr) // +0x240
+		{
+			SpawnLocation = GrabberIsLeft(ActiveGrabber) ? LeftHandLocation : RightHandLocation; // +0x508 / +0x4D0
+		}
+		else
+		{
+			SpawnLocation = GetComponentLocation(); // +0x200
+		}
+		if (OwningPawn != nullptr && OwningPawn->IsLocallyControlled()) // CL 31419: locally controlled only (vtable +0x7D8)
+		{
+			OwningPawn->Server_SpawnHeartBall(SpawnLocation); // 0x1453a63e0
+		}
+		if (bLogStateChanges) // +0x550
+		{
+			UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) State Change - OnPull - COMPLETE"), *GetOwner()->GetName()); // LOGREC 0x1486819f0 (A2HeartCoreComponent.cpp:272)
+		}
+		SetCoreState(StatePulled); // 0x145581d90
+	}
+	if (OwningPawn != nullptr)
+	{
+		OwningPawn->SetHeartCoreProxyVisible(false); // 0x1455c62d0
+		OwningPawn->GetHeartBallProxy()->SetRelativeScale3D(PulseBaseScale); // 0x1455b1800, +0x568
+	}
+	SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
+	SoundComponent->PostAkEvent(PullAudioEvent1, 0, FOnAkPostEventCallback());
+	SoundComponent->PostAkEvent(PullAudioEvent2, 0, FOnAkPostEventCallback());
+	// CL 31419: both controllers' haptics are stopped (StopHapticEffect 0x143d2a8e0) through the pawn's vrController (+0x1708)
+	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
+	{
+		OwningPawn->vrController->StopHapticEffect(EControllerHand::Left); // 0x143d2a8e0
+	}
+	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
+	{
+		OwningPawn->vrController->StopHapticEffect(EControllerHand::Right);
+	}
 }
 // shipping 0x145574c00
 void UA2HeartCoreComponent::HandleOuterVolumeEndOverlap(EControllerHand Hand)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (ExclusionVolumeCount > 0)
+	{
+		if (bLogStateChanges)
+		{
+			UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) State Change - OnOuterVolumeEndOverlap -> IDLE"), *GetOwner()->GetName());
+		}
+		SetCoreState(StateAvailable);
+		return;
+	}
+	const EControllerHand ActiveHand = ActiveGrabber != nullptr ? (GrabberIsLeft(ActiveGrabber) ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
+	bool bRelease = true;
+	if (Hand != ActiveHand)
+	{
+		// the other hand keeps the core engaged while it is still inside the outer volume
+		const EControllerHand OtherHand = Hand == EControllerHand::Left ? EControllerHand::Right : (Hand == EControllerHand::Right ? EControllerHand::Left : EControllerHand::AnyHand);
+		const bool* OtherInOuter = InOuter.Find(OtherHand); // inlined TMap probe; shipping dereferences the result unchecked
+		bRelease = !(OtherInOuter != nullptr && *OtherInOuter);
+	}
+	else if (CoreState == StateActive)
+	{
+		HandleCorePulled();
+		bRelease = false;
+	}
+	if (bRelease)
+	{
+		HandleCoreReleased();
+	}
+	if (bLogOverlapChanges)
+	{
+		UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - OnOuterVolumeEndOverlap"), *GetOwner()->GetName());
+	}
 }
 // shipping 0x145571b50
 bool UA2HeartCoreComponent::IsWithinAngle(const FVector& A, const FVector& B, float AngleDegrees)
@@ -378,7 +502,7 @@ FVector UA2HeartCoreComponent::GetHandSocketLocation(const UGrabComponent* Grabb
 {
 	static const FName HandRSocket(TEXT("HandRSocket")); // qword_149C5D070
 	static const FName HandLSocket(TEXT("HandLSocket")); // qword_149C5CF18
-	const FName Socket = Grabber->isLeftHand ? HandLSocket : HandRSocket;
+	const FName Socket = Grabber->isLeftHand ? HandLSocket : HandRSocket; // UGrabComponent +0xEC
 	if (OwningPawn != nullptr && AnimSys != nullptr)
 	{
 		const APlayerRenderer* Renderer = OwningPawn->GetRenderer();
@@ -432,156 +556,6 @@ FTransform UA2HeartCoreComponent::GetCoreTransform() const
 // shipping 0x1455654d0
 void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerHand Hand, const FVector& PalmNormal, bool& OutAligned)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-// shipping 0x1454b0ab0[22284] (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
-void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-// shipping 0x1454ba620[22284]
-void UA2HeartCoreComponent::HandleHeartBallReset()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x14531e560, impl 0x14557a9b0
-void UA2HeartCoreComponent::ReceiveGripAction(AVRPawn* GripOwner, URollbackGrabberRef* Grabber, bool ActionState)
-{
-	if (ExclusionVolumeCount <= 0 && Grabber)
-	{
-		const EControllerHand Hand = Grabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right;
-		if (InInner.FindChecked(Hand))
-		{
-			if (ActionState)
-			{
-				ActiveGrabber = Grabber;
-				HandleCoreGrabbed(Grabber);
-			}
-			else
-			{
-				HandleCoreReleased();
-			}
-		}
-	}
-}
-// shipping 0x145576340
-void UA2HeartCoreComponent::HandleDetectionDelayElapsed()
-{
-	if (OwningPawn != nullptr && (SpawnedHeartBall != nullptr || OwningPawn->HeartBall != nullptr) && ExclusionVolumeCount <= 0 && HeartBallSpawner != nullptr)
-	{
-		HeartBallSpawner->ResetHeartBall_Server(); // 0x14535cab0
-	}
-	if (!bExcluded)
-	{
-		if (bLogStateChanges)
-		{
-			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnPledge - ACTIVE"), *GetOwner()->GetName());
-		}
-		SetCoreState(StateActive);
-		bAudioEngaged = true;
-		SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
-		GetWorld()->GetTimerManager().SetTimer(StateTimerHandle, FTimerDelegate::CreateUObject(this, &UA2HeartCoreComponent::StartPulse), 0.1f, false, -1.f);
-	}
-}
-// 0x1454b9760[22284]
-void UA2HeartCoreComponent::StartHeartbeat()
-{
-	const EControllerHand Hand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
-	StopHandHaptic(Hand);
-	SoundComponent->PostAkEvent(ReadyLoopAudioEvent, 0, FOnAkPostEventCallback());
-	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
-	{
-		OwningPawn->vrController->PlayHapticEffect(HeartbeatHaptic, Hand, 1.f, true);
-	}
-}
-// shipping 0x145576da0
-void UA2HeartCoreComponent::HandleCorePulled()
-{
-	bAudioEngaged = false;
-	bPulsing = false;
-	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
-	if (TimerManager.TimerExists(StateTimerHandle))
-	{
-		TimerManager.ClearTimer(StateTimerHandle);
-	}
-	StateTimerHandle.Invalidate();
-	if (bExcluded)
-	{
-		return;
-	}
-	if (ExclusionVolumeCount <= 0)
-	{
-		FVector SpawnLocation;
-		if (ActiveGrabber != nullptr)
-		{
-			SpawnLocation = ActiveGrabber->isLeftHand ? LeftHandLocation : RightHandLocation; // +0x4C8 / +0x500
-		}
-		else
-		{
-			SpawnLocation = GetComponentLocation(); // ComponentToWorld translation +0x1F0
-		}
-		if (OwningPawn != nullptr)
-		{
-			OwningPawn->Server_SpawnHeartBall(SpawnLocation); // 0x14534ca40[22284]
-		}
-		if (bLogStateChanges)
-		{
-			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnPull - COMPLETE"), *GetOwner()->GetName());
-		}
-		SetCoreState(StatePulled);
-	}
-	if (OwningPawn != nullptr)
-	{
-		OwningPawn->SetHeartCoreProxyVisible(false); // 0x145504020[22284]
-		OwningPawn->GetHeartBallProxy()->SetRelativeScale3D(PulseBaseScale);
-	}
-	SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
-	SoundComponent->PostAkEvent(PullAudioEvent1, 0, FOnAkPostEventCallback());
-	SoundComponent->PostAkEvent(PullAudioEvent2, 0, FOnAkPostEventCallback());
-}
-// shipping 0x145574c00
-void UA2HeartCoreComponent::HandleOuterVolumeEndOverlap(EControllerHand Hand)
-{
-	if (ExclusionVolumeCount > 0)
-	{
-		if (bLogStateChanges)
-		{
-			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnOuterVolumeEndOverlap -> AVAILABLE"), *GetOwner()->GetName());
-		}
-		SetCoreState(StateAvailable);
-		return;
-	}
-	const EControllerHand ActiveHand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
-	bool bRelease = true;
-	if (Hand != ActiveHand)
-	{
-		// the other hand keeps the core engaged while it is still inside the outer volume
-		const EControllerHand OtherHand = Hand == EControllerHand::Left ? EControllerHand::Right : (Hand == EControllerHand::Right ? EControllerHand::Left : EControllerHand::AnyHand);
-		const bool* OtherInOuter = InOuter.Find(OtherHand); // inlined TMap probe; shipping dereferences the result unchecked
-		bRelease = !(OtherInOuter != nullptr && *OtherInOuter);
-	}
-	else if (CoreState == StateActive)
-	{
-		HandleCorePulled();
-		bRelease = false;
-	}
-	if (bRelease)
-	{
-		HandleCoreReleased();
-	}
-	if (bLogOverlapChanges)
-	{
-		UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - OnOuterVolumeEndOverlap"), *GetOwner()->GetName());
-	}
-}
-// shipping 0x1455654d0
-void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerHand Hand, const FVector& PalmNormal, bool& OutAligned)
-{
 	const FTransform Core = GetCoreTransform();
 	const FVector OuterCenter = Core.TransformPosition(OuterSphereOriginOffset); // +0x390
 	const float OuterDistance = (float)(HandLocation - OuterCenter).Size();
@@ -593,11 +567,11 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 		{
 			if (bInOuter)
 			{
-				UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnOuterVolumeBeginOverlap - %s hand in OuterVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
+				UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnOuterVolumeBeginOverlap - %s hand in OuterVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
 			}
 			else
 			{
-				UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnOuterVolumeEndOverlap - %s hand NOT in OuterVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
+				UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnOuterVolumeEndOverlap - %s hand NOT in OuterVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
 			}
 		}
 		if (!bInOuter)
@@ -627,35 +601,29 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 		{
 			if (bLogOverlapChanges)
 			{
-				UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnInnerVolumeBeginOverlap - %s hand in InnerVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
+				UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnInnerVolumeBeginOverlap - %s hand in InnerVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
 			}
-			if (*A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableHeartBall) && ExclusionVolumeCount <= 0)
+			if (HeartBallEnabled(this) && ExclusionVolumeCount <= 0)
 			{
-				if (OwningPawn != nullptr)
+				// CL 31419: no DetectionTimer arming here any more
+				if (OwningPawn != nullptr && !bExcluded) // +0x280, +0x534
 				{
-					if (DetectionTimer <= 0.f)
+					if (OwningPawn->vrController != nullptr) // +0x1708
 					{
-						DetectionTimer = DetectionDelay;
+						OwningPawn->vrController->PlayHapticEffect(CoreOnHaptic, Hand, 1.f, true); // +0x538, looping (0x143d1d560)
 					}
-					if (!bExcluded)
+					if (Hand == EControllerHand::Left)
 					{
-						if (OwningPawn->vrController != nullptr)
-						{
-							OwningPawn->vrController->PlayHapticEffect(CoreOnHaptic, Hand, 1.f, true); // +0x530, looping
-						}
-						if (Hand == EControllerHand::Left)
-						{
-							bLeftCoreHapticPlaying = true;
-						}
-						else if (Hand == EControllerHand::Right)
-						{
-							bRightCoreHapticPlaying = true;
-						}
+						bLeftCoreHapticPlaying = true; // +0x269
+					}
+					else if (Hand == EControllerHand::Right)
+					{
+						bRightCoreHapticPlaying = true; // +0x278
 					}
 				}
 				if (bLogOverlapChanges)
 				{
-					UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - OnInnerVolumeBeginOverlap"), *GetOwner()->GetName());
+					UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - OnInnerVolumeBeginOverlap"), *GetOwner()->GetName());
 				}
 			}
 		}
@@ -663,18 +631,14 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 		{
 			if (bLogOverlapChanges)
 			{
-				UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnInnerVolumeEndOverlap - %s hand NOT in InnerVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
+				UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - CheckOverlaps:OnInnerVolumeEndOverlap - %s hand NOT in InnerVolume"), HeartCoreHandName(Hand), *GetOwner()->GetName());
 			}
-			if (ExclusionVolumeCount <= 0)
+			if (ExclusionVolumeCount <= 0) // +0x530
 			{
-				const EControllerHand ActiveHand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
-				if (Hand == ActiveHand && CoreState != StateActive)
-				{
-					DetectionTimer = -1.f;
-				}
+				// CL 31419: the active-hand DetectionTimer reset is gone
 				if (bLogOverlapChanges)
 				{
-					UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - OnInnerVolumeEndOverlap"), *GetOwner()->GetName());
+					UE_LOG(LogHeartCoreNew, Display, TEXT("HEARTCORE (%s) Overlap - OnInnerVolumeEndOverlap"), *GetOwner()->GetName());
 				}
 				bool* HapticPlaying = Hand == EControllerHand::Left ? &bLeftCoreHapticPlaying : (Hand == EControllerHand::Right ? &bRightCoreHapticPlaying : nullptr);
 				if (HapticPlaying != nullptr && *HapticPlaying)
@@ -683,14 +647,24 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 					StopHandHaptic(Hand);
 				}
 			}
-			else
-			{
-				DetectionTimer = -1.f;
-			}
 		}
 	}
 	OldInInner.FindChecked(Hand) = InInner.FindChecked(Hand);
 }
+// shipping 0x1454b0ab0[22284] (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
+void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// shipping 0x1454ba620[22284]
+void UA2HeartCoreComponent::HandleHeartBallReset()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
 // shipping 0x1454b0ab0[22284] (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
 void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
 {
