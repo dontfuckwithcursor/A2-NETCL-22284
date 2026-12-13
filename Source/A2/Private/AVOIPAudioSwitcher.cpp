@@ -1,7 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 0x145460a70): cited-game function CHANGED since CL 22284 (0x145405d50); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454322c0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1455a6f80): owned function CHANGED since CL 22284 (0x1454a1640); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1455bfea0): cited-game function CHANGED since CL 22284 (0x1454bdb40); re-reconstruct from the 31419 binary
 // NOTE: Done: BeginPlay (UFUNCTION + AActor slot 114, 0x1455a6f80), HandleButtonPressed (0x1453aa1e0 thunk).
 // NOTE: Left: RefreshDeviceButtons (0x1455bfea0, size 0x1092): rebuilds one AKeypadButton per VOIP input/output device
@@ -23,48 +22,9 @@
 // native thunk 0x1453a7380, impl 0x1455a6f80
 void AVOIPAudioSwitcher::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
-}
-
-// native thunk 0x1453aa1e0
-void AVOIPAudioSwitcher::HandleButtonPressed(const FString& buttonVal)
-{
-	if (FCString::Stricmp(*buttonVal, TEXT("Refresh")) == 0)
-	{
-		RefreshDeviceButtons();
-	}
-	UA2VOIPSubsystem* VOIPSubsystem = GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>();
-	(void)VOIPSubsystem;
-	// TODO(vivox): 0x145211130 / 0x145211350 / 0x145216f90 / 0x1452171b0 go through the VivoxCore IClient at subsystem +0x158
-	// (AudioInputDevices / AudioOutputDevices, vfuncs +0x28 / +0x30, the same object Login 0x1454322c0[22284] uses). Shipping: VOIPSubsystem reads the current input and output
-	//   device info, then selects buttonVal as the input device and as the output device. Not declared on UA2VOIPSubsystem.
-}
-
-// shipping 0x1455bfea0
-void AVOIPAudioSwitcher::RefreshDeviceButtons()
-{
-	// TODO(vivox 0x1455bfea0) (0x1092 bytes): shipping destroys the previous device buttons and spawns one AKeypadButton per device of the VivoxCore IClient's
-	// AudioInputDevices / AudioOutputDevices lists (subsystem +0x158; SetButtonText(device name), SetButtonColor, BindUFunction
-	// "HandleButtonPressed").
-}
-
-// ctor 0x14559e610 (shipping; AActor() first)
-AVOIPAudioSwitcher::AVOIPAudioSwitcher()
-{
-	PrimaryActorTick.bCanEverTick = true; // byte +0x3A |= 2
-	// +0x298 / +0x2A0 zeroed (non-reflected, no member)
-}
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x1453a7380, impl 0x1455a6f80
-void AVOIPAudioSwitcher::BeginPlay()
-{
 	Super::BeginPlay();
 
-	GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->worldSwitcher = this;
+	// CL 31419: the UA2VOIPSubsystem::worldSwitcher registration is gone (0x1455a6f80 goes straight to the spawn)
 
 	FActorSpawnParameters SpawnParams;
 	const FVector SpawnLocation = FVector::ZeroVector;
@@ -95,6 +55,34 @@ void AVOIPAudioSwitcher::BeginPlay()
 	Button->SetButtonColor(OnMaterial);
 	Button->OnLocalButtonPressedNative.BindUFunction(this, FName(TEXT("HandleButtonPressed")));
 
-	RefreshDeviceButtons();
+	RefreshDeviceButtons(); // 0x1455bfea0
 }
-#endif // CL 22284 reference (stubbed)
+
+// native thunk 0x1453aa1e0
+void AVOIPAudioSwitcher::HandleButtonPressed(const FString& buttonVal)
+{
+	if (FCString::Stricmp(*buttonVal, TEXT("Refresh")) == 0)
+	{
+		RefreshDeviceButtons();
+	}
+	UA2VOIPSubsystem* VOIPSubsystem = GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>();
+	(void)VOIPSubsystem;
+	// TODO(vivox): 0x145211130 / 0x145211350 / 0x145216f90 / 0x1452171b0 go through the VivoxCore IClient at subsystem +0x158
+	// (AudioInputDevices / AudioOutputDevices, vfuncs +0x28 / +0x30, the same object Login 0x1454322c0[22284] uses). Shipping: VOIPSubsystem reads the current input and output
+	//   device info, then selects buttonVal as the input device and as the output device. Not declared on UA2VOIPSubsystem.
+}
+
+// shipping 0x1455bfea0
+void AVOIPAudioSwitcher::RefreshDeviceButtons()
+{
+	// TODO(vivox 0x1455bfea0) (0x1092 bytes): shipping destroys the previous device buttons and spawns one AKeypadButton per device of the VivoxCore IClient's
+	// AudioInputDevices / AudioOutputDevices lists (subsystem +0x158; SetButtonText(device name), SetButtonColor, BindUFunction
+	// "HandleButtonPressed").
+}
+
+// ctor 0x14559e610 (shipping; AActor() first)
+AVOIPAudioSwitcher::AVOIPAudioSwitcher()
+{
+	PrimaryActorTick.bCanEverTick = true; // byte +0x3A |= 2
+	// +0x298 / +0x2A0 zeroed (non-reflected, no member)
+}

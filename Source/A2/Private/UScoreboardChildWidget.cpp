@@ -312,11 +312,17 @@ void UScoreboardChildWidget::SetHomeColor(const FSlateColor& Color)
 }
 
 // native thunk 0x145393b20
-// impl 0x1454c53e0[22284]
+// impl 0x145582200
 void UScoreboardChildWidget::SetHomeRoundCountText(const FText& Type)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (HomeRoundCountText && TeamSizesPanel)
+	{
+		HomeRoundCountText->SetText(Type);
+		if (IsVisible())
+		{
+			InvalidateAndSetRepaint(TeamSizesPanel);
+		}
+	}
 }
 
 // native thunk 0x145393bd0
@@ -446,40 +452,15 @@ void UScoreboardChildWidget::SetRoundTypeText(const FText& type)
 }
 
 // native thunk 0x145394370
-// impl 0x1454c9280[22284]
-void UScoreboardChildWidget::SetTotalRoundCountText(const FText& Type)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x145393b20
-// impl 0x1454c53e0[22284]
-void UScoreboardChildWidget::SetHomeRoundCountText(const FText& Type)
-{
-	if (HomeRoundCountText && TeamSizesPanel)
-	{
-		HomeRoundCountText->SetText(type);
-		if (IsVisible())
-		{
-			InvalidateAndSetRepaint(TeamSizesPanel);
-		}
-	}
-}
-// native thunk 0x145394370
-// impl 0x1454c9280[22284]
+// impl 0x1455856b0
 void UScoreboardChildWidget::SetTotalRoundCountText(const FText& Type)
 {
 	if (TotalRoundCountText && TeamSizesPanel)
 	{
-		TotalRoundCountText->SetText(type);
+		TotalRoundCountText->SetText(Type);
 		if (IsVisible())
 		{
 			InvalidateAndSetRepaint(TeamSizesPanel);
 		}
 	}
 }
-#endif // CL 22284 reference (stubbed)

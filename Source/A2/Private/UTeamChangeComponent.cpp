@@ -187,7 +187,7 @@ void UTeamChangeComponent::OnTicketManagerSpawned(ATicketManager* Manager)
 {
 	TicketManager = Manager;
 	TeamSizesChangedHandle = ModuleSlot->ModuleState->OnTeamSizesChangedNative.AddUFunction(this, FName("OnTeamSizesChanged"));
-	WhitelistChangedHandle = ModuleSlot->ModuleState->OnWhitelistChanged.AddLambda([this](bool, TArray<FString>)
+	WhitelistChangedHandle = ModuleSlot->ModuleState->OnWhitelistChanged.AddLambda([this](bool, bool, TArray<FString>)
 	{
 		UpdateClientsideComponents();
 	});

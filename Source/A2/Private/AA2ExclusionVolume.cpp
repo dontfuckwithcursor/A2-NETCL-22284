@@ -1,7 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 0x145318bf0): owned function CHANGED since CL 22284 (0x1452e29f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1452e4380); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1453e9d10): owned function CHANGED since CL 22284 (0x145362660); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453f7750): owned function CHANGED since CL 22284 (0x14536ecc0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453fbfd0): cited-game function CHANGED since CL 22284 (0x145371720); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453fc200): cited-game function CHANGED since CL 22284 (0x145371950); re-reconstruct from the 31419 binary
@@ -205,7 +204,7 @@ void AA2ExclusionVolume::HandleExitingInclusionVolume(const APawn* Pawn)
 // impl 0x145406d90
 void AA2ExclusionVolume::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	if (Manager && Manager->bWorldReady && !Manager->bInclusionExclusionSystemDisabled && OtherActor && OtherComp)
+	if (Manager && Manager->bIsWorldReady && !Manager->bInclusionExclusionSystemDisabled && OtherActor && OtherComp)
 	{
 		APawn* Pawn = Cast<APawn>(OtherActor);
 		if (Pawn && Pawn->GetRootComponent() && OtherComp == Pawn->GetRootComponent() && Pawn->IsLocallyControlled())
@@ -226,7 +225,7 @@ void AA2ExclusionVolume::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AAc
 // impl 0x145407020
 void AA2ExclusionVolume::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	if (Manager && Manager->bWorldReady && !Manager->bInclusionExclusionSystemDisabled && OtherActor && OtherComp)
+	if (Manager && Manager->bIsWorldReady && !Manager->bInclusionExclusionSystemDisabled && OtherActor && OtherComp)
 	{
 		APawn* Pawn = Cast<APawn>(OtherActor);
 		if (Pawn && Pawn->GetRootComponent() && OtherComp == Pawn->GetRootComponent() && Pawn->IsLocallyControlled())
@@ -267,12 +266,35 @@ AA2ExclusionVolume::AA2ExclusionVolume()
 }
 // slot 114, 0x1453e9d10: Super, hidden in game (vtable slot 108); the manager is the AAxGameState's ExclusionVolumeManagerComponent
 // (+0x360, via 0x1453ea5d0[22284] / 0x1453ea4d0[22284]). Without a first player controller with a pawn the manager stops ticking (bCanEverTick
-// cleared, SetComponentTickEnabled(false)). OnWorldReady runs now if the manager is ready, otherwise when it broadcasts OnWorldReady.
+// cleared, SetComponentTickEnabled(false)). CL 31419: then AddUnique into the manager's inclusion or exclusion list (no OnWorldReady wait).
 void AA2ExclusionVolume::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+	Super::BeginPlay(); // 0x1434e8890
+	SetActorHiddenInGame(true); // vtable +0x360
+	// 0x14543fd20: the world's game state as an AAxGameState (null when it is not one); 0x1435e1be0 reads its manager (+0x368)
+	AAxGameState* GameState = GetWorld() != nullptr ? Cast<AAxGameState>(GetWorld()->GetGameState()) : nullptr;
+	if (GameState == nullptr || GameState->ExclusionVolumeManagerComponent == nullptr)
+	{
+		return;
+	}
+	Manager = GameState->ExclusionVolumeManagerComponent; // +0x2C0
+	UWorld* World = GetWorld();
+	APlayerController* FirstPlayerController = World != nullptr ? World->GetFirstPlayerController() : nullptr; // 0x144027dc0
+	if (FirstPlayerController == nullptr || FirstPlayerController->GetPawn() == nullptr) // +0x2E0
+	{
+		Manager->PrimaryComponentTick.bCanEverTick = false; // +0x42 &= ~2
+		Manager->SetComponentTickEnabled(false);
+	}
+	// CL 31419: no world-ready wait; the volume registers itself with the manager straight away
+	// manager +0xD0 (inclusion) / +0xC0 (exclusion)
+	if (bIsInclusionVolume) // +0x2B0
+	{
+		Manager->InclusionVolumes.AddUnique(this);
+	}
+	else
+	{
+		Manager->ExclusionVolumes.AddUnique(this);
+	}
 }
 // slot 115, 0x1453f7750: LevelAssets (+0x2D8) emptied, then the base EndPlay.
 void AA2ExclusionVolume::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -355,36 +377,3 @@ void AA2ExclusionVolume::OnWorldReady()
 	}
 }
 #endif // CL 22284 reference
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 114, 0x1453e9d10: Super, hidden in game (vtable slot 108); the manager is the AAxGameState's ExclusionVolumeManagerComponent
-// (+0x360, via 0x1453ea5d0[22284] / 0x1453ea4d0[22284]). Without a first player controller with a pawn the manager stops ticking (bCanEverTick
-// cleared, SetComponentTickEnabled(false)). OnWorldReady runs now if the manager is ready, otherwise when it broadcasts OnWorldReady.
-void AA2ExclusionVolume::BeginPlay()
-{
-	Super::BeginPlay();
-	SetActorHiddenInGame(true);
-	AAxGameState* GameState = GetWorld() != nullptr ? Cast<AAxGameState>(GetWorld()->GetGameState()) : nullptr;
-	if (GameState == nullptr || GameState->ExclusionVolumeManagerComponent == nullptr)
-	{
-		return;
-	}
-	Manager = GameState->ExclusionVolumeManagerComponent; // +0x2B8
-	UWorld* World = GetWorld();
-	APlayerController* FirstPlayerController = World != nullptr ? World->GetFirstPlayerController() : nullptr; // 0x144027dc0
-	if (FirstPlayerController == nullptr || FirstPlayerController->GetPawn() == nullptr) // +0x2D8
-	{
-		Manager->PrimaryComponentTick.bCanEverTick = false; // +0x42 &= ~2
-		Manager->SetComponentTickEnabled(false);
-	}
-	if (Manager->bWorldReady) // +0xC1
-	{
-		OnWorldReady();
-	}
-	else
-	{
-		Manager->OnWorldReady.AddDynamic(this, &AA2ExclusionVolume::OnWorldReady); // +0xA8
-	}
-}
-#endif // CL 22284 reference (stubbed)

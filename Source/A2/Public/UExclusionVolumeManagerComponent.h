@@ -20,10 +20,24 @@ public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWorldReady);
 	UPROPERTY()
 	FOnWorldReady OnWorldReady; // 0x00A8
+	// CL 31419 layout (ctor 0x14542f820, TickComponent 0x145458c60, ProcessLevel 0x14544a760, EndPlay 0x14543ddf0).
+	// shipping +0xB8: "inclusion/exclusion system disabled" (set by EnableInclusionExclusionSystem(false), cleared by (true));
+	// while set, volume overlap events are ignored and inclusion volumes always enter. (formerly bFlagC0).
+	bool bInclusionExclusionSystemDisabled = false;
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bIsWorldReady = false; // 0x00B9
+	bool bIsWorldReady = false; // 0x00B9 (CL 31419: also the native world-ready flag, formerly bWorldReady +0xC1)
+	TArray<TObjectPtr<AA2ExclusionVolume>> ExclusionVolumes; // shipping +0xC0
+	TArray<TObjectPtr<AA2ExclusionVolume>> InclusionVolumes; // shipping +0xD0
+	uint16 UnknownE0 = 0;             // shipping +0xE0 (zeroed by the ctor, no reader found)
+	int32 ReadyCheckFrameCounter = 0; // shipping +0xE4 (the world-ready check runs every 360th tick)
+	int32 MaxActorsPerTick = 50;      // shipping +0xE8 (ctor and BeginPlay store 50)
+	int32 ActorsProcessedThisTick = 0; // shipping +0xEC
+	uint16 LevelProcessCounter = 0;   // shipping +0xF0 (incremented per ProcessLevel call, never read)
+	int32 CurrentActorIndex = 0;      // shipping +0xF4 (resume index into LastLevelProcessed->Actors)
 	UPROPERTY()
 	TObjectPtr<ULevel> LastLevelProcessed; // 0x00F8
+	bool bLastLevelIncluding = false; // shipping +0x100
+	FTimerHandle UnknownTimerHandle;  // shipping +0x108 (cleared in EndPlay; no setter found)
 	UPROPERTY()
 	TArray<TObjectPtr<ULevel>> LevelAssetsLeftToExclude; // 0x0110
 	UPROPERTY()
@@ -52,20 +66,4 @@ public:
 	void ProcessVistaLevels(bool bInclude);
 	/** 0x1453f5990[22284]: like ProcessVistaLevels but sorted by distance to Location, skipping the closest one. */
 	void ProcessVistaLevelsExceptClosest(bool bInclude, FVector Location);
-
-	// Non-reflected members (shipping offsets).
-	// shipping +0xC0: "inclusion/exclusion system disabled" (set by EnableInclusionExclusionSystem(false), cleared by (true));
-	// while set, volume overlap events are ignored and inclusion volumes always enter. (formerly bFlagC0).
-	bool bInclusionExclusionSystemDisabled = false;
-	bool bWorldReady = false; // shipping +0xC1 (overlap events are only handled once this is set)
-	TArray<TObjectPtr<AA2ExclusionVolume>> ExclusionVolumes; // shipping +0xC8
-	TArray<TObjectPtr<AA2ExclusionVolume>> InclusionVolumes; // shipping +0xD8
-	uint16 UnknownE8 = 0;            // shipping +0xE8 (zeroed by the ctor, no reader found)
-	int32 ReadyCheckFrameCounter = 0; // shipping +0xEC (the world-ready check runs every 360th tick)
-	int32 MaxActorsPerTick = 50;      // shipping +0xF0 (ctor and BeginPlay store 50)
-	int32 ActorsProcessedThisTick = 0; // shipping +0xF4
-	uint16 LevelProcessCounter = 0;   // shipping +0xF8 (incremented per ProcessLevel call, never read)
-	int32 CurrentActorIndex = 0;      // shipping +0xFC (resume index into LastLevelProcessed->Actors)
-	bool bLastLevelIncluding = false; // shipping +0x108
-	FTimerHandle UnknownTimerHandle;  // shipping +0x110 (cleared in EndPlay; no setter found)
 };

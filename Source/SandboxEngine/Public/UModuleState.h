@@ -204,7 +204,8 @@ public:
 	static TMap<FName, float> ReadTeamValues(TNetVarMapWatcher<float>* Watcher);
 
 	// non-reflected, shipping +0x748; name reconstructed. Broadcast by ATicketManager::OnRep_Whitelist (impl 0x14472C610[22284]) with (bUseWhitelist, WhitelistStrings).
-	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnWhitelistChanged, bool /*bUseWhitelist*/, const TArray<FString>& /*WhitelistStrings*/);
+	// CL 31419: shipping +0x820, broadcast by ATicketManager::BroadcastWhitelistChanged 0x1447db440 with the per-team flags (+0x2EB / +0x2EC).
+	DECLARE_MULTICAST_DELEGATE_ThreeParams(FOnWhitelistChanged, bool /*bUseTeam0Whitelist*/, bool /*bUseTeam1Whitelist*/, const TArray<FString>& /*WhitelistStrings*/);
 	// non-reflected, shipping +0x6A0; name reconstructed. Broadcast by RefreshTeamSizes 0x1446F6C80[22284] with (TeamSizes +0x260, MaxTeamSizes +0x280);
 	// ATicketManager AddLambda in 0x1447acd50 (-> ApplyTeamSizes 0x144728CB0[22284]), Remove in EndPlay 0x1447b9660.
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnTeamSizesUpdated, const TArray<int32>& /*TeamSizes*/, const TArray<int32>& /*MaxTeamSizes*/);

@@ -14,6 +14,7 @@ class AActor;
 class ATicketManager;
 class UAxTextRenderComponent;
 class ULuauVM;
+class UModuleState;
 class USceneComponent;
 
 // shipping size 0x378
@@ -25,9 +26,9 @@ class A2_API AWhitelistDisplay : public AActor, public ILuauPlugin, public IImGu
 public:
 	// Shipping +0x2A0..+0x2BF: IImGuiDebuggable base (0x20 bytes, after the ILuauPlugin vptr +0x298). See UImGuiDebuggable.h.
 	const char* LuauClassName = "whitelistDisplay"; // shipping +0x2C0 (ctor)
-	FDelegateHandle ModuleStateHandle;               // shipping +0x2C8 BeginPlay registration on the slot's ModuleState, removed in EndPlay
-	uint64 Unknown2D0 = 0;                           // shipping +0x2D0 zeroed by the ctor; use unknown
-	uint64 Unknown2D8 = 0;                           // shipping +0x2D8 zeroed by the ctor; use unknown
+	FDelegateHandle ModuleStateHandle;               // shipping +0x2D0 (static_assert): OnWhitelistChanged registration, removed in EndPlay
+	FDelegateHandle TicketManagerSpawnedHandle;      // CL 31419: the BeginPlay module-state lambda's OnTicketManagerSpawned registration (never removed)
+	FDelegateHandle TicketManagerRemovedHandle;      // CL 31419: the BeginPlay module-state lambda's OnTicketManagerRemoved registration (never removed)
 	UPROPERTY(Instanced)
 	TObjectPtr<USceneComponent> RootScene; // 0x02E8
 	UPROPERTY()
@@ -62,4 +63,5 @@ public:
 private:
 	// 0x1453c0cd0[22284]: shows/hides the root and both texts.
 	void SetDisplayVisible(bool bVisible);
+	void HandleModuleStateReady(UModuleState* State); // CL 31419 0x145430620
 };

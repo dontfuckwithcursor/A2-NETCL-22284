@@ -308,11 +308,14 @@ void ATicketManager::OnModuleStateReady(UModuleState* State)
 	});
 	OnRep_TeamColors(); // 0x1447d0740
 }
-// 0x14472C610[22284] (callers: OnRep_Whitelist impl 0x1447d0b10 tail call, lambda 0x1447acd50). Name INFERRED.
+// 0x1447db440 (callers: OnRep_Whitelist impl 0x1447d0b10 tail call, lambda 0x1447acd50). Name INFERRED.
 void ATicketManager::BroadcastWhitelistChanged()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr) // +0x340, slot +0x318
+	{
+		ModuleSlot->ModuleState->OnWhitelistChanged.Broadcast(bUseTeam0Whitelist, bUseTeam1Whitelist, WhitelistStrings); // State +0x820
+		CheckLocalPawnWhitelist(); // 0x1447ca680
+	}
 }
 // 0x144726DB0[22284] (caller: BroadcastWhitelistChanged). Name INFERRED. Pushes the local pawn out when it holds a ticket for this slot but
 // is not on the team whitelist.
@@ -1173,15 +1176,6 @@ void ATicketManager::UpdateTicketSettings(const TArray<int32>& NewMaxTeamSizes)
 
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x14472C610[22284] (callers: OnRep_Whitelist impl 0x1447d0b10 tail call, lambda 0x1447acd50). Name INFERRED.
-void ATicketManager::BroadcastWhitelistChanged()
-{
-	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr)
-	{
-		ModuleSlot->ModuleState->OnWhitelistChanged.Broadcast(bUseWhitelist, WhitelistStrings); // State +0x748
-		CheckLocalPawnWhitelist(); // 0x144726DB0[22284]
-	}
-}
 // native thunk 0x144734a70
 bool ATicketManager::CheckWhitelist(int32 TeamIndex, const FString& PlayerName)
 {

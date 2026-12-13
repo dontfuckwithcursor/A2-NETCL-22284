@@ -1,16 +1,8 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 0x1453b8c70): cited-game function CHANGED since CL 22284 (0x145361940); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1453d3d30): owned function CHANGED since CL 22284 (0x14537e8f0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538ef60); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454372b0): owned function CHANGED since CL 22284 (0x145395210); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145438160): cited-game function CHANGED since CL 22284 (0x145396360); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453979e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14543dce0): owned function CHANGED since CL 22284 (0x14539ec60); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453af090); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453c0cd0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14545c0f0): cited-game function CHANGED since CL 22284 (0x1453cb5b0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
-// NOTE: Real: ctor 0x14542eb40 (FObjectInitializer forwarded, ictor 0x1453b26b0), UpdateColors 0x14545c0f0, OnDisplayChanged 0x1453af090[22284],
+// NOTE: Real: ctor 0x14542eb40 (FObjectInitializer forwarded, ictor 0x1453b26b0), UpdateColors 0x14545c0f0, OnDisplayChanged 0x145447990,
 // NOTE:   SetDisplayVisible 0x1453c0cd0[22284]; BeginPlay (slot 114, 0x1454372b0) and EndPlay (slot 115, 0x14543dce0) partly.
 // NOTE:   Dtor 0x1453b8c70 compiler-generated. I-sides ILuauPlugin (+0x298, 0x1486539d8) and IImGuiDebuggable (+0x2A0): defaults only.
 // NOTE: Findings: 0x140fd8380 = FString::ParseIntoArray, 0x143829eb0 = UTextRenderComponent::SetTextRenderColor; the Team1 text shows
@@ -58,9 +50,22 @@ AWhitelistDisplay::AWhitelistDisplay(const FObjectInitializer& ObjectInitializer
 // slot 114, 0x1454372b0
 void AWhitelistDisplay::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+	Super::BeginPlay(); // 0x1434e8890
+	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // shipping uses the result unchecked
+	// 0x14475ff20: run now when the slot's module state exists, else when it arrives (lambda 0x145439210 -> HandleModuleStateReady)
+	Slot->CallWhenModuleStateReady([this](UModuleState* State)
+	{
+		HandleModuleStateReady(State);
+	});
+	if (Slot->TicketManager != nullptr) // slot +0x438
+	{
+		UpdateColors(); // 0x14545c0f0
+		OnDisplayChanged(Slot->TicketManager->bUseTeam0Whitelist, Slot->TicketManager->bUseTeam1Whitelist, Slot->TicketManager->WhitelistStrings); // +0x2EB, +0x2EC, +0x2F0
+	}
+	else
+	{
+		SetDisplayVisible(false); // 0x145452310
+	}
 }
 // slot 115, 0x14543dce0
 void AWhitelistDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -69,13 +74,36 @@ void AWhitelistDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		if (Slot->ModuleState && ModuleStateHandle.IsValid())
 		{
-			Slot->ModuleState->OnWhitelistChanged.Remove(ModuleStateHandle); // +0x748 (0x140ffde10)
+			Slot->ModuleState->OnWhitelistChanged.Remove(ModuleStateHandle); // +0x820 (0x140ffde10)
 			ModuleStateHandle.Reset();
 		}
 	}
 	Super::EndPlay(EndPlayReason);
 }
-// 0x1453c0cd0[22284]
+// CL 31419 0x145430620 (module-state-ready callback). Four weak lambdas on the state: whitelist -> OnDisplayChanged (+0x820, handle +0x2D0),
+// team colours -> UpdateColors (+0x780, handle dropped), ticket manager spawned -> remember it + UpdateColors (+0x7C0, handle +0x2D8),
+// ticket manager removed -> forget it (+0x7D8, handle +0x2E0). Delegate names INFERRED from their 22284 counterparts.
+void AWhitelistDisplay::HandleModuleStateReady(UModuleState* State)
+{
+	ModuleStateHandle = State->OnWhitelistChanged.AddWeakLambda(this, [this](bool bUseTeam0Whitelist, bool bUseTeam1Whitelist, const TArray<FString>& WhitelistStrings)
+	{
+		OnDisplayChanged(bUseTeam0Whitelist, bUseTeam1Whitelist, WhitelistStrings); // Execute 0x14543dfe0
+	});
+	State->OnTeamColorsChanged.AddWeakLambda(this, [this](const TArray<FTeamColor>&)
+	{
+		UpdateColors(); // Execute 0x14543df40
+	});
+	TicketManagerSpawnedHandle = State->OnTicketManagerSpawned.AddWeakLambda(this, [this](ATicketManager* Manager)
+	{
+		TicketManager = Manager; // +0x2F0, Execute 0x14543dfa0
+		UpdateColors();
+	});
+	TicketManagerRemovedHandle = State->OnTicketManagerRemoved.AddWeakLambda(this, [this]()
+	{
+		TicketManager = nullptr; // Execute 0x14543dfc0
+	});
+}
+// 0x145452310
 void AWhitelistDisplay::SetDisplayVisible(bool bVisible)
 {
 	if (RootScene)
@@ -96,66 +124,13 @@ void AWhitelistDisplay::BindLuauClasses(ULuauVM* luauVM)
 	A2LuauClasses::ClassWithInstanceGetter(luauVM, "whitelistDisplay", "getWhitelistDisplay", AWhitelistDisplay::StaticClass());
 }
 
-// native thunk 0x1453d3d30, impl 0x1453af090[22284]
+// native thunk 0x1453d3d30, impl 0x145447990
 void AWhitelistDisplay::OnDisplayChanged(bool bUseTeam0Whitelist, bool bUseTeam1Whitelist, const TArray<FString>& WhitelistStrings)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-// native thunk 0x1453d4520, impl 0x14545c0f0
-void AWhitelistDisplay::UpdateColors() const
-{
-	if (TicketManager)
+	// CL 31419 (impl 0x145447990): per-team whitelist flags; hidden only when neither team uses one
+	if (!bUseTeam0Whitelist && !bUseTeam1Whitelist)
 	{
-		if (Team1DisplayText)
-		{
-			Team1DisplayText->SetTextRenderColor(TicketManager->TeamColors[0].Primary); // 0x143829eb0
-		}
-		if (Team0DisplayText)
-		{
-			Team0DisplayText->SetTextRenderColor(TicketManager->TeamColors[1].Primary);
-		}
-	}
-}
-
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 114, 0x1454372b0
-void AWhitelistDisplay::BeginPlay()
-{
-	Super::BeginPlay();
-	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner());
-	if (Slot == nullptr)
-	{
-		return; // shipping passes Slot without a null check
-	}
-	// 0x14475ff20: run now when the slot's module state exists, else when it arrives (lambda 0x1453979e0[22284] -> 0x14538ef60[22284])
-	Slot->CallWhenModuleStateReady([this, Slot](UModuleState* State)
-	{
-		if (State == nullptr)
-		{
-			return;
-		}
-		ModuleStateHandle = State->OnWhitelistChanged.AddUObject(this, &AWhitelistDisplay::OnDisplayChanged); // +0x748
-		UpdateColors();
-		if (ATicketManager* Manager = Slot->TicketManager) // the whitelist state (manager +0x2D2 / +0x2D8)
-		{
-			OnDisplayChanged(Manager->bUseWhitelist, Manager->WhitelistStrings);
-		}
-		else
-		{
-			SetDisplayVisible(false);
-		}
-	});
-}
-// native thunk 0x1453d3d30, impl 0x1453af090[22284]
-void AWhitelistDisplay::OnDisplayChanged(bool bUseTeam0Whitelist, bool bUseTeam1Whitelist, const TArray<FString>& WhitelistStrings)
-{
-	if (!bUseWhitelist)
-	{
-		SetDisplayVisible(false);
+		SetDisplayVisible(false); // 0x145452310
 		return;
 	}
 	if (!RootScene->IsVisible())
@@ -188,9 +163,13 @@ void AWhitelistDisplay::OnDisplayChanged(bool bUseTeam0Whitelist, bool bUseTeam1
 		Text1 += Name + FString(TEXT("\n"));
 	}
 
-	if (Team1DisplayText)
+	if (Team1DisplayText) // +0x300
 	{
-		if (Text0.IsEmpty())
+		if (!bUseTeam0Whitelist)
+		{
+			Team1DisplayText->SetText(FText::FromString(FString("Anybody!"))); // 0x14865a928
+		}
+		else if (Text0.IsEmpty())
 		{
 			Team1DisplayText->SetText(FText::FromString(FString("empty")));
 		}
@@ -199,9 +178,13 @@ void AWhitelistDisplay::OnDisplayChanged(bool bUseTeam0Whitelist, bool bUseTeam1
 			Team1DisplayText->SetText(FText::FromString(Text0));
 		}
 	}
-	if (Team0DisplayText)
+	if (Team0DisplayText) // +0x2F8
 	{
-		if (Text1.IsEmpty())
+		if (!bUseTeam1Whitelist)
+		{
+			Team0DisplayText->SetText(FText::FromString(FString("Anybody!")));
+		}
+		else if (Text1.IsEmpty())
 		{
 			Team0DisplayText->SetText(FText::FromString(FString("empty")));
 		}
@@ -211,4 +194,19 @@ void AWhitelistDisplay::OnDisplayChanged(bool bUseTeam0Whitelist, bool bUseTeam1
 		}
 	}
 }
-#endif // CL 22284 reference (stubbed)
+
+// native thunk 0x1453d4520, impl 0x14545c0f0
+void AWhitelistDisplay::UpdateColors() const
+{
+	if (TicketManager)
+	{
+		if (Team1DisplayText)
+		{
+			Team1DisplayText->SetTextRenderColor(TicketManager->TeamColors[0].Primary); // 0x143829eb0
+		}
+		if (Team0DisplayText)
+		{
+			Team0DisplayText->SetTextRenderColor(TicketManager->TeamColors[1].Primary);
+		}
+	}
+}

@@ -10,9 +10,7 @@
 // TODO(ida31419 0x145442ee0): cited-game function CHANGED since CL 22284 (0x1453a3540); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453aaa00); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145455840): cited-game function CHANGED since CL 22284 (0x1453c45a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145455a60): cited-game function CHANGED since CL 22284 (0x1453c4770); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145455f20): cited-game function CHANGED since CL 22284 (0x1453c48b0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145456110): cited-game function CHANGED since CL 22284 (0x1453c4a00); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e3b57); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e4658); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
@@ -23,6 +21,8 @@
 #include "UAxTextRenderComponent.h"
 #include "UPrefabComponent.h"
 #include "AVRPawn.h"
+#include "UA2PlayerTeamComponent.h"
+#include "Net/Core/PushModel/PushModel.h"
 #include "UTeamChangeComponent.h"
 #include "UTeamChangeComponentInterface.h"
 #include "Components/StaticMeshComponent.h"
@@ -272,8 +272,29 @@ void ATeamChangeActor::TeamClearerOverlapped(UPrimitiveComponent* OverlappedComp
 // native thunk 0x14539d4d0, impl 0x145455a60
 void ATeamChangeActor::TeamClearerOverlappedOnServer(int32 PlayerIndex)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex); // 0x1455b26f0
+	if (Pawn == nullptr || (uint8)Pawn->TeamComponent->GetPawnTeamIndex() == 0xFF) // pawn +0x1A28, 0x1453c74d0
+	{
+		return;
+	}
+	// CL 31419: the arena slot lives on the pawn's team component, which is also the ticket holder
+	UA2PlayerTeamComponent* Team = Pawn->TeamComponent;
+	if (Team->GameModeSlot == nullptr) // +0x138
+	{
+		return;
+	}
+	ATicketManager* Manager = Team->GameModeSlot->TicketManager; // slot +0x438
+	if (Manager != nullptr && Manager->HandleClearTeam(TScriptInterface<ITicketHolder>(Team), true, false, false, true)) // 0x1447c5bb0
+	{
+		Team->SlotID = FString(); // +0x198
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerTeamComponent, SlotID, Team); // rep index 4
+		Team->GameModeSlot = nullptr;
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerTeamComponent, GameModeSlot, Team); // rep index 2
+	}
 }
 
 // native thunk 0x14539d560
@@ -297,8 +318,48 @@ void ATeamChangeActor::TeamSwitcherOverlapped(UPrimitiveComponent* OverlappedCom
 // native thunk 0x14539d920, impl 0x145456110
 void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex); // 0x1455b26f0
+	if (Pawn == nullptr)
+	{
+		return;
+	}
+	// CL 31419: ticket holder, arena sign-up flag, slot and slot ID all live on the pawn's team component (+0x1A28);
+	// TeamChangeComp is no longer null-checked
+	const int8 PawnTeam = Pawn->TeamComponent->GetPawnTeamIndex(); // 0x1453c74d0
+	const int32 Team = TeamChangeComp->TeamIndex; // +0x524
+	if (PawnTeam == Team)
+	{
+		return;
+	}
+	ATicketManager* Manager = TeamChangeComp->TicketManager; // +0x508
+	if (Manager == nullptr)
+	{
+		return;
+	}
+	const bool bGiven = (Manager->bUsingArenaSignUp || Pawn->TeamComponent->bArenaSignUpAlertReceived) // TM +0x300, team +0x148
+		? Manager->CheckTicket(TScriptInterface<ITicketHolder>(Pawn->TeamComponent), Team, false, false) // 0x1447b1f80
+		: Manager->GiveAndCheckTicket(TScriptInterface<ITicketHolder>(Pawn->TeamComponent), Team, false, false);
+	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // +0x148
+	if (Slot == nullptr)
+	{
+		return;
+	}
+	UA2PlayerTeamComponent* TeamComp = Pawn->TeamComponent;
+	if (bGiven)
+	{
+		TeamComp->SlotID = Slot->SlotID; // +0x198 = slot +0x390
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerTeamComponent, SlotID, TeamComp); // rep index 4
+		TeamComp->GameModeSlot = Slot; // +0x138
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerTeamComponent, GameModeSlot, TeamComp); // rep index 2
+	}
+	else
+	{
+		TeamComp->Client_TicketCheckFailure((int8)TeamChangeComp->TeamIndex, Slot->SlotID, Slot); // RPC caller 0x14532c730
+	}
 }
 
 
@@ -313,63 +374,3 @@ ITeamChangeComponentInterface* ATeamChangeActor::GetTeamChangeComponentInterface
 {
 	return Cast<ITeamChangeComponentInterface>(TeamChangeComp);
 }
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x14539d4d0, impl 0x145455a60
-void ATeamChangeActor::TeamClearerOverlappedOnServer(int32 PlayerIndex)
-{
-	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
-	{
-		return;
-	}
-	AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex);
-	if (Pawn == nullptr || (uint8)Pawn->GetPawnTeamIndex() == 0xFF || Pawn->GameModeSlot == nullptr)
-	{
-		return;
-	}
-	ATicketManager* Manager = Pawn->GameModeSlot->TicketManager; // slot +0x438
-	if (Manager != nullptr && Manager->HandleClearTeam(TScriptInterface<ITicketHolder>(Pawn), true, false, false, true))
-	{
-		Pawn->SlotID = FString();     // +0x1D80
-		Pawn->GameModeSlot = nullptr; // +0x1D18
-	}
-}
-// native thunk 0x14539d920, impl 0x145456110
-void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
-{
-	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
-	{
-		return;
-	}
-	AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex);
-	if (Pawn == nullptr || TeamChangeComp == nullptr)
-	{
-		return;
-	}
-	const int32 Team = TeamChangeComp->TeamIndex; // +0x524
-	if ((int32)(int8)Pawn->GetPawnTeamIndex() == Team)
-	{
-		return;
-	}
-	ATicketManager* Manager = TeamChangeComp->TicketManager; // +0x508
-	if (Manager == nullptr)
-	{
-		return;
-	}
-	const TScriptInterface<ITicketHolder> Holder(Pawn);
-	const bool bGiven = (Manager->bUsingArenaSignUp || Pawn->bArenaSignUpAlertReceived) // TM +0x300, pawn +0x1C86
-		? Manager->CheckTicket(Holder, Team, false, false) // 0x14471b130[22284]
-		: Manager->GiveAndCheckTicket(Holder, Team, false, false);
-	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // +0x148
-	if (Slot == nullptr)
-	{
-		return;
-	}
-	if (bGiven)
-	{
-		Pawn->SlotID = Slot->SlotID;  // +0x1D80 = slot +0x390
-		Pawn->GameModeSlot = Slot;    // +0x1D18
-	}
-	// else: 0x1453aaa00[22284](Pawn, Team, Slot->SlotID, Slot), the refusal feedback; its body was not isolated by IDA (mid-function address).
-}
-#endif // CL 22284 reference (stubbed)

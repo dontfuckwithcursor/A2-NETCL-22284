@@ -20,7 +20,6 @@
 // TODO(ida31419 0x145371e20): owned function CHANGED since CL 22284 (0x14531f0a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453e7b00): cited-game function CHANGED since CL 22284 (0x145390910); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14540df20): owned function CHANGED since CL 22284 (0x145391110); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1453ec980): owned function CHANGED since CL 22284 (0x145395500); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453f7f50): owned function CHANGED since CL 22284 (0x14539ee30); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a3340); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4210); re-reconstruct from the 31419 binary
@@ -132,9 +131,13 @@ UEffectVolume::UEffectVolume()
 // slot 118, 0x1453ec980: Super, then the owner's overlap events
 void UEffectVolume::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay(); // 0x14672c040[22284]
+	Super::BeginPlay(); // 0x144752a70
+	// CL 31419: bound on the overlap component (+0x450) instead of the owner actor
+	if (OverlapComponent != nullptr)
+	{
+		OverlapComponent->OnComponentBeginOverlap.AddDynamic(this, &UEffectVolume::OnOverlapBegin); // 0x1453e7240
+		OverlapComponent->OnComponentEndOverlap.AddDynamic(this, &UEffectVolume::OnOverlapEnd);     // 0x1453e72e0
+	}
 }
 // slot 119, 0x1453f7f50: the effect is removed, the layer unregistered and deleted
 void UEffectVolume::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -308,17 +311,3 @@ void UEffectVolume::CheckOverlappingComponents()
 	}
 }
 #endif // CL 22284 reference
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 118, 0x1453ec980: Super, then the owner's overlap events
-void UEffectVolume::BeginPlay()
-{
-	Super::BeginPlay(); // 0x14672c040[22284]
-	if (AActor* Owner = GetOwner()) // +0x98
-	{
-		Owner->OnActorBeginOverlap.AddDynamic(this, &UEffectVolume::OnOverlapBegin);
-		Owner->OnActorEndOverlap.AddDynamic(this, &UEffectVolume::OnOverlapEnd);
-	}
-}
-#endif // CL 22284 reference (stubbed)

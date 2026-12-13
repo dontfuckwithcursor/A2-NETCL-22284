@@ -1,12 +1,10 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539a200); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d1830); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454375f0): owned function CHANGED since CL 22284 (0x1453de980); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e7db0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ee9b0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14544a760): cited-game function CHANGED since CL 22284 (0x1453f1a40); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f5990); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145458c60): owned function CHANGED since CL 22284 (0x1453fc5a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c6750); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: Complete (original file A2\Private\Game\Subsystems\ExclusionVolumeManagerComponent.cpp): ctor 0x14542f820, BeginPlay
@@ -37,9 +35,8 @@ UExclusionVolumeManagerComponent::UExclusionVolumeManagerComponent()
 // slot 118, 0x1454375f0
 void UExclusionVolumeManagerComponent::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+	Super::BeginPlay(); // 0x1436f9ba0
+	MaxActorsPerTick = 50; // shipping +0xE8 (CL 31419); the GameStateRef lookup is gone
 }
 
 // slot 119, 0x14543ddf0
@@ -237,31 +234,8 @@ void UExclusionVolumeManagerComponent::EnableInclusionExclusionSystem(bool bEnab
 // slot 121, 0x145458c60
 void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-}
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 118, 0x1454375f0
-void UExclusionVolumeManagerComponent::BeginPlay()
-{
-	Super::BeginPlay();
-	MaxActorsPerTick = 50;
-	if (GameStateRef == nullptr)
-	{
-		if (AAxGameState* OwnerGameState = Cast<AAxGameState>(GetOwner())) // +0x98, exact IsA
-		{
-			GameStateRef = OwnerGameState;
-		}
-	}
-}
-// slot 121, 0x145458c60
-void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	if (!bWorldReady) // +0xC1
+	if (!bIsWorldReady) // +0xB9
 	{
 		if (++ReadyCheckFrameCounter < 360)
 		{
@@ -294,13 +268,44 @@ void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick
 					}
 					else
 					{
-						ProcessVistaLevelsExceptClosest(true, Pawn->GetActorLocation());
+						ProcessVistaLevelsExceptClosest(true, Pawn->GetActorLocation()); // 0x145452390
+						// CL 31419: evaluate every registered volume against the local pawn once the world is ready
+						if (IsValid(Pawn))
+						{
+							for (AA2ExclusionVolume* Volume : InclusionVolumes) // +0xD0
+							{
+								if (!Volume->bIsLevelsArrayInitialized) // +0x2B1
+								{
+									Volume->InitializeLevelsArray(); // 0x14540cd40
+									Volume->bIsLevelsArrayInitialized = true;
+								}
+								if (Pawn->IsOverlappingActor(Volume)) // 0x1434feaf0
+								{
+									Volume->HandleEnteringInclusionVolume(Pawn); // 0x1453fc200
+								}
+								else
+								{
+									Volume->HandleExitingInclusionVolume(Pawn);
+								}
+							}
+							for (AA2ExclusionVolume* Volume : ExclusionVolumes) // +0xC0
+							{
+								if (!Volume->bIsLevelsArrayInitialized)
+								{
+									Volume->InitializeLevelsArray();
+									Volume->bIsLevelsArrayInitialized = true;
+								}
+								if (Pawn->IsOverlappingActor(Volume))
+								{
+									Volume->HandleEnteringExclusionVolume(Pawn);
+								}
+							}
+						}
 					}
 				}
 			}
-			bWorldReady = true;
-			OnWorldReady.Broadcast();                 // +0xA8
-			GameStateRef->OnWorldReady.Broadcast();   // game state +0x2F8 (no null check in shipping)
+			bIsWorldReady = true;
+			OnWorldReady.Broadcast(); // +0xA8 (0x14322ca20); CL 31419: the game state's OnWorldReady is no longer broadcast
 		}
 	}
 
@@ -334,4 +339,3 @@ void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick
 		SetComponentTickEnabled(false);
 	}
 }
-#endif // CL 22284 reference (stubbed)
