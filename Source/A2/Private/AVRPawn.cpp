@@ -5686,7 +5686,23 @@ static bool RemoveOneItemFromCatalog(AVRPawn* Pawn, FName ItemId)
 // native thunk 0x1453ac7f0
 void AVRPawn::RemoveInventoryItemsGivenByQuestProgression()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c1c60: takes back every item reward of the completed quests
+	UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00
+	if (Progression == nullptr || Progression->PlayerQuestComponent == nullptr) // 0x14470a060 (+0x540 -> &QuestInstance.CompletedQuests)
+	{
+		return;
+	}
+	for (const FGuid& QuestID : Progression->QuestInstance.CompletedQuests) // +0x448
+	{
+		const FAAQuestEntry* Entry = Progression->QuestEntries.Find(QuestID); // 0x1447027c0 (subsystem +0x1F0)
+		if (Entry != nullptr && Entry->Reward.IsSet()) // +0xA0
+		{
+			for (const FItemReward& Reward : Entry->Reward->QuestRewards) // +0x90, stride 12
+			{
+				RemoveItemFromInventoryByGameplayTag(Reward.Type, Reward.Tag);
+			}
+		}
+	}
 }
 
 // native thunk 0x1453ac810
@@ -6384,7 +6400,24 @@ void AVRPawn::SetInTransitionZone(bool bNewInTransitionZone)
 // native thunk 0x1453aedc0
 void AVRPawn::SetLocalClientPersonalBall(ADiscEntity* Ball)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c6490
+	if (IsValid(LocalOnlyPersonalBall) && LocalOnlyPersonalBall->physicsSync != nullptr) // +0x1BA8, disc +0x598
+	{
+		TSet<TObjectPtr<AVRPawn>>& Pawns = LocalOnlyPersonalBall->physicsSync->LocalPersonalBallPawns; // +0x198
+		if (Pawns.Contains(this))
+		{
+			Pawns.Remove(this);
+		}
+	}
+	LocalOnlyPersonalBall = Ball;
+	if (IsValid(Ball) && IsValid(Ball->physicsSync) && Ball->bShouldRaiseOnSleep) // disc +0x304
+	{
+		TSet<TObjectPtr<AVRPawn>>& Pawns = Ball->physicsSync->LocalPersonalBallPawns;
+		if (!Pawns.Contains(this))
+		{
+			Pawns.Add(this);
+		}
+	}
 }
 
 // native thunk 0x1453aee50 (inline)
@@ -6612,7 +6645,39 @@ void AVRPawn::StartTryMuteForOtherPawnsLoop()
 // native thunk 0x1453afb40
 void AVRPawn::SwapEquippedItems(EA2ItemSlot SlotA, EA2ItemSlot SlotB)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455caff0
+	FA2ItemState ItemA;
+	FA2ItemState ItemB;
+	const bool bHasA = GetItemFromInventoryBySlot(SlotA, ItemA); // 0x1455b14f0
+	const bool bHasB = GetItemFromInventoryBySlot(SlotB, ItemB);
+	if ((bHasA && !ItemA.SupportedSlots.Contains(SlotB)) || (bHasB && !ItemB.SupportedSlots.Contains(SlotA))) // 0x1446b3c00
+	{
+		return;
+	}
+	if (LocalUnequipItemById(ItemSlots.Slots[(uint8)SlotA])) // 0x1455b81b0
+	{
+		entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
+	}
+	if (LocalUnequipItemById(ItemSlots.Slots[(uint8)SlotB]))
+	{
+		entity->SetEquippedItems(ItemSlots.Slots);
+	}
+	if (LocalUnequipItemById(ItemA.ItemId))
+	{
+		entity->SetEquippedItems(ItemSlots.Slots);
+	}
+	if (LocalUnequipItemById(ItemB.ItemId))
+	{
+		entity->SetEquippedItems(ItemSlots.Slots);
+	}
+	if (bHasA && LocalEquipItemById(ItemA.ItemId, SlotB)) // 0x1455b7690
+	{
+		entity->SetEquippedItems(ItemSlots.Slots);
+	}
+	if (bHasB && LocalEquipItemById(ItemB.ItemId, SlotA))
+	{
+		entity->SetEquippedItems(ItemSlots.Slots);
+	}
 }
 
 // native thunk 0x1453afc10

@@ -151,5 +151,8 @@ public:
 	/** shipping +0x178: native multicast broadcast (0x140feb5b0) when the prop falls asleep in TickComponent. ADiscEntity::BeginPlay
 	 *  binds a lambda (vtable 0x148659b20, ExecuteIfSafe 0x14536F150[22284]) that broadcasts the disc's OnGoToSleep. */
 	FSimpleMulticastDelegate OnGoToSleepNative;
+	/** shipping +0x198 (CL 31419, non-reflected; name INFERRED): pawns that use this disc as their local-only personal ball, maintained by
+	 *  AVRPawn::SetLocalClientPersonalBall 0x1455c6490 (Contains 0x144529910, Remove 0x141101160, Add 0x1455994f0). */
+	TSet<TObjectPtr<AVRPawn>> LocalPersonalBallPawns;
 };
 

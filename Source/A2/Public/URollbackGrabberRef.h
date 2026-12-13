@@ -25,4 +25,7 @@ public:
 	UGrabbableComponent* GetCurrentGrabbable() const; // thunk 0x14533c170
 	UFUNCTION(BlueprintCallable, Category="A2")
 	bool IsGrabbing(); // thunk 0x14533c390
+
+	/** shipping +0x38 (non-reflected; name INFERRED): the hand's grabber state inside the owning rollback player's state. */
+	FRollbackPlayerGrabberState* GrabberState = nullptr;
 };
