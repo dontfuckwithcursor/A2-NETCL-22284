@@ -1,0 +1,80 @@
+{
+  "value": {
+    "objects": {
+      "D80D8544-42E8-9653-0BA5-609AACD72DBC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple",
+          "position": [ -443.05569059399772, -130.31516279335671, 2.1791652216052171e-06 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-42E8-9653-0BA5-609AACD72DBC",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "43D751254CDA8925DC113DBA02839C23",
+      "Description": "",
+      "DisplayName": "HaydenDriftMine",
+      "IconName": "",
+      "MetaProjectVersion": 9,
+      "SandboxMigrationVersion": 7
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "DriftMineHaydenPuzzle"
+}

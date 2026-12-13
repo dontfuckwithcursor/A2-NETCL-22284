@@ -1,0 +1,39 @@
+{
+	"value": {
+		"config": {
+			"player": {
+                "shouldClampSpeedOnGrabbed": false,
+                "clampSpeedOnGrabbed": {
+                  "value": 1800.0,
+                  "minValue": 0,
+                  "maxValue": 4000
+                },
+
+                "enableThrustersCausesDeAccel": true,
+
+                "smallThrusterDeAccelAngleStart": 60,
+                "smallThrusterDeAccelMaxStrength": 50,
+
+                "thrusterBeginStrengthWhileHolding": 300,
+
+                "brakeStrength": 800,
+                "brakeStrengthWhileHolding": 400,
+
+                "pushOffSpeedValue1": 150,
+                "pushOffSpeedValue2": 0,
+                "pushOffSpeedValue3": 0,
+                "pushOffSpeedValue4": 0,
+
+                "maxThrusterSpeed": {
+                    "value": 500,
+                    "minValue": 0,
+                    "maxValue": 1000
+                }
+			},
+      "ballSettings": {
+        "speedLimitWhileHolding": 450
+      }
+
+		}
+	}
+}

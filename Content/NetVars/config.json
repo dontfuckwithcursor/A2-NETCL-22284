@@ -76,7 +76,6 @@
         "maxValue": 1000
       },
       
-      "RookieStationLoaded": false,
       "bigBoosterOnHand": false,
       "enableThrusters": true,
       "enableThrustersCausesDeAccel": false,
@@ -84,8 +83,8 @@
       "enableUpDirThrustersCancelGravity": true,
       "enableThrustersFixedVerticalAccel": false,
       "enableBoost": false,
-	  "enableBrake": false,
-	  "enableTools": false,
+      "enableBrake": false,
+      "enableTools": false,
       "enableStaticGrabbing": false,
       "enableEdgeOnlyStaticGrabbing": false,
       "enablePunch": false,
@@ -113,19 +112,20 @@
 
       "enableBallControlHandling": false,
       "enableBallPhysicsHandling": true,
-	  "enableBallPaddleHandling": true,
+      "enableBallPaddleHandling": true,
       "enablePrototypeHandBallVisuals": true, 
-	  "hideBallWhenHoldingObject": false,
-	  "hideBallWhenNotColliding": true,
-	  "hideBallOnGripButton": true,
-	  "hideBallDuringMagnetHand": true,
+      "hideBallWhenHoldingObject": false,
+      "hideBallWhenNotColliding": true,
+      "hideBallOnGripButton": true,
+      "hideBallDuringMagnetHand": true,
       "enableBallDragAfterHit": false,
       "enableBallDragAlwaysOn": false,
       "enableBallDragSpinBounces": false,
       
-      "enableEnemyPlayerGrab": true,
-     
-     
+      "enableEnemyPlayerGrab": true, 
+        
+      "enablePlayerRollback": true,
+        
       "boostPowerFactor": {
         "value": 1,
         "minValue": 0,
@@ -221,16 +221,27 @@
       "stunOnTackle": true, 
       "stunSelfOnTackle": true,
       "tackleEnemyTeamOnly": true,
-      "canTackleInitiator": false,
+      "canTackleInitiator": true, 
+	  "leechAlsoTackles": true,
       "transferMomentumStrength": {
-        "value": 1.5,
+        "value": 1.65,
         "minValue": 0,
-        "maxValue": 1.5
+        "maxValue": 2
       },
       "tackleMinSpeed": {
         "value": 200.0,
         "minValue": 0,
-        "maxValue": 1
+        "maxValue": 10000
+      }, 
+      "tackleBehindLeechAngle": {
+        "value": 45.0,
+        "minValue": 0,
+        "maxValue": 179
+      },
+      "tackleMinLeechSpeed": {
+        "value": 200.0,
+        "minValue": 0,
+        "maxValue": 10000
       },
       "tackleMinDropSpeed": {
         "value": 400.0,
@@ -242,6 +253,36 @@
         "minValue": 0,
         "maxValue": 1
       },
+      "tackleDisableBallCollisionMinTime": {
+        "value": 0.0,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "tackleDisableBallCollisionMaxTime": {
+        "value": 0.22,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "tackleDisableBallCollisionMinSpeedThreshold": {
+        "value": 2.0,
+        "minValue": 0,
+        "maxValue": 15
+      },
+      "tackleDisableBallCollisionMaxSpeedThreshold": {
+        "value": 4.0,
+        "minValue": 0,
+        "maxValue": 15
+      }, 
+	  "tackleDisableBallCollisionTimeThreshold": {
+        "value": 0.5,
+        "minValue": 0,
+        "maxValue": 10
+      },
+      "tackleDisableBallCollisionTacklerMinSpeedThreshold": {
+        "value": 4.5,
+        "minValue": 0,
+        "maxValue": 10
+      }, 
       "tackleAnchorTackleSpeed": {
         "value": 0.0,
         "minValue": 0,
@@ -253,25 +294,26 @@
         "minValue": 0,
         "maxValue": 4000
       },
-		
-	  "speedLines": true,
-		
-	  "slidingRechargesBoost": false,
-	  "pushOffRechargesBoost": false,
-		
-	  "slidingRechargeBoostRate": {
-		  "value": 0.002,
-		  "minValue": 0,
-		  "maxValue": 1
-	  },
-	"pushOffRechargeBoostRate": {
-		"value": 0.05,
-		"minValue": 0,
-		"maxValue": 2
-	},
+        
+      "speedLines": true,
+        
+      "slidingRechargesBoost": false,
+      "pushOffRechargesBoost": false,
+        
+      "slidingRechargeBoostRate": {
+          "value": 0.002,
+          "minValue": 0,
+          "maxValue": 1
+      },
+    "pushOffRechargeBoostRate": {
+        "value": 0.05,
+        "minValue": 0,
+        "maxValue": 2
+    },
 
-	  "doTackleballSpeedDecay": false,
+      "doTackleballSpeedDecay": false,
       "doSpeedDecay": false,
+		"doSpeedDecayWhileHolding": true,
       "slidingPreventsDecay": false,
       "timeToStartDecay": {
         "value": 0,
@@ -279,22 +321,22 @@
         "maxValue": 2000
       },
       "speedDecayStart": {
-        "value": 400,
+        "value": 1000,
         "minValue": 0,
         "maxValue": 2000
       },
       "speedDecayEnd": {
-        "value": 800,
+        "value": 1700,
         "minValue": 0,
         "maxValue": 2000
       },
       "speedDecayStartRate": {
-        "value": 300,
+        "value": 50,
         "minValue": 0,
         "maxValue": 1000
       },
       "speedDecayEndRate": {
-        "value": 300,
+        "value": 200,
         "minValue": 0,
         "maxValue": 1000
       },
@@ -355,6 +397,8 @@
 		"rollbackClientVerification": true, 
 		"rollbackClientRecord": false,
 		
+    "holdingPushOffMultiplier": 0.95,
+
 		"pushOffSpeedKey1": 500,
 		"pushOffSpeedKey2": 650,
 		"pushOffSpeedKey3": 900,
@@ -384,12 +428,14 @@
 			"minValue": 0,
 			"maxValue": 180
 		},
-		"EnableTouchUI": true
+		"EnableTouchUI": true,
+		"CanToggleDebugBoost": false,
+		"CanForceDeath": false
 	},
     "ballSettings": {
       "canHold": true,
       "speedLimitWhileHolding": {
-        "value": 650,
+        "value": -1,
         "minValue": 0,
         "maxValue": 1000
       },
@@ -501,7 +547,7 @@
         "maxValue": 50
       },
       "applyMagnusEffect": false,
-	  "magnusEffectFactor": {
+      "magnusEffectFactor": {
         "value": 1.0,
         "minValue": 0,
         "maxValue": 100
@@ -525,9 +571,9 @@
       "maxDurationSeconds": 300,
       "maxSizeMb": 100
     },
-	"networkingSettings": {
-	  "enableNetFiltering": false
-	},
+    "networkingSettings": {
+      "enableNetFiltering": false
+    },
     "defaultUsername": {
       "value": "Username123",
       "maximumLength": 30
@@ -539,6 +585,10 @@
       "maxValue": 500
     },
     "practiceMode": false,
+	"controlPanelSettings": {
+		"allowRestarts": true
+	},  
+	"allowArenaSettingsPanel": false,
     "halfcourtMode1": false,
     "halfcourtMode2": false,
     "featureFlags": {
@@ -547,6 +597,7 @@
     "manualResetTrigger": 0,
     "developmentInsightsProfileURL": "",
 	"developmentBotBehavior": "",
+	"maxPlayers": 75,
 	"stationConfig": {
 		"StationAnnouncement": "Welcome to Halcyon Ring",
 		"BoardTextureUrl1": "",
@@ -555,6 +606,14 @@
 		"BoardTextureUrl4": "",
 		"BoardTextureUrl5": "",
 		"BoardTextureUrl6": "",
+		"BoardTextureUrl7": "",
+		"BoardTextureUrl8": "",
+		"BoardTextureUrl9": "",
+		"BoardTextureUrl10": "",
+		"BoardTextureUrl11": "",
+		"BoardTextureUrl12": "",
+		"BoardTextureUrl13": "",
+		"BoardTextureUrl14": "",
 		"SignPlazaFront": "",
 		"SignPlazaWest": "",
 		"SignPlazaEast": "",
@@ -566,7 +625,12 @@
 		"statusBoardTKBSidesUrl": "",
 		"statusBoardTKBBack1Url": "",
 		"statusBoardTKBBack2Url": "",
-		"kingsCourtTeamLogosUrl": ""
+		"kingsCourtTeamLogosUrl": "",
+		"RookieStationLoaded": false,
+		"enableFanfareTKB": false,
+		"enableFanfarePKR": false,
+		"enableFanfareCLB": false,
+		"enableFanfareAnnex": false
 	},
 	"outOfBoundsSettings": {
 		"outOfBoundsMode": 0
@@ -577,6 +641,15 @@
 		"scaleRendererWhenClose": false,
 		"scaleRendererWhenCloseDistance": 500,
 		"disableNetworkPrioritization": false
+	},
+	"visualEffects": {
+		"fireworksOn": false
+	},
+	"gateKeeperVolumes": {
+		"circuitLoungeLocked": false,
+		"driftplexLocked": false,
+		"complexLocked": false,
+		"officeLocked": false
 	},
   "spawnPointSettings": {
     "overrideSpawnPoint": false,

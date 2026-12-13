@@ -1,31 +1,6 @@
 Utilities = require("ServerGolfLogic")
 
 local EventComponent: EventComponent = nil
-local Scoreboard: DataTableComponent = nil
-
-
-local Scoreboard_1: DataTableComponent = nil
-local Scoreboard_2: DataTableComponent = nil
-local Scoreboard_3: DataTableComponent = nil
-local Scoreboard_4: DataTableComponent = nil
-local Scoreboard_5: DataTableComponent = nil
-local Scoreboard_6: DataTableComponent = nil
-local Scoreboard_7: DataTableComponent = nil
-local Scoreboard_8: DataTableComponent = nil
-local Scoreboard_9: DataTableComponent = nil
-
-local Edit_Up: PhysicalComponent = nil
-local Edit_Down: PhysicalComponent = nil
-local Edit_Left: PhysicalComponent = nil
-local Edit_Right: PhysicalComponent = nil
-local Edit_Score_Up: PhysicalComponent = nil
-local Edit_Score_Down: PhysicalComponent = nil
-local Edit_Toggle: PhysicalComponent = nil
-local Edit_Clear: PhysicalComponent = nil
-local Edit_Delete: PhysicalComponent = nil
-
-local Scoreboards: { DataTableComponent } = {}
-
 
 local GolfTees_1: GolfTeeComponent = nil
 local GolfTees_2: GolfTeeComponent = nil
@@ -37,7 +12,7 @@ local GolfTees_7: GolfTeeComponent = nil
 local GolfTees_8: GolfTeeComponent = nil
 local GolfTees_9: GolfTeeComponent = nil
 local GolfTeess: { GolfTeeComponent } = {}
-
+local ScoreManager: GolfScoreManagerComponent = nil
 
 local EventHandlers = {
     ["OnPlayerStartHole"] = function(Data: any)
@@ -45,28 +20,24 @@ local EventHandlers = {
         Utilities.EnsurePlayerAtCorrectPosition(Data.PlayerID, Data.HoleIndex)
         -- --log(Utilities.ActiveRows)
         -- --log(Utilities.ActiveRows[Data.PlayerID])
-        Utilities.ActiveRows[Data.PlayerID].Score[Data.HoleIndex] = {IsDribble = false, Score = 0}
-        Utilities.RedrawScoreboards()
+        ScoreManager:onPlayerStartHole(Data.PlayerID, Data.HoleIndex)
+        if Data.Dribble then
+            ScoreManager:onPlayerScoreSeconds(Data.PlayerID, Data.HoleIndex, 0)
+        else
+            ScoreManager:onPlayerScore(Data.PlayerID, Data.HoleIndex, 0)
+        end
+        Utilities.ActiveRows[Data.PlayerID].Score[Data.HoleIndex] = {IsDribble = Data.Dribble, Score = 0}
     end,
     ["BallInCup"] = function(Data: any)
         Utilities.EnsurePlayerPartOfRows(Data.PlayerID)
 
         if(Data.Dribble) then
+            ScoreManager:onPlayerScoreSeconds(Data.PlayerID, Data.Cup, Data.Score)
             Utilities.ActiveRows[Data.PlayerID].Score[Data.Cup] = {IsDribble = true, Score = Data.Time}
         else
+            ScoreManager:onPlayerScore(Data.PlayerID, Data.Cup, Data.Score)
             Utilities.ActiveRows[Data.PlayerID].Score[Data.Cup] = {IsDribble = false, Score = Data.Score}
-    end
-
-        Utilities.ScoreboardsThatNeedRedrawing[1] = true
-        Utilities.ScoreboardsThatNeedRedrawing[2] = true
-        Utilities.ScoreboardsThatNeedRedrawing[3] = true
-        Utilities.ScoreboardsThatNeedRedrawing[4] = true
-        Utilities.ScoreboardsThatNeedRedrawing[5] = true
-        Utilities.ScoreboardsThatNeedRedrawing[6] = true
-        Utilities.ScoreboardsThatNeedRedrawing[7] = true
-        Utilities.ScoreboardsThatNeedRedrawing[8] = true
-        Utilities.ScoreboardsThatNeedRedrawing[9] = true
-        Utilities.RedrawScoreboards()
+        end
     end
 }
 
@@ -74,21 +45,6 @@ local DebugTimer: TimerComponent = nil;
 
 
 function BeginPlay()
-
-    -- return
-    Scoreboard = Scoreboard_1;
-    Scoreboards = {
-        Scoreboard_1,
-        Scoreboard_2,
-        Scoreboard_3,
-        Scoreboard_4,
-        Scoreboard_5,
-        Scoreboard_6,
-        Scoreboard_7,
-        Scoreboard_8,
-        Scoreboard_9
-    }
-
     GolfTeess = {
         GolfTees_1,
         GolfTees_2,
@@ -100,10 +56,9 @@ function BeginPlay()
         GolfTees_8,
         GolfTees_9
     }
-    -- --log(Scoreboard.isInDataTransaction);
-    Scoreboard.isInDataTransaction = true;
-
-    Utilities.InitializeTables(Scoreboards,  {3, 3, 2, 3, 2, 4, 3, 3, 4})
+    Pars = {3, 3, 2, 3, 2, 4, 3, 3, 4}
+    ScoreManager:setParValues(Pars)
+    Utilities.SetScoreboardManager(ScoreManager)
 
     EventComponent.serverEventData.Listen(function (Data: any)
         -- --log(`Handling Event: ${Data.EventType}`)
@@ -112,17 +67,8 @@ function BeginPlay()
             EventHandlers[Data.EventType](Data)
         else
             -- --log("Event not handled")
-                end
+        end
     end)
-    
-    Edit_Up:hideLua()
-    Edit_Down:hideLua()
-    Edit_Left:hideLua()
-    Edit_Right:hideLua()
-    Edit_Score_Up:hideLua()
-    Edit_Score_Down:hideLua()
-    Edit_Clear:hideLua()
-    Edit_Delete:hideLua()
 end
 
 function Debug_Start(ID, Hole) 

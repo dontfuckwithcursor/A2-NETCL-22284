@@ -1,0 +1,175 @@
+{
+  "value": {
+    "objects": {
+      "00000000-46DA-4A01-F0B0-2A98BEED9AF2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_New_RedCoinTimedQuest",
+          "position": [ 50, -750, -950 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-46DA-4A01-F0B0-2A98BEED9AF2",
+          "serverData": {
+            "CoinTransforms_v2": {
+              "type": "NetworkedRawData",
+              "value": "AgAAAAMAAAAAAAAAAAAAAAAAAAAAAAAA/kHLbp6g5r+YNTNenqDmPwAAAL4ooPQ+/P////8vgUAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAADwAAAFRhcmdldF9GbGF0MDFBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAABpQAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAPAAAAVGFyZ2V0X0ZsYXQwMUIAAAAAAAAAAAAAAAAAAAAAAHuQCFT5euO/ANCleyZj6T8AAAAAAAAAAAAAAAAAAHlAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA8AAABUYXJnZXRfQXJjaDAxQQA="
+            },
+            "TargetQuest": "",
+            "Duration": 10,
+            "DoubleTickSoundDuration": 7,
+            "Properties": {
+              "Duration": {
+                "type": "NetworkedRawData",
+                "value": "AgECAABwQg=="
+              },
+              "DoubleTickSoundDuration": {
+                "type": "NetworkedRawData",
+                "value": "AgECAAAAAA=="
+              },
+              "TargetQuest": {
+                "type": "NetworkedRawData",
+                "value": "AQE9AKaAxLwA7fZNonOG3/uq4gs="
+              },
+              "ThrusterResponseType": {
+                "type": "NetworkedRawData",
+                "value": "AgE/AAE="
+              },
+              "QuestParams": {
+                "type": "NetworkedRawData",
+                "value": "AQFPAB4AAABGQTJQcmV2ZW50UXVlc3RDaGVhdGluZ1BhcmFtcwALPwABAQ=="
+              }
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_New_RedCoinTimedQuest",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-45EF-9375-3EAF-2CA22FB635BE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_LE_BP_ProgressionBallSpawner",
+          "position": [ 50, -650, -950 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-45EF-9375-3EAF-2CA22FB635BE",
+          "serverData": {
+            "Properties": {
+              "TargetQuests": {
+                "type": "NetworkedRawData",
+                "value": "AQEKBz0ApoDEvADt9k2ic4bf+6riCw=="
+              }
+            },
+            "spawnOnStart": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_LE_BP_ProgressionBallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-42CE-25D6-0932-ADB6B476A534": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ProgressionButton",
+          "position": [ 50, -750, -1000 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-42CE-25D6-0932-ADB6B476A534",
+          "serverData": {
+            "Properties": {
+              "TargetQuest": {
+                "type": "NetworkedRawData",
+                "value": "AQE9AKaAxLwA7fZNonOG3/uq4gs="
+              }
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ProgressionButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "E5DA40894925DC907253FD93D3BC4F9B",
+      "Description": "",
+      "DisplayName": "SimpleTest",
+      "IconName": "",
+      "MetaProjectVersion": 11,
+      "SandboxMigrationVersion": 10
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+        "matchlengthseconds": 300
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+        "matchlengthseconds": 300
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "IsFanfareActive": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "CenterSlot"
+}

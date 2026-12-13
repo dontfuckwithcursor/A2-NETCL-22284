@@ -1481,6 +1481,7 @@
       },
       "config": {
         "bKickLosingTeam": true,
+        "bUseClosedTeamVOIP" : false,
         "MatchLengthSeconds": 300,
         "MercyScoreDifference": 6,
         "bUseWhitelist": false,
@@ -1503,6 +1504,7 @@
       },
       "DefaultConfig": {
         "bKickLosingTeam": true,
+        "bUseClosedTeamVOIP" : false,
         "MatchLengthSeconds": 300,
         "MercyScoreDifference": 6,
         "bUseWhitelist": false,

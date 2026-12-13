@@ -1,0 +1,80 @@
+{
+  "value": {
+    "objects": {
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "50D28E214126C27DBD897DBA730950FE",
+      "Description": "",
+      "DisplayName": "Capture_The_Beacon",
+      "IconName": "",
+      "MetaProjectVersion": 10,
+      "SandboxMigrationVersion": 8
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+        "RequiresFlagAtBase": false,
+        "BoostRefillOnEnterBase": 0,
+        "PointsToWin": 3,
+        "FlagOutOfPlayDuration": 3,
+        "GameLength": 600,
+        "FlagGrabInvulnLength": 0.5,
+        "DisableFlagCarrierThrust": true,
+        "RequiresSocketToPlant": true,
+        "FlagThrusterDisableTime": 0.75,
+        "LeaveGameWhenExitInclusionVolume": true,
+        "CapTeamSizes": false,
+        "BlueTeamSize": 10,
+        "RedTeamSize": 10,
+        "BlueTeamAllowList": "",
+        "RedTeamAllowList": ""
+      },
+      "DefaultConfig": {
+        "RequiresFlagAtBase": false,
+        "BoostRefillOnEnterBase": 0,
+        "PointsToWin": 3,
+        "FlagOutOfPlayDuration": 3,
+        "GameLength": 600,
+        "FlagGrabInvulnLength": 0.5,
+        "DisableFlagCarrierThrust": true,
+        "RequiresSocketToPlant": true,
+        "FlagThrusterDisableTime": 0.75,
+        "LeaveGameWhenExitInclusionVolume": true,
+        "CapTeamSizes": false,
+        "BlueTeamSize": 10,
+        "RedTeamSize": 10,
+        "BlueTeamAllowList": "",
+        "RedTeamAllowList": ""
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "IsFanfareActive": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "pkr_ctf_01"
+}

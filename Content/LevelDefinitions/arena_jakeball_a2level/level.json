@@ -169,7 +169,7 @@
           "references": {
             "gamemode.luau": {
               "type": "NetworkedRawData",
-              "value": "AgEAAAAaAAAALQAKAAAAR2FtZVNjb3JlAALHRZAJi2rbnBrgcyAGAAAAc2NvcmUALQAKAAAAR2FtZVRpbWVyAALHRZAJi2rbnBrgcyAJAAAAZ2FtZVRpbWUALQAPAAAAcHJpbWFyeVNwYXduZXIAAti7pU+K3dld6E081wwAAABiYWxsU3Bhd25lcgAtABMAAABDZW50ZXJEaXNjQ3lsaW5kZXIAAlISkECwKVTR+r72RgkAAABwaHlzaWNhbAAtABEAAABHYW1lU3RhdGVNYW5hZ2VyAALHRZAJi2rbnBrgcyARAAAAZ2FtZVN0YXRlTWFuYWdlcgAtABMAAABCbHVlQ29vbGRvd25Wb2x1bWUAArnCMUSHSKWtoKI52QsAAAB0b2dnbGVhYmxlAC0AEgAAAFJlZENvb2xkb3duVm9sdW1lAALz+K9JkVFYGSyu0kQLAAAAdG9nZ2xlYWJsZQAtABYAAABIb21lVGVhbUtpY2tPdXRWb2x1bWUAAtFFzbuDbdG+ZNpsuQsAAAB0b2dnbGVhYmxlAC0AFgAAAEF3YXlUZWFtS2lja091dFZvbHVtZQACY0uN2ga30YUqsFthCwAAAHRvZ2dsZWFibGUALQATAAAAQmx1ZUdvYWxUb2dnbGVhYmxlAAIWy5VDkqcKMGYg50ALAAAAdG9nZ2xlYWJsZQAtABIAAABSZWRHb2FsVG9nZ2xlYWJsZQACHEzkerTa9Z0KKWQuCwAAAHRvZ2dsZWFibGUALQATAAAATWlkZmllbGRUb2dnbGVhYmxlAAIx20tApc7PaPFFmSwLAAAAdG9nZ2xlYWJsZQAtABUAAABNaWRmaWVsZERpc2NQaHlzaWNhbAACMdtLQKXOz2jxRZksCQAAAHBoeXNpY2FsAC0AFAAAAE1pZGZpZWxkVG9nZ2xlYWJsZTIAAnNE9mq+bgawx0HgUgsAAAB0b2dnbGVhYmxlAC0AFgAAAE1pZGZpZWxkRGlzY1BoeXNpY2FsMgACc0T2ar5uBrDHQeBSCQAAAHBoeXNpY2FsAC0ACwAAAEJhc2ljVGltZXIAAiVAkjNOy4CyqBEV8gYAAAB0aW1lcgAtABQAAABCb29zdEJ1ZmZUb2dnbGVhYmxlAALqS1DDvokyoFtUEOoLAAAAdG9nZ2xlYWJsZQAtAAgAAABSZWRHb2FsAAIcTOR6tNr1nQopZC4FAAAAZ29hbAAtAAkAAABCbHVlR29hbAACFsuVQ5KnCjBmIOdABQAAAGdvYWwALQATAAAAR2FtZVN0YXRlTWFuYWdlckJQAALHRZAJi2rbnBrgcyAaAAAAR2FtZVN0YXRlTWFuYWdlckJsdWVwcmludAAtABkAAABSZWRUZWFtU2NvcmVkQ2VsZWJyYXRpb24AAmMMuEOUgGnIA4OUtAsAAAB0b2dnbGVhYmxlAC0AGgAAAEJsdWVUZWFtU2NvcmVkQ2VsZWJyYXRpb24AAqe3v02tORy0FByi0gsAAAB0b2dnbGVhYmxlAC0AGgAAAERyaWZ0YmFsbENvbnRyb2xQYW5lbENvbXAAAg4vEUm1g6vZ2BxMyBYAAABEcmlmdGJhbGxDb250cm9sUGFuZWwALQAcAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsVG9nZ2xlAAIOLxFJtYOr2dgcTMgLAAAAVG9nZ2xlYWJsZQAtABYAAABEcmlmdGJhbGxDb250cm9sUGFuZWwAAg4vEUm1g6vZ2BxMyA0AAABDb250cm9sUGFuZWwALQAfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AAIOLxFJtYOr2dgcTMgfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AA=="
+              "value": "AgEAAAAbAAAALQAKAAAAR2FtZVNjb3JlAALHRZAJi2rbnBrgcyAGAAAAc2NvcmUALQAKAAAAR2FtZVRpbWVyAALHRZAJi2rbnBrgcyAJAAAAZ2FtZVRpbWUALQAPAAAAcHJpbWFyeVNwYXduZXIAAti7pU+K3dld6E081wwAAABiYWxsU3Bhd25lcgAtABMAAABDZW50ZXJEaXNjQ3lsaW5kZXIAAlISkECwKVTR+r72RgkAAABwaHlzaWNhbAAtABEAAABHYW1lU3RhdGVNYW5hZ2VyAALHRZAJi2rbnBrgcyARAAAAZ2FtZVN0YXRlTWFuYWdlcgAtABMAAABCbHVlQ29vbGRvd25Wb2x1bWUAArnCMUSHSKWtoKI52QsAAAB0b2dnbGVhYmxlAC0AEgAAAFJlZENvb2xkb3duVm9sdW1lAALz+K9JkVFYGSyu0kQLAAAAdG9nZ2xlYWJsZQAtABYAAABIb21lVGVhbUtpY2tPdXRWb2x1bWUAAtFFzbuDbdG+ZNpsuQsAAAB0b2dnbGVhYmxlAC0AFgAAAEF3YXlUZWFtS2lja091dFZvbHVtZQACY0uN2ga30YUqsFthCwAAAHRvZ2dsZWFibGUALQATAAAAQmx1ZUdvYWxUb2dnbGVhYmxlAAIWy5VDkqcKMGYg50ALAAAAdG9nZ2xlYWJsZQAtABIAAABSZWRHb2FsVG9nZ2xlYWJsZQACHEzkerTa9Z0KKWQuCwAAAHRvZ2dsZWFibGUALQATAAAATWlkZmllbGRUb2dnbGVhYmxlAAIx20tApc7PaPFFmSwLAAAAdG9nZ2xlYWJsZQAtABUAAABNaWRmaWVsZERpc2NQaHlzaWNhbAACMdtLQKXOz2jxRZksCQAAAHBoeXNpY2FsAC0AFAAAAE1pZGZpZWxkVG9nZ2xlYWJsZTIAAnNE9mq+bgawx0HgUgsAAAB0b2dnbGVhYmxlAC0AFgAAAE1pZGZpZWxkRGlzY1BoeXNpY2FsMgACc0T2ar5uBrDHQeBSCQAAAHBoeXNpY2FsAC0ACwAAAEJhc2ljVGltZXIAAiVAkjNOy4CyqBEV8gYAAAB0aW1lcgAtABQAAABCb29zdEJ1ZmZUb2dnbGVhYmxlAALqS1DDvokyoFtUEOoLAAAAdG9nZ2xlYWJsZQAtAAgAAABSZWRHb2FsAAIcTOR6tNr1nQopZC4FAAAAZ29hbAAtAAkAAABCbHVlR29hbAACFsuVQ5KnCjBmIOdABQAAAGdvYWwALQATAAAAR2FtZVN0YXRlTWFuYWdlckJQAALHRZAJi2rbnBrgcyAaAAAAR2FtZVN0YXRlTWFuYWdlckJsdWVwcmludAAtABkAAABSZWRUZWFtU2NvcmVkQ2VsZWJyYXRpb24AAmMMuEOUgGnIA4OUtAsAAAB0b2dnbGVhYmxlAC0AGgAAAEJsdWVUZWFtU2NvcmVkQ2VsZWJyYXRpb24AAqe3v02tORy0FByi0gsAAAB0b2dnbGVhYmxlAC0AGgAAAERyaWZ0YmFsbENvbnRyb2xQYW5lbENvbXAAAg4vEUm1g6vZ2BxMyBYAAABEcmlmdGJhbGxDb250cm9sUGFuZWwALQAcAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsVG9nZ2xlAAIOLxFJtYOr2dgcTMgLAAAAVG9nZ2xlYWJsZQAtABYAAABEcmlmdGJhbGxDb250cm9sUGFuZWwAAg4vEUm1g6vZ2BxMyA0AAABDb250cm9sUGFuZWwALQAfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AAIOLxFJtYOr2dgcTMgfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AC0AGgAAAE5vYm9keUNhbkhpdFRoZUJhbGxWb2x1bWUAApJKKprB0ky8URl0ZgsAAABUb2dnbGVhYmxlAA=="
             }
           },
           "__metadata": {
@@ -363,9 +363,7 @@
           "scale": 1,
           "idx": "00000000-1786-4549-9980-A01AB00859B6",
           "serverData": {
-            "teamSize": 0,
             "teamIndex": 0,
-            "teamMaxSize": 3,
             "bUseTeamSwitcherEntranceDelay": true
           },
           "gameData": {
@@ -394,9 +392,7 @@
           "scale": 1,
           "idx": "00000000-C98B-4523-BBE6-52255EB5FC9F",
           "serverData": {
-            "teamSize": 0,
             "teamIndex": 1,
-            "teamMaxSize": 3,
             "bUseTeamSwitcherEntranceDelay": true
           },
           "gameData": {
@@ -478,6 +474,46 @@
             "default__teamID": 1,
             "default__isEnabled": false,
             "teamID": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "NetVarModifier",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-9A2A-4A92-BC4C-D2C166741951": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "NobodyHitBallVolume",
+          "position": 0,
+          "rotation": 0,
+          "scale": [ 52.5, 34.5, 24.75 ],
+          "idx": "00000000-9A2A-4A92-BC4C-D2C166741951",
+          "serverData": {
+            "effects": {
+              "config": {
+                "player": {
+                  "enableEnemyPlayerGrab": false
+                },
+                "ballSettings": {
+                  "canHold": false
+                }
+              }
+            },
+            "default__teamID": -1,
+            "default__isEnabled": false,
+            "teamID": -1
           },
           "gameData": {
           },
@@ -643,7 +679,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup1",
-          "position": [ 397.59104339735342, 6.1262626647947931, 151.0931221328683 ],
+          "position": [ 397.59103393554716, 4.1744385725905886e-14, 151.09312438964844 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-4947-483C-BE0C-D660D338BA9C",
@@ -671,7 +707,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup2",
-          "position": [ -407.18863763056152, 6.1262626647948091, 151.0931221328683 ],
+          "position": [ -407.18862915039102, 1.1457501614131615e-13, 151.09312438964844 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-4B0E-45FC-9ECB-86EE7D519991",
@@ -755,7 +791,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup5",
-          "position": [ -2056.6957281745313, -23.873737817592882, 225.06286302221633 ],
+          "position": [ -2056.69580078125, -4.5474735088646412e-13, 225.0628662109375 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-4E9C-7C98-3E5D-A08EAE6DD2DC",
@@ -867,7 +903,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup9",
-          "position": [ 2051.2840393128472, 6.126263166358771, 226.51771261542308 ],
+          "position": [ 2051.2839355468764, 1.9628743075372768e-13, 226.51771545410156 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-41FC-BB34-E5DF-3C9A99F3771A",
@@ -923,7 +959,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup11",
-          "position": [ 1158.8170166015634, 6.125999927520752, -72.944207582531817 ],
+          "position": [ 1158.8170166015639, 0, -72.944206237792969 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-E93D-4569-A575-F48745B9397B",
@@ -1007,7 +1043,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup14",
-          "position": [ -1097.2249755859373, 6.125999927520752, -72.944207582531817 ],
+          "position": [ -1097.224975585938, 2.2737367544323206e-13, -72.944206237792969 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-82F4-4108-8CE9-6DE235C4D4B7",
@@ -1143,11 +1179,11 @@
           }
         }
       },
-      "49111EBF-438F-5E9B-B0FA-398E9509EF62": {
+      "00000000-438F-5E9B-B0FA-398E9509EF62": {
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup14_2",
-          "position": [ -2.2204460492503131e-16, 1.1259999275207553, -34 ],
+          "position": [ -1.9721522630525295e-31, 6.9025329206838533e-31, -34 ],
           "rotation": 0,
           "scale": 1,
           "idx": "00000000-438F-5E9B-B0FA-398E9509EF62",
@@ -1171,7 +1207,7 @@
           }
         }
       },
-      "C4C2C000-4D40-87BD-2D9E-DDA83E62813C": {
+      "00000000-4D40-87BD-2D9E-DDA83E62813C": {
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup10_2",
@@ -1199,7 +1235,7 @@
           }
         }
       },
-      "C4C2C000-4716-6E73-6F5E-538EDF4C8BC7": {
+      "00000000-4716-6E73-6F5E-538EDF4C8BC7": {
         "type": "ObjectPrefab",
         "value": {
           "name": "SmallBoostPickup10_3",
@@ -1311,7 +1347,7 @@
           }
         }
       },
-      "B10C4D45-4158-2174-0C7A-01A662C9CE18": {
+      "00000000-4158-2174-0C7A-01A662C9CE18": {
         "type": "ObjectPrefab",
         "value": {
           "name": "WhitelistDisplay",
@@ -1338,7 +1374,7 @@
           }
         }
       },
-      "2CEFF626-43B8-0C63-C869-8094B4948303": {
+      "00000000-43B8-0C63-C869-8094B4948303": {
         "type": "ObjectPrefab",
         "value": {
           "name": "RedTeamScoredCelebration",
@@ -1367,7 +1403,7 @@
           }
         }
       },
-      "2CEFF626-4DBF-B7A7-B41C-39ADD2A21C14": {
+      "00000000-4DBF-B7A7-B41C-39ADD2A21C14": {
         "type": "ObjectPrefab",
         "value": {
           "name": "BlueTeamScoredCelebration",
@@ -1396,7 +1432,7 @@
           }
         }
       },
-      "96E6ED28-44EB-C642-47B6-66A7698A4F60": {
+      "00000000-44EB-C642-47B6-66A7698A4F60": {
         "type": "ObjectPrefab",
         "value": {
           "name": "ScoreboardSideboard",
@@ -1409,7 +1445,7 @@
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "ScoreboardSideboard",
+          "prefabType": "aa_se_BP_ScoreboardA_Sideboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1423,7 +1459,7 @@
           }
         }
       },
-      "F140DFA2-4911-2F0E-D9AB-83B5C84C1CD8": {
+      "00000000-4911-2F0E-D9AB-83B5C84C1CD8": {
         "type": "ObjectPrefab",
         "value": {
           "name": "driftballControlPanel",
@@ -1453,35 +1489,6 @@
             "folderName": ""
           }
         }
-      },
-      "6001A51D-41AD-9DEC-0BBD-32B80B1364BB": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "aa_se_BP_ArenaModerationPanel",
-          "position": [ -2220.0000000000427, -6.9590603381938747e-06, 300 ],
-          "rotation": [ -0, -90.000002504478203, 0 ],
-          "scale": 1,
-          "idx": "00000000-41AD-9DEC-0BBD-32B80B1364BB",
-          "serverData": {
-            "Properties": {
-            }
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "aa_se_BP_ArenaModerationPanel",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
       }
     },
     "settings": {
@@ -1495,8 +1502,8 @@
       "Description": "",
       "DisplayName": "",
       "IconName": "",
-      "MetaProjectVersion": 9,
-      "SandboxMigrationVersion": 2
+      "MetaProjectVersion": 11,
+      "SandboxMigrationVersion": 6
     },
     "moduleState": {
       "Scores": {
@@ -1507,10 +1514,12 @@
       },
       "config": {
         "bKickLosingTeam": false,
+        "bUseClosedTeamVOIP" : false,
         "MatchLengthSeconds": 300,
         "MercyScoreDifference": 6,
-        "bUseWhitelist": false,
+        "bUseTeam0Whitelist": false,
         "Team0Whitelist": "",
+        "bUseTeam1Whitelist": false,
         "Team1Whitelist": "",
         "bUseBestOf": false,
         "RoundsPerMatch": 1,
@@ -1529,10 +1538,12 @@
       },
       "DefaultConfig": {
         "bKickLosingTeam": false,
+        "bUseClosedTeamVOIP" : false,
         "MatchLengthSeconds": 300,
         "MercyScoreDifference": 6,
-        "bUseWhitelist": false,
+        "bUseTeam0Whitelist": false,
         "Team0Whitelist": "",
+        "bUseTeam1Whitelist": false,
         "Team1Whitelist": "",
         "bUseBestOf": false,
         "RoundsPerMatch": 1,
@@ -1559,9 +1570,14 @@
       },
       "TeamDisplayStrings": {
       },
-      "IsGameRunning": false
+      "IsGameRunning": false,
+      "IsFanfareActive": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
     },
     "running": false
   },
-  "key": "TKB_PlazaFront"
+  "key": "TKB_Gateway"
 }

@@ -138,63 +138,18 @@ function EnableHole(HoleNumber: number)
 
 	Tee:spawnBallWithParameters(Parameters):andThen(function(Disc: DiscEntity)
 		--log("Ball Now Spawned On Client")
-		-- Disc:SetEnableHUDIndicator2(true)
-		Disc:setEnableHUDIndicator(true)
 		SpawnedBalls[Tee] = Disc
 		MyBall = Disc
-
-		-- When the ball goes to sleep/rest. Lift it up 10 units slowly
-		Disc.onGoToSleep.Listen(function()
-			--log("onGoToSleep")
-			Disc:addSmoothOffset(Disc:getGravityDirection() * -10)
-		end)
+		MyBall:setVisibilityOfDiscComponents(true)
+		Promise.new(function () 
+			LuauClock.timeout(0.25):await()
+			MyBall:takeOwnershipOfPersonalBall()
+			LuauClock.timeout(0.75):await()
+			MyBall:unFreeze(true)
+		end )
 	end)
 end
 
--- local Style = CellStyle.New({
--- 	TextJustification = Enum.TextJustify.Center,
--- })
-
--- function BallSPawned(Disc: DiscEntity)
--- end
--- function EnableHole(HoleNumber: number)
--- 	--log("Enabling hole " .. HoleNumber)
--- 	local Hole = Holes[HoleNumber]
--- 	local Cup = Cups[HoleNumber]
--- 	local Tee = Tees[HoleNumber]
--- 	Cup:setCupVisibility(true)
-
--- 	task.spawn()
--- 	coroutine.running()
--- 	local Parameters = BallSpawnParameters.New({
--- 		Position = Vector.New(1, 2, 3),
--- 		IsPersonalBall = true,
--- 	});
-
--- 	Tee:spawnBallWithParameters(Parameters).Then(BallSPawned);
--- end
-
-
--- function EnableHole(HoleNumber: number)
--- 	--log("Enabling hole " .. HoleNumber)
--- 	local Hole = Holes[HoleNumber]
--- 	local Cup = Cups[HoleNumber]
--- 	local Tee = Tees[HoleNumber]
--- 	Cup:setCupVisibility(true)
-
--- 	local Parameters = BallSpawnParameters.New({
--- 		Position = Vector.New(1, 2, 3),
--- 		IsPersonalBall = true,
--- 	});
-
--- 	Tee:spawnBallWithParameters(Parameters).Then(function(Disc: DiscEntity) 
--- 		--log("Ball Now Spawned On Client")
--- 		-- Disc:SetEnableHUDIndicator2(true)
--- 		Disc:setEnableHUDIndicator(true)
--- 		SpawnedBalls[Tee] = Disc
--- 		MyBall = Disc
--- 	end);
--- end
 
 
 
@@ -408,6 +363,7 @@ function BeginPlay()
 				else 
 					DisableHole(CurrentHoleIndex, true)
 				end
+				MyBall = nil
 			end
 		end
 		)
@@ -429,6 +385,7 @@ function BeginPlay()
 				EventType = "OnPlayerStartHole",
 				HoleIndex = i,
 				PlayerID = VRPawn.getLocalPlayerIndex(),
+				Dribble = false
 			})
 			SwitchToHole(i)
 		end)
@@ -455,6 +412,7 @@ function BeginPlay()
 				EventType = "OnPlayerStartHole",
 				HoleIndex = i,
 				PlayerID = VRPawn.getLocalPlayerIndex(),
+				Dribble = false
 			})
 			SwitchToHole(i)
 		end)
@@ -477,6 +435,7 @@ function BeginPlay()
 				EventType = "OnPlayerStartHole",
 				HoleIndex = i,
 				PlayerID = VRPawn.getLocalPlayerIndex(),
+				Dribble = true
 			})
 			SwitchToHole(i)
 		end)

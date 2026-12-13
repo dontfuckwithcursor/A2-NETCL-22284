@@ -1,0 +1,31 @@
+{
+	"entries": [
+		{
+			"iD": "BCC480A64DF6ED00DF8673A20BE2AAFB",
+			"questType":
+			{
+				"gameplayTags": []
+			},
+			"versionNumber": 1,
+			"startDate": "0001.01.01-00.00.00",
+			"endDate": "9999.01.01-00.00.00",
+			"repetition": "Once",
+			"validLengthSeconds": 0,
+			"prerequisiteQuests": [],
+			"prerequisiteTags":
+			{
+				"gameplayTags": []
+			},
+			"reward": "()",
+			"childQuests": [],
+			"runtime_Glyph": 0,
+			"optionalRequiredProgress": 0,
+			"title": "NewTestingQuest",
+			"glyphId": "None",
+			"difficulty": 1,
+			"description": "",
+			"bTestQuest": false
+		}
+	],
+	"folders": []
+}

@@ -1,0 +1,261 @@
+{
+  "value": {
+    "objects": {
+      "1707F86E-46A2-0407-00B4-1994F55CE4C6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple",
+          "position": [ -0, 100, -0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-46A2-0407-00B4-1994F55CE4C6",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+            "testing.luau": {
+              "script": "testing.luau",
+              "serverOnly": false,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "testing.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAAABAAAALQAIAAAAU3Bhd25lcgAC4pSgQ4Ov7ivXpAaZDAAAAEJhbGxTcGF3bmVyAA=="
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "4428FB4E-43A0-94E2-2BEE-AF839906A4D7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BallSpawner",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-43A0-94E2-2BEE-AF839906A4D7",
+          "serverData": {
+            "spawnOnStart": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F139FBE2-46EF-EF3D-701F-D3BC20389966": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_QuestDisplayKiosk",
+          "position": [ 900, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-46EF-EF3D-701F-D3BC20389966",
+          "serverData": {
+            "Properties": {
+              "TargetQuests": {
+                "type": "NetworkedRawData",
+                "value": "AgEKAwA="
+              },
+              "Kiosk_Header": {
+                "type": "NetworkedRawData",
+                "value": "AgEGAAAAAA=="
+              },
+              "Kiosk_Previous_Header": {
+                "type": "NetworkedRawData",
+                "value": "AgEGAAAAAA=="
+              },
+              "Kiosk_Reward_Header": {
+                "type": "NetworkedRawData",
+                "value": "AgEGAAAAAA=="
+              },
+              "Kiosk_GlyphColors": {
+                "type": "NetworkedRawData",
+                "value": "AgEA"
+              },
+              "Kiosk_ActivationQuest": {
+                "type": "NetworkedRawData",
+                "value": "AgEA"
+              },
+              "Kiosk_LicenceQuest": {
+                "type": "NetworkedRawData",
+                "value": "AgEA"
+              }
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_QuestDisplayKiosk",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "FFF58DBD-43AF-FB23-40FE-0FB01DB446B9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_New_RedCoinTimedQuest",
+          "position": [ 500, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-43AF-FB23-40FE-0FB01DB446B9",
+          "serverData": {
+            "CoinTransforms_v2": {
+              "type": "NetworkedRawData",
+              "value": "AgAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAWUAAAAAAAABZQAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAABQAAAE5vbmUA"
+            },
+            "TargetQuest": "",
+            "Duration": 10,
+            "DoubleTickSoundDuration": 7,
+            "Properties": {
+              "Duration": {
+                "type": "NetworkedRawData",
+                "value": "AgECAABwQg=="
+              },
+              "DoubleTickSoundDuration": {
+                "type": "NetworkedRawData",
+                "value": "AgECAAAAAA=="
+              },
+              "TargetQuest": {
+                "type": "NetworkedRawData",
+                "value": "AQE9ABSemJtJ8RpOlUbCt47hHGA="
+              },
+              "ThrusterResponseType": {
+                "type": "NetworkedRawData",
+                "value": "AgE/AAE="
+              }
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_New_RedCoinTimedQuest",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7AC7D60E-4116-EAB6-355A-50911F51B4E1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ProgressionButton",
+          "position": [ 500, 0, 0 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4116-EAB6-355A-50911F51B4E1",
+          "serverData": {
+            "Properties": {
+              "TargetQuest": {
+                "type": "NetworkedRawData",
+                "value": "AQE9ABSemJtJ8RpOlUbCt47hHGA="
+              }
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ProgressionButton",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "16E1009045233F951CB244AACFA32DE3",
+      "Description": "",
+      "DisplayName": "DebuggingPromises",
+      "IconName": "",
+      "MetaProjectVersion": 10,
+      "SandboxMigrationVersion": 8
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "IsFanfareActive": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "CenterSlot"
+}

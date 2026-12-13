@@ -1,0 +1,25 @@
+{
+	"settings":
+	{
+		"displayName": "DebuggingPromises",
+		"description": "",
+		"iconName": "",
+		"subProjects": [
+			{
+				"projectLinkVersion": 1,
+				"projectId": "16E1009045233F951CB244AACFA32DE3",
+				"dataSource": "BakedFile",
+				"type": "Gamemode",
+				"versionIdentifier": "00000000-",
+				"saveTime": "2025.03.07-19.17.19",
+				"loadTime": "0001.01.01-00.00.00",
+				"versionRange": "()",
+				"bundledIndex": "(0)"
+			}
+		]
+	},
+	"saveTime": "2025.03.07-19.17.19",
+	"projectId": "16E1009045233F951CB244AACFA32DE3",
+	"MetaProjectVersion": 10,
+	"SandboxMigrationVersion": 8
+}

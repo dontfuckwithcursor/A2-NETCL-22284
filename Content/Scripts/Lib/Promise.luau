@@ -312,6 +312,7 @@ function Promise._new(traceback, callback, parent)
 		_queuedResolve = {},
 		_queuedReject = {},
 		_queuedFinally = {},
+		_rootID = 0,
 
 		-- The function to run when/if this promise is cancelled.
 		_cancellationHook = nil,
@@ -359,7 +360,8 @@ function Promise._new(traceback, callback, parent)
 		end
 	end)
 
-	spawn(self._thread)
+	-- spawn(self._thread)
+	self._rootID = spawnPromise(self._thread, self)
 
 	return self
 end
@@ -1388,6 +1390,7 @@ function Promise.prototype:cancel()
 		self._cancellationHook()
 	end
 
+	closePromise(self._thread)
 	coroutine.close(self._thread)
 
 	if self._parent then
@@ -1838,6 +1841,7 @@ function Promise.prototype:_finalize()
 		self._consumers = nil
 	end
 
+	closePromise(self._thread, self._rootID)
 	defer(coroutine.close, self._thread)
 end
 

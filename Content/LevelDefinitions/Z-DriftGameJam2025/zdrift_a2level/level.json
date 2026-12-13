@@ -1,0 +1,897 @@
+{
+  "value": {
+    "objects": {
+      "00000000-4395-CB16-300A-A79240E72066": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Goal A",
+          "position": [ 9.0949470177292824e-13, -8135, 583 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4395-CB16-300A-A79240E72066",
+          "serverData": {
+            "default__isEnabled": true,
+            "default__goalShape": 3,
+            "default__team": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GoalD",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-7AE4-4C1C-9DF5-DAB42E64290A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Goal B",
+          "position": [ -3.0941777460526121e-13, 8135, 583 ],
+          "rotation": [ 0, -180, 0 ],
+          "scale": 1,
+          "idx": "00000000-7AE4-4C1C-9DF5-DAB42E64290A",
+          "serverData": {
+            "default__isEnabled": true,
+            "default__goalShape": 3,
+            "default__team": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GoalD",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-44FC-AB8B-2E3F-9D814BFDF115": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard 1",
+          "position": [ 1.3744605666943244e-06, -8764.2822265625, 1565.1414794921875 ],
+          "rotation": [ -0, 0, 15.000000417413029 ],
+          "scale": 1,
+          "idx": "00000000-44FC-AB8B-2E3F-9D814BFDF115",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-459F-5DDA-B855-598449A96D89": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard 2",
+          "position": [ -1.8940962080021828e-12, 8764.2822265625, 1565.1409912109375 ],
+          "rotation": [ 0, 180, 15 ],
+          "scale": 1,
+          "idx": "00000000-459F-5DDA-B855-598449A96D89",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Scoreboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4C89-F5A0-BC35-7ABFAD175463": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Scoreboard Manager",
+          "position": [ 3748.2421875, 4370.40576171875, -320.90744018554688 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4C89-F5A0-BC35-7ABFAD175463",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-477A-E331-683A-629FC0D2142A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode",
+          "position": [ 3823.67138671875, 4312.7265625, -333.06619262695312 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-477A-E331-683A-629FC0D2142A",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "gamemode.luau": {
+              "script": "gamemode.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "gamemode.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAAAZAAAALQAKAAAAR2FtZVNjb3JlAALHRZAJi2rbnBrgcyAGAAAAc2NvcmUALQAKAAAAR2FtZVRpbWVyAALHRZAJi2rbnBrgcyAJAAAAZ2FtZVRpbWUALQAPAAAAcHJpbWFyeVNwYXduZXIAAti7pU+K3dld6E081wwAAABiYWxsU3Bhd25lcgAtABMAAABDZW50ZXJEaXNjQ3lsaW5kZXIAAlISkECwKVTR+r72RgkAAABwaHlzaWNhbAAtABEAAABHYW1lU3RhdGVNYW5hZ2VyAALHRZAJi2rbnBrgcyARAAAAZ2FtZVN0YXRlTWFuYWdlcgAtABMAAABCbHVlQ29vbGRvd25Wb2x1bWUAArnCMUSHSKWtoKI52QsAAAB0b2dnbGVhYmxlAC0AEgAAAFJlZENvb2xkb3duVm9sdW1lAALz+K9JkVFYGSyu0kQLAAAAdG9nZ2xlYWJsZQAtABYAAABIb21lVGVhbUtpY2tPdXRWb2x1bWUAAtFFzbuDbdG+ZNpsuQsAAAB0b2dnbGVhYmxlAC0AFgAAAEF3YXlUZWFtS2lja091dFZvbHVtZQACY0uN2ga30YUqsFthCwAAAHRvZ2dsZWFibGUALQATAAAAQmx1ZUdvYWxUb2dnbGVhYmxlAAIWy5VDkqcKMGYg50ALAAAAdG9nZ2xlYWJsZQAtABIAAABSZWRHb2FsVG9nZ2xlYWJsZQACHEzkerTa9Z0KKWQuCwAAAHRvZ2dsZWFibGUALQATAAAATWlkZmllbGRUb2dnbGVhYmxlAAIx20tApc7PaPFFmSwLAAAAdG9nZ2xlYWJsZQAtABUAAABNaWRmaWVsZERpc2NQaHlzaWNhbAACMdtLQKXOz2jxRZksCQAAAHBoeXNpY2FsAC0AFAAAAE1pZGZpZWxkVG9nZ2xlYWJsZTIAAnNE9mq+bgawx0HgUgsAAAB0b2dnbGVhYmxlAC0AFgAAAE1pZGZpZWxkRGlzY1BoeXNpY2FsMgACc0T2ar5uBrDHQeBSCQAAAHBoeXNpY2FsAC0ACwAAAEJhc2ljVGltZXIAAiVAkjNOy4CyqBEV8gYAAAB0aW1lcgAtAAgAAABSZWRHb2FsAAIcTOR6tNr1nQopZC4FAAAAZ29hbAAtAAkAAABCbHVlR29hbAACFsuVQ5KnCjBmIOdABQAAAGdvYWwALQATAAAAR2FtZVN0YXRlTWFuYWdlckJQAALHRZAJi2rbnBrgcyAaAAAAR2FtZVN0YXRlTWFuYWdlckJsdWVwcmludAAtABkAAABSZWRUZWFtU2NvcmVkQ2VsZWJyYXRpb24AAmMMuEOUgGnIA4OUtAsAAAB0b2dnbGVhYmxlAC0AGgAAAEJsdWVUZWFtU2NvcmVkQ2VsZWJyYXRpb24AAqe3v02tORy0FByi0gsAAAB0b2dnbGVhYmxlAC0AGgAAAERyaWZ0YmFsbENvbnRyb2xQYW5lbENvbXAAAg4vEUm1g6vZ2BxMyBYAAABEcmlmdGJhbGxDb250cm9sUGFuZWwALQAcAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsVG9nZ2xlAAIOLxFJtYOr2dgcTMgLAAAAVG9nZ2xlYWJsZQAtABYAAABEcmlmdGJhbGxDb250cm9sUGFuZWwAAg4vEUm1g6vZ2BxMyA0AAABDb250cm9sUGFuZWwALQAfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AAIOLxFJtYOr2dgcTMgfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AHByaW50AAIOLxFJtYOr2dgcTMgfAAAARHJpZnRiYWxsQ29udHJvbFBhbmVsQmx1ZXByaW50AA=="
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-0990-45C7-9CDB-6A8B2073E01A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Main Game State Manager",
+          "position": [ 8.0302639007568359, 0, 1849.7587890625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-0990-45C7-9CDB-6A8B2073E01A",
+          "serverData": {
+            "default__currentState": 0,
+            "default__IsMainCountdown": true,
+            "default__IsSecondaryCountdown": true,
+            "default__ClockEndLength": 0,
+            "default__SecondaryEndLength": 0,
+            "default__ShouldClockBounce": true,
+            "default__HasGameBegunTemp": false,
+            "Blueprint": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameStateManager",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-3392-4025-B280-CB4EF21511A8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Gamemode Timer",
+          "position": [ 4341.0302734375, 4385.13427734375, 2581.943603515625 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-3392-4025-B280-CB4EF21511A8",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Timer",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4FA5-BBD8-5DD9-DD8AD73C4DE8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Center Ball Spawner",
+          "position": [ 7.9487209320068359, -0.51361602544784546, 176.94357299804688 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4FA5-BBD8-5DD9-DD8AD73C4DE8",
+          "serverData": {
+            "spawnOnStart": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "BallSpawner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-404B-DB31-68CF-CEA52C9945F1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Midfield Disc Trigger1",
+          "position": [ 0, -1625, -200 ],
+          "rotation": 0,
+          "scale": [ 1.5, 1, 1.5 ],
+          "idx": "00000000-404B-DB31-68CF-CEA52C9945F1",
+          "serverData": {
+            "default__isEnabled": false,
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DiscTriggerC",
+          "components": {
+          },
+          "outgoingConnections": {
+            "physical": {
+              "00000000-4431-C2B9-ADA5-4887D939A2A0": {
+                "toggleable": {
+                  "LuaDisable": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-49AF-F8F3-1958-519144D2AE2C": {
+                "toggleable": {
+                  "LuaDisable": "OnOverlapByDiscSimple"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 9,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-6AF6-4473-B006-6EBE52E041C7": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Midfield Disc Trigger2",
+          "position": [ 0, 1945.927978515625, -200 ],
+          "rotation": 0,
+          "scale": [ 1.5, 1, 1.5 ],
+          "idx": "00000000-6AF6-4473-B006-6EBE52E041C7",
+          "serverData": {
+            "default__isEnabled": false,
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "DiscTriggerC",
+          "components": {
+          },
+          "outgoingConnections": {
+            "physical": {
+              "00000000-4431-C2B9-ADA5-4887D939A2A0": {
+                "toggleable": {
+                  "LuaDisable": "OnOverlapByDiscSimple"
+                }
+              },
+              "00000000-49AF-F8F3-1958-519144D2AE2C": {
+                "toggleable": {
+                  "LuaDisable": "OnOverlapByDiscSimple"
+                }
+              }
+            }
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 10,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-1786-4549-9980-A01AB00859B6": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "RedSwitcher",
+          "position": [ 4029.292236328125, 1945.927978515625, 656.22247314453125 ],
+          "rotation": [ -0, -30.000000834826068, 0 ],
+          "scale": 1,
+          "idx": "00000000-1786-4549-9980-A01AB00859B6",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 0,
+            "teamMaxSize": 3,
+            "bUseTeamSwitcherEntranceDelay": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 11,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-C98B-4523-BBE6-52255EB5FC9F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BlueSwitcher",
+          "position": [ 4029.2919921875, -1945.927978515625, 656.22198486328125 ],
+          "rotation": [ -0, 30, -0 ],
+          "scale": 1,
+          "idx": "00000000-C98B-4523-BBE6-52255EB5FC9F",
+          "serverData": {
+            "teamSize": 0,
+            "teamIndex": 1,
+            "teamMaxSize": 3,
+            "bUseTeamSwitcherEntranceDelay": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "teamChange",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 12,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4431-C2B9-ADA5-4887D939A2A0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Team0CooldownVolume",
+          "position": [ -58.969738006591797, -5405.19580078125, 783.52197265625 ],
+          "rotation": 0,
+          "scale": [ 80, 70, 30 ],
+          "idx": "00000000-4431-C2B9-ADA5-4887D939A2A0",
+          "serverData": {
+            "effects": {
+              "config": {
+                "player": {
+                  "enableEnemyPlayerGrab": false
+                },
+                "ballSettings": {
+                  "canHold": false
+                }
+              }
+            },
+            "default__teamID": 0,
+            "default__isEnabled": false,
+            "teamID": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "NetVarModifier",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-49AF-F8F3-1958-519144D2AE2C": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Team1CooldownVolume",
+          "position": [ -58.969738006591797, -5405.19580078125, 783.52203369140625 ],
+          "rotation": 0,
+          "scale": [ 80, 70, 30 ],
+          "idx": "00000000-49AF-F8F3-1958-519144D2AE2C",
+          "serverData": {
+            "effects": {
+              "config": {
+                "player": {
+                  "enableEnemyPlayerGrab": false
+                },
+                "ballSettings": {
+                  "canHold": false
+                }
+              }
+            },
+            "default__teamID": 1,
+            "default__isEnabled": false,
+            "teamID": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "NetVarModifier",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-4090-1252-D154-29B046F6BEFA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PrimitiveCylinderPurpleTrigger",
+          "position": [ 7.2463283538818359, -0.50580352544784546, 581.94357299804688 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4090-1252-D154-29B046F6BEFA",
+          "serverData": {
+            "default__isVisible": false,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCylinderPurpleTrigger",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-BBCD-45D1-BED1-6D83B96CDA64": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "HomeTeamKickOutVolume",
+          "position": [ 9.9487209320068395, 1.4863839745521545, 403 ],
+          "rotation": 0,
+          "scale": [ 90, 180, 40 ],
+          "idx": "00000000-BBCD-45D1-BED1-6D83B96CDA64",
+          "serverData": {
+            "default__isEnabled": false,
+            "default__teamID": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TeamKickOutVolume",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "00000000-DA8D-4B63-85D1-B706615BB02A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "AwayTeamKickOutVolume",
+          "position": [ 7.9487209320068386, -0.51361602544874696, 403 ],
+          "rotation": 0,
+          "scale": [ 90, 180, 40 ],
+          "idx": "00000000-DA8D-4B63-85D1-B706615BB02A",
+          "serverData": {
+            "default__isEnabled": false,
+            "default__teamID": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TeamKickOutVolume",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "B10C4D45-4158-2174-0C7A-01A662C9CE18": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "WhitelistDisplay",
+          "position": [ 3967.6435725243196, 9.9999382933059291, 608.26958964506321 ],
+          "rotation": [ -0, -90.000002504478203, 0 ],
+          "scale": 0.5,
+          "idx": "00000000-4158-2174-0C7A-01A662C9CE18",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "WhitelistDisplay",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "2CEFF626-43B8-0C63-C869-8094B4948303": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "RedTeamScoredCelebration",
+          "position": [ 5.6843418860808015e-14, -7.1054273576010019e-14, -2000 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-43B8-0C63-C869-8094B4948303",
+          "serverData": {
+            "default__isEnabled": false,
+            "default__teamID": 0
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_VFX_TackleBallGoal01a",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "2CEFF626-4DBF-B7A7-B41C-39ADD2A21C14": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BlueTeamScoredCelebration",
+          "position": [ 0, 0, -2000 ],
+          "rotation": [ 0, -179.99999499104368, 0 ],
+          "scale": 1,
+          "idx": "00000000-4DBF-B7A7-B41C-39ADD2A21C14",
+          "serverData": {
+            "default__isEnabled": false,
+            "default__teamID": 1
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_VFX_TackleBallGoal01a",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "96E6ED28-44EB-C642-47B6-66A7698A4F60": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "ScoreboardSideboard",
+          "position": [ 2838.245402833636, -0.50994937425218723, 1321.5499417073916 ],
+          "rotation": [ 0, 89.999999999999972, -0 ],
+          "scale": 0.5,
+          "idx": "00000000-44EB-C642-47B6-66A7698A4F60",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "ScoreboardSideboard",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "F140DFA2-4911-2F0E-D9AB-83B5C84C1CD8": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "driftballControlPanel",
+          "position": [ 2814.4837512868476, -1.391975544142674e-05, 441.67516617819882 ],
+          "rotation": [ 0, 180, -0 ],
+          "scale": 1,
+          "idx": "00000000-4911-2F0E-D9AB-83B5C84C1CD8",
+          "serverData": {
+            "default__isEnabled": false,
+            "Blueprint": {
+              "default__bIsRestartable": false
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "driftballControlPanel",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "6001A51D-41AD-9DEC-0BBD-32B80B1364BB": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ArenaModerationPanel",
+          "position": [ -2811.8304221166986, 1.1709298411161135e-05, 399.13138091024916 ],
+          "rotation": [ -0, -90.000002504478203, 0 ],
+          "scale": 1,
+          "idx": "00000000-41AD-9DEC-0BBD-32B80B1364BB",
+          "serverData": {
+            "Properties": {
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ArenaModerationPanel",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "6C90788D-43FE-DDDF-E11A-13976A360AFE": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GameSoundActor",
+          "position": [ 300, -8775, 2400 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-43FE-DDDF-E11A-13976A360AFE",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameSoundActor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "22D53993-4A72-5B98-AFDC-A2BB62A284F2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GameSoundActor_2",
+          "position": [ 300, 8775, 2400 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4A72-5B98-AFDC-A2BB62A284F2",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "GameSoundActor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAEAAAABAAAAAQAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "ED12A70B4EA6286A22C31BAB118A84C9",
+      "Description": "",
+      "DisplayName": "zdrift",
+      "IconName": "",
+      "MetaProjectVersion": 10,
+      "SandboxMigrationVersion": 7
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "config": {
+        "bKickLosingTeam": false,
+        "MatchLengthSeconds": 300,
+        "MercyScoreDifference": 6,
+        "bUseWhitelist": false,
+        "Team0Whitelist": "",
+        "Team1Whitelist": "",
+        "bUseBestOf": false,
+        "RoundsPerMatch": 1,
+        "TicketManagerSettings": {
+          "MaxTeamSizes": {
+            "0": 4,
+            "1": 4
+          }
+        },
+        "Team0Name": "",
+        "Team1Name": "",
+        "TimeBetweenRounds": 45,
+        "Team0ImageURL": "",
+        "Team1ImageURL": "",
+        "bShuffleTeamsAfterMatch": false
+      },
+      "DefaultConfig": {
+        "bKickLosingTeam": false,
+        "MatchLengthSeconds": 300,
+        "MercyScoreDifference": 6,
+        "bUseWhitelist": false,
+        "Team0Whitelist": "",
+        "Team1Whitelist": "",
+        "bUseBestOf": false,
+        "RoundsPerMatch": 1,
+        "TicketManagerSettings": {
+          "MaxTeamSizes": {
+            "0": 4,
+            "1": 4
+          }
+        },
+        "Team0Name": "",
+        "Team1Name": "",
+        "TimeBetweenRounds": 45,
+        "Team0ImageURL": "",
+        "Team1ImageURL": "",
+        "bShuffleTeamsAfterMatch": false
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "zdriftgamejam1"
+}

@@ -8,6 +8,7 @@ local KillerTeamChanger: TeamChangeComponent = nil
 local GameScore: ScoreComponent = nil
 local GameTimer: GameTimeComponent = nil
 local GameStateManager: GameStateManagerComponent = nil
+local GameStateManagerBP: GameStateManagerBlueprintComponent = nil
 local BasicTimer: TimerComponent = nil
 local ResetTrigger: ToggleableComponent = nil
 local ResetTriggerTeleporter: DeathrunResetTeleporterComponent = nil
@@ -29,6 +30,7 @@ local TrapFallingBlock3: ToggleableComponent = nil
 local TrapFallingBlock4: ToggleableComponent = nil
 local TrapFallingBlock5: ToggleableComponent = nil
 local TrapFallingBlock6: ToggleableComponent = nil
+local TrapFallingBlock7: ToggleableComponent = nil
 local TrapFan: ToggleableComponent = nil
 local TrapStickySlime: ToggleableComponent = nil
 local TrapStickySlime2: ToggleableComponent = nil
@@ -44,8 +46,13 @@ local TrapBunnyHop9: ToggleableComponent = nil
 local TrapBunnyHop10: ToggleableComponent = nil
 local TrapBunnyHop11: ToggleableComponent = nil
 local TrapBunnyHop12: ToggleableComponent = nil
+local TrapBunnyHop13: ToggleableComponent = nil
+local TrapBunnyHop14: ToggleableComponent = nil
+local TrapBunnyHop15: ToggleableComponent = nil
+local TrapBunnyHop16: ToggleableComponent = nil
+local TrapBunnyHop17: ToggleableComponent = nil
+local TrapBunnyHop18: ToggleableComponent = nil
 local SpleefBlocker: PhysicalComponent = nil
-local SpleefBlocker2: PhysicalComponent = nil
 local StartButton: BasicButtonComponent = nil
 local Trap1Button: BasicButtonComponent = nil
 local Trap2Button: BasicButtonComponent = nil
@@ -126,6 +133,8 @@ State = {
 
 	GAME_BEGIN = 3,
 
+    GAME_START_COUNTDOWN = 4,
+
 	RUNNING = 5, -- Running
 
 	TEAM_SCORED_ENTER = 6, -- Team has scored, Wait
@@ -149,6 +158,7 @@ StateNames = {
 	[State.WAITING_TO_START] = "WAITING_TO_START",
 	[State.GAME_BEGIN_ENTER] = "GAME_BEGIN_ENTER",
 	[State.GAME_BEGIN] = "GAME_BEGIN",
+    [State.GAME_START_COUNTDOWN] = "GAME_START_COUNTDOWN",
 	[State.RUNNING] = "RUNNING",
 	[State.TEAM_SCORED_ENTER] = "TEAM_SCORED_ENTER",
 	[State.TEAM_SCORED] = "TEAM_SCORED",
@@ -161,7 +171,7 @@ StateNames = {
 }
 
 countdownFinishedDirections = {
-    [State.GAME_BEGIN] = State.RUNNING,
+    [State.GAME_START_COUNTDOWN] = State.RUNNING,
     [State.TEAM_SCORED_ENTER] = State.GAME_EXIT,
     [State.OVERTIME_COUNTDOWN] = State.OVERTIME_RUNNING
 }
@@ -177,11 +187,11 @@ plinkoActive = false
 
 function OnStartGameButtonPress(): ()
     if currentState == 1 and ScraprunOpen then
-        KillerForcefield:showLua()
-        KillerForcefield:setDefaultCollision()
         Forcefield2:hideLua()
         Forcefield2:disableCollisionLua()
-        SwitchState(State.GAME_BEGIN)
+        KillerForcefield:showLua()
+        KillerForcefield:setDefaultCollision()
+        SwitchState(State.GAME_START_COUNTDOWN)
     end
 end
 
@@ -209,8 +219,6 @@ stateMachineOnEnters = {
             end ) 
             SpleefBlocker:showLua()
             SpleefBlocker:setDefaultCollision()
-            SpleefBlocker2:showLua()
-            SpleefBlocker2:setDefaultCollision()
         end,
         nextState = State.WAITING_TO_START,
         basicTimerLength = 10
@@ -233,12 +241,12 @@ stateMachineOnEnters = {
             KickEveryoneOutTeleporter:setTeleportLocationRelativeToModuleSlot(Vector.new(-4350,-3750,1175))
         end,
 	},
-	[State.GAME_BEGIN] = {
+	[State.GAME_START_COUNTDOWN] = {
         onEnter = function()
             GameTimer:pauseTimer()
 	        GameTimer:setRoundTime(Gamemode:getNumberConfigVariable("MatchLengthSeconds") * 1000)
             GameTimer:resetTimer()
-            GameTimer:startTimerWithCountdown(10000)
+            GameTimer:startTimerWithCountdown(11000)
             bCanGameEndFromTimer = false;
             Promise.new(function () 
                 LuauClock.timeout(15):await()
@@ -266,10 +274,15 @@ stateMachineOnEnters = {
         onEnter = function()
             runnerTeamSizeOnGameStart = RunnerTeamChanger:getTeamSize()
             killerTeamSizeOnGameStart = KillerTeamChanger:getTeamSize()
-            TeamSwitcherBlocker:showLua()
-            TeamSwitcherBlocker:setDefaultCollision()
             GameTimer:luaSetGameBegun(true)
             DisableForcefields()
+            Promise.new(function () 
+                LuauClock.timeout(7):await()
+                if (currentState == State.RUNNING) then
+                    TeamSwitcherBlocker:showLua()
+                    TeamSwitcherBlocker:setDefaultCollision()
+                end
+            end )
         end,
     },
     [State.OVERTIME_COUNTDOWN] = {
@@ -292,8 +305,6 @@ stateMachineOnEnters = {
             --log("enter overtime running")
             SpleefBlocker:hideLua()
             SpleefBlocker:disableCollisionLua()
-            SpleefBlocker2:hideLua()
-            SpleefBlocker2:disableCollisionLua()
             SpectatorSpleefCheckpointBlocker:showLua()
             SpectatorSpleefCheckpointBlocker:setDefaultCollision()
         end
@@ -353,6 +364,8 @@ stateMachineOnEnters = {
             end )
             trapDoorsActive = false
             bCanGameEndFromTimer = false;
+            -- when the game ends, we remove all spleef tiles. They get reset later when we arrive at spleef again
+            GameStateManagerBP:RemoveAllSpleefTiles()
         end,
 		nextState = State.BEGIN_PLAY,
         basicTimerLength = 10
@@ -408,6 +421,7 @@ function CheckWhoHitEndTrigger(pawnID: number): ()
         ResetTriggerTeleporter:toggleSpleefTeleporter()
         ResetTrigger:luaEnable()
         GameTimer:setRoundTime(0)
+        PlayCustomScraprunVO(1)
         SwitchState(State.OVERTIME_COUNTDOWN)
     end
 end
@@ -417,6 +431,7 @@ function CheckpointLever2(): ()
         Checkpoint2Active = true
         CheckpointBlocker:hideLua()
         CheckpointBlocker:disableCollisionLua()
+        PlayCustomScraprunVO(0)
         Promise.new(function () 
             LuauClock.timeout(15):await()
             CheckpointBlocker:showLua()
@@ -430,6 +445,7 @@ function CheckpointLever1(): ()
         Checkpoint1Active = true
         CheckpointBlocker2:hideLua()
         CheckpointBlocker2:disableCollisionLua()
+        PlayCustomScraprunVO(0)
         Promise.new(function () 
             LuauClock.timeout(15):await()
             CheckpointBlocker2:showLua()
@@ -448,9 +464,38 @@ end
 function PlayerJoinedTeam(): ()
 end
 
+bScrappedTimerActive = false
+PlayersScrappedDuringTimer = 0
+
+function HandleVOForPlayerScrappedEvent(): ()
+    PlayersScrappedDuringTimer += 1
+    if (bScrappedTimerActive == false) then
+        bScrappedTimerActive = true
+        Promise.new(function () 
+            LuauClock.timeout(2):await()
+            log("hey")
+            log(PlayersScrappedDuringTimer)
+            if (PlayersScrappedDuringTimer > 3) then
+                -- play multiscrap event
+                PlayCustomScraprunVO(2)
+            else
+                -- play singlescrap event
+                PlayCustomScraprunVO(3)
+            end
+            PlayersScrappedDuringTimer = 0
+            bScrappedTimerActive = false
+        end )
+    end
+end
+
 function PlayerLeftTeam(teamSize: number, teamIndex: number): ()
     if (currentState == State.RUNNING or currentState == State.OVERTIME_RUNNING) then
-       -- log("state was running or overtime running")
+
+       -- now we do logic to determine if we play the "scrapped" or "multiscrapped" VO event
+        if (teamIndex == 0) then
+            HandleVOForPlayerScrappedEvent()
+        end
+
         if (teamSize == 0) then
            -- log("teamsize 0")
             if (teamIndex == 0) then
@@ -531,11 +576,16 @@ function ResetGameComponents(): ()
     TrapBunnyHop10:luaDisable()
     TrapBunnyHop11:luaDisable()
     TrapBunnyHop12:luaDisable()
+    TrapBunnyHop13:luaDisable()
+    TrapBunnyHop14:luaDisable()
+    TrapBunnyHop15:luaDisable()
+    TrapBunnyHop16:luaDisable()
     TrapFallingBlock:luaDisable()
     TrapFallingBlock2:luaDisable()
     TrapFallingBlock3:luaDisable()
     TrapFallingBlock4:luaDisable()
     EndTrigger:setTriggerCollision()
+    EndTrigger:hideLua()
     for i in Trap10SlidingPlatformArray do
         Trap10SlidingPlatformArray[i]:setIsBlack(false)
     end
@@ -557,7 +607,7 @@ end
 function ActivatePlinkoBalls(): ()
     for i in PlinkoBallsArray do
         PlinkoBallsArray[i]:spawnBall(false, Vector.new(0,0,0))
-        PlinkoBallsArray[i]:getSpawnedBall():freeze(true)
+        PlinkoBallsArray[i]:getSpawnedBall():freeze(true, true)
         PlinkoBallsArray[i]:resetBall()
     end
 end
@@ -565,7 +615,7 @@ end
 function ActivateGiantDeathBall(): ()
     TrapDeathBall:setIfShouldFreezeBallUponReset(true)
     TrapDeathBall:spawnBall(false, Vector.new(0,0,0))
-    TrapDeathBall:getSpawnedBall():freeze(true)
+    TrapDeathBall:getSpawnedBall():freeze(true, true)
     TrapDeathBall:resetBall()
 end
 
@@ -586,7 +636,7 @@ function FreezeAndResetPlinkoBalls(): ()
     for i in PlinkoBallsArray do
         local Ball = PlinkoBallsArray[i]:getSpawnedBall()
         if (Ball ~= nil) then
-            Ball:freeze(true)
+            Ball:freeze(true, true)
             PlinkoBallsArray[i]:resetBall()
         end
     end
@@ -595,7 +645,7 @@ end
 function FreezeAndResetGiantDeathBall(): ()
     local Ball = TrapDeathBall:getSpawnedBall()
     if (Ball ~= nil) then
-        Ball:freeze(true)
+        Ball:freeze(true, true)
         TrapDeathBall:resetBall()
     end
 end
@@ -614,6 +664,7 @@ end
 function ActivateTrap1FallingBlocks(): ()
     TrapFallingBlock5:luaEnable()
     TrapFallingBlock6:luaEnable()
+    TrapFallingBlock7:luaEnable()
 end
 
 function ActivateTrap2(): ()
@@ -665,7 +716,7 @@ function ActivateTrap6(): ()
         for i=#Trap7BunnyhopArray, 1, -2 do
             Trap7BunnyhopArray[i]:luaEnable()
             Trap7BunnyhopArray[i-1]:luaEnable()
-            LuauClock.timeout(0.5):await()
+            LuauClock.timeout(0.4):await()
         end
     end )
 end
@@ -747,11 +798,23 @@ function ScraprunNetvarsChanged(): ()
         ScraprunOpen = true
         ScraprunBlocker:hideLua()
         ScraprunBlocker:disableCollisionLua()
+        Gamemode:setFanfareActive(true)
     else
         ScraprunOpen = false
         ScraprunBlocker:showLua()
         ScraprunBlocker:setDefaultCollision()
+        Gamemode:setFanfareActive(false)
     end
+end
+
+-- 0 - CheckpointOpened
+-- 1 - LastStand
+-- 2 - MultiScrap
+-- 3 - SingleScrap
+-- 4 - RunnersLeadingLastStand
+-- 5 - ScrappersLeadingLastStand
+function PlayCustomScraprunVO(eventNum: number): ()
+    GameStateManagerBP:PlayScraprunVOEvent(eventNum)
 end
 
 function BeginPlay()
@@ -761,19 +824,19 @@ function BeginPlay()
 	GameTimer.enterGameState.Listen(SwitchState)
 	KillerTeamChanger.teamSizeDecreased.Listen(PlayerLeftTeam)
 	RunnerTeamChanger.teamSizeDecreased.Listen(PlayerLeftTeam)
-    StartButton.onButtonPressEvent.Listen(OnStartGameButtonPress)
-    Trap1Button.onButtonPressEvent.Listen(ActivateTrap1FallingBlocks)
-    Trap2Button.onButtonPressEvent.Listen(ActivateTrap2)
-    Trap2Button2.onButtonPressEvent.Listen(ReverseTrap2)
-    Trap3Button.onButtonPressEvent.Listen(ActivateTrap3)
-    Trap4Button.onButtonPressEvent.Listen(ActivateTrap4)
-    Trap5Button.onButtonPressEvent.Listen(ActivateTrap5)
-    Trap6Button.onButtonPressEvent.Listen(ActivateTrap6)
-    Trap9Button.onButtonPressEvent.Listen(ActivateTrap9)
-    Trap9Button2.onButtonPressEvent.Listen(ReverseTrap9)
-    Trap10Button.onButtonPressEvent.Listen(ActivateTrap10)
-    Trap11Button.onButtonPressEvent.Listen(ActivateTrap11)
-    PlinkoStartButton.onButtonPressEvent.Listen(ActivateTrapPlinkoBalls)
+    StartButton.onButtonPressByGamemodePlayerEvent.Listen(OnStartGameButtonPress)
+    Trap1Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap1FallingBlocks)
+    Trap2Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap2)
+    Trap2Button2.onButtonPressByGamemodePlayerEvent.Listen(ReverseTrap2)
+    Trap3Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap3)
+    Trap4Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap4)
+    Trap5Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap5)
+    Trap6Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap6)
+    Trap9Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap9)
+    Trap9Button2.onButtonPressByGamemodePlayerEvent.Listen(ReverseTrap9)
+    Trap10Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap10)
+    Trap11Button.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrap11)
+    PlinkoStartButton.onButtonPressByGamemodePlayerEvent.Listen(ActivateTrapPlinkoBalls)
     EndTrigger.onOverlapByPlayerServer.Listen(CheckWhoHitEndTrigger)
     CheckpointLightSwitch2.blueprintOnEnabled.Listen(CheckpointLever2)
     CheckpointLightSwitch1.blueprintOnEnabled.Listen(CheckpointLever1)
@@ -802,6 +865,12 @@ function BeginPlay()
     table.insert(Trap7BunnyhopArray, TrapBunnyHop10)
     table.insert(Trap7BunnyhopArray, TrapBunnyHop11)
     table.insert(Trap7BunnyhopArray, TrapBunnyHop12)
+    table.insert(Trap7BunnyhopArray, TrapBunnyHop13)
+    table.insert(Trap7BunnyhopArray, TrapBunnyHop14)
+    table.insert(Trap7BunnyhopArray, TrapBunnyHop15)
+    table.insert(Trap7BunnyhopArray, TrapBunnyHop16)
+    table.insert(Trap7BunnyhopArray, TrapBunnyHop17)
+    table.insert(Trap7BunnyhopArray, TrapBunnyHop18)
     table.insert(Trap10SlidingPlatformArray, TrapSlidingPlatform1)
     table.insert(Trap10SlidingPlatformArray, TrapSlidingPlatform2)
     table.insert(Trap10SlidingPlatformArray, TrapSlidingPlatform3)

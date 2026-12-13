@@ -1,0 +1,25 @@
+{
+	"settings":
+	{
+		"displayName": "SimpleTest",
+		"description": "",
+		"iconName": "",
+		"subProjects": [
+			{
+				"projectLinkVersion": 1,
+				"projectId": "E5DA40894925DC907253FD93D3BC4F9B",
+				"dataSource": "BakedFile",
+				"type": "Gamemode",
+				"versionIdentifier": "00000000-",
+				"saveTime": "2025.03.31-20.00.01",
+				"loadTime": "0001.01.01-00.00.00",
+				"versionRange": "()",
+				"bundledIndex": "(0)"
+			}
+		]
+	},
+	"saveTime": "2025.03.31-20.00.01",
+	"projectId": "E5DA40894925DC907253FD93D3BC4F9B",
+	"MetaProjectVersion": 11,
+	"SandboxMigrationVersion": 10
+}

@@ -1,0 +1,693 @@
+{
+  "value": {
+    "objects": {
+      "3BDA0ED4-43CF-E36A-0D6C-6E95934A830A": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_SM_GrassSlope_Corner90_01",
+          "position": [ -176.23461292475139, 114.57268359495059, 24.582201592464102 ],
+          "rotation": 0,
+          "scale": 0.64475700000000002,
+          "idx": "00000000-43CF-E36A-0D6C-6E95934A830A",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_SM_GrassSlope_Corner90_01",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "5F0198F5-4E31-4959-7A19-C4B42F0C6C29": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "CoreOverlapTrigger",
+          "position": [ 164344.97784891902, 33667.86998016826, -22634.890633069845 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4E31-4959-7A19-C4B42F0C6C29",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": false,
+            "default__collisionProfile": "OverlapOnlyProp"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "768CC464-4311-2041-B897-C3ACCFE8B67B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "GamemodeScript",
+          "position": [ -10244.892809487681, -242.99373850425494, -861.51959308183427 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4311-2041-B897-C3ACCFE8B67B",
+          "serverData": {
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "Cube",
+          "components": {
+            "gamemode.luau": {
+              "script": "gamemode.luau",
+              "serverOnly": true,
+              "props": {
+              }
+            }
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+            "gamemode.luau": {
+              "type": "NetworkedRawData",
+              "value": "AgEAAAAUAAAALQAMAAAAQ29yZU92ZXJsYXAAAllJMU60xBl6KWwMLwkAAABQaHlzaWNhbAAtAAwAAABFc2NhcGVUaW1lcgAC2qaGRI8F7PNPvxVWCQAAAEdhbWVUaW1lAC0AGQAAAENvcmVCcmluZ0JhY2tIb21lT3ZlcmxhcAACkvwpQ6dz8vVk61q3CQAAAFBoeXNpY2FsAC0ABwAAAEFsYXJtMQACJ596Sq4ZwEknD19JCwAAAFRvZ2dsZWFibGUALQAHAAAAQWxhcm0yAAKjtSBPnLV8eEMtk5ULAAAAVG9nZ2xlYWJsZQAtAAcAAABBbGFybTMAApklr0WpKl/3ZH1gTQsAAABUb2dnbGVhYmxlAC0ABwAAAEFsYXJtNAACgJNISIN2IVnR9k1yCwAAAFRvZ2dsZWFibGUALQAHAAAAQWxhcm01AAILY39EoRBhpQ56STELAAAAVG9nZ2xlYWJsZQAtAAcAAABBbGFybTYAAvRymUqC+hfpm6kPPAsAAABUb2dnbGVhYmxlAC0ABwAAAEFsYXJtNwACtFhAQ4pYimbKpevlCwAAAFRvZ2dsZWFibGUALQAHAAAAQWxhcm04AAJ6Z8lPn/BS8odsOekLAAAAVG9nZ2xlYWJsZQAtAAcAAABBbGFybTkAAvLRdke9l4J1WGm+cwsAAABUb2dnbGVhYmxlAC0ACAAAAEFsYXJtMTAAAlbIYEaRXRr5ut3jYgsAAABUb2dnbGVhYmxlAC0ACAAAAEFsYXJtMTEAAphqTEGVfA0hFXRArAsAAABUb2dnbGVhYmxlAC0AEgAAAFJlYWN0b3JTb3VuZEFjdG9yAAI1g3JNg0pMA/LkZIsLAAAAVG9nZ2xlYWJsZQAtABgAAABUb2dnbGVBbGxHcmF2aXR5Vm9sdW1lcwACxlWVTbh0DurKMnMUCwAAAFRvZ2dsZWFibGUALQAPAAAAU2VsZkRlc3RydWN0Vk8AAkYRO0WDKQgxQ+6YWQsAAABUb2dnbGVhYmxlAC0ACgAAAFN1Y2Nlc3NWTwACQytMRrY8tdPM09SUCwAAAFRvZ2dsZWFibGUALQAWAAAARXNjYXBlQ2hvaWNlVk9UcmlnZ2VyAAJVLhpErk3+Sl8TuPoJAAAAUGh5c2ljYWwALQAPAAAARXNjYXBlQ2hvaWNlVk8AAmrOokmnmk+YUezb2AsAAABUb2dnbGVhYmxlAA=="
+            }
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "E5FFEAD9-4486-A6DA-F3EC-058F5615BF4F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "TimerDisplay",
+          "position": [ 159.60281404123211, 46.001263279667121, -58.07184703239195 ],
+          "rotation": [ 0, 90, -0 ],
+          "scale": 0.15000000596046448,
+          "idx": "00000000-4486-A6DA-F3EC-058F5615BF4F",
+          "serverData": {
+            "Properties": {
+            },
+            "default__IsMainCountdown": true,
+            "default__IsSecondaryCountdown": true,
+            "default__ClockEndLength": 0,
+            "default__SecondaryEndLength": 0,
+            "default__ShouldClockBounce": true,
+            "default__HasGameBegunTemp": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "TimerDisplay",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "E5FFEAD9-4329-FC92-F5F2-73A7B75AEB64": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "BringCoreBackTrigger",
+          "position": [ -103.72004694728747, 19.208709156592931, 24.302184523950103 ],
+          "rotation": 0,
+          "scale": [ 17.746685028076172, 14.212315559387207, 10.584596633911133 ],
+          "idx": "00000000-4329-FC92-F5F2-73A7B75AEB64",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": false,
+            "default__collisionProfile": "OverlapOnlyProp"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "7510B562-4A7A-9F27-49C0-19AE495F0F27": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm1",
+          "position": [ 158268.74937399669, 33304.455572429033, -22772.519565214108 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4A7A-9F27-49C0-19AE495F0F27",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "4BA174D1-4F20-B5A3-787C-B59C95932D43": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm2",
+          "position": [ 158268.74937399669, 34096.255897561256, -22772.519565214108 ],
+          "rotation": [ 0, 180, 0 ],
+          "scale": 1,
+          "idx": "00000000-4F20-B5A3-787C-B59C95932D43",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-45AF-2599-F75F-2AA94D607D64": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm3",
+          "position": [ 164350.76090472093, 33468.827159896282, -22629.308528892489 ],
+          "rotation": 0,
+          "scale": 5,
+          "idx": "00000000-45AF-2599-F75F-2AA94D607D64",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-4848-9380-5921-7683724DF6D1": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm4",
+          "position": [ 136020.29539276537, 33467.423605887569, -23854.370971274835 ],
+          "rotation": [ 1.0593375115320381e-30, 180, -40.946338666291602 ],
+          "scale": 10,
+          "idx": "00000000-4848-9380-5921-7683724DF6D1",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-447F-630B-A561-10A131497A0E": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm5",
+          "position": [ 136020.29558628346, 41419.359684045885, -15742.071851469871 ],
+          "rotation": [ -3.5311250384401269e-31, 180, 38.49185385175123 ],
+          "scale": 10,
+          "idx": "00000000-447F-630B-A561-10A131497A0E",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-4A99-72F4-E917-FA823C0FA99B": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm6",
+          "position": [ 116613.2322732795, 46821.109461196575, -11442.791324669415 ],
+          "rotation": [ 51.315099773049496, -83.271678896819907, 95.261531013771432 ],
+          "scale": 10,
+          "idx": "00000000-4A99-72F4-E917-FA823C0FA99B",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-4340-58B4-668A-588AE5EBA5CA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm7",
+          "position": [ 109431.03412100494, 37105.947776328365, -11875.557595044798 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4340-58B4-668A-588AE5EBA5CA",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-4FC9-677A-F252-F09FE9396C87": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm8",
+          "position": [ 103987.51066786201, 37994.511925443767, -11799.697828482091 ],
+          "rotation": 0,
+          "scale": 5,
+          "idx": "00000000-4FC9-677A-F252-F09FE9396C87",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-4776-D1F2-7582-97BD73BE6958": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm9",
+          "position": [ 93929.366344646493, 38629.40480656732, -12249.576420567219 ],
+          "rotation": 0,
+          "scale": 5,
+          "idx": "00000000-4776-D1F2-7582-97BD73BE6958",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-4660-C856-F91A-5D9162E3DDBA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm10",
+          "position": [ 81322.717356110705, 35914.933684690019, 133.95142696825263 ],
+          "rotation": 0,
+          "scale": 5,
+          "idx": "00000000-4660-C856-F91A-5D9162E3DDBA",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "C1BD973E-414C-6A98-210D-7C95AC407415": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "Alarm11",
+          "position": [ 39771.141442704109, 13992.758568629979, 765.06366414143577 ],
+          "rotation": [ -90, 180, -180 ],
+          "scale": 2.5,
+          "idx": "00000000-414C-6A98-210D-7C95AC407415",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineAlarm",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "3DA2851A-4D72-8335-034C-4A838B64E4F2": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ReactorSoundActor",
+          "position": [ 164343.05291438324, 33667.003960967791, -22629.891494218376 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4D72-8335-034C-4A838B64E4F2",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ReactorSoundActor",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "2FCAB2C1-4D95-55C6-EA0E-74B8147332CA": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_ToggleAllGravityVolumesAttachedToOwner",
+          "position": [ 166667.50882449828, 34142.511868824637, -24623.562593740608 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4D95-55C6-EA0E-74B8147332CA",
+          "serverData": {
+            "default__isEnabled": true
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_ToggleAllGravityVolumesAttachedToOwner",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "921F1030-453B-1146-3108-29835998EE43": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_SelfDestructSound",
+          "position": [ 161817.35565640643, 33609.703115379074, -22601.675717149443 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-453B-1146-3108-29835998EE43",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_SelfDestructSound",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "5CE0296C-464C-2B43-D3B5-3CB694D4D3CC": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_DriftMineSuccessVO",
+          "position": [ 267.09515766129698, 578.90137639653403, -751.71046187988577 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-464C-2B43-D3B5-3CB694D4D3CC",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineSuccessVO",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "3895A73D-441A-2E55-4AFE-4DAEFAB8135F": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "PlayEscapeRouteChoiceVolume",
+          "position": [ 97073.532835276084, 40183.617233763842, -10853.556071130017 ],
+          "rotation": 0,
+          "scale": [ 10.168108940124512, 30.393558103606583, 17.477514266967773 ],
+          "idx": "00000000-441A-2E55-4AFE-4DAEFAB8135F",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": false,
+            "default__collisionProfile": "OverlapOnlyPawn"
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "PrimitiveCubePurpleTrigger",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      },
+      "0B7F376B-49A2-CE6A-984F-9AA7D8DBEC51": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_BP_DriftMineEscapeChoiceVO",
+          "position": [ 93992.13002067538, 39677.294511279666, -9031.1864302629438 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-49A2-CE6A-984F-9AA7D8DBEC51",
+          "serverData": {
+            "default__isEnabled": false
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_BP_DriftMineEscapeChoiceVO",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "5262AA404F11077DBC07658B4D4F5B43",
+      "Description": "",
+      "DisplayName": "DriftMineMainGamemode",
+      "IconName": "",
+      "MetaProjectVersion": 10,
+      "SandboxMigrationVersion": 7
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "DriftMineMainGamemode1"
+}

@@ -3,11 +3,11 @@
 	{
 		"luaBlueprintMigrationStates":
 		{
-			"none":
+			"a2Object":
 			{
 				"latestVersion": 1
 			},
-			"a2Object":
+			"subModule":
 			{
 				"latestVersion": 1
 			},
@@ -59,6 +59,14 @@
 			{
 				"latestVersion": 1
 			},
+			"golfScoreboard":
+			{
+				"latestVersion": 1
+			},
+			"golfScoreManager":
+			{
+				"latestVersion": 1
+			},
 			"handhold":
 			{
 				"latestVersion": 1
@@ -83,9 +91,13 @@
 			{
 				"latestVersion": 1
 			},
-			"progressionButton":
+			"progressionBallSpawner":
 			{
 				"latestVersion": 1
+			},
+			"progressionButton":
+			{
+				"latestVersion": 2
 			},
 			"progressionKiosk":
 			{
@@ -137,7 +149,7 @@
 			}
 		}
 	},
-	"currentMigrationVersion": 4,
+	"currentMigrationVersion": 10,
 	"migrationChanges": [
 		{
 			"version": 0,
@@ -170,6 +182,43 @@
 			"blueprintNewVersions":
 			{
 				"rockWallQuest": 2
+			}
+		},
+		{
+			"version": 5,
+			"blueprintNewVersions":
+			{
+			}
+		},
+		{
+			"version": 6,
+			"blueprintNewVersions":
+			{
+			}
+		},
+		{
+			"version": 7,
+			"blueprintNewVersions":
+			{
+				"progressionButton": 2
+			}
+		},
+		{
+			"version": 8,
+			"blueprintNewVersions":
+			{
+			}
+		},
+		{
+			"version": 9,
+			"blueprintNewVersions":
+			{
+			}
+		},
+		{
+			"version": 10,
+			"blueprintNewVersions":
+			{
 			}
 		}
 	]

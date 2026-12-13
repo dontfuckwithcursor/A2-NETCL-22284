@@ -195,7 +195,7 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "Cup7",
-          "position": [ 11777.171514626185, 10973.838824499733, 452.41200868681562 ],
+          "position": [ 11777.171514626185, 10973.838824499733, 314.18559367905618 ],
           "rotation": [ 0, 174.91722107303141, -0 ],
           "scale": 1,
           "idx": "00000000-4A15-0579-A5FC-04B36EFCE138",
@@ -596,11 +596,11 @@
           "references": {
             "Course.luau": {
               "type": "NetworkedRawData",
-              "value": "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"
+              "value": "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"
             },
             "ServerCourseLogic.luau": {
               "type": "NetworkedRawData",
-              "value": "AgEAAAAdAAAALQAPAAAARXZlbnRDb21wb25lbnQAAvm1wkqWsKbmMzNaAgYAAABldmVudAAtAA0AAABTY29yZWJvYXJkXzEAAr3lrUCy+DyTmxchmQoAAABkYXRhVGFibGUALQAIAAAARWRpdF9VcAACD7OqSrsvwtbitTSyCQAAAHBoeXNpY2FsAC0ACgAAAEVkaXRfRG93bgACR8hUTqFuF90W3OvQCQAAAHBoeXNpY2FsAC0ACgAAAEVkaXRfTGVmdAAC7ipCQavq6JEjyzjVCQAAAHBoeXNpY2FsAC0ACwAAAEVkaXRfUmlnaHQAAp479UCXofn5nJ62HQkAAABwaHlzaWNhbAAtAA4AAABFZGl0X1Njb3JlX1VwAALfpdJGpeMRQmYMrCcJAAAAcGh5c2ljYWwALQAQAAAARWRpdF9TY29yZV9Eb3duAAJDZgJPveEToO211OwJAAAAcGh5c2ljYWwALQAMAAAARWRpdF9Ub2dnbGUAAvSw0E+MGlt+OnO7WQkAAABwaHlzaWNhbAAtAAsAAABFZGl0X0NsZWFyAAJqDU5Aqubr56w1GgMJAAAAcGh5c2ljYWwALQAMAAAARWRpdF9EZWxldGUAAtLgyEW61yACg9TFQQkAAABwaHlzaWNhbAAtAAsAAABEZWJ1Z1RpbWVyAAKMTcJHr9VD2AyktJ8GAAAAdGltZXIALQANAAAAU2NvcmVib2FyZF8yAALcaJ5NiYQMFqUHUo4KAAAAZGF0YVRhYmxlAC0ADQAAAFNjb3JlYm9hcmRfMwACtwE8S5KE9z6Fk+pRCgAAAGRhdGFUYWJsZQAtAA0AAABTY29yZWJvYXJkXzQAAr86C0S+8thru5y/egoAAABkYXRhVGFibGUALQANAAAAU2NvcmVib2FyZF81AAKFhM5MtyKCDgX8+AAKAAAAZGF0YVRhYmxlAC0ADQAAAFNjb3JlYm9hcmRfNgACllrSQ4XG+dAdwWc6CgAAAGRhdGFUYWJsZQAtAA0AAABTY29yZWJvYXJkXzcAArHVrUazqrcHSndeTQoAAABkYXRhVGFibGUALQANAAAAU2NvcmVib2FyZF84AAJrvYRFlnGbEXMGBXMKAAAAZGF0YVRhYmxlAC0ADQAAAFNjb3JlYm9hcmRfOQACc3SYT6cUxTwkjUfeCgAAAGRhdGFUYWJsZQAtAAsAAABHb2xmVGVlc18xAAI/qNZGu5Opo/Eu/IIIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc18yAALqYYZAhZn+023P3FYIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc18zAAIZEfVPrzUTX6jJhN0IAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc180AAIJepRKoW4LFRTCdXwIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc181AAJ0oAdApwD2JJ/ScbIIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc182AALKfmJDswIrJZnA3scIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc183AAIwxfFMgUTeNW8r1cUIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc184AAJG2rlMuL+TrMC9s3cIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc185AAIsyJBHlz1D3dgMorAIAAAAR29sZlRlZQA="
+              "value": "AgEAAAAVAAAALQAPAAAARXZlbnRDb21wb25lbnQAAvm1wkqWsKbmMzNaAgYAAABldmVudAAtAAgAAABFZGl0X1VwAAIPs6pKuy/C1uK1NLIJAAAAcGh5c2ljYWwALQAKAAAARWRpdF9Eb3duAAJHyFROoW4X3Rbc69AJAAAAcGh5c2ljYWwALQAKAAAARWRpdF9MZWZ0AALuKkJBq+rokSPLONUJAAAAcGh5c2ljYWwALQALAAAARWRpdF9SaWdodAACnjv1QJeh+fmcnrYdCQAAAHBoeXNpY2FsAC0ADgAAAEVkaXRfU2NvcmVfVXAAAt+l0kal4xFCZgysJwkAAABwaHlzaWNhbAAtABAAAABFZGl0X1Njb3JlX0Rvd24AAkNmAk+94ROg7bXU7AkAAABwaHlzaWNhbAAtAAwAAABFZGl0X1RvZ2dsZQAC9LDQT4waW346c7tZCQAAAHBoeXNpY2FsAC0ACwAAAEVkaXRfQ2xlYXIAAmoNTkCq5uvnrDUaAwkAAABwaHlzaWNhbAAtAAwAAABFZGl0X0RlbGV0ZQAC0uDIRbrXIAKD1MVBCQAAAHBoeXNpY2FsAC0ACwAAAERlYnVnVGltZXIAAoxNwkev1UPYDKS0nwYAAAB0aW1lcgAtAAsAAABHb2xmVGVlc18xAAI/qNZGu5Opo/Eu/IIIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc18yAALqYYZAhZn+023P3FYIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc18zAAIZEfVPrzUTX6jJhN0IAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc180AAIJepRKoW4LFRTCdXwIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc181AAJ0oAdApwD2JJ/ScbIIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc182AALKfmJDswIrJZnA3scIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc183AAIwxfFMgUTeNW8r1cUIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc184AAJG2rlMuL+TrMC9s3cIAAAAR29sZlRlZQAtAAsAAABHb2xmVGVlc185AAIsyJBHlz1D3dgMorAIAAAAR29sZlRlZQAtAA0AAABTY29yZU1hbmFnZXIAAi5e8EWWkeSs8CQ8PREAAABHb2xmU2NvcmVNYW5hZ2VyAAAAAEdvbGZUZWVzXzkAAizIkEeXPUPd2AyisAgAAABHb2xmVGVlAFRlZQAtAAsAAABHb2xmVGVlc185AAIsyJBHlz1D3dgMorAIAAAAR29sZlRlZQBUZWUALQALAAAAR29sZlRlZXNfOQACLMiQR5c9Q93YDKKwCAAAAEdvbGZUZWUAVGVlAC0ACwAAAEdvbGZUZWVzXzkAAizIkEeXPUPd2AyisAgAAABHb2xmVGVlAFRlZQAtAAsAAABHb2xmVGVlc185AAIsyJBHlz1D3dgMorAIAAAAR29sZlRlZQBUZWUALQALAAAAR29sZlRlZXNfOQACLMiQR5c9Q93YDKKwCAAAAEdvbGZUZWUAVGVlAC0ACwAAAEdvbGZUZWVzXzkAAizIkEeXPUPd2AyisAgAAABHb2xmVGVlAFRlZQAtAAsAAABHb2xmVGVlc185AAIsyJBHlz1D3dgMorAIAAAAR29sZlRlZQA="
             }
           },
           "__metadata": {
@@ -877,27 +877,20 @@
           "name": "DataTable",
           "position": [ -828.91369974128975, -1084.5000670974314, 12.400523125391828 ],
           "rotation": [ -0, -45.00000125223908, 0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-40AD-E5BD-933C-F8B29921179B",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "copyId": "Tackleball_Golf_1"
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAACAPw=="
+              }
+            }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -938,293 +931,26 @@
           }
         }
       },
-      "7A0ACB44-4142-2AEE-91E8-EAABD538CB23": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Left",
-          "position": [ -842.15493514823629, -1093.752491545868, 27.010676392113965 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": 0.088636979460716248,
-          "idx": "00000000-4142-2AEE-91E8-EAABD538CB23",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "7A0ACB44-40F5-3B9E-F9F9-A1971DB69E9C": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Right",
-          "position": [ -857.51244249330284, -1110.1634449368148, 26.060311796969472 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": 0.088636979460716248,
-          "idx": "00000000-40F5-3B9E-F9F9-A1971DB69E9C",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "7A0ACB44-4AAA-B30F-D6C2-2FBBB234B5E2": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Up",
-          "position": [ -849.90122990426244, -1102.0301422957291, 33.56329476684914 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": 0.088636979460716248,
-          "idx": "00000000-4AAA-B30F-D6C2-2FBBB234B5E2",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "7A0ACB44-4E54-C847-DD17-6EA1D0EBDC16": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Down",
-          "position": [ -849.80759303913692, -1101.9300824268876, 21.640203128834401 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": 0.088636979460716248,
-          "idx": "00000000-4E54-C847-DD17-6EA1D0EBDC16",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "7A0ACB44-46D2-A5DF-4211-E3A527AC0C66": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Score_Up",
-          "position": [ -865.2863627975612, -1118.4706161530157, 34.624360984154919 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": [ 0.088636979460716248, 0.043326279205888142, 0.088636979460716248 ],
-          "idx": "00000000-46D2-A5DF-4211-E3A527AC0C66",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "7A0ACB44-4F02-6643-A013-E1BDECD4B5ED": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Score_Down",
-          "position": [ -865.18152315287898, -1118.3585850437667, 19.63721882844402 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": [ 0.088636979460716248, 0.041793654599822025, 0.088636979460716248 ],
-          "idx": "00000000-4F02-6643-A013-E1BDECD4B5ED",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "BC44334A-4FD0-B0F4-7E5B-1A8C59BB733A": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Toggle",
-          "position": [ -874.85554892279379, -1130.0217620701824, 17.801010417770158 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": [ 0.088636979460716248, 0.040990799077586321, 0.041832848906007747 ],
-          "idx": "00000000-4FD0-B0F4-7E5B-1A8C59BB733A",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "AD774AF0-45C8-E0D2-0220-D7BA41C5D483": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Delete",
-          "position": [ -827.41930188915558, -1078.0060694207314, 18.534340458227234 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": [ 0.088636979460716248, 0.20768695482683877, 0.032345714750903198 ],
-          "idx": "00000000-45C8-E0D2-0220-D7BA41C5D483",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
-      "AD774AF0-404E-0D6A-E7EB-E6AA031A35AC": {
-        "type": "ObjectPrefab",
-        "value": {
-          "name": "Edit_Clear",
-          "position": [ -827.99923421771655, -1078.625781939666, 33.877183148026234 ],
-          "rotation": [ -0, -43.100760863512619, 0 ],
-          "scale": [ 0.088636979460716248, 0.1991234828958568, 0.088636979460716248 ],
-          "idx": "00000000-404E-0D6A-E7EB-E6AA031A35AC",
-          "serverData": {
-            "default__isVisible": true,
-            "default__collisionProfile": "OverlapOnlyPlayer"
-          },
-          "gameData": {
-          },
-          "serverOnly": false,
-          "prefabType": "PrimitiveCubeBlue",
-          "components": {
-          },
-          "outgoingConnections": {
-          },
-          "references": {
-          },
-          "__metadata": {
-            "isInteractable": true,
-            "orderPriority": 0,
-            "folderName": ""
-          }
-        }
-      },
       "65B57F72-4D9E-68DC-160C-84898E5207A5": {
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_2",
           "position": [ 3016.4835059890361, 4474.1246016794157, -371.06340504013497 ],
           "rotation": [ -0, -134.88288305839592, 0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-4D9E-68DC-160C-84898E5207A5",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAAAAQA=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1242,28 +968,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_3",
-          "position": [ 8415.7763531275286, 4851.6939294436143, -393.71422929855908 ],
+          "position": [ 8415.7763531275286, 4851.6939294436143, -389.95705545748206 ],
           "rotation": [ 0, 20.327889907626609, -0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-4B3C-01B7-3EF7-849251EA9385",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAABAQA=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1281,28 +1001,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_4",
-          "position": [ 2815.9851912278227, 15224.22037886245, 1201.7161471978998 ],
+          "position": [ 2815.9851912278227, 15224.22037886245, 1211.5832691964024 ],
           "rotation": [ 0, 46.363427969966878, -0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-440B-3ABF-6BD8-F2BE7ABF9CBB",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAACAQA=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1320,28 +1034,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_5",
-          "position": [ -2330.3698120418612, 15761.038422909303, 1198.4241456781979 ],
+          "position": [ -2330.3698120418612, 15761.038422909303, 1208.8073854583672 ],
           "rotation": [ -0, -45.173485439225246, 0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-4CCE-8485-0E82-22B700F8FC05",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAACgQA=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1359,28 +1067,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_6",
-          "position": [ 9180.0553990038843, 21661.30432582719, 1649.2146663500855 ],
+          "position": [ 9180.0553990038843, 21661.30432582719, 1660.972652023298 ],
           "rotation": [ 0, 135.40694808859541, 0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-43D2-5A96-D0F9-C6853A67C11D",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAADAQA=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1398,28 +1100,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_7",
-          "position": [ 11163.456285657745, 14356.305705093109, 1200.3618446320966 ],
+          "position": [ 11163.456285657745, 14356.305705093109, 1210.606443973662 ],
           "rotation": [ -0, 134.29168726292704, 0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-46AD-D5B1-07B7-AAB34D5E774A",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAADgQA=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1437,28 +1133,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_8",
-          "position": [ 6008.1876130105165, 8863.9772428481374, 1359.0206775467486 ],
+          "position": [ 6008.1876130105165, 8863.9772428481374, 1370.6735055979989 ],
           "rotation": [ 0, 134.25096684573592, 0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-4584-BD6B-119B-719673050673",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAAAAQQ=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1476,28 +1166,22 @@
         "type": "ObjectPrefab",
         "value": {
           "name": "DataTable_9",
-          "position": [ 9127.8147123271483, 6452.1933792454529, 2000.8866252724431 ],
+          "position": [ 9577.7743109458643, 6022.2299113704466, 2011.33763787731 ],
           "rotation": [ 0, 135.5150923333496, -0 ],
-          "scale": 0.060724056056675781,
+          "scale": 0.64999997615814209,
           "idx": "00000000-4F98-7473-3CC5-14A7DE478D24",
           "serverData": {
-            "default__layoutSettings": {
-              "type": "NetworkedRawData",
-              "value": "AQQAAAAEAAAAAAAAAAAAgD8AAAAAAAAAAAAAAAAAAAAAAAAAAAsAAABDb2x1bW5HYXBzAA8AAABTdHJ1Y3RQcm9wZXJ0eQAAAAAAAAAAAAoAAABMYXlvdXRHYXAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAFJvd0dhcHMADwAAAFN0cnVjdFByb3BlcnR5AAAAAAAAAAAACgAAAExheW91dEdhcAAAAAAAAAAAAAAAAAAAAAAAAA=="
-            },
-            "default__sharedStyles": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
-            },
-            "default__tableData": {
-              "type": "NetworkedRawData",
-              "value": "AAAAAA=="
+            "Properties": {
+              "HoleNumber": {
+                "type": "NetworkedRawData",
+                "value": "AQECAAAQQQ=="
+              }
             }
           },
           "gameData": {
           },
           "serverOnly": false,
-          "prefabType": "DataTable",
+          "prefabType": "aa_se_LE_BP_GolfScoreboard",
           "components": {
           },
           "outgoingConnections": {
@@ -1689,7 +1373,7 @@
           "name": "Hole6_Dribble",
           "position": [ 9153.2179168629937, 21635.22164050092, 1671.1104456366884 ],
           "rotation": [ -90, 177.6331904961209, -42.63324431330409 ],
-          "scale": 1,
+          "scale": [ 1, 1, 0.64999997615814209 ],
           "idx": "00000000-47CA-7716-4C6B-37AEFB3D7050",
           "serverData": {
             "default__isVisible": true,
@@ -1798,6 +1482,39 @@
             "folderName": "Hole 9"
           }
         }
+      },
+      "EF80031A-45F0-5E2E-ACE4-91963D3C24F0": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "aa_se_LE_BP_GolfScoreManager",
+          "position": 0,
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-45F0-5E2E-ACE4-91963D3C24F0",
+          "serverData": {
+            "Properties": {
+              "ScoreboardComponents": {
+                "type": "NetworkedRawData",
+                "value": "AQEKJy0AAnN0mE+nFMU8JI1H3g8AAABnb2xmU2NvcmVib2FyZAACa72ERZZxmxFzBgVzDwAAAGdvbGZTY29yZWJvYXJkAAKx1a1Gs6q3B0p3Xk0PAAAAZ29sZlNjb3JlYm9hcmQAApZa0kOFxvnQHcFnOg8AAABnb2xmU2NvcmVib2FyZAAChYTOTLcigg4F/PgADwAAAGdvbGZTY29yZWJvYXJkAAK/OgtEvvLYa7ucv3oPAAAAZ29sZlNjb3JlYm9hcmQAArcBPEuShPc+hZPqUQ8AAABnb2xmU2NvcmVib2FyZAAC3GieTYmEDBalB1KODwAAAGdvbGZTY29yZWJvYXJkAAK95a1Asvg8k5sXIZkPAAAAZ29sZlNjb3JlYm9hcmQA"
+              }
+            }
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "aa_se_LE_BP_GolfScoreManager",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
       }
     },
     "settings": {
@@ -1811,7 +1528,8 @@
       "Description": "",
       "DisplayName": "",
       "IconName": "",
-      "MetaProjectVersion": 8
+      "MetaProjectVersion": 10,
+      "SandboxMigrationVersion": 8
     },
     "moduleState": {
       "Scores": {
@@ -1834,9 +1552,14 @@
       },
       "TeamDisplayStrings": {
       },
-      "IsGameRunning": false
+      "IsGameRunning": false,
+      "IsFanfareActive": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
     },
-    "running": true
+    "running": false
   },
   "key": "TKBGolf"
 }

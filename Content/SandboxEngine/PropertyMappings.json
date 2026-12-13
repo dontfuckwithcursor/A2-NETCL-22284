@@ -1,0 +1,54 @@
+{
+	"properties":
+	{
+		"fA2GlyphColors":
+		{
+			"userVisibleName": "FA2GlyphColors",
+			"propertyId": "FA2GlyphColors",
+			"unrealPath": "/Script/AAProgression.A2GlyphColors",
+			"subProperties": [
+				{
+					"propertyName": "ActiveColor",
+					"propertyType": "lclr"
+				},
+				{
+					"propertyName": "ArchivedColor",
+					"propertyType": "lclr"
+				},
+				{
+					"propertyName": "CompletedColor",
+					"propertyType": "lclr"
+				},
+				{
+					"propertyName": "InactiveColor",
+					"propertyType": "lclr"
+				},
+				{
+					"propertyName": "LockedColor",
+					"propertyType": "lclr"
+				}
+			]
+		},
+		"fA2PreventQuestCheatingParams":
+		{
+			"userVisibleName": "FA2PreventQuestCheatingParams",
+			"propertyId": "FA2PreventQuestCheatingParams",
+			"unrealPath": "/Script/A2.A2PreventQuestCheatingParams",
+			"subProperties": [
+				{
+					"propertyName": "GrabResponse",
+					"propertyType": "enum.EA2PreventQuestCheatingGrabResponse"
+				},
+				{
+					"propertyName": "ThrusterResponse",
+					"propertyType": "enum.EA2PreventQuestCheatingThrusterResponse"
+				}
+			]
+		}
+	},
+	"unrealPathToName":
+	{
+		"/Script/AAProgression.A2GlyphColors": "FA2GlyphColors",
+		"/Script/A2.A2PreventQuestCheatingParams": "FA2PreventQuestCheatingParams"
+	}
+}

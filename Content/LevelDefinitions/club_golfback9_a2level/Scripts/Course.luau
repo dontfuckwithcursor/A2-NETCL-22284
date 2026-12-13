@@ -74,6 +74,7 @@ function DisableHole(HoleNumber: number, DestroyBall: boolean?)
 		if DestroyBall then
 			Tee:destroyBall(Ball)
 		end
+		SpawnedBalls[Tee] = nil
 	end
 end
 
@@ -97,16 +98,15 @@ function EnableHole(HoleNumber: number)
 
 	Tee:spawnBallWithParameters(Parameters):andThen(function(Disc: DiscEntity)
 		--log("Ball Now Spawned On Client")
-		-- Disc:SetEnableHUDIndicator2(true)
-		Disc:setEnableHUDIndicator(true)
 		SpawnedBalls[Tee] = Disc
 		MyBall = Disc
-				
-		-- When the ball goes to sleep/rest. Lift it up 10 units slowly
-		Disc.onGoToSleep.Listen(function()
-			--log("onGoToSleep")
-			Disc:addSmoothOffset(Disc:getGravityDirection() * -10)
-		end)
+		MyBall:setVisibilityOfDiscComponents(true)
+		Promise.new(function () 
+			LuauClock.timeout(0.25):await()
+			MyBall:takeOwnershipOfPersonalBall()
+			LuauClock.timeout(0.75):await()
+			MyBall:unFreeze(true)
+		end )
 	end)
 end
 
@@ -305,6 +305,7 @@ function BeginPlay()
 				else 
 					DisableHole(CurrentHoleIndex, true)
 				end
+				MyBall = nil
 			end
 		end
 		)

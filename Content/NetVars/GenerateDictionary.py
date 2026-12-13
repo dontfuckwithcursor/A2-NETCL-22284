@@ -30,6 +30,7 @@ returnString += '''
 
 #pragma once
 #include "Dictionary/DictionaryBuilder.h"
+#include "AAConfig.h"
 
 /* clang-format off */
 /* @formatter:off */
@@ -240,10 +241,15 @@ def generate_v_values(config, keys, indent = 0, currentPath = ""):
 generate_v_values(config, [], -1, "config")
 
 
-
-
 returnString += '''
-constexpr int DictionarySize = ''' + str(totalSize + 500) + ''';
+struct NetVarDictionaryStartupInitializer
+{
+	NetVarDictionaryStartupInitializer()
+	{
+		UAAConfig::SetupStructure(''' + str(totalSize + 500) + ''', Dictionary);
+	}
+};
+const NetVarDictionaryStartupInitializer StartupInitializer{};
 '''
 
 

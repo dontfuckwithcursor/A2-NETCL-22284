@@ -1,0 +1,80 @@
+{
+  "value": {
+    "objects": {
+      "82239580-4B49-D3C7-DF0C-069958D4A5C9": {
+        "type": "ObjectPrefab",
+        "value": {
+          "name": "StandardCubePurple",
+          "position": [ -45.04127362473605, -19.801263405464795, 6.2357282217817556e-06 ],
+          "rotation": 0,
+          "scale": 1,
+          "idx": "00000000-4B49-D3C7-DF0C-069958D4A5C9",
+          "serverData": {
+            "Properties": {
+            },
+            "default__isVisible": true,
+            "default__collisionProfile": ""
+          },
+          "gameData": {
+          },
+          "serverOnly": false,
+          "prefabType": "StandardCubePurple",
+          "components": {
+          },
+          "outgoingConnections": {
+          },
+          "references": {
+          },
+          "__metadata": {
+            "isInteractable": true,
+            "orderPriority": 0,
+            "folderName": ""
+          }
+        }
+      }
+    },
+    "settings": {
+      "DefaultLODSettings": {
+        "type": "NetworkedRawData",
+        "value": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+      }
+    },
+    "project": {
+      "projectID": "5029377B4165BFC96DB0E2A36EEC14BB",
+      "Description": "",
+      "DisplayName": "HunterDriftMine",
+      "IconName": "",
+      "MetaProjectVersion": 9,
+      "SandboxMigrationVersion": 7
+    },
+    "moduleState": {
+      "Scores": {
+      },
+      "Rounds": {
+      },
+      "SubVariables": {
+      },
+      "Config": {
+      },
+      "DefaultConfig": {
+      },
+      "BasicConfigOverrides": {
+      },
+      "DashboardConfigOverrides": {
+      },
+      "TeamSizes": {
+      },
+      "TeamColors": {
+      },
+      "TeamDisplayStrings": {
+      },
+      "IsGameRunning": false,
+      "TeamColorsArray": {
+        "type": "NetworkedRawData",
+        "value": ""
+      }
+    },
+    "running": false
+  },
+  "key": "HunterDriftMine"
+}

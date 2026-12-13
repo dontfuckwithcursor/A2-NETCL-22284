@@ -31,6 +31,8 @@ local GameStateManagerBP: GameStateManagerBlueprintComponent = nil
 local BlueCooldownVolume: ToggleableComponent = nil
 local RedCooldownVolume: ToggleableComponent = nil
 
+local NobodyCanHitTheBallVolume: ToggleableComponent = nil
+
 local HomeTeamKickOutVolume: ToggleableComponent = nil
 local AwayTeamKickOutVolume: ToggleableComponent = nil
 
@@ -41,7 +43,6 @@ local BoostBuffToggleable: ToggleableComponent = nil
 local RedTeamScoredCelebration: ToggleableComponent = nil
 local BlueTeamScoredCelebration: ToggleableComponent = nil
 
-
 function RemoveDebuffs()
 	--MidfieldDiscPhysical:hideLua()
 	MidfieldToggleable:luaDisable()
@@ -50,6 +51,7 @@ function RemoveDebuffs()
 
 	RedCooldownVolume:luaDisable()
 	BlueCooldownVolume:luaDisable()
+	NobodyCanHitTheBallVolume:luaDisable()
 end
 
 function ShowDebuffVolume()
@@ -68,11 +70,9 @@ function EnableGoalEffects()
 end
 
 function DisableGoalEffects()
- 	RedGoalToggleable:luaDisable()
+	RedGoalToggleable:luaDisable()
 	BlueGoalToggleable:luaDisable()
 end
-
-
 
 function ApplyTeam0Debuff()
 	BlueCooldownVolume:luaEnable()
@@ -96,6 +96,7 @@ bRunningGamemodeTests = false
 bUseBestOf = false
 RoundsToPlay = 1
 
+resultsMessage = ""
 
 -- =========================================================================
 
@@ -171,23 +172,25 @@ processingRecentHit = false
 
 bMoreRoundsToPlay = false
 
-
-
 function OnTimerFinished(): ()
 	-- ----logic for "keep the ball up" functionality
 	-- make sure we handle all states of the game when the timer could end
-	if (currentState == State.RUNNING or currentState == State.TEAM_SCORED 
-	or currentState == State.TEAM_SCORED_ENTER or currentState == State.NEXT_POINT_COUNTDOWN) and bGameWasRestarted == false 
+	if
+		(
+			currentState == State.RUNNING
+			or currentState == State.TEAM_SCORED
+			or currentState == State.TEAM_SCORED_ENTER
+			or currentState == State.NEXT_POINT_COUNTDOWN
+		) and bGameWasRestarted == false
 	then
 		if team0points == team1points then
-			if (currentState == State.TEAM_SCORED or currentState == State.TEAM_SCORED_ENTER) then
+			if currentState == State.TEAM_SCORED or currentState == State.TEAM_SCORED_ENTER then
 				SwitchState(State.OVERTIME_COUNTDOWN)
 				return
 			end
 			SwitchState(State.OVERTIME_RUNNING)
 			return
 		end
-
 
 		if not isBallGrounded then
 			-- this is to keep the timer at 0 during this wait
@@ -196,10 +199,10 @@ function OnTimerFinished(): ()
 			primarySpawner:beginListeningForBallGrounded()
 			return
 		end
-    end
+	end
 
-    if ((currentState == State.OVERTIME_RUNNING) and (team0points == team1points)) then
-        return
+	if (currentState == State.OVERTIME_RUNNING) and (team0points == team1points) then
+		return
 	end
 	--
 	GameTimer:pauseTimer()
@@ -207,8 +210,6 @@ function OnTimerFinished(): ()
 	DisableGoalEffects()
 	SwitchState(State.GAME_EXIT)
 end
-
-
 
 countdownFinishedDirections = {
 	[State.GAME_START_COUNTDOWN] = State.RUNNING,
@@ -233,12 +234,10 @@ function Debug_OnGameStart(): ()
 end
 function OnGameStart()
 	SwitchState(State.GAME_START_COUNTDOWN)
-
-
 end
 
 function OnBallHitsStartTrigger(disc: DiscEntity)
-	if (primarySpawner and disc ~= primarySpawner:getSpawnedBall()) then
+	if primarySpawner and disc ~= primarySpawner:getSpawnedBall() then
 		return
 	end
 	if currentState == State.WAITING_TO_START then
@@ -246,9 +245,7 @@ function OnBallHitsStartTrigger(disc: DiscEntity)
 	end
 end
 
-
-
-function OnForceBallHitsStartTrigger(disc: DiscEntity)
+function OnForceBallHitsStartTrigger()
 	if currentState == State.WAITING_TO_START then
 		bRunningGamemodeTests = true
 		SwitchState(State.GAME_BEGIN_ENTER)
@@ -264,7 +261,7 @@ function SetupForPlay()
 			------log("now ball is nil")
 		end
 	end
-	if (not bMoreRoundsToPlay) then
+	if not bMoreRoundsToPlay then
 		DriftballControlPanelBlueprint:setIsRestartable(false)
 	end
 	team0points = 0
@@ -280,26 +277,25 @@ end
 stateMachineOnEnters = {
 	[State.NOT_RUNNING] = nil,
 	[State.RUNNING] = {
-        onEnter = function()
+		onEnter = function()
 			BlueTeamScoredCelebration:luaDisable()
 			RedTeamScoredCelebration:luaDisable()
-            GameTimer:luaSetGameBegun(true)
+			GameTimer:luaSetGameBegun(true)
 			BoostBuffToggleable:luaDisable()
-            EnableGoalEffects()
-            RemoveDebuffs()
-        end,
-    },
-    [State.BEGIN_PLAY] = {
-        onEnter = function() 
-            SetupForPlay()
-        end,
-        nextState = State.WAITING_TO_START,
-        basicTimerLength = 5
-    },
+			EnableGoalEffects()
+			RemoveDebuffs()
+		end,
+	},
+	[State.BEGIN_PLAY] = {
+		onEnter = function()
+			SetupForPlay()
+		end,
+		nextState = State.WAITING_TO_START,
+		basicTimerLength = 5,
+	},
 	[State.WAITING_TO_START] = {
 		onEnter = function()
-
-			if (bRunningGamemodeTests) then
+			if bRunningGamemodeTests then
 				bRunningGamemodeTests = false
 			end
 
@@ -320,9 +316,10 @@ stateMachineOnEnters = {
 
 			-- here we handle the --logic for if the game is set up to play multiple rounds
 			-- we give the players X seconds between rounds and the center disc cylinder doesnt matter
-			if (bMoreRoundsToPlay and not bGameWasRestarted and not bRunningGamemodeTests) then
+			if bMoreRoundsToPlay and not bGameWasRestarted and not bRunningGamemodeTests then
 				GameTimer:startCountdown(Gamemode:getNumberConfigVariable("TimeBetweenRounds") * 1000)
 			else
+				--log("showing center cylinder")
 				CenterDiscCylinder:showLua()
 				CenterDiscCylinder:setTriggerCollision()
 			end
@@ -335,7 +332,7 @@ stateMachineOnEnters = {
 	[State.GAME_BEGIN_ENTER] = {
 		onEnter = function()
 			primarySpawner:smoothResetBall()
-			primaryBall:freeze(true)
+			primaryBall:freeze(true, true)
 			currentOvertimeCount = 0
 			Gamemode:startGame()
 			GameTimer:resetTimer()
@@ -353,97 +350,99 @@ stateMachineOnEnters = {
 			if primarySpawner == nil then
 				------log("spawner is nil")
 			else
-				primarySpawner:addSmoothOffset(Vector.new(0, 0, -90))
+				local Dir = primaryBall:getLastGravityDirection() * 90
+				primarySpawner:addSmoothOffset(Dir)
 			end
 		end,
 		nextState = State.GAME_START_COUNTDOWN,
 		basicTimerLength = 1,
 	},
-    [State.GAME_START_COUNTDOWN] = {
-        onEnter = function()
-            GameScore:resetScore()
-
-            GameTimer:StartTimerWithCountdown(15000)
-        end,
-    },
-    [State.NEXT_POINT_COUNTDOWN] = {
-        onEnter = function()
-            GameTimer:startCountdown(15000)
-        end,
-    },
+	[State.GAME_START_COUNTDOWN] = {
+		onEnter = function()
+			GameScore:resetScore()
+			GameTimer:StartTimerWithCountdown(15000)
+			NobodyCanHitTheBallVolume:luaEnable()
+			primarySpawner:addSmoothSpinOverTime(1000, 16)
+		end,
+	},
+	[State.NEXT_POINT_COUNTDOWN] = {
+		onEnter = function()
+			GameTimer:startCountdown(15000)
+		end,
+	},
 	[State.TEAM_SCORED_ENTER] = {
 		onEnter = function()
-            -- RedTimer:pauseTimer()
+			-- RedTimer:pauseTimer()
 			-- GameTimer:pauseTimer()
-            DisableGoalEffects()
+			DisableGoalEffects()
 			-- BasicTimer:start(1)
 		end,
 		nextState = State.TEAM_SCORED,
-        basicTimerLength = 4
+		basicTimerLength = 4,
 	},
 	[State.TEAM_SCORED] = {
-        onEnter = function()
-            if primarySpawner == nil then
-                ------log("spawner is nil")
-            else
-                primaryBall = primarySpawner:getSpawnedBall()
-                if primaryBall == nil then
-                    ------log("now ball is nil")
-                end
-            end
-            if primaryBall ~= nil then
-                primaryBall:unFreeze(true)
-            end
+		onEnter = function()
+			if primarySpawner == nil then
+				------log("spawner is nil")
+			else
+				primaryBall = primarySpawner:getSpawnedBall()
+				if primaryBall == nil then
+					------log("now ball is nil")
+				end
+			end
+			if primaryBall ~= nil then
+				primaryBall:unFreeze(true)
+			end
 		end,
 		nextState = State.NEXT_POINT_COUNTDOWN,
-        basicTimerLength = 1
+		basicTimerLength = 1,
 	},
 	[State.TIMER_ENDED] = {
 		onEnter = function() end,
 		nextState = State.GAME_EXIT,
 		basicTimerLength = 3,
 	},
-    [State.OVERTIME_ENTER] = {
-        onEnter = function()
+	[State.OVERTIME_ENTER] = {
+		onEnter = function()
 			DisableGoalEffects()
-        end,
+		end,
 		nextState = State.OVERTIME_COUNTDOWN,
-        basicTimerLength = 4
+		basicTimerLength = 4,
 	},
-    [State.OVERTIME_COUNTDOWN] = {
-        onEnter = function() 
-            if primarySpawner == nil then
-                ------log("spawner is nil")
-            else
-                primaryBall = primarySpawner:getSpawnedBall()
-                if primaryBall == nil then
-                    ------log("now ball is nil")
-                end
-            end
-            if primaryBall ~= nil then
-                primaryBall:unFreeze(true)
-            end
-            GameTimer:startCountdown(15000)
-        end
+	[State.OVERTIME_COUNTDOWN] = {
+		onEnter = function()
+			if primarySpawner == nil then
+				------log("spawner is nil")
+			else
+				primaryBall = primarySpawner:getSpawnedBall()
+				if primaryBall == nil then
+					------log("now ball is nil")
+				end
+			end
+			if primaryBall ~= nil then
+				primaryBall:unFreeze(true)
+			end
+			GameTimer:startCountdown(15000)
+		end,
 	},
-    [State.OVERTIME_RUNNING] = {
-        onEnter = function()
+	[State.OVERTIME_RUNNING] = {
+		onEnter = function()
 			BlueTeamScoredCelebration:luaDisable()
 			RedTeamScoredCelebration:luaDisable()
-            EnableGoalEffects()
-            RemoveDebuffs()
-            if primarySpawner == nil then
-                ------log("spawner is nil")
-            else
-                primaryBall = primarySpawner:getSpawnedBall()
-                if primaryBall == nil then
-                    ------log("now ball is nil")
-                end
-            end
-            if primaryBall ~= nil then
-                primaryBall:unFreeze(true)
-            end
-        end
+			EnableGoalEffects()
+			RemoveDebuffs()
+			if primarySpawner == nil then
+				------log("spawner is nil")
+			else
+				primaryBall = primarySpawner:getSpawnedBall()
+				if primaryBall == nil then
+					------log("now ball is nil")
+				end
+			end
+			if primaryBall ~= nil then
+				primaryBall:unFreeze(true)
+			end
+		end,
 	},
 
 	[State.GAME_EXIT] = {
@@ -451,52 +450,55 @@ stateMachineOnEnters = {
 			BlueTeamScoredCelebration:luaDisable()
 			RedTeamScoredCelebration:luaDisable()
 			if primarySpawner == nil then
-                ------log("spawner is nil")
-            else
-                primaryBall = primarySpawner:getSpawnedBall()
-                if primaryBall == nil then
-                    ------log("now ball is nil")
-                end
-            end
-            if primaryBall ~= nil then
-                primaryBall:unFreeze(true)
-            end
-            isBallGrounded = false
-			if (primarySpawner ~= nil) then
+				------log("spawner is nil")
+			else
+				primaryBall = primarySpawner:getSpawnedBall()
+				if primaryBall == nil then
+					------log("now ball is nil")
+				end
+			end
+			if primaryBall ~= nil then
+				primaryBall:unFreeze(true)
+			end
+			isBallGrounded = false
+			if primarySpawner ~= nil then
 				primarySpawner:stopListeningForBallGrounded()
 			end
 			GameTimer:luaSetGameBegun(false)
-			Gamemode:stopGame()
+			-- Gamemode:stopGame()
 
 			DisableGoalEffects()
 			RemoveDebuffs()
 			--Invoke_ShowCenterDiscCylinder()
 			GameTimer:pauseTimer()
 			-- Invoke_OpenForceFieldA()
-			if not bGameWasRestarted then
-				HandleGameEndLogic()
-			end
+			-- if not bGameWasRestarted then
+			HandleGameEndLogic()
+				-- Gamemode:postResults()
+			-- end
+			Gamemode:stopGame()
 
+			Gamemode:setTeamScore(0, 0)
+			Gamemode:setTeamScore(1, 0)
 		end,
 		nextState = State.BEGIN_PLAY,
-        basicTimerLength = 2
-	},  		
-    [State.PRACTICE_START] = {
-        onEnter = function()
-            GameTimer:resetTimer()
-           			
-            GameScore:resetScore()
-            
-            GameTimer:setRoundTime(0)
-            
+		basicTimerLength = 2,
+	},
+	[State.PRACTICE_START] = {
+		onEnter = function()
+			GameTimer:resetTimer()
+
+			GameScore:resetScore()
+
+			GameTimer:setRoundTime(0)
+
 			-- GameTimer:luaStartCountup()
-        end,
-        nextState = State.PRACTICE_RUNNING,
-        basicTimerLength = 1
-	},		
-    [State.PRACTICE_ON_SCORED] = {
-        onEnter = function()
-        end,
+		end,
+		nextState = State.PRACTICE_RUNNING,
+		basicTimerLength = 1,
+	},
+	[State.PRACTICE_ON_SCORED] = {
+		onEnter = function() end,
 		nextState = State.PRACTICE_FLING_BALL,
 		basicTimerLength = 1,
 	},
@@ -525,107 +527,116 @@ function SwitchState(state: number)
 	end
 end
 
-
 function OnBallHitsMidfieldTrigger(disc: DiscEntity)
-	if (disc ~= primarySpawner:getSpawnedBall()) then
+	if disc ~= primarySpawner:getSpawnedBall() then
 		return
 	end
 	if currentState == State.NEXT_POINT_COUNTDOWN then
 		GameTimer:skipCountdown()
-	elseif (currentState == State.OVERTIME_COUNTDOWN) then
+	elseif currentState == State.OVERTIME_COUNTDOWN then
 		GameTimer:skipCountdown()
-    end
+	end
 end
 
 function HandleGameEndLogic(): ()
+	if bRunningGamemodeTests then
+		return
+	end
 
-	if (bRunningGamemodeTests) then
+	if bGameWasRestarted then
+		resultsMessage = "round reset"
+		Gamemode:postResults(resultsMessage)
 		return
 	end
 
 	Gamemode:setQuestCompletedForAllPlayers("4FAB58404F3F5C8713FB11BB84EDE7C8")
 	Gamemode:emitStatEventForAllPlayers("Sub_TKB_TackleballRoundPlayed", 1)
 
-	if (team0points > team1points) then
+	if team0points > team1points then
 		team0RoundsWon += 1
 		----log("team0 won a round, bringing their rounds won to " .. team0RoundsWon)
+		resultsMessage = "team0 round win"
 		Gamemode:setQuestCompletedForAllPlayersOnTeam(0, "39B70EAD4AC71ED7704F18B434A6D401")
 		Gamemode:emitStatEventForAllPlayersOnTeam(0, "Sub_TKB_TackleballRoundWon", 1)
 	else
 		team1RoundsWon += 1
 		----log("team1 won a round, bringing their rounds won to " .. team1RoundsWon)
+		resultsMessage = "team1 round win"
 		Gamemode:setQuestCompletedForAllPlayersOnTeam(1, "39B70EAD4AC71ED7704F18B434A6D401")
 		Gamemode:emitStatEventForAllPlayersOnTeam(1, "Sub_TKB_TackleballRoundWon", 1)
 	end
 
-
-
 	local RoundsPerMatch = Gamemode:getNumberConfigVariable("RoundsPerMatch")
 	local TeamWhoLostMatch = -1
-	if (Gamemode:getBoolConfigVariable("bUseBestOf")) then
-		if (team0RoundsWon > (RoundsPerMatch/2)) then
+	if Gamemode:getBoolConfigVariable("bUseBestOf") then
+		if team0RoundsWon > (RoundsPerMatch / 2) then
 			----log("team0 won the best of " .. RoundsPerMatch)
+			resultsMessage = "team0 match win"
 			TeamWhoLostMatch = 1
 			team0RoundsWon = 0
 			team1RoundsWon = 0
-		elseif (team1RoundsWon > (RoundsPerMatch/2)) then
+		elseif team1RoundsWon > (RoundsPerMatch / 2) then
 			----log("team1 won the best of " .. RoundsPerMatch)
+			resultsMessage = "team1 match win"
 			TeamWhoLostMatch = 0
 			team0RoundsWon = 0
 			team1RoundsWon = 0
-		elseif (team0RoundsWon + team1RoundsWon == RoundsPerMatch) then
+		elseif team0RoundsWon + team1RoundsWon == RoundsPerMatch then
 			----log("teams are tied at " .. team0RoundsWon)
+			resultsMessage = "teams tied"
 			TeamWhoLostMatch = -1
 			team0RoundsWon = 0
 			team1RoundsWon = 0
 		end
 	else
-		if (team0RoundsWon + team1RoundsWon == RoundsPerMatch) then
-			if (team0RoundsWon > team1RoundsWon) then
+		if team0RoundsWon + team1RoundsWon == RoundsPerMatch then
+			if team0RoundsWon > team1RoundsWon then
 				----log("team0 won the 'allroundsplayed' with " .. team0RoundsWon)
+				resultsMessage = "team0 match win"
 				TeamWhoLostMatch = 1
 				team0RoundsWon = 0
 				team1RoundsWon = 0
-			elseif (team1RoundsWon > team0RoundsWon) then
+			elseif team1RoundsWon > team0RoundsWon then
 				----log("team1 won the 'allroundsplayed' with " .. team1RoundsWon)
+				resultsMessage = "team1 match win"
 				TeamWhoLostMatch = 0
 				team0RoundsWon = 0
 				team1RoundsWon = 0
 			else
 				----log("teams are tied at " .. team0RoundsWon)
+				resultsMessage = "teams tied"
 				TeamWhoLostMatch = -1
 				team0RoundsWon = 0
 				team1RoundsWon = 0
 			end
-		elseif (RoundsPerMatch == 0) then
+		elseif RoundsPerMatch == 0 then
 			----log("error - rounds per match are 0")
 			team0RoundsWon = 0
 			team1RoundsWon = 0
 		end
 	end
-	if (TeamWhoLostMatch ~= -1) then
+	if TeamWhoLostMatch ~= -1 then
 		bMoreRoundsToPlay = false
 		-- handle quests and stats when completing a match
 		Gamemode:setQuestCompletedForAllPlayers("B4275C4649DD15C2D9A2F78E58021640")
 		Gamemode:emitStatEventForAllPlayers("Sub_TKB_TackleballGamePlayed", 1)
-		--
 
 		local bKickLosingTeam = Gamemode:getBoolConfigVariable("bKickLosingTeam")
 
-		if (TeamWhoLostMatch == 1) then
+		if TeamWhoLostMatch == 1 then
 			Gamemode:setQuestCompletedForAllPlayersOnTeam(0, "75A4CCC7451F4A0ECD75F99431924107")
 			Gamemode:emitStatEventForAllPlayersOnTeam(0, "Sub_TKB_TackleballGameWon", 1)
 			if bKickLosingTeam then
 				AwayTeamKickOutVolume:luaEnable()
 			end
-		elseif (TeamWhoLostMatch == 0) then
+		elseif TeamWhoLostMatch == 0 then
 			Gamemode:setQuestCompletedForAllPlayersOnTeam(1, "75A4CCC7451F4A0ECD75F99431924107")
 			Gamemode:emitStatEventForAllPlayersOnTeam(1, "Sub_TKB_TackleballGameWon", 1)
 			if bKickLosingTeam then
 				HomeTeamKickOutVolume:luaEnable()
 			end
 		end
-		if (not bKickLosingTeam and Gamemode:getBoolConfigVariable("bShuffleTeamsAfterMatch")) then
+		if not bKickLosingTeam and Gamemode:getBoolConfigVariable("bShuffleTeamsAfterMatch") then
 			Gamemode:shuffleTeams()
 		end
 	else
@@ -635,8 +646,8 @@ function HandleGameEndLogic(): ()
 	Gamemode:setTeamRoundsWon(0, team0RoundsWon)
 	Gamemode:setTeamRoundsWon(1, team1RoundsWon)
 
+	Gamemode:postResults(resultsMessage)
 end
-
 
 function Debug_MoveBall() end
 
@@ -644,20 +655,18 @@ function BallNowGrounded()
 	isBallGrounded = true
 	if waitForBallGrounded then
 		waitForBallGrounded = false
-		if (primarySpawner ~= nil) then
+		if primarySpawner ~= nil then
 			primarySpawner:stopListeningForBallGrounded()
 		end
 		OnTimerFinished()
 	else
 		----log("ball was sending grounded events, but we weren't waiting for the ball to be grounded in luau, so we manually set listen to false")
 		----log("how did we get here?")
-		if (primarySpawner ~= nil) then
+		if primarySpawner ~= nil then
 			primarySpawner:stopListeningForBallGrounded()
 		end
 	end
 end
-
-
 
 function BasicTimerFinished()
 	if primarySpawner == nil then
@@ -669,15 +678,13 @@ function BasicTimerFinished()
 		end
 	end
 	if hasShotDiscWaitingForCountdown then
-        hasShotDiscWaitingForCountdown = false;
+		hasShotDiscWaitingForCountdown = false
 	end
 	------log("Basic timer finished at: " .. StateNames[currentState])
 	if stateMachineOnEnters[currentState].nextState then
 		SwitchState(stateMachineOnEnters[currentState].nextState)
 	end
 end
-
-
 
 function OnTimerCountdownFinished(): ()
 	if primarySpawner == nil then
@@ -689,7 +696,7 @@ function OnTimerCountdownFinished(): ()
 		end
 	end
 	if currentState == State.GAME_START_COUNTDOWN then
-        primaryBall:unFreeze(true);
+		primaryBall:unFreeze(true)
 		------log("TimerCountdownFinished and we are in Game_Start_Countdown")
 		local randomX = math.random(0, 2 * math.pi)
 		------log("local randomX = math.random(0, 2*math.pi)")
@@ -699,8 +706,8 @@ function OnTimerCountdownFinished(): ()
 		------log("local b = math.tan(math.rad(15))")
 		local randomVector = Vector.new(math.cos(randomX), math.sin(randomY), 0)
 		------log("local randomVector = Vec3(math.cos(randomX), math.sin(randomY),0)")
-		local z = Vector.new(0, 0, 1)
-		------log("local z = Vec3(0,0,1)")
+		local z = -primaryBall:getLastGravityDirection()
+		------log("-primaryBall:getGravityDirection()")
 		randomVector = randomVector * b
 		------log("randomVector = randomVector * b")
 		randomVector = randomVector + z
@@ -721,123 +728,123 @@ function OnTimerCountdownFinished(): ()
 		------log("CenterDiscCylinder:hideLua()")
 		BasicTimer:start(1)
 		------log("Invoke_StartBasicTimer(1)")
+
+		Promise.new(function()
+			LuauClock.timeout(1):await()
+			RemoveDebuffs()
+		end)
+
 	end
 	if countdownFinishedDirections[currentState] then
 		SwitchState(countdownFinishedDirections[currentState])
 	end
 end
 
-
 -- ====== Input events ======
 function OnTeamScored(goalInfo: GoalInfo): ()
-	
-    if primarySpawner == nil then
-        ------log("spawner is nil")
-    else
-        primaryBall = primarySpawner:getSpawnedBall()
-        if primaryBall == nil then
-            ------log("now ball is nil")
-        end
-    end
+	if primarySpawner == nil then
+		------log("spawner is nil")
+	else
+		primaryBall = primarySpawner:getSpawnedBall()
+		if primaryBall == nil then
+			------log("now ball is nil")
+		end
+	end
 
-    -- keep track of points in luau so we don't have to request them from netvars every time
-    local teamNum = goalInfo.scoringTeam
-    if (teamNum == 0) then
-        team0points += goalInfo.goalPoints
+	-- keep track of points in luau so we don't have to request them from netvars every time
+	local teamNum = goalInfo.scoringTeam
+	if teamNum == 0 then
+		team0points += goalInfo.goalPoints
 		Gamemode:setTeamScore(0, team0points)
 		RedTeamScoredCelebration:luaEnable()
-    elseif (teamNum == 1) then
-        team1points += goalInfo.goalPoints
+	elseif teamNum == 1 then
+		team1points += goalInfo.goalPoints
 		Gamemode:setTeamScore(1, team1points)
 		BlueTeamScoredCelebration:luaEnable()
-    end
+	end
 
 	-- handle statistics and quests for shooting
-	if (goalInfo.playerScoredID ~= -1 and goalInfo.playerScoredTeam == goalInfo.scoringTeam) then
+	if goalInfo.playerScoredID ~= -1 and goalInfo.playerScoredTeam == goalInfo.scoringTeam then
 		local Pawn = VRPawn.getPlayerByID(goalInfo.playerScoredID)
-		if (Pawn ~= nil) then
+		if Pawn ~= nil then
 			Pawn:client_EmitStatEvent("Sub_TKB_GoalScored", 1)
 		end
 	end
-	
+
 	-- only let the clock "bounce" if the scores are equal
 	-- the default is that the clock will bounce (scores of 0,0)
-	if (team0points == team1points) then
+	if team0points == team1points then
 		GameTimer:setClockBounce(true)
 	else
 		GameTimer:setClockBounce(false)
 	end
 
-
-    if currentState == State.PRACTICE_RUNNING then
-
+	if currentState == State.PRACTICE_RUNNING then
 		-- this actually spawns the boost buff which
 		-- just does an IsOverlapping check on all
 		-- actors one time
 		BoostBuffToggleable:luaEnable()
 
-        GameScore:incrementScore(goalInfo)
-        --SwitchState(State.PRACTICE_ON_SCORED)
-    elseif currentState == State.RUNNING then
-
+		GameScore:incrementScore(goalInfo)
+		--SwitchState(State.PRACTICE_ON_SCORED)
+	elseif currentState == State.RUNNING then
 		-- this actually spawns the boost buff which
 		-- just does an IsOverlapping check on all
 		-- actors one time
 		BoostBuffToggleable:luaEnable()
 
-        -- apply debuffs and buffs based on who scored
-        if teamNum == 1 then 
-            ApplyTeam1Debuff()
-            ShowDebuffVolume2()
-        end
-        if teamNum == 0 then 
-            ApplyTeam0Debuff()
-            ShowDebuffVolume()
-        end
-        -- increment the score on the cpp side
-        GameScore:incrementScore(goalInfo)
+		-- apply debuffs and buffs based on who scored
+		if teamNum == 1 then
+			ApplyTeam1Debuff()
+			ShowDebuffVolume2()
+		end
+		if teamNum == 0 then
+			ApplyTeam0Debuff()
+			ShowDebuffVolume()
+		end
+		-- increment the score on the cpp side
+		GameScore:incrementScore(goalInfo)
 
-        -- freeze ball for a very short time
-        if primaryBall ~= nil then
-            primaryBall:freeze(true)
-            primaryBall:setVelocity(Vector.new(0,0,0))
-        end
+		-- freeze ball for a very short time
+		if primaryBall ~= nil then
+			primaryBall:freeze(true, true)
+			primaryBall:setVelocity(Vector.new(0, 0, 0))
+		end
 
 		local MercyScoreDifference = Gamemode:getNumberConfigVariable("MercyScoreDifference")
-        -- check for mercy rule to instantly end game
-        if ((team0points >= team1points + MercyScoreDifference) or (team1points >= team0points + MercyScoreDifference)) then
-            SwitchState(State.GAME_EXIT)
-            return
-        end
+		-- check for mercy rule to instantly end game
+		if (team0points >= team1points + MercyScoreDifference) or (team1points >= team0points + MercyScoreDifference) then
+			waitForBallGrounded = false
+			SwitchState(State.GAME_EXIT)
+			return
+		end
 
-
-        if (waitForBallGrounded) then 
-			if (primarySpawner ~= nil) then
-            	primarySpawner:stopListeningForBallGrounded()
+		if waitForBallGrounded then
+			if primarySpawner ~= nil then
+				primarySpawner:stopListeningForBallGrounded()
 			end
-            waitForBallGrounded = false
-            isBallGrounded = false
+			waitForBallGrounded = false
+			isBallGrounded = false
 			-- if we were waiting for the ball to be grounded but then we scored
 			-- check if we should go into overtime or just end the game
-            if (team0points == team1points) then
-                SwitchState(State.OVERTIME_ENTER)
-                return
+			if team0points == team1points then
+				SwitchState(State.OVERTIME_ENTER)
+				return
 			else
 				SwitchState(State.GAME_EXIT)
 				return
 			end
-        end
+		end
 
 		SwitchState(State.TEAM_SCORED_ENTER)
 	elseif currentState == State.OVERTIME_RUNNING then
-
 		-- this actually spawns the boost buff which
 		-- just does an IsOverlapping check on all
 		-- actors one time
 		BoostBuffToggleable:luaEnable()
 
 		if primaryBall ~= nil then
-			primaryBall:freeze(true)
+			primaryBall:freeze(true, true)
 		end
 
 		GameTimer:pauseTimer()
@@ -849,7 +856,6 @@ function OnTeamScored(goalInfo: GoalInfo): ()
 		------log("Scored a goal when there is no match running")
 	end
 end
-
 
 function Delegate_TogglePracticeMode(): ()
 	if
@@ -873,107 +879,113 @@ function Delegate_OnEndGameButtonPress(): ()
 end
 
 function OnBallGotHit(disc: DiscEntity, data: LuauPhysicsObjectData): ()
-
 	----log("ballgothit")
 
-	local Pawn = VRPawn.getPlayerByID(disc.rollbackRecentPlayerHit)
-
-	if (processingRecentHit or (currentState ~= State.RUNNING and currentState ~= State.OVERTIME_RUNNING)) then
+	if (currentState ~= State.RUNNING and currentState ~= State.OVERTIME_RUNNING) then
 		----log("processingRecentHit or (currentState ~= State.RUNNING and currentState ~= State.OVERTIME_RUNNING)")
 		return
 	end
 
 	local WasSaved = CheckIfHitIsSave(disc, data)
 
-	if (WasSaved) then
-		----log("WHAT A SAVE!!!!")
-		if (not processingRecentHit) then
-			GameStateManagerBP:PlaySaveEvent()
-		end
+	local Pawn = nil
+
+	if WasSaved then
+		GameStateManagerBP:PlaySaveEvent()
 		HandleBallHitEventCooldown()
-
-		if (Pawn ~= nil) then
+		Pawn = VRPawn.getPlayerByID(disc.rollbackRecentPlayerHit)
+		if Pawn ~= nil then
 			Pawn:client_EmitStatEvent("Sub_TKB_TackleballBallSaved", 1)
-			Pawn:client_SetQuestCompleted("FA309E80402D8114A8F009B28AFA191E")
+			--Pawn:client_SetQuestCompleted("FA309E80402D8114A8F009B28AFA191E")
 		end
-
 		return
 	end
+
+	if (processingRecentHit) then 
+		return
+	end
+
+	Pawn = VRPawn.getPlayerByID(disc.rollbackRecentPlayerHit)
+
 	-- things like shots and clears require us to wait a lil bit first
-	Promise.new(function () 
-		LuauClock.timeout(0.75):await()
+	Promise.new(function()
+		LuauClock.timeout(0.5):await()
 		local WasShot = CheckIfHitIsShot(disc, data)
-		if (WasShot) then
+		if WasShot then
 			----log("WHAT A SHOT!!!!")
 			HandleBallHitEventCooldown()
 
-			if (Pawn ~= nil) then
+			if Pawn ~= nil then
 				Pawn:client_EmitStatEvent("Sub_TKB_TackleballBallShot", 1)
-				Pawn:client_SetQuestCompleted("64707D4748449147034DC4AF2C0559B8")
+				--Pawn:client_SetQuestCompleted("64707D4748449147034DC4AF2C0559B8")
 			end
 
 			return
 		end
 
 		local WasClear = CheckIfHitIsClear(disc, data)
-		if (WasClear) then
+		if WasClear then
 			----log("WHAT A CLEAR!!!!")
-			if (not processingRecentHit) then
+			if not processingRecentHit then
 				GameStateManagerBP:PlayClearEvent()
 			end
 			HandleBallHitEventCooldown()
 
-			if (Pawn ~= nil) then
+			if Pawn ~= nil then
 				Pawn:client_EmitStatEvent("Sub_TKB_TackleballBallClear", 1)
-				Pawn:client_SetQuestCompleted("F928AEDA44533FD15C0C06AA9D596F1D")
+				--Pawn:client_SetQuestCompleted("F928AEDA44533FD15C0C06AA9D596F1D")
 			end
 
 			return
 		end
 		LuauClock.timeout(2):await()
 		local WasTurnover = CheckIfHitIsTurnover(disc, data)
-		if (WasTurnover) then
-			if (not processingRecentHit) then
+		if WasTurnover then
+			if not processingRecentHit then
 				GameStateManagerBP:PlayTurnoverEvent()
 			end
 			HandleBallHitEventCooldown()
 
-			if (Pawn ~= nil) then
+			if Pawn ~= nil then
 				Pawn:client_EmitStatEvent("Sub_TKB_TackleballBallSteal", 1)
-				Pawn:client_SetQuestCompleted("508A1D5F4F3C6EEF35F568B8B1BF940F")
+				--Pawn:client_SetQuestCompleted("508A1D5F4F3C6EEF35F568B8B1BF940F")
 			end
 
 			return
 		end
-	end )
+	end)
 end
 
-function CheckIfHitIsTurnover(disc: DiscEntity, data: LuauPhysicsObjectData): (boolean)
+function CheckIfHitIsTurnover(disc: DiscEntity, data: LuauPhysicsObjectData): boolean
 	local TeamWhoHitPreCheck = data.teamRecentHit
 	local TeamWhoHitEvenBefore = data.teamLastHit
-	if (TeamWhoHitEvenBefore == TeamWhoHitPreCheck) then
+	if TeamWhoHitEvenBefore == TeamWhoHitPreCheck then
 		return false
 	end
-	if (VRPawn.getTeamIndexByID(disc.rollbackRecentPlayerHit) == TeamWhoHitPreCheck) then
+	if VRPawn.getTeamIndexByID(disc.rollbackRecentPlayerHit) == TeamWhoHitPreCheck then
 		----log("teams were not equal")
 		return false
 	end
 	local DirectionFromPlayerToBall = disc:getDiscPosition() - VRPawn.getPositionByID(disc.rollbackRecentPlayerHit)
-	local DistanceBetweenPlayerAndBall = math.sqrt((DirectionFromPlayerToBall.x*DirectionFromPlayerToBall.x)+(DirectionFromPlayerToBall.y*DirectionFromPlayerToBall.y)+(DirectionFromPlayerToBall.z*DirectionFromPlayerToBall.z))
-	if (DistanceBetweenPlayerAndBall > 200) then
+	local DistanceBetweenPlayerAndBall = math.sqrt(
+		(DirectionFromPlayerToBall.x * DirectionFromPlayerToBall.x)
+			+ (DirectionFromPlayerToBall.y * DirectionFromPlayerToBall.y)
+			+ (DirectionFromPlayerToBall.z * DirectionFromPlayerToBall.z)
+	)
+	if DistanceBetweenPlayerAndBall > 200 then
 		return false
 	end
 	return true
 end
 
-function CheckIfHitIsClear(disc: DiscEntity, data: LuauPhysicsObjectData): (boolean)
+function CheckIfHitIsClear(disc: DiscEntity, data: LuauPhysicsObjectData): boolean
 	local TeamWhoHitPreCheck = data.teamRecentHit
-	local GoalPos = Vec3.new(0,0,0)
-	local GoalForwardVector = Vec3.new(0,0,0)
-	if (VRPawn.getTeamIndexByID(disc.rollbackRecentPlayerHit) ~= TeamWhoHitPreCheck) then
+	local GoalPos = Vec3.new(0, 0, 0)
+	local GoalForwardVector = Vec3.new(0, 0, 0)
+	if VRPawn.getTeamIndexByID(disc.rollbackRecentPlayerHit) ~= TeamWhoHitPreCheck then
 		----log("teams were not equal")
 		return false
-	elseif (TeamWhoHitPreCheck == 1) then
+	elseif TeamWhoHitPreCheck == 1 then
 		GoalPos = RedGoal:getPosition()
 		GoalForwardVector = RedGoal:getForwardVectorLuau()
 	else
@@ -982,21 +994,33 @@ function CheckIfHitIsClear(disc: DiscEntity, data: LuauPhysicsObjectData): (bool
 	end
 
 	local DirectionFromPlayerToBall = disc:getDiscPosition() - VRPawn.getPositionByID(disc.rollbackRecentPlayerHit)
-	local DistanceBetweenPlayerAndBall = math.sqrt((DirectionFromPlayerToBall.x*DirectionFromPlayerToBall.x)+(DirectionFromPlayerToBall.y*DirectionFromPlayerToBall.y)+(DirectionFromPlayerToBall.z*DirectionFromPlayerToBall.z))
-	if (DistanceBetweenPlayerAndBall < 500) then
+	local DistanceBetweenPlayerAndBall = math.sqrt(
+		(DirectionFromPlayerToBall.x * DirectionFromPlayerToBall.x)
+			+ (DirectionFromPlayerToBall.y * DirectionFromPlayerToBall.y)
+			+ (DirectionFromPlayerToBall.z * DirectionFromPlayerToBall.z)
+	)
+	if DistanceBetweenPlayerAndBall < 500 then
 		return false
 	end
 	local DirectionFromBallToEnemyGoal = (GoalPos - disc:getDiscPosition())
-	local DistanceBetweenEnemyGoalAndBall = math.sqrt((DirectionFromBallToEnemyGoal.x*DirectionFromBallToEnemyGoal.x)+(DirectionFromBallToEnemyGoal.y*DirectionFromBallToEnemyGoal.y)+(DirectionFromBallToEnemyGoal.z*DirectionFromBallToEnemyGoal.z))
-	if (DistanceBetweenEnemyGoalAndBall < 3000) then
+	local DistanceBetweenEnemyGoalAndBall = math.sqrt(
+		(DirectionFromBallToEnemyGoal.x * DirectionFromBallToEnemyGoal.x)
+			+ (DirectionFromBallToEnemyGoal.y * DirectionFromBallToEnemyGoal.y)
+			+ (DirectionFromBallToEnemyGoal.z * DirectionFromBallToEnemyGoal.z)
+	)
+	if DistanceBetweenEnemyGoalAndBall < 3000 then
 		----log("distance less than 4k")
 		return false
 	end
 	local CurrentBallVelocity = disc:getDiscVelocity()
 
-	local BallVelocityMagnitude = math.sqrt((CurrentBallVelocity.x*CurrentBallVelocity.x)+(CurrentBallVelocity.y*CurrentBallVelocity.y)+(CurrentBallVelocity.z*CurrentBallVelocity.z))
+	local BallVelocityMagnitude = math.sqrt(
+		(CurrentBallVelocity.x * CurrentBallVelocity.x)
+			+ (CurrentBallVelocity.y * CurrentBallVelocity.y)
+			+ (CurrentBallVelocity.z * CurrentBallVelocity.z)
+	)
 
-	if (BallVelocityMagnitude <= 450) then
+	if BallVelocityMagnitude <= 450 then
 		----log(BallVelocityMagnitude)
 		----log("ball velocity less than 700")
 		return false
@@ -1004,9 +1028,13 @@ function CheckIfHitIsClear(disc: DiscEntity, data: LuauPhysicsObjectData): (bool
 
 	local NormalizedBallVelocity = CurrentBallVelocity / BallVelocityMagnitude
 
-	local DirectionAndBallVelocityDotProduct = ((NormalizedBallVelocity.x * GoalForwardVector.x) + (NormalizedBallVelocity.y * GoalForwardVector.y) + (NormalizedBallVelocity.z * GoalForwardVector.z))
+	local DirectionAndBallVelocityDotProduct = (
+		(NormalizedBallVelocity.x * GoalForwardVector.x)
+		+ (NormalizedBallVelocity.y * GoalForwardVector.y)
+		+ (NormalizedBallVelocity.z * GoalForwardVector.z)
+	)
 
-	if (DirectionAndBallVelocityDotProduct < 0) then
+	if DirectionAndBallVelocityDotProduct > 0 then
 		----log(DirectionAndBallVelocityDotProduct)
 		----log("dot product wrong")
 		return false
@@ -1014,14 +1042,14 @@ function CheckIfHitIsClear(disc: DiscEntity, data: LuauPhysicsObjectData): (bool
 	return true
 end
 
-function CheckIfHitIsShot(disc: DiscEntity, data: LuauPhysicsObjectData): (boolean)
+function CheckIfHitIsShot(disc: DiscEntity, data: LuauPhysicsObjectData): boolean
 	local TeamWhoHitPreCheck = data.teamRecentHit
-	local GoalPos = Vec3.new(0,0,0)
-	local GoalForwardVector = Vec3.new(0,0,0)
-	if (VRPawn.getTeamIndexByID(disc.rollbackRecentPlayerHit) ~= TeamWhoHitPreCheck) then
+	local GoalPos = Vec3.new(0, 0, 0)
+	local GoalForwardVector = Vec3.new(0, 0, 0)
+	if VRPawn.getTeamIndexByID(disc.rollbackRecentPlayerHit) ~= TeamWhoHitPreCheck then
 		--log("teams were not equal")
 		return false
-	elseif (TeamWhoHitPreCheck == 1) then
+	elseif TeamWhoHitPreCheck == 1 then
 		GoalPos = RedGoal:getPosition()
 		GoalForwardVector = RedGoal:getForwardVectorLuau()
 	else
@@ -1030,14 +1058,22 @@ function CheckIfHitIsShot(disc: DiscEntity, data: LuauPhysicsObjectData): (boole
 	end
 
 	local DirectionFromPlayerToBall = disc:getDiscPosition() - VRPawn.getPositionByID(disc.rollbackRecentPlayerHit)
-	local DistanceBetweenPlayerAndBall = math.sqrt((DirectionFromPlayerToBall.x*DirectionFromPlayerToBall.x)+(DirectionFromPlayerToBall.y*DirectionFromPlayerToBall.y)+(DirectionFromPlayerToBall.z*DirectionFromPlayerToBall.z))
-	if (DistanceBetweenPlayerAndBall < 300) then
+	local DistanceBetweenPlayerAndBall = math.sqrt(
+		(DirectionFromPlayerToBall.x * DirectionFromPlayerToBall.x)
+			+ (DirectionFromPlayerToBall.y * DirectionFromPlayerToBall.y)
+			+ (DirectionFromPlayerToBall.z * DirectionFromPlayerToBall.z)
+	)
+	if DistanceBetweenPlayerAndBall < 300 then
 		return false
 	end
 
 	local DirectionFromBallToEnemyGoal = (GoalPos - disc:getDiscPosition())
-	local DistanceBetweenEnemyGoalAndBall = math.sqrt((DirectionFromBallToEnemyGoal.x*DirectionFromBallToEnemyGoal.x)+(DirectionFromBallToEnemyGoal.y*DirectionFromBallToEnemyGoal.y)+(DirectionFromBallToEnemyGoal.z*DirectionFromBallToEnemyGoal.z))
-	if (DistanceBetweenEnemyGoalAndBall > 3000) then
+	local DistanceBetweenEnemyGoalAndBall = math.sqrt(
+		(DirectionFromBallToEnemyGoal.x * DirectionFromBallToEnemyGoal.x)
+			+ (DirectionFromBallToEnemyGoal.y * DirectionFromBallToEnemyGoal.y)
+			+ (DirectionFromBallToEnemyGoal.z * DirectionFromBallToEnemyGoal.z)
+	)
+	if DistanceBetweenEnemyGoalAndBall > 3000 then
 		--log("distance greater tahn 5k")
 		return false
 	end
@@ -1045,9 +1081,13 @@ function CheckIfHitIsShot(disc: DiscEntity, data: LuauPhysicsObjectData): (boole
 
 	local CurrentBallVelocity = disc:getDiscVelocity()
 
-	local BallVelocityMagnitude = math.sqrt((CurrentBallVelocity.x*CurrentBallVelocity.x)+(CurrentBallVelocity.y*CurrentBallVelocity.y)+(CurrentBallVelocity.z*CurrentBallVelocity.z))
+	local BallVelocityMagnitude = math.sqrt(
+		(CurrentBallVelocity.x * CurrentBallVelocity.x)
+			+ (CurrentBallVelocity.y * CurrentBallVelocity.y)
+			+ (CurrentBallVelocity.z * CurrentBallVelocity.z)
+	)
 
-	if (BallVelocityMagnitude <= 450) then
+	if BallVelocityMagnitude <= 450 then
 		--log(BallVelocityMagnitude)
 		--log("ball velocity less than 700")
 		return false
@@ -1055,18 +1095,26 @@ function CheckIfHitIsShot(disc: DiscEntity, data: LuauPhysicsObjectData): (boole
 
 	local NormalizedBallVelocity = CurrentBallVelocity / BallVelocityMagnitude
 
-	local DirectionAndBallVelocityDotProduct = ((NormalizedBallVelocity.x * NormalizedDirection.x) + (NormalizedBallVelocity.y * NormalizedDirection.y) + (NormalizedBallVelocity.z * NormalizedDirection.z))
-	local ForwardVectorAndBallVelocityDotProduct = ((NormalizedBallVelocity.x * GoalForwardVector.x) + (NormalizedBallVelocity.y * GoalForwardVector.y) + (NormalizedBallVelocity.z * GoalForwardVector.z))
+	local DirectionAndBallVelocityDotProduct = (
+		(NormalizedBallVelocity.x * NormalizedDirection.x)
+		+ (NormalizedBallVelocity.y * NormalizedDirection.y)
+		+ (NormalizedBallVelocity.z * NormalizedDirection.z)
+	)
+	local ForwardVectorAndBallVelocityDotProduct = (
+		(NormalizedBallVelocity.x * GoalForwardVector.x)
+		+ (NormalizedBallVelocity.y * GoalForwardVector.y)
+		+ (NormalizedBallVelocity.z * GoalForwardVector.z)
+	)
 
-	if (DirectionAndBallVelocityDotProduct < 0.825 or ForwardVectorAndBallVelocityDotProduct < 0) then
-		--log(DirectionAndBallVelocityDotProduct)
-		--log("dot product wrong")
+	if DirectionAndBallVelocityDotProduct < 0.825 or ForwardVectorAndBallVelocityDotProduct > 0 then
+		-- log(DirectionAndBallVelocityDotProduct)
+		-- log("dot product wrong")
 		return false
 	end
 
-	if (not processingRecentHit) then
-		if (BallVelocityMagnitude > 1400) then
-			log(BallVelocityMagnitude)
+	if not processingRecentHit then
+		if BallVelocityMagnitude > 1400 then
+			-- log(BallVelocityMagnitude)
 			GameStateManagerBP:PlayEspeciallyGoodShotEvent()
 		else
 			GameStateManagerBP:PlayShotEvent()
@@ -1076,64 +1124,70 @@ function CheckIfHitIsShot(disc: DiscEntity, data: LuauPhysicsObjectData): (boole
 	return true
 end
 
-function CheckIfHitIsSave(disc: DiscEntity, data: LuauPhysicsObjectData): (boolean)
-
-	if (data.teamRecentHit == data.teamLastHit) then
+function CheckIfHitIsSave(disc: DiscEntity, data: LuauPhysicsObjectData): boolean
+	if data.teamRecentHit == data.teamLastHit then
 		return false
 	end
 
-	local GoalPos = Vec3.new(0,0,0)
+	local GoalPos = Vec3.new(0, 0, 0)
 
-	if (data.teamRecentHit == 1) then
+	if data.teamRecentHit == 1 then
 		GoalPos = BlueGoal:getPosition()
 	else
 		GoalPos = RedGoal:getPosition()
 	end
 
-
 	local DirectionFromBallToFriendlyGoal = (GoalPos - data.position)
 
-	local DistanceBetweenFriendlyGoalAndBall = math.sqrt((DirectionFromBallToFriendlyGoal.x*DirectionFromBallToFriendlyGoal.x)+(DirectionFromBallToFriendlyGoal.y*DirectionFromBallToFriendlyGoal.y)+(DirectionFromBallToFriendlyGoal.z*DirectionFromBallToFriendlyGoal.z))
+	local DistanceBetweenFriendlyGoalAndBall = math.sqrt(
+		(DirectionFromBallToFriendlyGoal.x * DirectionFromBallToFriendlyGoal.x)
+			+ (DirectionFromBallToFriendlyGoal.y * DirectionFromBallToFriendlyGoal.y)
+			+ (DirectionFromBallToFriendlyGoal.z * DirectionFromBallToFriendlyGoal.z)
+	)
 
-	if (DistanceBetweenFriendlyGoalAndBall > 1500) then
+	if DistanceBetweenFriendlyGoalAndBall > 1500 then
 		return false
 	end
 
 	local PlayerHitPosition = VRPawn.getPositionByID(disc.rollbackRecentPlayerHit)
 	local DirectionFromPlayerToFriendlyGoal = (GoalPos - PlayerHitPosition)
-	local DistanceBetweenFriendlyGoalAndPlayerWhoHit = math.sqrt((DirectionFromPlayerToFriendlyGoal.x*DirectionFromPlayerToFriendlyGoal.x)+(DirectionFromPlayerToFriendlyGoal.y*DirectionFromPlayerToFriendlyGoal.y)+(DirectionFromPlayerToFriendlyGoal.z*DirectionFromPlayerToFriendlyGoal.z))
+	local DistanceBetweenFriendlyGoalAndPlayerWhoHit = math.sqrt(
+		(DirectionFromPlayerToFriendlyGoal.x * DirectionFromPlayerToFriendlyGoal.x)
+			+ (DirectionFromPlayerToFriendlyGoal.y * DirectionFromPlayerToFriendlyGoal.y)
+			+ (DirectionFromPlayerToFriendlyGoal.z * DirectionFromPlayerToFriendlyGoal.z)
+	)
 
-	if (DistanceBetweenFriendlyGoalAndPlayerWhoHit > 1500) then
+	if DistanceBetweenFriendlyGoalAndPlayerWhoHit > 1500 then
 		return false
 	end
 
 	local NormalizedDirection = DirectionFromBallToFriendlyGoal / DistanceBetweenFriendlyGoalAndBall
 
-	local BallVelocityMagnitude = math.sqrt((data.velocity.x*data.velocity.x)+(data.velocity.y*data.velocity.y)+(data.velocity.z*data.velocity.z))
-
-	if (BallVelocityMagnitude <= 100) then
-		return false
-	end
+	local BallVelocityMagnitude =
+		math.sqrt((data.velocity.x * data.velocity.x) + (data.velocity.y * data.velocity.y) + (data.velocity.z * data.velocity.z))
 
 	local NormalizedBallVelocity = data.velocity / BallVelocityMagnitude
 
-	local DirectionAndBallVelocityDotProduct = ((NormalizedBallVelocity.x * NormalizedDirection.x) + (NormalizedBallVelocity.y * NormalizedDirection.y) + (NormalizedBallVelocity.z * NormalizedDirection.z))
+	local DirectionAndBallVelocityDotProduct = (
+		(NormalizedBallVelocity.x * NormalizedDirection.x)
+		+ (NormalizedBallVelocity.y * NormalizedDirection.y)
+		+ (NormalizedBallVelocity.z * NormalizedDirection.z)
+	)
 
-	if (DirectionAndBallVelocityDotProduct < 0.835) then
+	if DirectionAndBallVelocityDotProduct < 0.835 then
 		return false
 	end
 
 	return true
 end
 
-function HandleBallHitEventCooldown(): () 
-	Promise.new(function () 
+function HandleBallHitEventCooldown(): ()
+	Promise.new(function()
 		processingRecentHit = true
-		LuauClock.timeout(5):await()
+		LuauClock.timeout(2):await()
 		processingRecentHit = false
-	end )
+	end)
 end
-
 
 function SkipGameStateBasicTimer()
 	BasicTimer:stopAndResetTimer()
@@ -1141,23 +1195,27 @@ function SkipGameStateBasicTimer()
 end
 
 function RestartButtonHitEvent()
-	if(currentState~=State.GAME_EXIT and (currentState~=State.WAITING_TO_START or (currentState==State.WAITING_TO_START and bMoreRoundsToPlay)) and currentState~=State.NOT_RUNNING and bGameWasRestarted == false) then
-		bGameWasRestarted = true;
+	if
+		currentState ~= State.GAME_EXIT
+		and (currentState ~= State.WAITING_TO_START or (currentState == State.WAITING_TO_START and bMoreRoundsToPlay))
+		and currentState ~= State.NOT_RUNNING
+		and bGameWasRestarted == false
+	then
+		bGameWasRestarted = true
 		SwitchState(State.GAME_EXIT)
 		--log("game restarted")
 		DriftballControlPanelBlueprint:setIsRestartable(false)
 	end
 end
 
-
 function PracticeModeButtonHitEvent()
-	if(currentState==State.WAITING_TO_START and not bPracticeModeEnabled and not bMoreRoundsToPlay) then
+	if currentState == State.WAITING_TO_START and not bPracticeModeEnabled and not bMoreRoundsToPlay then
 		--log("practice mode on")
 		DriftballControlPanelToggle:luaEnable()
 		CenterDiscCylinder:hideLua()
 		CenterDiscCylinder:disableCollisionLua()
 		bPracticeModeEnabled = true
-	elseif(currentState==State.WAITING_TO_START and bPracticeModeEnabled) then
+	elseif currentState == State.WAITING_TO_START and bPracticeModeEnabled then
 		--log("practice mode off")
 		DriftballControlPanelToggle:luaDisable()
 		CenterDiscCylinder:showLua()
@@ -1166,9 +1224,15 @@ function PracticeModeButtonHitEvent()
 	end
 end
 
+function GamemodeNetvarsChanged()
+	if currentState == State.WAITING_TO_START then
+		GameTimer:resetTimer()
+		GameTimer:setRoundTime(Gamemode:getNumberConfigVariable("MatchLengthSeconds") * 1000)
+	end
+end
+
 -- Called when this script starts up
 function BeginPlay()
-	
 	DisableGoalEffects()
 
 	Gamemode:setTeamScore(0, 0)
@@ -1195,7 +1259,7 @@ function BeginPlay()
 	GameStateManager.forceBallHitStartTrigger.Listen(OnForceBallHitsStartTrigger)
 	DriftballControlPanelComp.practiceModeButtonHit.Listen(PracticeModeButtonHitEvent)
 	DriftballControlPanelComp.restartButtonHit.Listen(RestartButtonHitEvent)
-
+	Gamemode.onConfigChanged.Listen(GamemodeNetvarsChanged)
 	SetupForPlay()
 	SwitchState(State.WAITING_TO_START)
 end
