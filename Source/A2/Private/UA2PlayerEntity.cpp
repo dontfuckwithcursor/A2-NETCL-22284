@@ -358,6 +358,15 @@ void UA2PlayerEntity::SetCurrentColor(const FTeamColor& TeamColor, int8 NewTeamI
 		Server_SetCurrentColor(TeamColor, NewTeamIndex);
 	}
 }
+// shipping 0x1454d4eb0 (CL 31419). Same entity view; fragment +0x70 = CosmeticMaterialMetadata (+0x18) .LogoAtlasUVOffsets (+0x58).
+void UA2PlayerEntity::SetCosmeticDataOutsideInventorySystem(const FCosmeticDataOutsideInventorySystem& Data)
+{
+	if (MassHandle.IsSet())
+	{
+		GetCosmeticsFragment().CosmeticMaterialMetadata.LogoAtlasUVOffsets = Data.PlayerIdAtlasUVOffsets;
+	}
+	Server_SetCosmeticDataOutsideInventorySystem(Data); // 0x1453287d0
+}
 // shipping 0x1454d4fd0. Entity view inlined + checked FA2PlayerCosmeticsFragment (0x145325230); +0x88 = EquippedItems (TArray assign
 // 0x141227750); the UHT caller 0x1452eea20[22284] of Server_SetEquippedItems runs whether or not the handle is set.
 void UA2PlayerEntity::SetEquippedItems(const TArray<FName>& NewEquippedItems)

@@ -187,6 +187,8 @@
 // NOTE: (2026-12-07) Done since: Luau bindings 0x1454b1930 (BindLuauClasses), net-debug FText (0x145449e86[22284]..0x14544a446[22284], UNetConnection
 // NOTE:   fields mapped), LOD VFX/SFX 0x145446d30[22284] (UpdateLODEffects). The "Open" lists above are historical.
 #include "APlayerRenderer.h"
+#include "UA2AutoAttachStaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "A2LuauClasses.h"
 #include "Engine/NetConnection.h"
 #include "GameFramework/PlayerController.h"
@@ -2674,3 +2676,42 @@ FReplicatedFrequentData::FReplicatedFrequentData()
 	localClimbOffset = FVector::ZeroVector;
 }
 #endif // CL 22284 reference (stubbed)
+
+// 0x1454dc490 (AVRPawn::OnRep_Health 0x1455ba510 passes the pawn Health)
+void APlayerRenderer::UpdateHealthVisualEffect(float Health)
+{
+	UA2AutoAttachStaticMeshComponent* Effect = DamageVisualEffectMeshComponent; // +0xA90, no null check
+	if (Health == 100.0f)
+	{
+		if (Effect->IsActive()) // byte +0x92 bit 3
+		{
+			Effect->Deactivate(); // vtable +0x2C8
+			DamageVisualEffectMeshComponent->SetHiddenInGame(true, true); // 0x1437dd010
+		}
+		return;
+	}
+	if (!Effect->IsActive())
+	{
+		Effect->Activate(true); // vtable +0x2C0
+		DamageVisualEffectMeshComponent->SetHiddenInGame(false, true);
+	}
+	if (DamageVisualEffectDynamicMaterial == nullptr) // +0xA88
+	{
+		DamageVisualEffectDynamicMaterial = DamageVisualEffectMeshComponent->CreateDynamicMaterialInstance(0, nullptr, NAME_None); // vtable +0x688
+	}
+	if (DamageVisualEffectDynamicMaterial != nullptr)
+	{
+		DamageVisualEffectDynamicMaterial->SetScalarParameterValue(FName(TEXT("Health")), Health); // 0x143b17610
+	}
+}
+
+// 0x1454c5cd0
+void APlayerRenderer::InvalidateCachedCosmetics()
+{
+	cachedCosmetics.timestamp.seconds = -1;  // +0x7E0: one qword store {-1, 0}
+	cachedCosmetics.timestamp.fractional = 0;
+	for (int32 Index = 0; Index < ItemIdsPerSlot.Num(); ++Index) // +0x9C0
+	{
+		ItemIdsPerSlot[Index] = NAME_None;
+	}
+}

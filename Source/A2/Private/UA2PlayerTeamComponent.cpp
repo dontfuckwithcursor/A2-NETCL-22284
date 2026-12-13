@@ -17,6 +17,7 @@
 // object of the loaded gamemode (+0x2E0 array, index +0x20C) in a replication table. Not modelled.
 // TODO(ida31419 vtable_c0): the ITicketHolder overrides (I-vtable at +0xB0) are not reconstructed yet.
 #include "UA2PlayerTeamComponent.h"
+#include "A2Log.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "AVRPawn.h"
@@ -620,7 +621,7 @@ void UA2PlayerTeamComponent::OnRep_GameModeSlot() const
 	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetOwner()->GetWorld()); // 0x1455b2170
 	if (LocalPawn == nullptr || !IsValid(LocalPawn))
 	{
-		UE_LOG(LogTemp, Warning, TEXT("%s(%s): %s"), TEXT("UA2PlayerTeamComponent::OnRep_GameModeSlot"), *FString::FromInt(70), TEXT("Invalid LocalPawn."));
+		UE_LOG(LogA2, Warning, TEXT("%s(%s): %s"), TEXT("UA2PlayerTeamComponent::OnRep_GameModeSlot"), *FString::FromInt(70), TEXT("Invalid LocalPawn."));
 		return;
 	}
 	// TODO(ida31419 0x1455ce4a0): AVRPawn helper on the local pawn with this pawn (walks LocalPawn +0x1C18 array, stride 0x10); not identified.

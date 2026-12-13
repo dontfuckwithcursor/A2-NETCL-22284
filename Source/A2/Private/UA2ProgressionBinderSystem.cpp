@@ -221,7 +221,7 @@ void UA2ProgressionBinderSystem::OnClientReadPersistentDataLoaded(FString UserId
 }
 
 // 0x1455aa590
-void UA2ProgressionBinderSystem::ClientPersistenceSubsystemOnLoadProgressionFailed(uint8 Code, const FString& KeyName)
+void UA2ProgressionBinderSystem::ClientPersistenceSubsystemOnLoadProgressionFailed(FString UserId, uint8 Code, const FString& KeyName)
 {
 	if (KeyName != QuestsPersistenceKey)
 	{

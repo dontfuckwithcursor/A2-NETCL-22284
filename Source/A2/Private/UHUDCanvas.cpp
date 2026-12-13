@@ -6,6 +6,7 @@
 // NOTE: Done: SetSpeedText (0x145441720[22284]) and NativeConstruct (slot 108, 0x145539a10, which only tail-jumps to UUserWidget::NativeConstruct).
 // NOTE: The real vtable is 0x1484fbc88[22284] (decomp/virtuals is wrong: the ctor was inlined).
 #include "UHUDCanvas.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
 
 // slot 108, 0x145539a10
@@ -73,3 +74,9 @@ UHUDCanvas::UHUDCanvas(const FObjectInitializer& ObjectInitializer)
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 #endif // CL 22284 reference (stubbed)
+
+// 0x145484740
+void UHUDCanvas::SetMicMutedIconVisible(bool bMuted)
+{
+	MuteMicImage->SetVisibility(bMuted ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed); // vtable +0x2C8, no null check
+}

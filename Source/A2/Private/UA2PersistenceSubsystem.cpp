@@ -17,6 +17,7 @@
 // NOTE: Overrides not reconstructed yet: slot 88 Initialize 0x1454c4350, slot 89 Deinitialize 0x1454b8d50.
 // NOTE: Original source: A2/Private/Persistence/A2PersistenceSubsystem.cpp. Log category LogA2Persistence (byte_149C5CAE8).
 #include "UA2PersistenceSubsystem.h"
+#include "A2Log.h"
 #include "OnlineSubsystem.h"
 #include "Interfaces/OnlineIdentityInterface.h"
 
@@ -34,21 +35,21 @@ void UA2PersistenceSubsystem::LoadData(int32 LocalUserNum, const FString& KeyNam
 	if (Mothership == nullptr)
 	{
 		UE_LOG(LogA2Persistence, Error, TEXT("UA2PersistenceSubsystem::LoadData: Failed to get mothership online subsystem."));
-		OnLoadFailed.Broadcast(1, KeyName);
+		OnLoadFailed.Broadcast(TEXT("Unknown"), 1, KeyName);
 		return;
 	}
 	const IOnlineIdentityPtr Identity = Mothership->GetIdentityInterface(); // vtable +0x80
 	if (!Identity.IsValid())
 	{
 		UE_LOG(LogA2Persistence, Error, TEXT("UA2PersistenceSubsystem::LoadData: Failed to get mothership identity interface."));
-		OnLoadFailed.Broadcast(0, KeyName);
+		OnLoadFailed.Broadcast(TEXT("Unknown"), 0, KeyName);
 		return;
 	}
 	const FUniqueNetIdPtr UserId = Identity->GetUniquePlayerId(LocalUserNum); // vtable +0xF0
 	if (!UserId.IsValid())
 	{
 		UE_LOG(LogA2Persistence, Error, TEXT("UA2PersistenceSubsystem::LoadData: Get unique player id failed."));
-		OnLoadFailed.Broadcast(2, KeyName);
+		OnLoadFailed.Broadcast(TEXT("Unknown"), 2, KeyName);
 		return;
 	}
 	LoadDataInternal(UserId, KeyName);
@@ -58,19 +59,20 @@ void UA2PersistenceSubsystem::LoadDataInternal(const TSharedPtr<const FUniqueNet
 {
 	if (!UserId.IsValid())
 	{
-		UE_LOG(LogA2Persistence, Error, TEXT("Attempt to load data with invalid NetId"));
-		OnLoadFailed.Broadcast(3, KeyName);
+		A2_LOG_FL(LogA2Persistence, Error, "UA2PersistenceSubsystem::LoadDataInternal", 16, TEXT("Attempt to load data with invalid NetId.")); // 0x1486732f8
+		OnLoadFailed.Broadcast(TEXT("Unknown"), 3, KeyName); // 0x1454b1c20
 		return;
 	}
 	IOnlineSubsystem* Mothership = IOnlineSubsystem::Get(MothershipSubsystemName);
 	if (Mothership == nullptr)
 	{
-		UE_LOG(LogA2Persistence, Error, TEXT("UA2PersistenceSubsystem::LoadData: Failed to get mothership online subsystem."));
-		OnLoadFailed.Broadcast(1, KeyName);
+		A2_LOG_FL(LogA2Persistence, Error, "UA2PersistenceSubsystem::LoadDataInternal", 34, TEXT("Failed to get mothership online subsystem.")); // 0x148673390
+		OnLoadFailed.Broadcast(UserId->ToString(), 1, KeyName); // net id vtable +0x30
 		return;
 	}
-	// PLUGIN(mothership): Mothership->(vtable +0x50 user-data interface)->(vtable +0x50)(*UserId, KeyName); its completion fires OnLoadSucceeded /
-	// OnLoadFailed. The interface type ships with the Mothership plugin.
+	// PLUGIN(mothership): Mothership->(vtable +0x50 user-data interface)->ReadUserFile(*UserId, KeyName); on failure line 28 "Failed to
+	// ReadUserFile." and Broadcast(UserId->ToString(), 1, KeyName); its completion fires OnLoadSucceeded / OnLoadFailed. The interface
+	// type ships with the Mothership plugin.
 }
 // 0x14543d5a0[22284]
 void UA2PersistenceSubsystem::SaveData(int32 LocalUserNum, const FString& KeyName, const FString& JsonData)
@@ -132,13 +134,18 @@ void UA2PersistenceSubsystem::SaveDataInternal(const TSharedPtr<const FUniqueNet
 // native thunk 0x145329e40
 void UA2PersistenceSubsystem::Server_LoadDataFromClient_Implementation(const FString& NetId, const FString& Token, const FString& KeyName)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1454c72d0 (slot 91; same code as CL 22284 LoadData_Server_Implementation)
+	// PLUGIN(mothership): 0x14549bf20(NetId, Token) builds the Mothership unique id; without the plugin there is none, so the internal load
+	// takes its invalid-NetId path (log line 29, failure code 3), as shipping does for an id it cannot build.
+	LoadDataInternal(nullptr, KeyName);
 }
 
 // native thunk 0x14532a320
 void UA2PersistenceSubsystem::Server_SaveDataFromClient_Implementation(const FString& NetId, const FString& Token, const FString& Name, const FString& JsonData)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1454d16c0 (slot 90; same code as CL 22284 SaveData_Server_Implementation)
+	// PLUGIN(mothership): see Server_LoadDataFromClient_Implementation.
+	SaveDataInternal(nullptr, Name, JsonData);
 }
 
 

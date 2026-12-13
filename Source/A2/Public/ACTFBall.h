@@ -51,6 +51,10 @@ public:
 	TObjectPtr<AVRPawn> PlantPawn; // 0x06D0
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	/** shipping 0x14544f380 (name INFERRED; called by AVRPawn::Server_NotifyBallGrabbed_Implementation 0x1455c3100). */
+	void OnBallGrabbedServer(AVRPawn* Pawn);
+	/** shipping 0x14544f5c0 (name INFERRED; called by AVRPawn::Server_NotifyBallReleased_Implementation 0x1455c3120). */
+	void OnBallReleasedServer(AVRPawn* Pawn);
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void EndScoreSequence(); // thunk 0x1453574f0

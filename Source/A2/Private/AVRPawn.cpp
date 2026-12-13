@@ -570,6 +570,10 @@
 #include "APlayerRenderer.h"
 #include "AA2ToolBase.h"
 #include "AA2GameModeBase.h"
+#include "AA2SpawnCheckpointActor.h"
+#include "GameFramework/PlayerStart.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/GameStateBase.h"
 #include "GameFramework/PlayerState.h"
 #include "EngineUtils.h"
 #include "TimerManager.h"
@@ -646,6 +650,9 @@
 #include "UA2GameInstance.h"
 #include "USpectatorManager.h"
 #include "AAxPlayerState.h"
+#include "AA2GatlingBallGun.h"
+#include "ACTFBall.h"
+#include "UA2RollbackPlayer.h"
 #include "ALevelEditorPawn.h"
 #include "ULevelEditorMinimalSubsystem.h"
 #include "Engine/BlueprintGeneratedClass.h"
@@ -656,6 +663,8 @@
 #include "Components/WidgetComponent.h"
 #include "Blueprint/UserWidget.h"
 #include "UA2AnimationSubsystem.h"
+#include "UHUDCanvas.h"
+#include "A2Log.h"
 #include "CoreGlobals.h"
 #include "UA2CTFParticipantComponent.h"
 
@@ -813,13 +822,42 @@ int32 AVRPawn::AddItemToInventoryById(FName InItemId)
 // native thunk 0x1453a7110
 void AVRPawn::ApplyMicSettings()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455a6130 (same block is inlined into ApplySettingsAndSafetyData 0x1455a6280)
+	UA2VOIPSubsystem* VOIP = GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>(); // 0x1434f8f10, 0x14551e0a0
+	if (VOIP == nullptr)
+	{
+		return;
+	}
+	bool bMuted;
+	switch (SettingsAndSafetyData.MicSetting) // +0x1CD4
+	{
+	case EA2MicSetting::AlwaysOn:
+	case EA2MicSetting::PushToMute:
+		bMuted = false;
+		break;
+	case EA2MicSetting::AlwaysOff:
+	case EA2MicSetting::PushToTalk:
+		bMuted = true;
+		break;
+	default:
+		return;
+	}
+	VOIP->MuteInput(bMuted); // 0x145214fa0
+	if (GetRenderer() != nullptr && GetRenderer()->HUDCanvas != nullptr) // 0x1455b3510, renderer +0x4A8
+	{
+		GetRenderer()->HUDCanvas->SetMicMutedIconVisible(bMuted); // 0x145484740
+	}
 }
 
 // native thunk 0x1453a7130
 void AVRPawn::ApplyPlayerName(const FString& Name) const
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455a6200: entity (+0x1A30) -> renderer component (+0xB8) -> its owner (+0x98) as APlayerRenderer
+	if (UA2EntityRenderer* EntityRenderer = entity->renderer)
+	{
+		APlayerRenderer* Renderer = Cast<APlayerRenderer>(EntityRenderer->GetOwner()); // shipping calls through a failed cast too
+		Renderer->SetNameTag(Name); // 0x1454d5b60 (Name by value)
+	}
 }
 
 // native thunk 0x1453a71d0
@@ -3647,7 +3685,8 @@ void AVRPawn::Client_TakeOwnership_Response_Implementation(AActor* actor, bool s
 // native thunk 0x1453a85f0
 void AVRPawn::Client_TeleportTo_Implementation(const FVector_NetQuantize& Location, const FRotator& Rotation)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455abb90 (slot 287)
+	TeleportTo(Location, Rotation, false, true); // vtable +0x5C8
 }
 
 // native thunk 0x1453a86b0 -> vtable slot 310 (AVRPawn::UpdateBallIndicators)
@@ -3971,7 +4010,15 @@ bool AVRPawn::ClientEquipItemToPreferredHand(FName InItemId)
 // native thunk 0x1453a78a0
 void AVRPawn::ClientSetCosmeticData(const FCosmeticDataOutsideInventorySystem& NewCosmeticData)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455aac90
+	if (CosmeticDataOutsideInventorySystem.PlayerIdAtlasUVOffsets.X == NewCosmeticData.PlayerIdAtlasUVOffsets.X
+		&& CosmeticDataOutsideInventorySystem.PlayerIdAtlasUVOffsets.Y == NewCosmeticData.PlayerIdAtlasUVOffsets.Y) // +0x1AB8
+	{
+		return;
+	}
+	CosmeticDataOutsideInventorySystem = NewCosmeticData;
+	entity->SetCosmeticDataOutsideInventorySystem(CosmeticDataOutsideInventorySystem); // 0x1454d4eb0, no null check
+	OnClientCosmeticsCustomizationUpdated.Broadcast(); // +0x1AC8
 }
 
 // native thunk 0x1453a7940
@@ -4002,7 +4049,12 @@ bool AVRPawn::ClientUnequipItemBySlot(EA2ItemSlot InItemSlot)
 // native thunk 0x1453a7a70
 void AVRPawn::ClientWriteCosmeticPersistentDataThrottled()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455aaed0: one write 5 s after the first request (an active timer is restarted)
+	if (GetWorld() == nullptr)
+	{
+		return;
+	}
+	GetWorld()->GetTimerManager().SetTimer(CosmeticWriteTimer, this, &AVRPawn::ClientWriteCosmeticPersistentData, 5.0f, false, -1.0f); // +0x1AE8, 0x143fb9430
 }
 
 // native thunk -> impl 0x1455ab3f0
@@ -4040,7 +4092,7 @@ void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafety(FString UserId, 
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 // shipping 0x1454e1ed0[22284]
-void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(uint8 Code, const FString& KeyName)
+void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(FString UserId, uint8 Code, const FString& KeyName)
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
@@ -4052,7 +4104,7 @@ void AVRPawn::ClientPersistenceSubsystemOnLoadInventory(FString UserId, FString 
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 // shipping 0x1454e1ac0[22284]
-void AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed(uint8 Code, const FString& KeyName)
+void AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed(FString UserId, uint8 Code, const FString& KeyName)
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
@@ -4208,8 +4260,7 @@ bool AVRPawn::GetEquippedItemIdAtSlot(EA2ItemSlot InItemSlot, FName& OutItemId) 
 // native thunk 0x1453a9100
 AModuleSlot* AVRPawn::GetGamemodeSlot() const
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+	return TeamComponent->GameModeSlot; // impl 0x1455b1750: pawn +0x1A28 -> +0x138, no null check
 }
 
 // native thunk 0x1453a9130 (inline)
@@ -4360,22 +4411,19 @@ int32 AVRPawn::GetPawnTeamIndex() const
 // native thunk 0x1453a9730
 FA2PersonalBubbleConfig AVRPawn::GetPersonalBubbleConfig() const
 {
-	// TODO: reconstruct from IDA
-	return FA2PersonalBubbleConfig();
+	return PersonalBubbleConfigs[(uint8)RuntimePersonalBubbleSize]; // impl 0x1455b2320
 }
 
 // native thunk 0x1453a9770
 float AVRPawn::GetPersonalBubbleInnerRadius() const
 {
-	// TODO: reconstruct from IDA
-	return float();
+	return PersonalBubbleConfigs[(uint8)RuntimePersonalBubbleSize].InnerRadius; // impl 0x1455b2340
 }
 
 // native thunk 0x1453a97a0
 float AVRPawn::GetPersonalBubbleOuterRadius() const
 {
-	// TODO: reconstruct from IDA
-	return float();
+	return PersonalBubbleConfigs[(uint8)RuntimePersonalBubbleSize].OuterRadius; // impl 0x1455b2360
 }
 
 // native thunk 0x1453a97d0
@@ -4431,8 +4479,12 @@ FString AVRPawn::GetPlayerNameDecoration(EA2NameTagDecoration DecorationType) co
 // native thunk 0x1453a9b80
 FString AVRPawn::GetPlayerNameFromState() const
 {
-	// TODO: reconstruct from IDA
-	return FString();
+	// impl 0x1455b2e80
+	if (GetPlayerState() == nullptr || !IsValid(GetPlayerState())) // +0x2C0
+	{
+		return FString(TEXT(""));
+	}
+	return GetPlayerState()->GetPlayerName(); // 0x143d69880
 }
 
 // native thunk 0x1453a9c00
@@ -4479,8 +4531,16 @@ double AVRPawn::GetServerWorldTimeDelta() const
 // native thunk 0x1453a9dc0
 FMatrix AVRPawn::GetSocketTransform(const FName& SocketName)
 {
-	// TODO: reconstruct from IDA
-	return FMatrix();
+	// impl 0x1455b3630
+	UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>(); // 0x1434fbf50, 0x145461320
+	APlayerRenderer* Renderer = GetRenderer(); // 0x1455b3510
+	if (AnimationSubsystem == nullptr || Renderer == nullptr)
+	{
+		return FMatrix::Identity;
+	}
+	FMatrix SocketMatrix;
+	AnimationSubsystem->GetSocketMatrix(Renderer->AnimationInstanceId, SocketName, 0, SocketMatrix); // 0x1453c7950, world space
+	return SocketMatrix;
 }
 
 // native thunk 0x1453a9ef0 (inline)
@@ -4604,15 +4664,14 @@ bool AVRPawn::IsItemEquippedAtSlot(EA2ItemSlot InItemSlot) const
 // native thunk 0x1453aa600
 bool AVRPawn::IsOverlappingAnyPersonalBubble() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return PersonalBubbleOverlap < 1.0f && PersonalBubbleOverlap >= 0.0f; // impl 0x1455b61c0 (+0x1D44)
 }
 
 // native thunk 0x1453aa630
 bool AVRPawn::IsPersonalBubbleEnabled() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	// impl 0x1455b61e0: off while the pawn is on a gamemode team
+	return (TeamComponent->GameModeSlot == nullptr || TeamComponent->GetPawnTeamIndex() <= -1) && bRuntimePersonalBubble;
 }
 
 // native thunk 0x1453aa660
@@ -4633,8 +4692,16 @@ bool AVRPawn::IsPointNearCenterOfCamera(const FVector& Position, float DesiredDo
 // native thunk 0x1453aa750
 bool AVRPawn::IsPositionNearSocket(const FVector& Pos, const FName& SocketName, float NearDistance)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	// impl 0x1455b63e0
+	UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>();
+	APlayerRenderer* Renderer = GetRenderer();
+	if (AnimationSubsystem == nullptr || Renderer == nullptr)
+	{
+		return false;
+	}
+	FMatrix SocketMatrix;
+	AnimationSubsystem->GetSocketMatrix(Renderer->AnimationInstanceId, SocketName, 0, SocketMatrix);
+	return NearDistance * NearDistance > (SocketMatrix.GetOrigin() - Pos).SizeSquared(); // the float square is widened
 }
 
 // native thunk 0x1453aa890
@@ -4672,7 +4739,12 @@ bool AVRPawn::LocalUnequipItemBySlot(EA2ItemSlot InItemSlot)
 // native thunk 0x1453aab90
 void AVRPawn::MakeHandsSlipperyFor(float time)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455b84b0
+	HandsSlipperyTimer = FMath::Max(time, HandsSlipperyTimer); // +0x1840
+	if (CfgUseRollbackPlayer != nullptr && *CfgUseRollbackPlayer) // +0xF28
+	{
+		RollbackPlayerComponent->HandsSlipperyTimer = FMath::Max(time, RollbackPlayerComponent->HandsSlipperyTimer); // +0x7B0 -> +0xC4C
+	}
 }
 
 // native thunk 0x1453aac10 -> vtable slot 322 (sub_1454F3720)
@@ -4883,7 +4955,14 @@ static void TouchUIHoverBeginOverlap(AVRPawn* Pawn, bool bRight, UPrimitiveCompo
 // native thunk 0x1453ac010
 void AVRPawn::OneTimeSetQuestDataInitialized(const FAAPlayerQuestInstance& QuestProgression)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455bb260: one-shot listener on UClientProgression::OnQuestProgressionUpdated (the argument is not read)
+	UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00
+	if (Progression == nullptr || !Progression->QuestInstance.bIsInitialized) // +0x4E9
+	{
+		return;
+	}
+	bQuestDataInitialized = true; // +0x193C
+	Progression->OnQuestProgressionUpdated.RemoveDynamic(this, &AVRPawn::OneTimeSetQuestDataInitialized); // +0x300
 }
 
 // native thunk -> impl 0x1455b8a10
@@ -4907,7 +4986,43 @@ void AVRPawn::OnLeftUIHoverBeginOverlap(UPrimitiveComponent* OverlappedComp, AAc
 // native thunk 0x1453ab680
 void AVRPawn::OnRep_ClientVersionOfServerOnlySettingsAndSafetyData(const TArray<FA2SettingsAndSafetyPlayerEntry>& Old)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455ba2c0
+	// bMuteDirty: set where the mute state (bMuted | bMutedForAll) changed against the previous array (new entries: set when muted).
+	for (FA2SettingsAndSafetyPlayerEntry& Entry : ClientVersionOfServerOnlySettingsAndSafetyData)
+	{
+		if (Entry.Pawn == nullptr || !IsValid(Entry.Pawn))
+		{
+			continue;
+		}
+		const bool bMutedNow = Entry.bMuted || Entry.bMutedForAll;
+		const FA2SettingsAndSafetyPlayerEntry* Previous = Old.FindByPredicate([&Entry](const FA2SettingsAndSafetyPlayerEntry& O) { return O.Pawn == Entry.Pawn; });
+		if (Previous == nullptr)
+		{
+			Entry.bMuteDirty = bMutedNow;
+		}
+		else if ((Previous->bMuted || Previous->bMutedForAll) == bMutedNow)
+		{
+			Entry.bMuteDirty = Previous->bMuteDirty;
+		}
+		else
+		{
+			Entry.bMuteDirty = true;
+		}
+	}
+	StartTryMuteForOtherPawnsLoop(); // 0x1455cad60
+	for (FA2SettingsAndSafetyPlayerEntry& Entry : ClientVersionOfServerOnlySettingsAndSafetyData)
+	{
+		AVRPawn* Other = Entry.Pawn;
+		if (Other == nullptr || !IsValid(Other) || Other->entity == nullptr || !IsValid(Other->entity))
+		{
+			continue;
+		}
+		if (FA2PlayerCosmeticsFragment* Fragment = Other->GetCosmeticsFragment()) // 0x1453c6af0
+		{
+			Fragment->bEnableGhost = Entry.bGhosted && Other->TeamComponent->GameModeSlot == nullptr; // +0xF0
+		}
+	}
+	OnClientVersionOfServerOnlySettingsAndSafetyUpdated.Broadcast(ClientVersionOfServerOnlySettingsAndSafetyData); // +0x1C08, 0x1453a53c0
 }
 
 // native thunk 0x1453ab730
@@ -4919,13 +5034,18 @@ void AVRPawn::OnRep_CurrentRollbackSimulationOutline()
 // native thunk 0x1453ab770
 void AVRPawn::OnRep_Freezing() const
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455ba4c0; no null check on the sound component
+	HeartCoreSoundComponent->PostAkEvent(bFreezing ? StartFreezeLoop : StopFreezeLoop, 0, nullptr, nullptr); // vtable +0x600
 }
 
 // native thunk 0x1453ab790
 void AVRPawn::OnRep_Health() const
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455ba510
+	if (GetRenderer() != nullptr)
+	{
+		GetRenderer()->UpdateHealthVisualEffect(Health); // 0x1454dc490, xmm1 = +0x1B1C
+	}
 }
 
 // native thunk 0x1453ab7b0
@@ -4942,7 +5062,15 @@ void AVRPawn::OnRep_HeartCoreProxyVisibility() const
 // native thunk 0x1453ab7d0
 void AVRPawn::OnRep_PersonalBall()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455ba580
+	if (PersonalBall != nullptr && IsValid(PersonalBall)) // +0x1BA0
+	{
+		APlayerRenderer* Renderer = GetRenderer();
+		if (Renderer != nullptr && IsValid(Renderer))
+		{
+			Renderer->InvalidateCachedCosmetics(); // 0x1454c5cd0
+		}
+	}
 }
 
 // native thunk 0x1453ab7f0
@@ -4985,6 +5113,8 @@ DEFINE_LOG_CATEGORY_STATIC(LogA2Persistence, Log, All);
 // persistence keys (static FStrings qword_149C5D238 / qword_149C5D248)
 static const FString SettingsAndSafetyPersistenceKey(TEXT("safety_and_settings"));
 static const FString InventoryPersistenceKey(TEXT("player_inventory"));
+static const FString CosmeticPersistenceKey(TEXT("player_cosmetics")); // qword_149D7CE00 (static init 0x140f1bb50)
+static const FString ServerSettingsPersistenceKey(TEXT("server_safety_and_settings")); // qword_149D7CE30 (static init 0x140f1bbb0)
 // ---------------------------------------------------------------------------------------------
 // Persistent data writes (throttled through timers)
 // ---------------------------------------------------------------------------------------------
@@ -5017,6 +5147,193 @@ void AVRPawn::WriteInventoryPersistentData()
 		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteInventoryPersistentData: Failed to write, unable to convert object to JSON."));
 	}
 }
+// 0x1455ae4d0
+void AVRPawn::Respawn()
+{
+	GetWorldTimerManager().ClearTimer(RespawnTimer); // +0x1B10
+	if (GetLocalRole() != ROLE_Authority) // +0x160
+	{
+		return;
+	}
+	AA2GameModeBase* GameMode = Cast<AA2GameModeBase>(GetWorld()->GetAuthGameMode()); // world +0x158
+	if (GameMode == nullptr)
+	{
+		return;
+	}
+	FTransform SpawnTransform = FTransform::Identity;
+	if (GameMode->ActiveSpawnCheckpoint != nullptr) // +0x450
+	{
+		SpawnTransform = GameMode->ActiveSpawnCheckpoint->SpawnTransformCapsuleComponent->GetComponentTransform(); // 0x145440af0, +0x2D0
+	}
+	else if (APlayerStart* PlayerStart = Cast<APlayerStart>(UGameplayStatics::GetActorOfClass(this, APlayerStart::StaticClass()))) // 0x143909e20
+	{
+		if (PlayerStart->GetRootComponent() != nullptr)
+		{
+			SpawnTransform = PlayerStart->GetRootComponent()->GetComponentTransform();
+		}
+	}
+	bFreezing = false; // +0x1B18
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, bFreezing, this); // rep index 16
+	if (GetNetMode() == NM_Standalone || GetNetMode() == NM_ListenServer)
+	{
+		OnRep_Freezing(); // inlined
+	}
+	Health = MaximumHealth; // +0x1B1C = +0x1B20
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, Health, this); // rep index 17
+	if ((GetNetMode() == NM_Standalone || GetNetMode() == NM_ListenServer) && GetRenderer() != nullptr)
+	{
+		GetRenderer()->UpdateHealthVisualEffect(Health); // 0x1454dc490
+	}
+	Client_TeleportTo(SpawnTransform.GetTranslation(), SpawnTransform.GetRotation().Rotator()); // 0x1453a4d60, 0x1410ad8b0
+}
+
+// 0x1455a4d90
+void AVRPawn::AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(AController* AddedController)
+{
+	// TODO(ida31419 0x1455a4d90): not reconstructed yet. Null controller -> A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::
+	// AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer", 7713, "Invalid added controller."); then under
+	// ServerOnlySettingsLock looks the controller's MothershipId up, consults the moderation subsystem (0x145497e30), appends an
+	// FA2SettingsAndSafetyPlayerEntry for its AVRPawn and marks ClientVersionOfServerOnlySettingsAndSafetyData dirty.
+}
+
+// 0x1455bf6b0
+void AVRPawn::RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer()
+{
+	// TODO(ida31419 0x1455bf6b0): not reconstructed yet. Under ServerOnlySettingsLock: needs an AAxGameState (world +0x160) and the
+	// moderation subsystem (0x145497e30; else Error on LogA2 "AVRPawn::RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer:
+	// Unable to get moderation subsystem."), then walks ServerOnlySettingsByMothershipId to rebuild the client array.
+}
+
+// 0x1455bb440 (VRPawn.cpp 7971-7978)
+void AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafety(FString UserId, FString KeyName, FString JsonData)
+{
+	if (KeyName != ServerSettingsPersistenceKey || GetWorld() == nullptr)
+	{
+		return;
+	}
+	AVRPlayerController* PC = Cast<AVRPlayerController>(GetController()); // +0x2D8
+	if (PC == nullptr || PC->MothershipId != UserId) // +0x8E8
+	{
+		return;
+	}
+	FA2ServerOnlyStructForArray Loaded;
+	if (FJsonObjectConverter::JsonObjectStringToUStruct(JsonData, &Loaded, 0, 0)) // 0x14559c240
+	{
+		{
+			FScopeLock Lock(&ServerOnlySettingsLock); // +0x1C38
+			for (const FA2ServerOnlySettingsAndSafetyPlayerEntry& Entry : Loaded.Entries)
+			{
+				ServerOnlySettingsByMothershipId.Add(Entry.MothershipID, Entry); // 0x14559a4f0
+			}
+		}
+		RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer(); // 0x1455bf6b0
+	}
+	else
+	{
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafety", 7971, TEXT("Unable to parse server only settings and safety."));
+	}
+	if (UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>())
+	{
+		if (ServerOnlySettingsLoadSucceededHandle.IsValid())
+		{
+			Persistence->OnLoadSucceeded.Remove(ServerOnlySettingsLoadSucceededHandle);
+		}
+		if (ServerOnlySettingsLoadFailedHandle.IsValid())
+		{
+			Persistence->OnLoadFailed.Remove(ServerOnlySettingsLoadFailedHandle);
+		}
+		bServerOnlySettingsLoadBound = false;
+	}
+	else
+	{
+		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::ServerOnlyPersistenceSubsystemOnLoadSettingsAndSafety: Unable to get persistence subsystem.")); // 0x149d24120
+	}
+}
+
+// 0x1455bb7a0 (VRPawn.cpp 8004-8013)
+void AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafetyFailed(FString UserId, uint8 Code, const FString& KeyName)
+{
+	if (KeyName != ServerSettingsPersistenceKey)
+	{
+		return;
+	}
+	AVRPlayerController* PC = Cast<AVRPlayerController>(GetController());
+	if (PC == nullptr || PC->MothershipId != UserId)
+	{
+		return;
+	}
+	UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>();
+	if (Persistence == nullptr)
+	{
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafetyFailed", 8004, TEXT("Unable to get persistence subsystem."));
+		return;
+	}
+	if (ServerOnlySettingsLoadSucceededHandle.IsValid())
+	{
+		Persistence->OnLoadSucceeded.Remove(ServerOnlySettingsLoadSucceededHandle);
+	}
+	if (ServerOnlySettingsLoadFailedHandle.IsValid())
+	{
+		Persistence->OnLoadFailed.Remove(ServerOnlySettingsLoadFailedHandle);
+	}
+	bServerOnlySettingsLoadBound = false;
+	A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafetyFailed", 8013, TEXT("Code %d."), Code);
+}
+
+// 0x1455aad90 (timer callback of ClientWriteCosmeticPersistentDataThrottled)
+void AVRPawn::ClientWriteCosmeticPersistentData()
+{
+	UWorld* World = GetWorld();
+	if (World == nullptr || World->GetGameInstance() == nullptr) // world +0x1D8
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteCosmeticPersistentData: Failed to write, invalid world, or game instance."));
+		return;
+	}
+	UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>(); // 0x1454e2090
+	if (Persistence == nullptr)
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteCosmeticPersistentData: Failed to write, unable to get persistence subsystem."));
+		return;
+	}
+	FString JsonData;
+	if (FJsonObjectConverter::UStructToJsonObjectString(FCosmeticDataOutsideInventorySystem::StaticStruct(), &CosmeticDataOutsideInventorySystem, JsonData, 0, 0, 0, nullptr, true)) // 0x141fad3b0, +0x1AB8
+	{
+		Persistence->SaveData(0, CosmeticPersistenceKey, JsonData); // 0x1454d1110
+	}
+	else
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteCosmeticPersistentData: Failed to write, unable to convert object to JSON."));
+	}
+}
+
+// 0x1455cdff0 (timer callback of StartTryMuteForOtherPawnsLoop): applies the dirty mute states; stops once none was dirty.
+void AVRPawn::TryMuteForOtherPawns()
+{
+	if (GetWorld() == nullptr)
+	{
+		return;
+	}
+	UA2VOIPSubsystem* VOIP = GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>();
+	if (VOIP == nullptr)
+	{
+		UE_LOG(LogA2, Warning, TEXT("AVRPawn::OnRep_VivoxParticipantID: VOIPSubsystem invalid.")); // shipping reuses this record (0x148688b10)
+		return;
+	}
+	bool bAnyDirty = false;
+	for (FA2SettingsAndSafetyPlayerEntry& Entry : ClientVersionOfServerOnlySettingsAndSafetyData) // +0x1C18
+	{
+		if (Entry.Pawn != nullptr && IsValid(Entry.Pawn) && Entry.bMuteDirty)
+		{
+			VOIP->MutePawnForMe(Entry.Pawn, Entry.bMuted || Entry.bMutedForAll); // 0x1454c80f0
+			bAnyDirty = true;
+		}
+	}
+	if (!bAnyDirty)
+	{
+		GetWorldTimerManager().ClearTimer(TryMuteForOtherPawnsTimer); // +0x1E10
+	}
+}
+
 // shipping sub_1454E2820
 void AVRPawn::WriteSettingsAndSafetyPersistentData()
 {
@@ -5142,16 +5459,74 @@ bool AVRPawn::RemoveItemFromInventoryById(FName InItemId)
 	return RemoveOneItemFromCatalog(this, InItemId);
 }
 
+// 0x1455a6280
+void AVRPawn::ApplySettingsAndSafetyData()
+{
+	UAkGameplayStatics::SetRTPCValue(AnnouncerVolumeRTPC, SettingsAndSafetyData.AnnouncerVolume, 0, nullptr, NAME_None);       // +0x1D18, 0x1452af520
+	UAkGameplayStatics::SetRTPCValue(MusicVolumeRTPC, SettingsAndSafetyData.MusicVolume, 0, nullptr, NAME_None);               // +0x1D28
+	UAkGameplayStatics::SetRTPCValue(SoundEffectsVolumeRTPC, SettingsAndSafetyData.SoundEffectsVolume, 0, nullptr, NAME_None); // +0x1D30
+	UAkGameplayStatics::SetRTPCValue(VOIPVolumeRTPC, SettingsAndSafetyData.VOIPVolume, 0, nullptr, NAME_None);                 // +0x1D38
+	ApplyMicSettings(); // inlined copy of 0x1455a6130
+
+	if (AVRPlayerController* VRController = Cast<AVRPlayerController>(GetController())) // +0x2D8
+	{
+		VRController->SetThumbstickTurnEnabled(SettingsAndSafetyData.bThumbstickTurn); // 0x1455d6a00
+	}
+	bRuntimePersonalBubble = SettingsAndSafetyData.bPersonalBubble; // +0x1D10 <- +0x1CEF
+	Server_SetPersonalBubble(bRuntimePersonalBubble); // 0x1453a6260
+	RuntimePersonalBubbleSize = SettingsAndSafetyData.PersonalBubbleSize; // +0x1D11 <- +0x1CF0
+	Server_SetPersonalBubbleSize(RuntimePersonalBubbleSize); // 0x1453a62a0
+	if (APlayerRenderer* Renderer = GetRenderer())
+	{
+		Renderer->ShowHUDMesh(SettingsAndSafetyData.bShowHUDBrackets); // 0x1454d6f70, +0x1CEC
+	}
+	else
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("%s(%s): %s"), TEXT("AVRPawn::ApplySettingsAndSafetyData"), *FString::FromInt(8403),
+			*FString::Printf(TEXT("%s unable to get renderer; can't set whether to show the HUD mesh brackets."), *GetName()));
+	}
+	if (AAxPlayerState* AxPlayerState = Cast<AAxPlayerState>(GetPlayerState())) // +0x2C0
+	{
+		AxPlayerState->Server_SetAnonymousMode(SettingsAndSafetyData.bUseAnonymousMode, SettingsAndSafetyData.AnonymousModeSeed); // 0x14532d610
+	}
+	if (USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>()) // 0x14551e220
+	{
+		SpectatorManager->SetHideSpectators(SettingsAndSafetyData.bHideSpectators); // +0x1CEE
+	}
+}
+
 // native thunk 0x1453ac9a0
 void AVRPawn::ResetAudioSettings()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c2410: everything but bThumbstickTurn back to the defaults; only when something differs
+	FA2SettingsAndSafety Defaults;
+	Defaults.AnnouncerVolume = 0.8f;
+	Defaults.MicSetting = EA2MicSetting::AlwaysOn;
+	Defaults.MusicVolume = 0.8f;
+	Defaults.SoundEffectsVolume = 0.8f;
+	Defaults.VOIPVolume = 0.8f;
+	Defaults.bUseAnonymousMode = false;
+	Defaults.AnonymousModeSeed = 0;
+	Defaults.bShowHUDBrackets = true;
+	Defaults.bThumbstickTurn = SettingsAndSafetyData.bThumbstickTurn; // +0x1CED
+	Defaults.bHideSpectators = false;
+	Defaults.bPersonalBubble = false;
+	Defaults.PersonalBubbleSize = (EA2PersonalBubbleSize)1;
+	const FA2SettingsAndSafety& S = SettingsAndSafetyData; // +0x1CD0
+	if (S.AnnouncerVolume == 0.8f && S.MusicVolume == 0.8f && S.MicSetting == EA2MicSetting::AlwaysOn && S.SoundEffectsVolume == 0.8f
+		&& S.VOIPVolume == 0.8f && !S.bHideSpectators && !S.bUseAnonymousMode && S.AnonymousModeSeed == 0)
+	{
+		return;
+	}
+	SettingsAndSafetyData = Defaults;
+	ApplySettingsAndSafetyData(); // 0x1455a6280
+	ClientWriteSettingsAndSafetyPersistentDataThrottled(); // 0x1455ab710
 }
 
 // native thunk 0x1453ac9c0
 void AVRPawn::ResetImpulse()
 {
-	// TODO: reconstruct from IDA
+	PendingImpulse = FVector::ZeroVector; // impl 0x1455c2500 (+0xBE8)
 }
 
 // native thunk 0x1453ac9e0 (inline)
@@ -5232,13 +5607,18 @@ namespace AVRPawnLevelEditor
 // native thunk 0x1453ad190
 void AVRPawn::Server_DisableHeartballGrabbing_Implementation()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c2e70 (slot 283)
+	if (HeartBall != nullptr) // +0x1B98
+	{
+		HeartBall->NewGrabbableComponent->SetGrabbingDisabled(true); // +0x588
+	}
 }
 
 // native thunk 0x1434a1de0
 void AVRPawn::Server_ForceDeathFromClient_Implementation()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c2e90 (slot 286)
+	Respawn(); // 0x1455ae4d0
 }
 
 // native thunk 0x1453ad1b0 -> vtable slot 333 (sub_1455027F0)
@@ -5285,13 +5665,21 @@ void AVRPawn::Server_KillHeartBall_Implementation(ADiscEntity* Disc)
 // native thunk 0x1453ad450
 void AVRPawn::Server_NotifyBallGrabbed_Implementation(ACTFBall* Flag)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c3100 (slot 289)
+	if (Flag != nullptr)
+	{
+		Flag->OnBallGrabbedServer(this); // 0x14544f380
+	}
 }
 
 // native thunk 0x1453ad4e0
 void AVRPawn::Server_NotifyBallReleased_Implementation(ACTFBall* Flag)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c3120 (slot 288)
+	if (Flag != nullptr)
+	{
+		Flag->OnBallReleasedServer(this); // 0x14544f5c0
+	}
 }
 
 // native thunk 0x1453ad570 -> vtable slot 301 (sub_145502AC0)
@@ -5322,13 +5710,74 @@ void AVRPawn::Server_OnClimbActor_Implementation(const FVector& GrabberPlayerVel
 // native thunk 0x14349d990
 void AVRPawn::Server_ReadServerOnlySettingsAndSafetyPersistentData_Implementation(AVRPlayerController* ReadingPlayerController)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c3760 (slot 276), VRPawn.cpp 8177
+	if (bServerOnlySettingsLoadBound) // +0x1C30
+	{
+		return;
+	}
+	UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>(); // 0x1434f8f10, 0x1454e2090
+	if (Persistence == nullptr)
+	{
+		UE_LOG(LogA2Persistence, Error, TEXT("AVRPawn::Server_ReadServerOnlySettingsAndSafetyPersistentData: unable to get subsystem."));
+		return;
+	}
+	bServerOnlySettingsLoadBound = true;
+	ServerOnlySettingsLoadSucceededHandle = Persistence->OnLoadSucceeded.AddUObject(this, &AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafety); // +0x1CB0
+	ServerOnlySettingsLoadFailedHandle = Persistence->OnLoadFailed.AddUObject(this, &AVRPawn::PersistenceSubsystemOnLoadServerOnlySettingsAndSafetyFailed); // +0x1CB8
+	Persistence->Server_LoadDataFromClient_Implementation(ReadingPlayerController->MothershipId, ReadingPlayerController->MothershipToken, ServerSettingsPersistenceKey); // 0x1454c72d0 (direct)
 }
 
 // native thunk 0x1436ace90
 void AVRPawn::Server_RegisterPawnForSettingsAndSafety_Implementation()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c3930 (slot 277), VRPawn.cpp 8187-8201: cross-registers this player with every other pawn's server-only store.
+	if (GetWorld() == nullptr)
+	{
+		UE_LOG(LogA2Persistence, Error, TEXT("AVRPawn::Server_RegisterPawnForSettingsAndSafety: Invalid world."));
+		return;
+	}
+	AGameStateBase* GameState = GetWorld()->GetGameState(); // world +0x160
+	if (GameState == nullptr)
+	{
+		UE_LOG(LogA2Persistence, Error, TEXT("AVRPawn::Server_RegisterPawnForSettingsAndSafety: Invalid game state."));
+		return;
+	}
+	AVRPlayerController* MyPC = Cast<AVRPlayerController>(GetController()); // +0x2D8
+	if (MyPC == nullptr)
+	{
+		UE_LOG(LogA2Persistence, Error, TEXT("AVRPawn::Server_RegisterPawnForSettingsAndSafety: Invalid player controller."));
+		return;
+	}
+	FA2ServerOnlySettingsAndSafetyPlayerEntry MyEntry; // bGhosted / bMuted / bMutedForAll clear
+	MyEntry.MothershipID = MyPC->MothershipId; // +0x8E8
+	for (APlayerState* PlayerState : GameState->PlayerArray) // +0x2B8
+	{
+		AVRPawn* Other = Cast<AVRPawn>(PlayerState->GetPawn()); // +0x318
+		if (!IsValid(Other) || Other == this)
+		{
+			continue;
+		}
+		{
+			FScopeLock Lock(&Other->ServerOnlySettingsLock);
+			if (Other->ServerOnlySettingsByMothershipId.Find(MyEntry.MothershipID) == nullptr)
+			{
+				Other->ServerOnlySettingsByMothershipId.Add(MyEntry.MothershipID, MyEntry); // 0x14559a4f0
+			}
+		}
+		Other->AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(MyPC); // 0x1455a4d90
+		AVRPlayerController* OtherPC = Cast<AVRPlayerController>(PlayerState->GetOwningController()); // 0x143d69830
+		if (OtherPC != nullptr && !OtherPC->MothershipId.IsEmpty())
+		{
+			FScopeLock Lock(&ServerOnlySettingsLock);
+			if (ServerOnlySettingsByMothershipId.Find(OtherPC->MothershipId) == nullptr)
+			{
+				FA2ServerOnlySettingsAndSafetyPlayerEntry OtherEntry;
+				OtherEntry.MothershipID = OtherPC->MothershipId;
+				ServerOnlySettingsByMothershipId.Add(OtherPC->MothershipId, OtherEntry);
+			}
+		}
+	}
+	RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer(); // 0x1455bf6b0
 }
 
 // native thunk 0x1453ad930
@@ -5361,13 +5810,31 @@ void AVRPawn::RevertPhysicsSyncOwnershipClaim(UA2PhysicsSync* Sync)
 // native thunk 0x1453ad9e0
 void AVRPawn::Server_SendDeviceMetrics_Implementation(const FString& OSVersion, const FString& DeviceType)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c3f30 (slot 272). Shipping also reads a value through +0x158 (0x141151880(.., 282)) and discards it.
+	if (GetNetMode() == NM_ListenServer) // 0x1434fdb90 == 2
+	{
+		DeviceMetricsOSVersion = OSVersion;   // +0x1E18
+		DeviceMetricsDeviceType = DeviceType; // +0x1E28
+	}
 }
 
 // native thunk 0x1453adae0
 void AVRPawn::Server_SendNetMetrics_Implementation(float AverageFPS, uint32 SlowFrames, float PacketLossIn, float PacketLossOut, uint32 BandwidthIn, uint32 BandwidthOut, uint32 JitterMS)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c3fd0 (slot 271): running averages over NetMetricsSampleCount samples; JitterMS is not read.
+	if (GetNetMode() != NM_ListenServer) // 0x1434fdb90 == 2
+	{
+		return;
+	}
+	const int32 N = NetMetricsSampleCount; // +0x1E54
+	NetMetricsSampleCount = N + 1;
+	const float Inv = 1.0f / (float)(N + 1);
+	NetMetricsSlowFrames += SlowFrames; // +0x1E38
+	NetMetricsAverageFPS = ((float)N * NetMetricsAverageFPS + AverageFPS) * Inv; // +0x1E3C
+	NetMetricsPacketLossIn = ((float)N * NetMetricsPacketLossIn + PacketLossIn) * Inv; // +0x1E40
+	NetMetricsPacketLossOut = (NetMetricsPacketLossIn * (float)N + PacketLossOut) * Inv; // +0x1E44 (shipping weights the NEW PacketLossIn average)
+	NetMetricsBandwidthIn = (BandwidthIn + NetMetricsBandwidthIn * N) / (N + 1); // +0x1E48
+	NetMetricsBandwidthOut = (BandwidthOut + NetMetricsBandwidthOut * N) / (N + 1); // +0x1E4C
 }
 
 // native thunk 0x1453add00 -> vtable slot 314 (sub_145503050)
@@ -5387,7 +5854,12 @@ void AVRPawn::Server_SendPhysicsPropData_Implementation(AActor* actor, const FRe
 // native thunk 0x1453ade40
 void AVRPawn::Server_SendTriggerStateDataWithStartLocAndDir_Implementation(AActor* Actor, bool bNewTriggerState, const FVector& Start, const FVector& Direction)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c4220 (slot 308)
+	AA2GatlingBallGun* Gun = Cast<AA2GatlingBallGun>(Actor);
+	if (Gun != nullptr && Gun->GetOwner() != nullptr) // +0x2D0
+	{
+		Gun->UpdateServerTriggerStateOnServer(bNewTriggerState, Start, Direction);
+	}
 }
 
 // native thunk 0x1453adfb0 -> vtable slot 275 (sub_145503150)
@@ -5408,19 +5880,29 @@ void AVRPawn::Server_SetOptimizedPathToFollow_Implementation(const TArray<FVecto
 // native thunk 0x1453ae0e0
 void AVRPawn::Server_SetPersonalBubble_Implementation(const bool bEnabled)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c42e0 (slot 274)
+	bRuntimePersonalBubble = bEnabled; // +0x1D10
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, bRuntimePersonalBubble, this); // rep index 21
 }
 
 // native thunk 0x1453ae170
 void AVRPawn::Server_SetPersonalBubbleSize_Implementation(const EA2PersonalBubbleSize Size)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c42c0 (slot 273)
+	RuntimePersonalBubbleSize = Size; // +0x1D11
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, RuntimePersonalBubbleSize, this); // rep index 22
 }
 
 // native thunk 0x1453ae1f0
 void AVRPawn::Server_SetPlatformPlayerName_Implementation(const FString& Name)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c4300 (slot 319)
+	if (AAxPlayerState* AxPlayerState = Cast<AAxPlayerState>(GetPlayerState())) // +0x2C0
+	{
+		AxPlayerState->SetPlatformPlayerName(Name);
+		return;
+	}
+	UE_LOG(LogA2, Warning, TEXT("Nametags: Server_SetPlatformPlayerName_Implementation: %s, %s, AxPlayerState is null"), *Name, *GetName()); // 0x149D7B0A8
 }
 
 // native thunk 0x1453ae290 -> vtable slot 302 (sub_145503230)
@@ -5486,7 +5968,60 @@ void AVRPawn::Server_UpdateDiscLastTouchedPosition_Implementation(AActor* Actor)
 // native thunk 0x1453ae7f0
 void AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData_Implementation(AVRPlayerController* SavingPlayerController, const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersion)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c4640 (slot 275), VRPawn.cpp 8262-8319
+	FScopeLock Lock(&ServerOnlySettingsLock); // +0x1C38
+	ClientVersionOfServerOnlySettingsAndSafetyData = NewClientVersion; // +0x1C18
+	if (GetWorld() == nullptr || GetWorld()->GetGameInstance() == nullptr) // world +0x1D8
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData: Failed to write, invalid world or game instance."));
+		return;
+	}
+	UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>(); // 0x1454e2090
+	if (Persistence == nullptr)
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData: Failed to write, unable to get persistence subsystem."));
+		return;
+	}
+	for (const FA2SettingsAndSafetyPlayerEntry& ClientEntry : ClientVersionOfServerOnlySettingsAndSafetyData)
+	{
+		if (!IsValid(ClientEntry.Pawn))
+		{
+			UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData: Invalid ClientEntry pawn."));
+			continue;
+		}
+		AVRPlayerController* PC = Cast<AVRPlayerController>(ClientEntry.Pawn->GetController()); // +0x2D8
+		if (PC == nullptr)
+		{
+			UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData: Invalid controller for pawn %s."), *GetNameSafe(ClientEntry.Pawn));
+			continue;
+		}
+		FA2ServerOnlySettingsAndSafetyPlayerEntry* ServerEntry = ServerOnlySettingsByMothershipId.Find(PC->MothershipId); // +0x8E8
+		if (ServerEntry == nullptr)
+		{
+			UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData: Pawn %s no server entry found for pawn %s."), *GetNameSafe(ClientEntry.Pawn), *GetNameSafe(this));
+			continue;
+		}
+		ServerEntry->bGhosted = ClientEntry.bGhosted;
+		ServerEntry->bMuted = ClientEntry.bMuted;
+	}
+	FA2ServerOnlyStructForArray Array;
+	ServerOnlySettingsByMothershipId.GenerateValueArray(Array.Entries); // 0x14559b830
+	for (int32 Index = Array.Entries.Num() - 1; Index >= 0; --Index)
+	{
+		if (!Array.Entries[Index].bGhosted && !Array.Entries[Index].bMuted)
+		{
+			Array.Entries.RemoveAt(Index);
+		}
+	}
+	FString JsonData;
+	if (FJsonObjectConverter::UStructToJsonObjectString(FA2ServerOnlyStructForArray::StaticStruct(), &Array, JsonData, 0, 0, 0, nullptr, true))
+	{
+		Persistence->Server_SaveDataFromClient_Implementation(SavingPlayerController->MothershipId, SavingPlayerController->MothershipToken, ServerSettingsPersistenceKey, JsonData); // 0x1454d16c0 (direct)
+	}
+	else
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::Server_WriteServerOnlySettingsAndSafetyPersistentData: Failed to write, unable to convert object to JSON."));
+	}
 }
 
 // native thunk 0x1453aca60 -> vtable slot 306 (sub_145501EE0)
@@ -5530,13 +6065,34 @@ void AVRPawn::SetEnableSoccerChin(bool bNewEnableSoccerChin)
 // native thunk 0x1453ae8e0
 void AVRPawn::SetGhostAllFromClient(const bool InbGhostAllEnabled)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c4c20
+	bGhostAllEnabled = InbGhostAllEnabled; // +0x1CF5
+	for (FA2SettingsAndSafetyPlayerEntry& Entry : ClientVersionOfServerOnlySettingsAndSafetyData) // +0x1C18
+	{
+		AVRPawn* Other = Entry.Pawn;
+		if (Other == nullptr || !IsValid(Other) || Other->entity == nullptr || !IsValid(Other->entity))
+		{
+			continue;
+		}
+		if (FA2PlayerCosmeticsFragment* Fragment = Other->GetCosmeticsFragment()) // entity view 0x145479450 + 0x144b06b00
+		{
+			Fragment->bEnableGhost = InbGhostAllEnabled && Other->TeamComponent->GameModeSlot == nullptr;
+		}
+	}
 }
 
 // native thunk 0x1453ae970
 void AVRPawn::SetGhostForPawnFromClient(AVRPawn* Pawn, const bool bEnable)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c4d20
+	if (Pawn == nullptr || !IsValid(Pawn) || Pawn->entity == nullptr || !IsValid(Pawn->entity))
+	{
+		return;
+	}
+	if (FA2PlayerCosmeticsFragment* Fragment = Pawn->GetCosmeticsFragment()) // 0x1453c6af0
+	{
+		Fragment->bEnableGhost = bEnable && Pawn->TeamComponent->GameModeSlot == nullptr; // +0xF0
+	}
 }
 
 // native thunk 0x1453aea30 (inline)
@@ -5590,19 +6146,40 @@ void AVRPawn::SetManualReorientationScale(float newManualReorientationScale)
 // native thunk 0x1453aeed0
 void AVRPawn::SetMuteAllFromClient(const bool InbMuteAllEnabled)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c65b0
+	bMuteAllEnabled = InbMuteAllEnabled; // +0x1CF4
+	UA2VOIPSubsystem* VOIP = GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>();
+	if (VOIP == nullptr)
+	{
+		UE_LOG(LogA2, Warning, TEXT("AVRPawn::SetMuteAllFromClient: VOIPSubsystem invalid.")); // 0x149D7B0A8
+		return;
+	}
+	for (FA2SettingsAndSafetyPlayerEntry& Entry : ClientVersionOfServerOnlySettingsAndSafetyData)
+	{
+		if (Entry.Pawn != nullptr && IsValid(Entry.Pawn))
+		{
+			VOIP->MutePawnForMe(Entry.Pawn, InbMuteAllEnabled || Entry.bMutedForAll); // 0x1454c80f0, flag bit 2
+		}
+	}
+	FTimerManager& TimerManager = GetWorldTimerManager(); // 0x1434fc030
+	TimerManager.ClearTimer(TryMuteForOtherPawnsTimer); // +0x1E10, 0x143fada60 / 0x143fb8fa0
+	ClientWriteSettingsAndSafetyPersistentDataThrottled(); // 0x1455ab710
 }
 
 // native thunk 0x1453aef60
 void AVRPawn::SetPersonalBubble(const bool bEnabled)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c6770
+	bRuntimePersonalBubble = bEnabled;
+	Server_SetPersonalBubble(bEnabled); // 0x1453a6260
 }
 
 // native thunk 0x1453aeff0
 void AVRPawn::SetPersonalBubbleSize(const EA2PersonalBubbleSize Size)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c6780
+	RuntimePersonalBubbleSize = Size;
+	Server_SetPersonalBubbleSize(Size); // 0x1453a62a0
 }
 
 // native thunk 0x1453af070
@@ -5630,7 +6207,9 @@ void AVRPawn::SetReorientationSpeed(float newReorientationSpeed)
 // native thunk 0x1453af340
 void AVRPawn::SetReplicatedPersonalBall(ADiscEntity* Ball)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c6810
+	PersonalBall = Ball; // +0x1BA0
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, PersonalBall, this); // 0x141e31d10, rep index 18
 }
 
 // native thunk 0x1453af3d0 (inline)
@@ -5679,7 +6258,81 @@ void AVRPawn::SetVelocity(const FVector& vel, bool ignoreLimit)
 // native thunk 0x1453af700
 void AVRPawn::SetWidgetInteractionActive(const bool bActive)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c69e0: reference counted; only the 0 <-> 1 transitions change anything
+	WidgetInteractionActiveCounter += bActive ? 1 : -1; // +0x9BC
+	if (WidgetInteractionActiveCounter < 0)
+	{
+		UE_LOG(LogTemp, Display, TEXT("Unmatched call to AVRPawn::SetWidgetInteractionActive(false)"));
+		WidgetInteractionActiveCounter = 0;
+	}
+	else if (WidgetInteractionActiveCounter > 1)
+	{
+		return;
+	}
+	const bool bOn = WidgetInteractionActiveCounter == 1;
+	const FAttachmentTransformRules SnapLocationRules(EAttachmentRule::SnapToTarget, EAttachmentRule::KeepWorld, EAttachmentRule::KeepWorld, false); // 0x00010102
+	if (bEnableTouchUI) // +0x9BA: per-hand touch UI
+	{
+		UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>(); // 0x145461320
+		APlayerRenderer* Renderer = GetRenderer();
+		if (AnimationSubsystem == nullptr || Renderer == nullptr)
+		{
+			return;
+		}
+		if (WidgetInteractionComponentL != nullptr && IsValid(WidgetInteractionComponentL)) // +0x19A8
+		{
+			WidgetInteractionComponentL->SetActive(bOn, false); // vtable +0x2D0
+			LeftUICollision->SetActive(bOn, false);      // +0x1990
+			LeftUIHoverCollision->SetActive(bOn, false); // +0x19A0
+			LeftUICollision->SetGenerateOverlapEvents(bOn); // 0x143796f90
+			LeftUIHoverCollision->SetGenerateOverlapEvents(bOn);
+			if (bOn)
+			{
+				LeftUIHoverCollision->AttachToComponent(rootCollision, SnapLocationRules); // vtable +0x4B8, +0x1958
+				LeftUICollision->AttachToComponent(rootCollision, SnapLocationRules);
+				WidgetInteractionComponentL->AttachToComponent(LeftUICollision, SnapLocationRules);
+			}
+			else
+			{
+				WidgetInteractionComponentL->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform); // vtable +0x4C8
+				LeftUIHoverCollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+				LeftUICollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+			}
+		}
+		if (WidgetInteractionComponentR != nullptr && IsValid(WidgetInteractionComponentR)) // +0x19B0
+		{
+			WidgetInteractionComponentR->SetActive(bOn, false);
+			RightUICollision->SetActive(bOn, false);      // +0x1988
+			RightUIHoverCollision->SetActive(bOn, false); // +0x1998
+			RightUICollision->SetGenerateOverlapEvents(bOn);
+			RightUIHoverCollision->SetGenerateOverlapEvents(bOn);
+			if (bOn)
+			{
+				RightUIHoverCollision->AttachToComponent(rootCollision, SnapLocationRules);
+				RightUICollision->AttachToComponent(rootCollision, SnapLocationRules);
+				WidgetInteractionComponentR->AttachToComponent(RightUICollision, SnapLocationRules);
+			}
+			else
+			{
+				WidgetInteractionComponentR->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+				RightUIHoverCollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+				RightUICollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+			}
+		}
+		return;
+	}
+	if (WidgetInteractionComponent != nullptr && IsValid(WidgetInteractionComponent) && bOn != WidgetInteractionComponent->IsActive()) // +0x1A40
+	{
+		WidgetInteractionComponent->SetActive(bOn, false);
+		if (bOn)
+		{
+			WidgetInteractionComponent->AttachToComponent(rootCollision, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // 0x149653B04
+		}
+		else
+		{
+			WidgetInteractionComponent->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform); // 0x149653B10
+		}
+	}
 }
 
 // native thunk 0x1453af7b0
@@ -5702,7 +6355,8 @@ void AVRPawn::SpawnTestBall()
 // native thunk 0x1453afae0
 void AVRPawn::StartTryMuteForOtherPawnsLoop()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455cad60: every 2 s, first call immediately
+	GetWorldTimerManager().SetTimer(TryMuteForOtherPawnsTimer, this, &AVRPawn::TryMuteForOtherPawns, 2.0f, true, 0.0f); // +0x1E10, 0x143fb9430
 }
 
 // native thunk 0x1453afb40
@@ -5720,13 +6374,36 @@ void AVRPawn::SwapEquippedItemsWithHand(EA2ItemSlot HandSlot, bool IsLeft, EA2It
 // native thunk 0x1453afd20
 void AVRPawn::TakeAnyDamageOnServer(AActor* DamagedActor, float Damage, const UDamageType* DamageType, AController* InstigatedBy, AActor* DamageCauser)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455cb350
+	Health = FMath::Max(Health - Damage, 0.0f); // +0x1B1C
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, Health, this); // rep index 17
+	if (Health == 0.0f)
+	{
+		Respawn(); // 0x1455ae4d0
+	}
+	if (GetNetMode() == NM_Standalone || GetNetMode() == NM_ListenServer)
+	{
+		if (GetRenderer() != nullptr)
+		{
+			GetRenderer()->UpdateHealthVisualEffect(Health); // 0x1454dc490
+		}
+	}
 }
 
 // native thunk 0x1453afec0
 void AVRPawn::TeleportPawn(const FVector& DestLocation, const FRotator& DestRotation)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455cb3f0
+	rightHandCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730
+	leftHandCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	bQueuedToEnableHandCollision = true; // +0x16F9
+	if (CfgUseRollbackPlayer != nullptr && *CfgUseRollbackPlayer) // +0xF28
+	{
+		RollbackPlayerComponent->State.Position = DestLocation; // +0x7B0 -> +0xB0 +0x1D8
+		RollbackPlayerComponent->State.Rotation = DestRotation.Quaternion(); // 0x1410a9780
+		RollbackPlayerComponent->RootCollision->SetWorldLocation(DestLocation); // +0x1000, 0x1437e1670
+	}
+	TeleportTo(DestLocation, DestRotation, false, true); // vtable +0x5C8
 }
 
 // native thunk 0x1453b0790
@@ -5791,7 +6468,15 @@ void AVRPawn::UpdateBallIndicators(bool bEnable, ADiscEntity* Ball)
 // native thunk 0x1453b0a20
 void AVRPawn::UpdateServerOnlySettingsAndSafetyFromClient(const FA2SettingsAndSafetyPlayerEntry& UpdatedEntry)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455ceb90: overwrite the entry for the same pawn
+	for (FA2SettingsAndSafetyPlayerEntry& Entry : ClientVersionOfServerOnlySettingsAndSafetyData)
+	{
+		if (Entry.Pawn == UpdatedEntry.Pawn)
+		{
+			Entry = UpdatedEntry;
+			return;
+		}
+	}
 }
 
 // native thunk 0x1453b0ac0
@@ -9604,7 +10289,7 @@ void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafety(FString UserId, 
 	}
 }
 // shipping 0x1454e1ed0[22284]
-void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(uint8 Code, const FString& KeyName)
+void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(FString UserId, uint8 Code, const FString& KeyName)
 {
 	if (KeyName != SettingsAndSafetyPersistenceKey)
 	{
@@ -9670,7 +10355,7 @@ void AVRPawn::ClientPersistenceSubsystemOnLoadInventory(FString UserId, FString 
 	}
 }
 // shipping 0x1454e1ac0[22284]
-void AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed(uint8 Code, const FString& KeyName)
+void AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed(FString UserId, uint8 Code, const FString& KeyName)
 {
 	if (KeyName != InventoryPersistenceKey)
 	{

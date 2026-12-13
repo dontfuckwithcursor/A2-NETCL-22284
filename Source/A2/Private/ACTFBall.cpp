@@ -63,3 +63,16 @@ void ACTFBall::ReturnFlagToBase()
 	// TODO: reconstruct from IDA
 }
 
+// 0x14544f380
+void ACTFBall::OnBallGrabbedServer(AVRPawn* Pawn)
+{
+	// TODO(ida31419 0x14544f380): not reconstructed yet. Switches on CurrentState (+0x660) with CTFManager (+0x668): state 0 sets
+	// PlantPawn (+0x6D0, rep index 24); state 1 plants/returns via 0x14543cb30 / 0x14545a3d0; states 2-4 use AA2CTFManager::IsOnTeam
+	// and 0x145443180 to pick the next state (3 or 5).
+}
+
+// 0x14544f5c0
+void ACTFBall::OnBallReleasedServer(AVRPawn* Pawn)
+{
+	// TODO(ida31419 0x14544f5c0): not reconstructed yet.
+}

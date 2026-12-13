@@ -12,7 +12,8 @@ class FUniqueNetId;
 /** Native load results (non-reflected). Success: (user id string, key, JSON). Failure: (code, key); codes 0 = no identity interface,
  *  1 = no MOTHERSHIP online subsystem, 2 = unique player id lookup failed, 3 = invalid net id. */
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FA2PersistenceLoadSucceeded, FString /*UserId*/, FString /*KeyName*/, FString /*JsonData*/);
-DECLARE_MULTICAST_DELEGATE_TwoParams(FA2PersistenceLoadFailed, uint8 /*Code*/, const FString& /*KeyName*/);
+// CL 31419: gained the leading user id ("Unknown" when there is no net id; handlers 0x1455aa800 etc. take it in rdx and ignore it).
+DECLARE_MULTICAST_DELEGATE_ThreeParams(FA2PersistenceLoadFailed, FString /*UserId*/, uint8 /*Code*/, const FString& /*KeyName*/);
 // shipping size 0x70
 UCLASS(Blueprintable, BlueprintType)
 class A2_API UA2PersistenceSubsystem : public UGameInstanceSubsystem

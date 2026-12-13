@@ -527,4 +527,11 @@ public:
 	bool bRightThrusterSFX = false; // shipping +0xD51 (label; class not laid out to shipping)
 	bool bLeftThrusterVFX = false; // shipping +0xD52 (label; class not laid out to shipping)
 	bool bRightThrusterVFX = false; // shipping +0xD53 (label; class not laid out to shipping)
+
+	/** shipping 0x1454dc490 (name INFERRED; AVRPawn::OnRep_Health): DamageVisualEffectMeshComponent (+0xA90) hidden at 100 health;
+	 *  otherwise shown and its dynamic material (+0xA88, created on first use) gets scalar "Health". */
+	void UpdateHealthVisualEffect(float Health);
+	/** shipping 0x1454c5cd0 (name INFERRED; AVRPawn::OnRep_PersonalBall): cachedCosmetics.timestamp (+0x7E0) = {-1, 0} and every
+	 *  ItemIdsPerSlot entry (+0x9C0) = None, so the next fragment update re-applies all cosmetics. */
+	void InvalidateCachedCosmetics();
 };

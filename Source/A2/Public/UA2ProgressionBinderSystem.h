@@ -38,7 +38,7 @@ public:
 	/** shipping 0x14545e580[22284]: UA2PersistenceSubsystem::OnLoadSucceeded handler. */
 	void OnClientReadPersistentDataLoaded(FString UserId, FString KeyName, FString JsonData);
 	/** shipping 0x1455aa590: UA2PersistenceSubsystem::OnLoadFailed handler. */
-	void ClientPersistenceSubsystemOnLoadProgressionFailed(uint8 Code, const FString& KeyName);
+	void ClientPersistenceSubsystemOnLoadProgressionFailed(FString UserId, uint8 Code, const FString& KeyName);
 
 	FDelegateHandle LoadSucceededHandle; // shipping +0x30 (zeroed by the ctor 0x145333150)
 	FDelegateHandle LoadFailedHandle;    // shipping +0x38

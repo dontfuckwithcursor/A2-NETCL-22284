@@ -1274,12 +1274,18 @@ public:
 	// persistence load results (bound by ClientReadSettingsAndSafetyPersistentData / Tick on UA2PersistenceSubsystem's native delegates;
 	// names from their UE_LOG records, VRPawn.cpp:11230-11949)
 	void ClientPersistenceSubsystemOnLoadSettingsAndSafety(FString UserId, FString KeyName, FString JsonData); // shipping 0x1454e1bf0[22284]
-	void ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(uint8 Code, const FString& KeyName);        // shipping 0x1454e1ed0[22284]
+	void ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(FString UserId, uint8 Code, const FString& KeyName);        // shipping 0x1454e1ed0[22284]
 	void ClientPersistenceSubsystemOnLoadInventory(FString UserId, FString KeyName, FString JsonData);          // shipping 0x1454e18f0[22284]
-	void ClientPersistenceSubsystemOnLoadInventoryFailed(uint8 Code, const FString& KeyName);                 // shipping 0x1454e1ac0[22284]
+	void ClientPersistenceSubsystemOnLoadInventoryFailed(FString UserId, uint8 Code, const FString& KeyName);                 // shipping 0x1454e1ac0[22284]
 	FDelegateHandle DisplayNameChangedHandle; // shipping +0x1BD0 (OnProperLocalBegin: UA2AuthSubsystem::OnDisplayNameChanged -> Server_SetPlayerName)
 	/** shipping 0x1455b9e40: local-player setup (display name, inventory/settings load, quest component, loading screen, HMD reset, dashboard login). */
 	void OnProperLocalBegin();
+	// Server-only settings & safety store (Server_RegisterPawnForSettingsAndSafety / Server_Read.. / Server_Write..), keyed by MothershipId.
+	bool bServerOnlySettingsLoadBound = false;  // shipping +0x1C30 (Server_ReadServerOnlySettingsAndSafetyPersistentData binds once)
+	FCriticalSection ServerOnlySettingsLock;    // shipping +0x1C38
+	TMap<FString, FA2ServerOnlySettingsAndSafetyPlayerEntry> ServerOnlySettingsByMothershipId; // shipping +0x1C60
+	FDelegateHandle ServerOnlySettingsLoadSucceededHandle; // shipping +0x1CB0
+	FDelegateHandle ServerOnlySettingsLoadFailedHandle;    // shipping +0x1CB8
 	FDelegateHandle SettingsLoadSucceededHandle; // shipping +0x1EC0
 	FDelegateHandle SettingsLoadFailedHandle;    // shipping +0x1EC8
 	FDelegateHandle InventoryLoadSucceededHandle; // shipping +0x2058
@@ -1291,7 +1297,7 @@ public:
 	double ServerTimeOffset = 0.0;                    // shipping +0xD60 (server world time = local TimeSeconds + offset)
 	FVector HeadLocation = FVector::ZeroVector;       // shipping +0xDB8
 	FVector PawnVelocity = FVector::ZeroVector;       // shipping +0xDF0
-	FVector PendingImpulse = FVector::ZeroVector;     // shipping +0xE08
+	FVector PendingImpulse = FVector::ZeroVector;     // shipping +0xBE8 in CL 31419 (AddImpulse 0x1455a4ae0, ResetImpulse 0x1455c2500)
 	FVector PushOffMomentum = FVector::ZeroVector;    // shipping +0xE20
 	float PushOffTimer = 0.f;                         // shipping +0xE6C
 	TArray<double> RoundTripSamples;                  // shipping +0xD68 (Client_UpdateWorldTime samples)
@@ -1413,4 +1419,44 @@ public:
 	void UpdateServerOnlySettingsAndSafetyFromClient(const FA2SettingsAndSafetyPlayerEntry& UpdatedEntry); // thunk 0x1453b0a20
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void WriteServerOnlySettingsAndSafetyPersistentDataThrottledFromClient(); // thunk 0x1453b0ac0
+
+	// CL 31419 non-reflected state (shipping offsets; ctor 0x14559ee10)
+	/** NetConfig bool the ctor caches (value block + offset global 0x149D714D0; key name not identified, D-31419-CONFIG): when set,
+	 *  movement state is mirrored into RollbackPlayerComponent (AddImpulse 0x1455a4ae0, MakeHandsSlipperyFor 0x1455b84b0, 0x1455c66d0).
+	 *  Null here (the UA2Config shim has no such key), which takes the non-rollback path. */
+	const bool* CfgUseRollbackPlayer = nullptr; // shipping +0xF28
+	float HandsSlipperyTimer = 0.f;             // shipping +0x1840 (MakeHandsSlipperyFor keeps the max)
+	bool bQuestDataInitialized = false;         // shipping +0x193C (name INFERRED; OneTimeSetQuestDataInitialized 0x1455bb260; ctor 0)
+	FTimerHandle CosmeticWriteTimer;            // shipping +0x1AE8 (ClientWriteCosmeticPersistentDataThrottled)
+	FTimerHandle TryMuteForOtherPawnsTimer;     // shipping +0x1E10 (StartTryMuteForOtherPawnsLoop)
+	// Server_SendDeviceMetrics / Server_SendNetMetrics storage (names INFERRED; readers not identified)
+	FString DeviceMetricsOSVersion;             // shipping +0x1E18
+	FString DeviceMetricsDeviceType;            // shipping +0x1E28
+	uint32 NetMetricsSlowFrames = 0;            // shipping +0x1E38
+	float NetMetricsAverageFPS = 0.f;           // shipping +0x1E3C
+	float NetMetricsPacketLossIn = 0.f;         // shipping +0x1E40
+	float NetMetricsPacketLossOut = 0.f;        // shipping +0x1E44
+	uint32 NetMetricsBandwidthIn = 0;           // shipping +0x1E48
+	uint32 NetMetricsBandwidthOut = 0;          // shipping +0x1E4C
+	int32 NetMetricsSampleCount = 0;            // shipping +0x1E54
+	float PersonalBubbleOverlap = 1.0f;         // shipping +0x1D44 (name INFERRED; ctor 1.0; IsOverlappingAnyPersonalBubble tests [0, 1))
+	/** shipping 0x1455a6280 (name from its log context "AVRPawn::ApplySettingsAndSafetyData"). */
+	void ApplySettingsAndSafetyData();
+	/** shipping 0x1455ae4d0 (name INFERRED; callers Server_ForceDeathFromClient_Implementation, TakeAnyDamageOnServer at 0 health):
+	 *  clears RespawnTimer; on authority with an AA2GameModeBase, unfreezes, restores Health and Client_TeleportTo's the active spawn
+	 *  checkpoint (else the first APlayerStart, else the origin). */
+	void Respawn();
+	/** shipping 0x1455a4d90 (name from its log context, VRPawn.cpp 7713): adds one client-visible entry for AddedController's pawn. */
+	void AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(AController* AddedController);
+	/** shipping 0x1455bf6b0 (name from its log context, VRPawn.cpp 8031): rebuilds ClientVersionOfServerOnlySettingsAndSafetyData from the
+	 *  server-only map (AAxGameState players, moderation subsystem 0x145497e30). */
+	void RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer();
+	FTimerHandle RespawnTimer;                  // shipping +0x1B10 (cleared by Respawn; setter not identified)
+	/** shipping 0x1455bb440 / 0x1455bb7a0: server-only settings load handlers bound by Server_ReadServerOnlySettingsAndSafetyPersistentData. */
+	void PersistenceSubsystemOnLoadServerOnlySettingsAndSafety(FString UserId, FString KeyName, FString JsonData);
+	void PersistenceSubsystemOnLoadServerOnlySettingsAndSafetyFailed(FString UserId, uint8 Code, const FString& KeyName);
+	/** shipping 0x1455aad90 (name from its log context): writes CosmeticDataOutsideInventorySystem under "player_cosmetics". */
+	void ClientWriteCosmeticPersistentData();
+	/** shipping 0x1455cdff0 (name INFERRED): MutePawnForMe for every bMuteDirty entry; clears TryMuteForOtherPawnsTimer when none. */
+	void TryMuteForOtherPawns();
 };

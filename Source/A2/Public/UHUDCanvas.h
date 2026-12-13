@@ -74,4 +74,7 @@ public:
 	void OnPlayerOutOfBounds(AVRPawn* PlayerPawn); // thunk 0x14537fc00
 	UFUNCTION()
 	void OnPlayerReturnedToBounds(AVRPawn* PlayerPawn); // thunk 0x14537fc90
+
+	/** shipping 0x145484740 (name INFERRED): MuteMicImage (+0x2E8) SelfHitTestInvisible while the mic is muted, else Collapsed. */
+	void SetMicMutedIconVisible(bool bMuted);
 };

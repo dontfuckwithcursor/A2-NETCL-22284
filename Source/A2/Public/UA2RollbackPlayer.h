@@ -63,4 +63,6 @@ public:
 	FA2RollbackGrabbingMovement GrabbingMovement; // 0x10C0
 	UPROPERTY()
 	FA2RollbackClimbingMovement ClimbingMovement; // 0x10E8
+
+	float HandsSlipperyTimer = 0.f; // shipping +0xC4C (AVRPawn::MakeHandsSlipperyFor 0x1455b84b0 keeps the max when the rollback flag is set)
 };

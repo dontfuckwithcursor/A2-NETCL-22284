@@ -117,6 +117,8 @@ public:
 	// the matching Server RPC through its UHT caller. Called by AVRPawn's cosmetics code.
 	/** shipping 0x1454401e0[22284]: CurrentTeamColor / TeamIndex, then Server_SetCurrentColor (only while the Mass handle is set). */
 	void SetCurrentColor(const FTeamColor& TeamColor, int8 NewTeamIndex);
+	/** shipping 0x1454d4eb0: fragment CosmeticMaterialMetadata.LogoAtlasUVOffsets (+0x70) = Data; Server_ RPC caller 0x1453287d0 always. */
+	void SetCosmeticDataOutsideInventorySystem(const FCosmeticDataOutsideInventorySystem& Data);
 	/** shipping 0x1454d4fd0: EquippedItems, then Server_SetEquippedItems (always). */
 	void SetEquippedItems(const TArray<FName>& NewEquippedItems);
 	/** shipping 0x145440040[22284]: mesh name / material metadata / preferred and custom team, then Server_SetCosmeticData (always). */
