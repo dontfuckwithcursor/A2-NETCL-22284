@@ -156,9 +156,9 @@ UScoreComponent::UScoreComponent()
 	ComponentName = TEXT("score"); // +0x360
 }
 
-// slot 195, 0x1453ac370[22284] (no Super call). Every game-data field is read first (each leaf optional released after its read), then the
+// slot 196, 0x1453ac370[22284] (no Super call). Every game-data field is read first (each leaf optional released after its read), then the
 // cached members are updated in shipping order; record holders are pushed back into game data, and the score / record delegates fire.
-void UScoreComponent::LuauSlot195_OnGameDataChanged()
+void UScoreComponent::LuauSlot196_OnGameDataChanged()
 {
 	auto ReadNumber = [this](const char* Field)
 	{
@@ -336,19 +336,19 @@ void UScoreComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 200, 0x1453efdc0: TeamPoints is emptied and refilled with TeamCount entries of -1, then the base unbind (0x1453e7ca0).
-void UScoreComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1453efdc0: TeamPoints is emptied and refilled with TeamCount entries of -1, then the base unbind (0x1453e7ca0).
+void UScoreComponent::LuauSlot201_UnbindNetVars()
 {
 	TeamPoints.Empty();
 	for (int32 i = 0; i < TeamCount; ++i)
 	{
 		TeamPoints.Add(-1);
 	}
-	Super::LuauSlot200_UnbindNetVars();
+	Super::LuauSlot201_UnbindNetVars();
 }
 
-// slot 202, 0x1453a4980[22284] (no Super call): the score fields of the game-data schema, appended to Properties in shipping order.
-void UScoreComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a4980[22284] (no Super call): the score fields of the game-data schema, appended to Properties in shipping order.
+void UScoreComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	auto AddNode = [Properties](FNetworkedVariable* Node)
 	{

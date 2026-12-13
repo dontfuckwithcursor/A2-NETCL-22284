@@ -37,6 +37,6 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void LuaEnable(); // thunk 0x1453aab70
 
-	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x144756fc0
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453fe2a0 (199 / 202 are shared Super thunks)
+	virtual void LuauSlot196_OnGameDataChanged() override;                       // slot 196, 0x144756fc0
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x1453fe2a0 (199 / 202 are shared Super thunks)
 };

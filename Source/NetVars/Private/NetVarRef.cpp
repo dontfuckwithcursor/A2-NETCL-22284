@@ -535,12 +535,13 @@ TArray<FNetVarId> FNetVarId::GetChildIds() const
 	return Result;
 }
 
-// 0x14464b870[22284]
-FNetVarSubscription::FNetVarSubscription(TUniquePtr<TDelegate<void()>> InDelegate, bool bInUnknown18, bool bInUnknown19)
-	: bUnknown18(bInUnknown18)
-	, bUnknown19(bInUnknown19)
+// 0x1446c53b0
+FNetVarSubscription::FNetVarSubscription(TUniquePtr<TDelegate<void()>> InDelegate, const FString& InDebugName, bool bInUnknown28, bool bInUnknown29)
+	: bUnknown28(bInUnknown28)
+	, bUnknown29(bInUnknown29)
 {
 	Delegate = MoveTemp(InDelegate); // move-assign (shipping compares &Delegate with &InDelegate first)
+	DebugName = InDebugName;         // 0x140fcf060 (FString copy-assign) over the "UNKNOWN" default
 }
 
 // 0x1446cabd0 (scalar deleting dtor; the body is the TUniquePtr<TDelegate> member dtor)
@@ -570,7 +571,7 @@ void FNetVarSubscription::Invoke(FNetworkedVariable* Node)
 
 // 0x1446486a0[22284] (base part 0x1446ab7b0[22284]: no void() delegate, flags clear)
 FNetVarValueSubscription::FNetVarValueSubscription(TFunction<void(FNetworkedVariable*)> InCallback, uint8 InValueType)
-	: FNetVarSubscription(nullptr, false, false)
+	: FNetVarSubscription(nullptr, FString(TEXT("UNKNOWN")), false, false) // TODO(ida31419 0x1446486a0[22284]): 31419 value-subscription ctor not re-derived (name argument)
 	, Callback(MoveTemp(InCallback))
 	, ValueType(InValueType)
 {

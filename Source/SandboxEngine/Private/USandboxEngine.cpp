@@ -68,6 +68,7 @@
 #include "ULuauVM.h"
 #include "UUnrealLuaBridge.h"
 #include "ULuauBehavior.h"
+#include "UPrefabTypeManager.h"
 #include "UObjectPrefabDefinition.h"
 #include "UPrefabComponent.h"
 #include "UPrefabFolder.h"
@@ -249,6 +250,28 @@ void USandboxEngine::BeginDestroy()
 }
 
 TMap<FName, UClass*> USandboxEngine::LuauBehaviorClassesByName; // shipping 0x149581180[22284]
+TMap<UClass*, FName> USandboxEngine::LuauBehaviorComponentNames; // shipping 0x149693010
+
+// 0x1447c7170
+void USandboxEngine::RegisterLuauBehaviorClasses()
+{
+	// 0x1412df040(&Objects, RF_ClassDefaultObject, true, 0) = the TObjectIterator<UClass> snapshot; null entries are skipped.
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		UClass* Class = *It;
+		UObject* Default = Class->GetDefaultObject(); // ClassDefaultObject (+0x110), else 0x141239bd0
+		ULuauBehavior* Behavior = Cast<ULuauBehavior>(Default);
+		if (Behavior == nullptr)
+		{
+			continue;
+		}
+		Behavior->ComponentFName = FName(Behavior->ComponentName.Len(), *Behavior->ComponentName); // 0x141149ae0 -> CDO +0x378
+		LuauBehaviorComponentNames.Add(Class, Behavior->ComponentFName); // 0x14124c220
+		FLuauBehaviorNetworkedProperties& Entry = PrefabTypeManager->NetworkedPropertiesByComponent.FindOrAdd(Behavior->ComponentFName); // 0x14478e260
+		Entry.SandboxEngine = this;
+		Behavior->LuauSlot192_RegisterNetworkedProperties(Entry); // vtable +0x600
+	}
+}
 
 namespace
 {
@@ -671,7 +694,7 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 		Behavior->ObjectPrefabComponent = Prefab;
 		Behavior->LoadedGameMode = Gamemode;                // +0x440
 		Behavior->ModuleSlot = Gamemode->AttachedSlot;      // +0x448
-		Behavior->LuauSlot193_BindPrefab();                 // slot 193
+		Behavior->LuauSlot194_BindPrefab();                 // slot 194
 	}
 	Prefab->ApplyData(Data);           // 0x1446e3340[22284]
 	Prefab->NetworkGUId = Data.Idx;    // +0x248

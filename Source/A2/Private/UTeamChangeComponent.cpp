@@ -73,10 +73,10 @@ void UTeamChangeComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 	RemoveSelfFromVRPawnTeamChangersArray();
 }
-// slot 199, 0x14544b3f0
-void UTeamChangeComponent::LuauSlot199_BindGameData()
+// slot 200, 0x14544b3f0
+void UTeamChangeComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	UWorld* World = GetWorld();
 	UNetEventsManager* NetEventsManager = World != nullptr ? World->GetSubsystem<UNetEventsManager>() : nullptr; // 0x146712e20[22284]
 	if (NetEventsManager != nullptr && TeamChangeActor != nullptr && RootRef.Id.Store != nullptr)
@@ -259,8 +259,8 @@ void UTeamChangeComponent::UpdateColor(const TArray<FTeamColor>& TeamColors)
 }
 
 
-// slot 195, 0x1453adea0[22284]: gameData "teamIndex" (number) and "bUseTeamSwitcherEntranceDelay" (bool), both read unchecked in shipping
-void UTeamChangeComponent::LuauSlot195_OnGameDataChanged()
+// slot 196, 0x1453adea0[22284]: gameData "teamIndex" (number) and "bUseTeamSwitcherEntranceDelay" (bool), both read unchecked in shipping
+void UTeamChangeComponent::LuauSlot196_OnGameDataChanged()
 {
 	auto Leaf = [this](const TCHAR* Name) -> FNetworkedVariable*
 	{
@@ -292,9 +292,9 @@ void UTeamChangeComponent::LuauSlot195_OnGameDataChanged()
 		}
 	}
 }
-// slot 198, 0x1453b3fa0[22284]: the actor is the prefab's actor (or the outer when that is a team change actor, with this slot), then every
+// slot 199, 0x1453b3fa0[22284]: the actor is the prefab's actor (or the outer when that is a team change actor, with this slot), then every
 // player's pawn learns about it (the same body as PopulateVRPawnTeamChangerArray 0x14544b080)
-void UTeamChangeComponent::LuauSlot198_OnPrefabEvent()
+void UTeamChangeComponent::LuauSlot199_OnPrefabEvent()
 {
 	TeamChangeActor = ObjectPrefabComponent != nullptr ? Cast<ATeamChangeActor>(ObjectPrefabComponent->actor) : nullptr; // +0x438 -> +0x3E8
 	if (ATeamChangeActor* Outer = Cast<ATeamChangeActor>(GetOuter()))
@@ -304,9 +304,9 @@ void UTeamChangeComponent::LuauSlot198_OnPrefabEvent()
 	}
 	PopulateVRPawnTeamChangerArray();
 }
-// slot 200, 0x145432d40: the module state hooks and the actor's gamemode bindings go, then this object's net event listeners, Super, and
+// slot 201, 0x145432d40: the module state hooks and the actor's gamemode bindings go, then this object's net event listeners, Super, and
 // the pawns forget the actor
-void UTeamChangeComponent::LuauSlot200_UnbindNetVars()
+void UTeamChangeComponent::LuauSlot201_UnbindNetVars()
 {
 	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr) // +0x448 -> +0x300
 	{
@@ -329,7 +329,7 @@ void UTeamChangeComponent::LuauSlot200_UnbindNetVars()
 			NetEventsManager->RemoveObjectListeners(TeamChangeActor.Get()); // the slot 199 listeners are registered on the actor here
 		}
 	}
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	RemoveSelfFromVRPawnTeamChangersArray();
 }
 namespace
@@ -349,8 +349,8 @@ namespace
 		return Index != nullptr && Object->Children.IsValidIndex(*Index) ? Object->Children[*Index].Get() : nullptr;
 	}
 }
-// slot 202, 0x1453a5830[22284] (no Super call): "teamIndex" and "bUseTeamSwitcherEntranceDelay" copied from the defaults (read unchecked there)
-void UTeamChangeComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a5830[22284] (no Super call): "teamIndex" and "bUseTeamSwitcherEntranceDelay" copied from the defaults (read unchecked there)
+void UTeamChangeComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	const FNetworkedVariable* Team = TeamChangeChild(Defaults, TEXT("teamIndex"));
 	const FNetworkedVariable* Delay = TeamChangeChild(Defaults, TEXT("bUseTeamSwitcherEntranceDelay"));
@@ -363,8 +363,8 @@ void UTeamChangeComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults,
 		AddTeamChangeValue<FNetworkedBool>(Properties, TEXT("bUseTeamSwitcherEntranceDelay"), Delay != nullptr && Delay->Type == GNetVarTypeId_Bool && static_cast<const FNetworkedBool*>(Delay)->Value, &NetVarTrackBoolAllocation);
 	}
 }
-// slot 203, 0x145444ba0 (no Super call): "teamIndex" = 0, "bUseTeamSwitcherEntranceDelay" = false
-void UTeamChangeComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x145444ba0 (no Super call): "teamIndex" = 0, "bUseTeamSwitcherEntranceDelay" = false
+void UTeamChangeComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	AddTeamChangeValue<FNetworkedNumber>(Defaults, TEXT("teamIndex"), 0.f, &NetVarTrackNumberAllocation);
 	AddTeamChangeValue<FNetworkedBool>(Defaults, TEXT("bUseTeamSwitcherEntranceDelay"), false, &NetVarTrackBoolAllocation);

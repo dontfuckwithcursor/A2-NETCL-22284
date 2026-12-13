@@ -22,10 +22,10 @@ void UNetworkRepeater::BindLuauClasses(ULuauVM* luauVM)
 	}
 }
 
-// slot 199, 0x145392820[22284]: Super (0x14477d6c0), then the server listener "<prefab node Idx>_OnServer" (AddServerListener 0x145382670[22284]).
-void UNetworkRepeater::LuauSlot199_BindGameData()
+// slot 200, 0x145392820[22284]: Super (0x14477d6c0), then the server listener "<prefab node Idx>_OnServer" (AddServerListener 0x145382670[22284]).
+void UNetworkRepeater::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData();
+	Super::LuauSlot200_BindGameData();
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	NetEventsManager->AddServerListener(this, &UNetworkRepeater::HandleServerEvent, GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_OnServer")); // 0x1447236c0[22284]
 }

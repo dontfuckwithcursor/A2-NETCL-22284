@@ -387,9 +387,9 @@ void UGameTimeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	LastElapsedGameMs = ElapsedGameMs;          // +0x4C0
 	LastCountdownElapsedMs = CountdownElapsedMs; // +0x4C8
 }
-// slot 195, 0x1453aaae0[22284] (no Super call). Only with a game state: every clock field is read from game data (numbers arrive as floats);
+// slot 196, 0x1453aaae0[22284] (no Super call). Only with a game state: every clock field is read from game data (numbers arrive as floats);
 // the start times are written only when they changed.
-void UGameTimeComponent::LuauSlot195_OnGameDataChanged()
+void UGameTimeComponent::LuauSlot196_OnGameDataChanged()
 {
 	if (GetWorld()->GetGameState() == nullptr) // +0x160
 	{
@@ -436,22 +436,22 @@ void UGameTimeComponent::LuauSlot195_OnGameDataChanged()
 		SecondaryStartedAt = NewSecondaryStartedAt;
 	}
 }
-// slot 199, 0x145392610[22284]: Super (0x14477d6c0), then an inlined GetWorld() whose result is discarded.
-void UGameTimeComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145392610[22284]: Super (0x14477d6c0), then an inlined GetWorld() whose result is discarded.
+void UGameTimeComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData();
+	Super::LuauSlot200_BindGameData();
 	(void)GetWorld();
 }
-// slot 200, 0x145398340[22284]: clears the byte at +0x4D8 (bSwapScoreSides), then the base unbind (0x1453e7ca0).
-void UGameTimeComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x145398340[22284]: clears the byte at +0x4D8 (bSwapScoreSides), then the base unbind (0x1453e7ca0).
+void UGameTimeComponent::LuauSlot201_UnbindNetVars()
 {
 	bSwapScoreSides = false;
-	Super::LuauSlot200_UnbindNetVars();
+	Super::LuauSlot201_UnbindNetVars();
 }
-// slot 202, 0x1453efba0: Super (0x1447534f0), then the four replicated clock numbers (0) appended to Properties.
-void UGameTimeComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453efba0: Super (0x1447534f0), then the four replicated clock numbers (0) appended to Properties.
+void UGameTimeComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
-	Super::LuauSlot202_ApplyDefaults(Defaults, Properties);
+	Super::LuauSlot203_ApplyDefaults(Defaults, Properties);
 	for (const char* Name : { "ClockStartedAt", "SecondaryStartedAt", "ClockPunishment", "ClockProgress" })
 	{
 		FNetworkedNumber* Node = new FNetworkedNumber(FName(Name), 0.0f); // Malloc 0x48, type 3
@@ -460,10 +460,10 @@ void UGameTimeComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, F
 		Properties->ChildIndices.Add(Node->Name, Index);
 	}
 }
-// slot 203, 0x1453fe670: Super (0x144767990), then the "default__" clock settings.
-void UGameTimeComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453fe670: Super (0x144767990), then the "default__" clock settings.
+void UGameTimeComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults);
+	Super::LuauSlot204_BuildDefaults(Defaults);
 	auto AddNode = [Defaults](FNetworkedVariable* Node)
 	{
 		const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node));
@@ -488,8 +488,8 @@ void UGameTimeComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 	AddBool("default__ShouldClockBounce", true);
 	AddBool("default__HasGameBegunTemp", false);
 }
-// slot 206, 0x145412370: ImGui editors for the clock fields (edits are written straight into game data) and timer buttons.
-void UGameTimeComponent::LuauSlot206_DrawImGuiDebug()
+// slot 207, 0x145412370: ImGui editors for the clock fields (edits are written straight into game data) and timer buttons.
+void UGameTimeComponent::LuauSlot207_DrawImGuiDebug()
 {
 	double EditClockStartedAt = ClockStartedAt;
 	double EditSecondaryStartedAt = SecondaryStartedAt;

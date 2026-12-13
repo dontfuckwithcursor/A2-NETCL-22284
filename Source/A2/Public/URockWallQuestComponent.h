@@ -49,13 +49,15 @@ public:
 
 	// ULuauBehavior game virtual overrides (primary vtable)
 	virtual FLuauBehaviorMigrations LuauSlot191_GetMigrations() override; // slot 191, 0x1454f87e0
-	virtual void LuauSlot196_OnServerDataChanged() override;              // slot 196, 0x145471ba0[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;                    // slot 200, 0x144751f70
-	virtual void LuauSlot207_ShowQuestObjects() override;                 // slot 207, 0x145471e70[22284]
-	virtual void LuauSlot208_HideQuestObjects() override;                 // slot 208, 0x145500800
+	virtual void LuauSlot197_OnServerDataChanged() override;              // slot 197, 0x145471ba0[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;                    // slot 201, 0x144751f70
+	virtual void LuauSlot208_ShowQuestObjects() override;                 // slot 208, 0x145471e70[22284]
+	virtual void LuauSlot209_HideQuestObjects() override;                 // slot 209, 0x145500800
 
 private:
 	// Quest delegate targets bound by slot 196 on UClientProgression's per-quest delegates.
 	void HandleQuestStarted();                                   // 0x145470ee0[22284]: OnQuestStartEvent.Broadcast()
 	void HandleQuestEnded(EQuestDelegateEndReason EndReason);    // 0x145470990[22284]: OnQuestEndEvent.Broadcast(EndReason)
+	// slot 192, 0x1454f8eb0 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

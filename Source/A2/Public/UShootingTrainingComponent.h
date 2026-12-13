@@ -23,8 +23,8 @@ class A2_API UShootingTrainingComponent : public ULuauBehavior, public ILuauPlug
 
 public:
 	UShootingTrainingComponent(); // ctor 0x145520930
-	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1454b6c90[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1454b49f0[22284] (Super first)
+	virtual void LuauSlot196_OnGameDataChanged() override;                       // slot 196, 0x1454b6c90[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x1454b49f0[22284] (Super first)
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBlueprintAction);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBlueprintDiscAction, ADiscEntity*, Disc);
 	UPROPERTY(BlueprintAssignable)

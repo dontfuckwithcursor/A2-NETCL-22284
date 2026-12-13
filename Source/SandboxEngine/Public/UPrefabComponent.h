@@ -64,11 +64,11 @@ public:
 	TArray<ULE_ComponentGenerator*> ComponentGenerators; // shipping +0x448 (non-reflected, filled by BeginComponent)
 	bool bEditorScaleOverridden = false; // shipping +0x430 (set by BP_SetEditorAbsoluteScale)
 	// Shipping +0x290 / +0x2A8 / +0x2C0 / +0x2D8 (non-reflected): native multicast delegates every ULuauBehavior of the prefab binds in its
-	// slot 193 (0x14476d8e0, AddUObject 0x141fc1410) to slots 198 / 199 / 200 / 197. Broadcast by the prefab state machine below. Names INFERRED.
-	FSimpleMulticastDelegate OnPrefabEvent;      // +0x290 -> LuauSlot198_OnPrefabEvent
-	FSimpleMulticastDelegate OnBindGameData;     // +0x2A8 -> LuauSlot199_BindGameData
-	FSimpleMulticastDelegate OnUnbindNetVars;    // +0x2C0 -> LuauSlot200_UnbindNetVars
-	FSimpleMulticastDelegate OnBindServerData;   // +0x2D8 -> LuauSlot197_BindServerData
+	// slot 194 (0x14476d8e0, AddUObject 0x141fc1410) to slots 199 / 199 / 200 / 197. Broadcast by the prefab state machine below. Names INFERRED.
+	FSimpleMulticastDelegate OnPrefabEvent;      // +0x290 -> LuauSlot199_OnPrefabEvent
+	FSimpleMulticastDelegate OnBindGameData;     // +0x2A8 -> LuauSlot200_BindGameData
+	FSimpleMulticastDelegate OnUnbindNetVars;    // +0x2C0 -> LuauSlot201_UnbindNetVars
+	FSimpleMulticastDelegate OnBindServerData;   // +0x2D8 -> LuauSlot198_BindServerData
 
 	// ---- spawn runtime (USandboxEngine::SpawnPrefab 0x14472a980[22284]; shipping offsets in the comments) ----
 	bool bComponentsSetUp = false;   // +0x270 (SetupBehaviors 0x144763430 runs once)

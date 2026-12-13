@@ -103,7 +103,7 @@ public:
 	void SetTeamPoints(const int32 TeamIndex, const int32 Points); // thunk 0x145398b30
 
 	// ULuauBehavior overrides (plain virtuals)
-	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ac370[22284] (no Super call)
-	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x1453efdc0
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4980[22284] (no Super call)
+	virtual void LuauSlot196_OnGameDataChanged() override;                                  // slot 196, 0x1453ac370[22284] (no Super call)
+	virtual void LuauSlot201_UnbindNetVars() override;                                      // slot 201, 0x1453efdc0
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a4980[22284] (no Super call)
 };

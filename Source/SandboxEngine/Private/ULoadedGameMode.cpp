@@ -215,7 +215,7 @@ void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 		if (Prefab != nullptr)
 		{
 			Prefab->Gamemode = this; // +0x440
-			Prefab->ForEachBehavior([](ULuauBehavior* Behavior) { Behavior->LuauSlot201_OnGamemodeObjectsBound(); });
+			Prefab->ForEachBehavior([](ULuauBehavior* Behavior) { Behavior->LuauSlot202_OnGamemodeObjectsBound(); });
 		}
 	}
 	for (UPrefabComponent* Prefab : Spawned)

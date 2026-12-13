@@ -23,5 +23,5 @@ public:
 	UTriggerComponent(); // 0x145430370
 
 	virtual void BeginPlay() override; // slot 118, 0x1453ec3e0 (jmp ULuauBehavior::BeginPlay 0x144752a70)
-	virtual void LuauSlot206_DrawImGuiDebug() override; // slot 206, 0x1447234e0
+	virtual void LuauSlot207_DrawImGuiDebug() override; // slot 207, 0x1447234e0
 };

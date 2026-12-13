@@ -39,9 +39,9 @@ void UToggleableComponent::LuaEnable()
 	SetGameDataBool(FName("isEnabled"), true); // +0x288, 0x1446b9ff0 + 0x1446bdc30
 }
 
-// slot 195, 0x144756fc0 (no Super call): mirrors the game-data "isEnabled" flag and fires the matching Blueprint event on a change.
+// slot 196, 0x144756fc0 (no Super call): mirrors the game-data "isEnabled" flag and fires the matching Blueprint event on a change.
 // The leaf is read without an IsSet check, as in shipping.
-void UToggleableComponent::LuauSlot195_OnGameDataChanged()
+void UToggleableComponent::LuauSlot196_OnGameDataChanged()
 {
 	TOptional<FNetVarRef> EnabledRef = GameDataRef.FindLeaf(FName("isEnabled"), false); // +0x288, 0x1446b9ff0
 	const FNetVarId& Id = EnabledRef.GetValue().Id;
@@ -61,8 +61,8 @@ void UToggleableComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 203, 0x1453fe2a0: the "default__isEnabled" bool default (Malloc 0x40, type 2) = DefaultEnabledValue (+0x478).
-void UToggleableComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453fe2a0: the "default__isEnabled" bool default (Malloc 0x40, type 2) = DefaultEnabledValue (+0x478).
+void UToggleableComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	FNetworkedBool* EnabledNode = new FNetworkedBool(FName("default__isEnabled"), DefaultEnabledValue);
 	NetVarTrackBoolAllocation(EnabledNode); // 0x1446c1aa0

@@ -203,9 +203,9 @@ static FColor GoalTeamColor(const TArray<FTeamColor>& Colors, int32 TeamIndex)
 	return TeamIndex != 0 ? Colors[TeamIndex].Secondary : Colors[0].Primary;
 }
 
-// slot 195, 0x1453ab070[22284] (no Super call): "goalShape", "teamIndex" (looked up, unused) and "team"; a new team recolours the goal from the
+// slot 196, 0x1453ab070[22284] (no Super call): "goalShape", "teamIndex" (looked up, unused) and "team"; a new team recolours the goal from the
 // slot's ticket-manager team colours, a new shape is broadcast through SetGoalShape.
-void UGoalComponent::LuauSlot195_OnGameDataChanged()
+void UGoalComponent::LuauSlot196_OnGameDataChanged()
 {
 	auto LeafNode = [](const TOptional<FNetVarRef>& Ref) -> FNetworkedVariable*
 	{
@@ -240,18 +240,18 @@ void UGoalComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 199, 0x145392640[22284]: Super, the goal net-event listener, then recolour on team-colour changes of the slot's module state.
-void UGoalComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145392640[22284]: Super, the goal net-event listener, then recolour on team-colour changes of the slot's module state.
+void UGoalComponent::LuauSlot200_BindGameData()
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 }
 
-// slot 200, 0x1453e94a0: Super, drop the net-event listeners, then clear the collider's overlap delegates (the lambda above stays bound).
-void UGoalComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1453e94a0: Super, drop the net-event listeners, then clear the collider's overlap delegates (the lambda above stays bound).
+void UGoalComponent::LuauSlot201_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	if (PostGoalListener != nullptr)
 	{
 		GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440[22284]
@@ -263,20 +263,20 @@ void UGoalComponent::LuauSlot200_UnbindNetVars()
 	}
 }
 
-// slot 202, 0x1453a4880[22284]: Super (0x1447534f0), then the "teamIndex" property = -1.
-void UGoalComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a4880[22284]: Super (0x1447534f0), then the "teamIndex" property = -1.
+void UGoalComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
-	Super::LuauSlot202_ApplyDefaults(Defaults, Properties);
+	Super::LuauSlot203_ApplyDefaults(Defaults, Properties);
 	FNetworkedNumber* TeamIndexNode = new FNetworkedNumber(FName("teamIndex"), -1.0f); // Malloc 0x48, type 3
 	NetVarTrackNumberAllocation(TeamIndexNode);
 	const int32 Index = Properties->Children.Add(FNetVarNodePtr(TeamIndexNode));
 	Properties->ChildIndices.Add(TeamIndexNode->Name, Index);
 }
 
-// slot 203, 0x1453fe8b0: Super, then "default__goalShape" = 3 and "default__team" = 0.
-void UGoalComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453fe8b0: Super, then "default__goalShape" = 3 and "default__team" = 0.
+void UGoalComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults);
+	Super::LuauSlot204_BuildDefaults(Defaults);
 	for (const TPair<const char*, float>& Default : { TPair<const char*, float>("default__goalShape", 3.0f), TPair<const char*, float>("default__team", 0.0f) })
 	{
 		FNetworkedNumber* Node = new FNetworkedNumber(FName(Default.Key), Default.Value);
@@ -442,10 +442,10 @@ void UGoalComponent::OverlapBegin(UPrimitiveComponent* OverlappedComponent, AAct
 	SetComponentTickEnabled(true);
 	GetWorld()->GetTimerManager().SetTimer(QueuedGoalTimerHandle, FTimerDelegate::CreateUObject(this, &UGoalComponent::OnQueuedGoalTimer), 0.125f, false, -1.f);
 }
-// slot 199, 0x145392640[22284]: Super, the goal net-event listener, then recolour on team-colour changes of the slot's module state.
-void UGoalComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145392640[22284]: Super, the goal net-event listener, then recolour on team-colour changes of the slot's module state.
+void UGoalComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	PostGoalListener = NetEventsManager->AddListener<FGoalInfo, ADiscEntity*>(this, &UGoalComponent::OnPostGoalWithDisc,
 		ObjectPrefabComponent->NetworkGUId + FString("_GoalComponent_PostGoalWithDisc")); // 0x145382360[22284], +0x478

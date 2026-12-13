@@ -23,7 +23,7 @@ public:
 	UFUNCTION()
 	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x145384790
 
-	virtual void LuauSlot199_BindGameData() override; // slot 199, 0x145392820[22284]
+	virtual void LuauSlot200_BindGameData() override; // slot 200, 0x145392820[22284]
 
 	// shipping +0x478 (non-reflected dynamic multicast delegate, 0x10 bytes): broadcast by the "<prefab id>_OnServer" net event listener.
 	FMulticastScriptDelegate OnServerEvent;

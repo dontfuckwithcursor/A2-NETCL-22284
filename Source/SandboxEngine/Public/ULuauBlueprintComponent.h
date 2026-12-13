@@ -36,16 +36,16 @@ public:
 
 	// slot 190 0x144773040: ComponentName = CustomComponentName
 	virtual void LuauSlot190_InitComponentName() override;
-	// slot 193 0x1446e0250[22284]: Super, then every "NetVar*Persistant*" property of the owner = a NetVar bound to serverData.Blueprint.<property>
-	virtual void LuauSlot193_BindPrefab() override;
-	// slot 197 0x1446fa530[22284]: the server-data subscription (as the base), then FSetup
-	virtual void LuauSlot197_BindServerData() override;
-	// slot 199 0x1446cb800[22284]: the game-data binding (as the base), every "NetVar*Temporary*" property = a NetVar bound to
+	// slot 194 0x1446e0250[22284]: Super, then every "NetVar*Persistant*" property of the owner = a NetVar bound to serverData.Blueprint.<property>
+	virtual void LuauSlot194_BindPrefab() override;
+	// slot 198 0x1446fa530[22284]: the server-data subscription (as the base), then FSetup
+	virtual void LuauSlot198_BindServerData() override;
+	// slot 200 0x1446cb800[22284]: the game-data binding (as the base), every "NetVar*Temporary*" property = a NetVar bound to
 	// gameData.Blueprint.<property>, then FBeginGamemode
-	virtual void LuauSlot199_BindGameData() override;
-	// slot 202 0x1446e4de0[22284] (on the blueprint's component template): builds gameData.Blueprint from the blueprint's defaults
+	virtual void LuauSlot200_BindGameData() override;
+	// slot 203 0x1446e4de0[22284] (on the blueprint's component template): builds gameData.Blueprint from the blueprint's defaults
 	// (FLoadInGameDataFromPersistents run on the class default object with detached NetVars)
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override;
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override;
 
 	// The owner's "NetVar*" object properties whose name contains Kind ("Persistant" / "Temporary").
 	static TArray<FObjectProperty*> FindNetVarProperties(const UClass* OwnerClass, const TCHAR* Kind);

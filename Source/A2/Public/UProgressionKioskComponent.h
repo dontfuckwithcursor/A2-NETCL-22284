@@ -27,11 +27,13 @@ public:
 
 	UProgressionKioskComponent(); // 0x1454e6550
 
-	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x1454718d0[22284]
+	virtual void LuauSlot197_OnServerDataChanged() override; // slot 197, 0x1454718d0[22284]
 	UPROPERTY()
 	TOptional<FA2GlyphColors> GlyphColors; // 0x0490
 	UPROPERTY()
 	TOptional<FProgressionQuestReference> ActivationQuest; // 0x04E4
 	UPROPERTY()
 	TOptional<FProgressionQuestReference> LicenceQuest; // 0x04F8
+	// slot 192, 0x1454f8ce0 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

@@ -114,12 +114,12 @@ public:
 
 	// ULuauBehavior / UActorComponent overrides (plain virtuals)
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14541e780
-	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453aaae0[22284] (no Super call)
-	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x145392610[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x145398340[22284]
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453efba0
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453fe670
-	virtual void LuauSlot206_DrawImGuiDebug() override;                                     // slot 206, 0x145412370
+	virtual void LuauSlot196_OnGameDataChanged() override;                                  // slot 196, 0x1453aaae0[22284] (no Super call)
+	virtual void LuauSlot200_BindGameData() override;                                       // slot 200, 0x145392610[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;                                      // slot 201, 0x145398340[22284]
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453efba0
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 204, 0x1453fe670
+	virtual void LuauSlot207_DrawImGuiDebug() override;                                     // slot 207, 0x145412370
 
 	friend class ATimerDisplay; // Tick 0x145458600 reads GetGameClockMs / GetCountdownClockMs (inlined)
 	friend class AScoreboard; // UpdateScore 0x1453f9d30 records GetGameClockMs into the replay

@@ -213,16 +213,24 @@ inline void NetVarReleaseSubscription(FNetVarSubscriptionHandle& Handle, UObject
 class FNetVarSubscriptionManager
 {
 public:
-	// Header template; shipping instantiation 0x145358dd0[22284] (UA2FeatureFlagSubsystem, callback 0x145374750[22284]).
-	// Heap TDelegate<void()> bound with BindUObject (instance vtable 0x1485535f8[22284], handle 0x140fd5990, weak object 0x1413a2200, method +0x20),
-	// moved into a new FNetVarSubscription(.., true, true) (0x14464b870[22284]), then Context->Registry->Register (0x144652bb0[22284]).
+	// Header template; CL 31419 instantiation 0x144741f50 (ULuauBehavior slots 198 / 200 and five others): (this, ret, &Ref, Listener, &DebugName,
+	// method pointer by value). Heap TDelegate<void()> bound with BindUObject (handle 0x140fd5990, weak object 0x1413a2200, method +0x20), moved into
+	// a new FNetVarSubscription(.., DebugName, true, true) (Malloc 0x30, 0x1446c53b0), then Context->Registry->Register (0x1446cd800) with &Ref.Id.
 	template<class UserClass>
-	FNetVarSubscriptionHandle Subscribe(const FNetVarRef& Ref, UserClass* Listener, void (UserClass::*Method)())
+	FNetVarSubscriptionHandle Subscribe(const FNetVarRef& Ref, UserClass* Listener, const FString& DebugName, void (UserClass::*Method)())
 	{
 		TUniquePtr<TDelegate<void()>> NewDelegate = MakeUnique<TDelegate<void()>>();
 		NewDelegate->BindUObject(Listener, Method);
 		FNetVarSubscriptionRegistry* Registry = Context->SubscriptionRegistry; // *(Context + 0x80)
-		return Registry->Register(Listener, Ref.Id, new FNetVarSubscription(MoveTemp(NewDelegate), true, true));
+		return Registry->Register(Listener, Ref.Id, new FNetVarSubscription(MoveTemp(NewDelegate), DebugName, true, true));
+	}
+
+	// CL 22284 form (no debug name; the subscription keeps "UNKNOWN"). Kept for the call sites not yet re-derived from 31419, where every
+	// shipping Subscribe passes a name: each caller carries a TODO(ida31419) for the name.
+	template<class UserClass>
+	FNetVarSubscriptionHandle Subscribe(const FNetVarRef& Ref, UserClass* Listener, void (UserClass::*Method)())
+	{
+		return Subscribe(Ref, Listener, FString(TEXT("UNKNOWN")), Method);
 	}
 
 

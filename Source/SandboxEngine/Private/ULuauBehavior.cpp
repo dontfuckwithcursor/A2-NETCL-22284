@@ -1,71 +1,14 @@
-// @wip (CL 31419 delta; was @reconstructed in CL 22284)
-// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446401d0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1446bd840): cited-game function CHANGED since CL 22284 (0x144643f30); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1446bd9e0): cited-game function CHANGED since CL 22284 (0x144644120); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1446bdc30): cited-game function CHANGED since CL 22284 (0x1446443b0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1446cca10): cited-game function CHANGED since CL 22284 (0x144651ef0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446572a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1446f1700): cited-game function CHANGED since CL 22284 (0x144675a60); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144720980): cited-game function CHANGED since CL 22284 (0x14469bab0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1447234f0): cited-game function CHANGED since CL 22284 (0x14469df90); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145445cf0): cited-game function CHANGED since CL 22284 (0x14469dfa0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14473a600): cited-game function CHANGED since CL 22284 (0x1446b1b40); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14473aa40): cited-game function CHANGED since CL 22284 (0x1446b1ee0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14473bd00): cited-game function CHANGED since CL 22284 (0x1446b90a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144745a90): cited-game function CHANGED since CL 22284 (0x1446bdcc0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c3b90); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c8c40); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c8c4c); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c8c58); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c8c64); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c8c70); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14477d6c0): cited-game function CHANGED since CL 22284 (0x1446cb640); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1453e7ca0): cited-game function CHANGED since CL 22284 (0x1446cd5e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144762c90): cited-game function CHANGED since CL 22284 (0x1446d1160); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14476d8e0): cited-game function CHANGED since CL 22284 (0x1446dff80); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e2080); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1447534f0): cited-game function CHANGED since CL 22284 (0x1446e4b00); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144767990): cited-game function CHANGED since CL 22284 (0x1446e56d0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454f8ca0): cited-game function CHANGED since CL 22284 (0x1446eb170); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee2e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454478a0): cited-game function CHANGED since CL 22284 (0x1446f05e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144773040): cited-game function CHANGED since CL 22284 (0x1446f21a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1447718a0): cited-game function CHANGED since CL 22284 (0x1446fa440); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fc140); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144781440): cited-game function CHANGED since CL 22284 (0x1446fe400); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144700210); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1447c4840): cited-game function CHANGED since CL 22284 (0x144722660); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447236f0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447244c0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144726750); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472a150); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472a980); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472c6f0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144768600): cited-game function CHANGED since CL 22284 (0x14531d8c0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453b3ec0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453b3fa0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453b5430); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145458c10); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545e090); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454f87e0): cited-game function CHANGED since CL 22284 (0x145467bb0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145500790): cited-game function CHANGED since CL 22284 (0x14546ff70); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145500800): cited-game function CHANGED since CL 22284 (0x14546ffe0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145471e00); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145471e70); re-reconstruct from the 31419 binary
-// NOTE: done: ctor (incl. the non-reflected block +0x230..+0x42F), IsNetworkReady, BeginPlay/EndPlay (plain Super tail calls in shipping).
-// NOTE: (mc helper #12) the 19 game virtuals (vtable slots 190..208) are declared and defined. Fully real: 190, 191, 194, 195, 197, 198, 201,
-// NOTE:   204..208, 193 (prefab delegates bound, prefab ref + lookup). Partly real: 192 (Properties node found/created; the per-property
-// NOTE:   default write 0x1447244c0[22284] is not), 196 (the read-back 0x1447236f0[22284] is not), 203 (Properties node only): those two helpers go through
-// NOTE:   the unreconstructed Luau value serialization. 199 / 200 / 202 are complete as far as the NetVars API reaches (0x14473a600 lookup,
-// NOTE:   0x1446f7fe0 UnregisterAll, node clone table 0x14968de90).
-// NOTE: Slot roles come from the callers: 0x14472a980[22284] (SandboxEngine.cpp prefab spawn: 190 on every component, then reads ComponentName,
-// NOTE:   then 193 and sets LoadedGameMode/ModuleSlot), 0x14472c6f0[22284] ("SandboxMigrations.json": 191 on every ULuauBehavior CDO), 0x144700210[22284]
-// NOTE:   (project load: 192 per version step, 203 into "TemporaryVariableHolder" for the "missing some default netvars" fixup), 0x1446e2080[22284]
-// NOTE:   (202 with module data +0x228/+0x230), 0x1446ee2e0[22284] (201 over every prefab's CComponentsIDTable after "objects" is bound), the vcall
-// NOTE:   thunks 0x1446c8c40[22284]..0x14474e8cc (195/196 = net var subscription callbacks, 197..200 = prefab native delegates bound by 193), and the
-// NOTE:   overrides (206 ImGui panels, 207/208 quest show/hide, 204 Luau declarations).
-// NOTE: left: shipping dtor 0x144720980 not compared against the implicit one; native helper type at +0x230 (0x1447244c0[22284] / 0x1447236f0[22284]).
+// @reconstructed (CL 31419)
+// NOTE: CL 31419 changes against CL 22284 (re-derived from the 31419 binary):
+// NOTE:   - layout: USceneComponent is 0x240 (CODE_DEVIATIONS D-31419-ENGINE); the 22284 +0x230 owner back pointer and the per-instance
+// NOTE:     NetworkedProperties array are gone; FName ComponentFName (+0x378) is new. Ctor 0x144748860, dtor 0x144720980.
+// NOTE:   - game virtual slot 192 is new (RegisterNetworkedProperties): networked properties are registered once per class into
+// NOTE:     UPrefabTypeManager::NetworkedPropertiesByComponent (USandboxEngine::RegisterLuauBehaviorClasses 0x1447c7170); the 22284 slots 192..208
+// NOTE:     are 193..209. Slots 193 / 197 / 204 read that registry; 193 gets the engine as a 4th argument, 204 reads the global engine pointer
+// NOTE:     GLuauLoadingSandboxEngine (0x149d25750) that the project loader 0x144782660 sets around its calls.
+// NOTE:   - slots 198 / 200 name their subscriptions ("%s::OnServerDataChanged" / "%s::OnDataChanged" with the class name, 0x144741f50).
+// NOTE: Not reconstructed (as in CL 22284): the Luau value serialization behind the property default writer 0x1447c6070 (slots 193 / 204) and the
+// NOTE:   property read-back 0x1447c5160 (slot 197); the loops run and the calls are left out, see the slot bodies.
 #include "ULuauBehavior.h"
 #include "NetVarStore.h"
 #include "GameFramework/Actor.h"
@@ -75,24 +18,25 @@
 #include "UNetVarSystem.h"
 #include "UNetVarsManager.h"
 #include "UPrefabComponent.h"
+#include "UPrefabTypeManager.h"
+#include "USandboxEngine.h"
 #include "U_Interface_NetVarSystem.h"
 #include "Engine/World.h"
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(sizeof(USceneComponent) == 0x240, "USceneComponent shipping size 0x240");
-static_assert(STRUCT_OFFSET(ULuauBehavior, PropertyOwner) == 0x230, "shipping +0x230");
-static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown238) == 0x238, "shipping +0x238");
-static_assert(STRUCT_OFFSET(ULuauBehavior, RootRef) == 0x240, "shipping +0x240");
-static_assert(STRUCT_OFFSET(ULuauBehavior, RootRef) + STRUCT_OFFSET(FNetVarRef, Holder) == 0x278, "IsNetworkReady 0x144765dd0 reads +0x278");
-static_assert(STRUCT_OFFSET(ULuauBehavior, GameDataRef) == 0x288, "shipping +0x288");
-static_assert(STRUCT_OFFSET(ULuauBehavior, ServerDataRef) == 0x2D0, "shipping +0x2D0");
-static_assert(STRUCT_OFFSET(ULuauBehavior, GameDataSubscription) == 0x318, "shipping +0x318");
-static_assert(STRUCT_OFFSET(ULuauBehavior, ServerDataSubscription) == 0x338, "shipping +0x338");
-static_assert(STRUCT_OFFSET(ULuauBehavior, bServerDataBound) == 0x358, "shipping +0x358");
-static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown359) == 0x359, "shipping +0x359");
-static_assert(STRUCT_OFFSET(ULuauBehavior, ComponentName) == 0x360, "shipping +0x360");
-static_assert(STRUCT_OFFSET(ULuauBehavior, DefaultNetVarNames) == 0x370, "shipping +0x370");
-static_assert(STRUCT_OFFSET(ULuauBehavior, NetworkedProperties) == 0x3C0, "shipping +0x3C0");
+static_assert(sizeof(USceneComponent) == 0x240, "USceneComponent shipping size 0x240 (CL 31419)");
+static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown240) == 0x240, "shipping +0x240");
+static_assert(STRUCT_OFFSET(ULuauBehavior, RootRef) == 0x248, "shipping +0x248 (ctor 0x14471f050 on +0x248)");
+static_assert(STRUCT_OFFSET(ULuauBehavior, RootRef) + STRUCT_OFFSET(FNetVarRef, Holder) == 0x280, "IsNetworkReady 0x144765dd0 reads +0x280");
+static_assert(STRUCT_OFFSET(ULuauBehavior, GameDataRef) == 0x290, "shipping +0x290");
+static_assert(STRUCT_OFFSET(ULuauBehavior, ServerDataRef) == 0x2D8, "shipping +0x2D8");
+static_assert(STRUCT_OFFSET(ULuauBehavior, GameDataSubscription) == 0x320, "shipping +0x320 (name FString +0x330)");
+static_assert(STRUCT_OFFSET(ULuauBehavior, ServerDataSubscription) == 0x340, "shipping +0x340 (name FString +0x350)");
+static_assert(STRUCT_OFFSET(ULuauBehavior, bServerDataBound) == 0x360, "shipping +0x360");
+static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown361) == 0x361, "shipping +0x361");
+static_assert(STRUCT_OFFSET(ULuauBehavior, ComponentName) == 0x368, "shipping +0x368");
+static_assert(STRUCT_OFFSET(ULuauBehavior, ComponentFName) == 0x378, "shipping +0x378");
+static_assert(STRUCT_OFFSET(ULuauBehavior, DefaultNetVarNames) == 0x380, "shipping +0x380");
 static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown3D0) == 0x3D0, "shipping +0x3D0");
 static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown3D8) == 0x3D8, "shipping +0x3D8");
 static_assert(STRUCT_OFFSET(ULuauBehavior, Unknown428) == 0x428, "shipping +0x428");
@@ -102,26 +46,43 @@ static_assert(STRUCT_OFFSET(ULuauBehavior, LoadedGameMode) == 0x440, "shipping 0
 static_assert(STRUCT_OFFSET(ULuauBehavior, ModuleSlot) == 0x448, "shipping 0x448");
 static_assert(sizeof(ULuauBehavior) == 0x450, "ULuauBehavior shipping size 0x450");
 static_assert(sizeof(FLuauBehaviorMigrations) == 0x58, "slot 191 return, shipping sizeof 0x58");
-static_assert(sizeof(FLuauBehaviorTypeDefinitions) == 0x90, "slot 204 return, shipping sizeof 0x90");
+static_assert(sizeof(FLuauBehaviorTypeDefinitions) == 0x90, "slot 205 return, shipping sizeof 0x90");
+static_assert(sizeof(FLuauNetworkedProperty) == 0x18, "0x1447d5f50: 24-byte elements");
+static_assert(sizeof(FLuauBehaviorNetworkedProperties) == 0x18 && STRUCT_OFFSET(FLuauBehaviorNetworkedProperties, Properties) == 0x08,
+	"0x1447c7170: map value {engine, TArray} (pair stride 40 with the FName key and hash links)");
 #endif
 
-// 0x14472a150[22284] (moved here from the file-local copies in UTextComponent.cpp / UProgressionKioskComponent.cpp, mc #37).
-void ULuauBehavior::AddNetworkedProperty(ULuauBehavior* const& PropertyOwnerRef, UClass* Class, const char* PropertyName, const char* NetVarName)
+// 0x149d25750: set by the project loader 0x144782660 to the loading USandboxEngine around its slot 193 / 204 calls, null otherwise.
+USandboxEngine* GLuauLoadingSandboxEngine = nullptr;
+
+namespace
 {
-	ULuauBehavior* Owner = PropertyOwnerRef;
-	const FName Key(NetVarName);
-	FProperty* Property = Class->FindPropertyByName(FName(PropertyName));
-	Owner->NetworkedProperties.Emplace(Key, Property);
+	// Inlined in slots 193 / 197 / 204: Engine->PrefabTypeManager (+0x160) -> NetworkedPropertiesByComponent (+0x28) lookup by key.
+	// Shipping probes the hash twice (a contains check, then the find); one Find is the same lookup.
+	const FLuauBehaviorNetworkedProperties* FindNetworkedProperties(const USandboxEngine* Engine, FName Key)
+	{
+		return Engine->PrefabTypeManager->NetworkedPropertiesByComponent.Find(Key);
+	}
 }
 
-// ctor 0x144748860: default constructor (FObjectInitializer::Get()). +0x230 = this, the three refs (FNetVarRef() 0x14471f050), the two
-// subscription handles' FStrings (FString("")), word +0x358 = 0, and the containers are all member initializers (see the header).
+// 0x1447d5f50
+void FLuauBehaviorNetworkedProperties::AddNetworkedProperty(UClass* Class, const char* PropertyName, const char* NetVarName, bool bUnknown10)
+{
+	FLuauNetworkedProperty Entry;
+	Entry.Name = FName(NetVarName);                                     // 0x141149d20 (FNAME_Add), built first
+	Entry.Property = Class->FindPropertyByName(FName(PropertyName));    // 0x14130c100
+	Entry.bUnknown10 = bUnknown10;
+	Properties.Add(Entry);
+}
+
+// ctor 0x144748860: default constructor (FObjectInitializer::Get()). The three refs (FNetVarRef() 0x14471f050), the two subscription handles'
+// FStrings (FString("")), word +0x360 = 0 and the containers are all member initializers (see the header).
 ULuauBehavior::ULuauBehavior()
 {
 }
 
 // native thunk 0x144724670
-// impl 0x144765dd0: cmp qword [this+0x278], 0
+// impl 0x144765dd0: cmp qword [this+0x280], 0
 bool ULuauBehavior::IsNetworkReady()
 {
 	return RootRef.Holder != nullptr;
@@ -139,23 +100,35 @@ void ULuauBehavior::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-// slot 190, shared empty body 0x140faad80. Called on every ULuauBehavior of a spawned prefab right before ComponentName (+0x360) is read
-// (0x14472a980[22284]); ULuauBlueprintComponent 0x144773040 copies CustomComponentName into ComponentName here.
+// slot 190, shared empty body 0x140faad80. Called on every ULuauBehavior of a spawned prefab right before ComponentName is read;
+// ULuauBlueprintComponent 0x144773040 copies CustomComponentName into ComponentName here.
 void ULuauBehavior::LuauSlot190_InitComponentName()
 {
 }
 
-// slot 191, 0x14475fee0: {Version = 1, empty set}. Called on every ULuauBehavior CDO by the migrations pass 0x14472c6f0[22284].
+// slot 191, 0x14475fee0: {Version = 1, empty set}. Called on every ULuauBehavior CDO by the "SandboxMigrations.json" pass.
 FLuauBehaviorMigrations ULuauBehavior::LuauSlot191_GetMigrations()
 {
 	return FLuauBehaviorMigrations();
 }
 
-// slot 192, 0x1454f8ca0. Called by the project loader 0x144700210[22284] for every ULuauBehavior of an object's prefab, once per file-version step
-// (NewVersion = old version + 1), with the object's net var data node.
-bool ULuauBehavior::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData)
+// slot 192, shared empty body 0x140faad80 (new in CL 31419). Run once on every ULuauBehavior CDO by USandboxEngine::RegisterLuauBehaviorClasses
+// 0x1447c7170 with the class's registry entry. Overrides call Out.AddNetworkedProperty (0x1447d5f50) per networked UPROPERTY
+// (USubModuleBehaviour 0x144760600, UTextComponent 0x1454f8fa0, ...).
+void ULuauBehavior::LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out)
 {
-	if (NewVersion != 8 || NetworkedProperties.Num() == 0)
+}
+
+// slot 193, 0x14476d8e0. Called by the project loader 0x144782660 for every ULuauBehavior of an object's prefab, once per file-version step
+// (NewVersion = old version + 1), with the object's net var data node and the loading engine.
+bool ULuauBehavior::LuauSlot193_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData, USandboxEngine* SandboxEngine)
+{
+	if (NewVersion != 8)
+	{
+		return true;
+	}
+	const FLuauBehaviorNetworkedProperties* Registered = FindNetworkedProperties(SandboxEngine, ComponentFName); // key +0x378
+	if (Registered == nullptr || Registered->Properties.Num() == 0)
 	{
 		return true;
 	}
@@ -175,53 +148,44 @@ bool ULuauBehavior::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedOb
 		const int32 NewIndex = ObjectData->Children.Add(FNetVarNodePtr(PropertiesNode));
 		ObjectData->ChildIndices.Add(PropertiesName, NewIndex);
 	}
-	for (const TPair<FName, FProperty*>& Property : NetworkedProperties)
+	for (const FLuauNetworkedProperty& Property : Registered->Properties)
 	{
-		if (PropertiesNode->ChildIndices.Find(Property.Key) != nullptr && PropertiesNode->FindChildByName(Property.Key) != nullptr)
+		if (PropertiesNode->ChildIndices.Find(Property.Name) != nullptr && PropertiesNode->FindChildByName(Property.Name) != nullptr)
 		{
 			continue;
 		}
-		// NOTE: shipping writes the missing property here with 0x1447244c0[22284] (PropertyOwner, PropertiesNode, Property.Value, Property.Key):
-		// a typed default Luau value (by the property's cast flags: string / int / bool / float / array / ULuauBehavior object) is
-		// serialized into a FMemoryWriter and stored as a bytes node (type 6, vtable 0x14804BDA0[22284]) named Property.Key. That Luau value
-		// serialization family (value vtables 0x14804FB70[22284]..0x14804FBF0[22284], factory 0x1447c4840) is not reconstructed, so no child is written.
+		// NOTE: shipping writes the missing property here with 0x1447c6070 (Registered, this, PropertiesNode, Property.Property, Property.Name):
+		// a typed default Luau value (by the property's cast flags: string / int / bool / float / array / ULuauBehavior object) is serialized
+		// into a FMemoryWriter and stored as a bytes node (type 6) named Property.Name. That Luau value serialization family (factory 0x1447c4840)
+		// is not reconstructed, so no child is written.
 	}
 	return true;
 }
 
-// slot 193, 0x14476d8e0. Called by the prefab spawn 0x14472a980[22284] on every ULuauBehavior (after 190 and the component tables).
-void ULuauBehavior::LuauSlot193_BindPrefab()
+// slot 194, 0x144762c90. Called by the prefab spawn on every ULuauBehavior (after 190 and the component tables).
+void ULuauBehavior::LuauSlot194_BindPrefab()
 {
 	// Owner +0x98 read directly; FindComponentByClass is AActor vtable +0x6F0, no Cast (FindComponentByClass<T> is a C-style cast).
-	LuauComp = GetOwner()->FindComponentByClass<ULuauScriptComponent>();
-	ObjectPrefabComponent = GetOwner()->FindComponentByClass<UPrefabComponent>();
-	// AddUObject (0x141fc1410) on the prefab's four native delegates; the member pointers are the vcall thunks 0x1446c8c64[22284] / 0x1446c8c70[22284] /
-	// 0x14474e8cc / 0x1446c8c58[22284], i.e. the virtual slots (overrides included).
-	if (ObjectPrefabComponent != nullptr)
+	LuauComp = GetOwner()->FindComponentByClass<ULuauScriptComponent>();          // +0x430
+	ObjectPrefabComponent = GetOwner()->FindComponentByClass<UPrefabComponent>(); // +0x438
+	// AddUObject (0x141fc1410) on the prefab's four native delegates, no null check; the member pointers are the vcall thunks 0x14474e8c0 (slot 199) /
+	// 0x14474e8cc (slot 200) / 0x14474e8d8 (slot 201) / 0x14474e8b4 (slot 198), i.e. the virtual slots (overrides included).
+	ObjectPrefabComponent->OnPrefabEvent.AddUObject(this, &ULuauBehavior::LuauSlot199_OnPrefabEvent);       // prefab +0x108
+	ObjectPrefabComponent->OnBindGameData.AddUObject(this, &ULuauBehavior::LuauSlot200_BindGameData);       // prefab +0x120
+	ObjectPrefabComponent->OnUnbindNetVars.AddUObject(this, &ULuauBehavior::LuauSlot201_UnbindNetVars);     // prefab +0x138
+	ObjectPrefabComponent->OnBindServerData.AddUObject(this, &ULuauBehavior::LuauSlot198_BindServerData);   // prefab +0x150
+	// RootRef = the prefab's RootRef (prefab +0x218): inlined FNetVarRef::operator= (release the old registration, copy, RegisterRef 0x1446cca10).
+	// ServerDataRef = RootRef.FindChild("serverData") (0x14473a600 is the cached child lookup; the value is moved without an IsSet check, 0x14474a580).
+	RootRef = FNetVarRef(ObjectPrefabComponent->RootRef);
+	if (TOptional<FNetVarRef> ServerData = RootRef.FindChild(FName(TEXT("serverData")), false))
 	{
-		ObjectPrefabComponent->OnPrefabEvent.AddUObject(this, &ULuauBehavior::LuauSlot198_OnPrefabEvent);       // +0x290
-		ObjectPrefabComponent->OnBindGameData.AddUObject(this, &ULuauBehavior::LuauSlot199_BindGameData);       // +0x2A8
-		ObjectPrefabComponent->OnUnbindNetVars.AddUObject(this, &ULuauBehavior::LuauSlot200_UnbindNetVars);     // +0x2C0
-		ObjectPrefabComponent->OnBindServerData.AddUObject(this, &ULuauBehavior::LuauSlot197_BindServerData);   // +0x2D8
+		ServerDataRef = MoveTemp(ServerData.GetValue());
 	}
-	// RootRef = the prefab's RootRef (+0x3A0): inlined FNetVarRef::operator= (release the old registration, copy, RegisterRef 0x1446cca10).
-	// ServerDataRef = RootRef.FindChild("serverData") (0x14473a600 is the cached child lookup; shipping moves the value without an IsSet check).
-	if (ObjectPrefabComponent != nullptr)
-	{
-		RootRef = FNetVarRef(ObjectPrefabComponent->RootRef);
-	}
-	if (RootRef.Holder != nullptr)
-	{
-		if (TOptional<FNetVarRef> ServerData = RootRef.FindChild(FName(TEXT("serverData")), false))
-		{
-			ServerDataRef = MoveTemp(ServerData.GetValue());
-		}
-	}
-	ServerDataRef.Unknown41 = 1; // +0x311, written unconditionally
+	ServerDataRef.Unknown41 = 1; // +0x319, written unconditionally
 }
 
-// slot 194, 0x144762c90
-void ULuauBehavior::LuauSlot194_ReleaseGameData()
+// slot 195, 0x144756fc0
+void ULuauBehavior::LuauSlot195_ReleaseGameData()
 {
 	if (GameDataRef.Holder != nullptr)
 	{
@@ -233,70 +197,71 @@ void ULuauBehavior::LuauSlot194_ReleaseGameData()
 	}
 }
 
-// slot 195, shared empty body 0x140faad80. GameDataRef change callback (subscribed by slot 199 through the vcall thunk 0x1446c8c40[22284]).
-void ULuauBehavior::LuauSlot195_OnGameDataChanged()
+// slot 196, shared empty body 0x140faad80. GameDataRef change callback (subscribed by slot 200 through the vcall thunk 0x14474e89c).
+void ULuauBehavior::LuauSlot196_OnGameDataChanged()
 {
 }
 
-// slot 196, 0x1454478a0. ServerDataRef change callback (subscribed by slot 197 through the vcall thunk 0x1446c8c4c[22284]).
-void ULuauBehavior::LuauSlot196_OnServerDataChanged()
+// slot 197, 0x1447718a0. ServerDataRef change callback (subscribed by slot 198 through the vcall thunk 0x14474e8a8).
+void ULuauBehavior::LuauSlot197_OnServerDataChanged()
 {
-	if (NetworkedProperties.Num() != 0)
+	// GetWorld (WorldPrivate +0xA0, else 0x14370bda0) -> World->GetSubsystem<USandboxEngine>() (0x14473bd00), no null checks.
+	const USandboxEngine* SandboxEngine = GetWorld()->GetSubsystem<USandboxEngine>();
+	const FLuauBehaviorNetworkedProperties* Registered = FindNetworkedProperties(SandboxEngine, ComponentFName); // key +0x378
+	if (Registered == nullptr)
 	{
-		for (const TPair<FName, FProperty*>& Property : NetworkedProperties)
-		{
-			// NOTE: shipping runs 0x1447236f0[22284](&PropertyOwner, Property.Value, Property.Key) here: when ServerDataRef has a holder, the
-			// "Properties" child (0x1446401d0[22284]) and its Property.Key leaf (0x14473aa40) are read; the leaf's bytes (type-6 node +0x38) go through
-			// a FMemoryReader into a Luau value (factory 0x1447c4840 by the leading type tag) that is applied to the property (0x144726750[22284]).
-			// That Luau value serialization is not reconstructed (see slot 192), so the property is not updated.
-			(void)Property;
-		}
+		return;
+	}
+	for (const FLuauNetworkedProperty& Property : Registered->Properties)
+	{
+		// NOTE: shipping runs 0x1447c5160(Registered, Property.Property, this, Property.Name) here: when ServerDataRef has a holder, the
+		// "Properties" child and its Property.Name leaf (0x14473aa40) are read; the leaf's bytes (type-6 node +0x38) go through a FMemoryReader
+		// into a Luau value (factory 0x1447c4840 by the leading type tag) that is applied to the property (0x1447c9550). That Luau value
+		// serialization is not reconstructed (see slot 193), so the property is not updated.
+		(void)Property;
 	}
 }
 
-// slot 197, 0x1447718a0. Bound to the prefab native delegate +0x2D8 by slot 193.
-void ULuauBehavior::LuauSlot197_BindServerData()
+// slot 198, 0x14477d6c0. Bound to the prefab native delegate +0x150 by slot 194.
+void ULuauBehavior::LuauSlot198_BindServerData()
 {
-	// 0x14473bd00 = FNetVarSubscriptionManager::Subscribe<ULuauBehavior> on ServerDataRef.Holder +0x30, no null checks.
-	if (ServerDataRef.Holder == nullptr)
-	{
-		return; // guard: the prefab node always has "serverData" in shipping
-	}
-	FNetVarSubscriptionHandle Handle = ServerDataRef.Holder->SubscriptionManager->Subscribe(ServerDataRef, this, &ULuauBehavior::LuauSlot196_OnServerDataChanged);
-	LuauSlot196_OnServerDataChanged(); // vcall thunk 0x1446c8c4c[22284]
+	ComponentFName = FName(ComponentName.Len(), *ComponentName); // 0x141149ae0 (Len, Str, FNAME_Add) -> +0x378
+	const FString DebugName = FString::Printf(TEXT("%s::OnServerDataChanged"), *GetClass()->GetFName().ToString()); // 0x140fd9340
+	// 0x144741f50 = FNetVarSubscriptionManager::Subscribe<ULuauBehavior> on ServerDataRef.Holder +0x30, no null checks.
+	FNetVarSubscriptionHandle Handle = ServerDataRef.Holder->SubscriptionManager->Subscribe(ServerDataRef, this, FString(*DebugName),
+		&ULuauBehavior::LuauSlot197_OnServerDataChanged);
+	LuauSlot197_OnServerDataChanged(); // vcall thunk 0x14474e8a8
 	ServerDataSubscription = MoveTemp(Handle);
 	bServerDataBound = true;
 }
 
-// slot 198, shared empty body 0x140faad80. Bound to the prefab native delegate +0x290 by slot 193 (role INFERRED from that only;
-// UArenaSignUpComponent 0x1453b3ec0[22284] / UTeamChangeComponent 0x1453b3fa0[22284] override it).
-void ULuauBehavior::LuauSlot198_OnPrefabEvent()
+// slot 199, shared empty body 0x140faad80. Bound to the prefab native delegate +0x108 by slot 194 (role INFERRED from that only;
+// UArenaSignUpComponent / UTeamChangeComponent override it).
+void ULuauBehavior::LuauSlot199_OnPrefabEvent()
 {
 }
 
-// slot 199, 0x14477d6c0. Bound to the prefab native delegate +0x2A8 by slot 193.
-void ULuauBehavior::LuauSlot199_BindGameData()
+// slot 200, 0x144751f70. Bound to the prefab native delegate +0x120 by slot 194.
+void ULuauBehavior::LuauSlot200_BindGameData()
 {
-	// GameDataRef = RootRef.FindChild("gameData") (0x14473a600; shipping moves the value without an IsSet check)
-	if (RootRef.Holder != nullptr)
+	// GameDataRef = RootRef.FindChild("gameData") (0x14473a600; the optional's value is move-assigned without an IsSet check, 0x14474a580)
+	if (TOptional<FNetVarRef> GameData = RootRef.FindChild(FName(TEXT("gameData")), false))
 	{
-		if (TOptional<FNetVarRef> GameData = RootRef.FindChild(FName(TEXT("gameData")), false))
-		{
-			GameDataRef = MoveTemp(GameData.GetValue());
-		}
+		GameDataRef = MoveTemp(GameData.GetValue());
 	}
-	UE_CLOG(GameDataRef.Holder == nullptr, LogTemp, Warning, TEXT("%s (%s): gameData not bound (root %s)"), *ComponentName, *GetNameSafe(GetOwner()), RootRef.Holder ? TEXT("set") : TEXT("unset"));
-	GameDataRef.Unknown41 = 1; // +0x2C9
-	if (RootRef.Holder != nullptr && GameDataRef.Holder != nullptr) // +0x278
+	GameDataRef.Unknown41 = 1; // +0x2D1
+	if (RootRef.Holder != nullptr) // +0x280
 	{
-		FNetVarSubscriptionHandle Handle = GameDataRef.Holder->SubscriptionManager->Subscribe(GameDataRef, this, &ULuauBehavior::LuauSlot195_OnGameDataChanged); // 0x14473bd00
-		LuauSlot195_OnGameDataChanged(); // vcall thunk 0x1446c8c40[22284]
-		GameDataSubscription = MoveTemp(Handle); // 0x1446c3b90[22284]
+		const FString DebugName = FString::Printf(TEXT("%s::OnDataChanged"), *GetClass()->GetFName().ToString()); // 0x140fd9340
+		FNetVarSubscriptionHandle Handle = GameDataRef.Holder->SubscriptionManager->Subscribe(GameDataRef, this, FString(*DebugName),
+			&ULuauBehavior::LuauSlot196_OnGameDataChanged); // 0x144741f50
+		LuauSlot196_OnGameDataChanged(); // vcall thunk 0x14474e89c
+		GameDataSubscription = MoveTemp(Handle); // 0x14474b2e0
 	}
 }
 
-// slot 200, 0x1453e7ca0. Bound to the prefab native delegate +0x2C0 by slot 193.
-void ULuauBehavior::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1447534f0. Bound to the prefab native delegate +0x138 by slot 194.
+void ULuauBehavior::LuauSlot201_UnbindNetVars()
 {
 	if (GameDataSubscription.Registry != nullptr)
 	{
@@ -305,8 +270,8 @@ void ULuauBehavior::LuauSlot200_UnbindNetVars()
 			GameDataRef.Holder->ReleaseRef(GameDataRef.ParentId, GameDataRef); // 0x1446f1700
 		}
 		GameDataRef.Holder = nullptr;
-		NetVarReleaseSubscription(GameDataSubscription, this);   // 0x1446572a0[22284]
-		NetVarReleaseSubscription(ServerDataSubscription, this); // 0x1446572a0[22284]
+		NetVarReleaseSubscription(GameDataSubscription, this);   // 0x1446d2a90
+		NetVarReleaseSubscription(ServerDataSubscription, this); // 0x1446d2a90
 	}
 	if (bServerDataBound)
 	{
@@ -322,15 +287,15 @@ void ULuauBehavior::LuauSlot200_UnbindNetVars()
 	}
 }
 
-// slot 201, shared empty body 0x140faad80. Called by 0x1446ee2e0[22284] on every component of every prefab's CComponentsIDTable, after the gamemode's
-// "objects" net var was bound (+0x328 = 1 there).
-void ULuauBehavior::LuauSlot201_OnGamemodeObjectsBound()
+// slot 202, shared empty body 0x140faad80. Called on every component of every prefab's CComponentsIDTable after the gamemode's "objects" net var
+// was bound.
+void ULuauBehavior::LuauSlot202_OnGamemodeObjectsBound()
 {
 }
 
-// slot 202, 0x1447534f0. Called by 0x1446e2080[22284] with the module data's two net var objects (+0x228 / +0x230). For every "default__X" child of
-// Defaults that Properties lacks as "X", a clone named X is added to Properties.
-void ULuauBehavior::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x144767990. Called with the module data's two net var objects. For every "default__X" child of Defaults that Properties lacks as "X",
+// a clone named X is added to Properties.
+void ULuauBehavior::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	for (const FNetVarNodePtr& Child : Defaults->Children)
 	{
@@ -356,48 +321,66 @@ void ULuauBehavior::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetwo
 	}
 }
 
-// slot 203, 0x144767990. Called by the project loader 0x144700210[22284] with a "TemporaryVariableHolder" object.
-void ULuauBehavior::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x144768600. Called by the project loader 0x144782660 with a "TemporaryVariableHolder" object (GLuauLoadingSandboxEngine set).
+void ULuauBehavior::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	FNetworkedObject* PropertiesNode = new FNetworkedObject(FName("Properties")); // Malloc 0xA0 + 0x1446c5500, null-checked new
-	NetVarTrackObjectAllocation(PropertiesNode); // 0x1446c1bf0
-	const int32 Index = Defaults->Children.Add(FNetVarNodePtr(PropertiesNode)); // inlined add child (as 0x144736f70)
-	Defaults->ChildIndices.Add(PropertiesNode->Name, Index); // 0x141042150
-	for (const TPair<FName, FProperty*>& Property : NetworkedProperties)
+	// "Properties" child of Defaults (0x144745a90), created when missing (Malloc 0xA0 + 0x1446c5500, 0x1446c1bf0, added by 0x144736f70).
+	const FName PropertiesName(TEXT("Properties"));
+	FNetworkedObject* PropertiesNode = nullptr;
+	if (const int32* Index = Defaults->ChildIndices.Find(PropertiesName))
 	{
-		// NOTE: shipping writes each property's default here with 0x1447244c0[22284] (see slot 192); not reconstructed, so Properties stays empty.
+		PropertiesNode = static_cast<FNetworkedObject*>(Defaults->Children[*Index].Get());
+	}
+	if (PropertiesNode == nullptr)
+	{
+		PropertiesNode = new FNetworkedObject(PropertiesName);
+		NetVarTrackObjectAllocation(PropertiesNode);
+		const int32 NewIndex = Defaults->Children.Add(FNetVarNodePtr(PropertiesNode));
+		Defaults->ChildIndices.Add(PropertiesName, NewIndex);
+	}
+	// Key built from ComponentName here (0x141149ae0), not read from +0x378.
+	const FLuauBehaviorNetworkedProperties* Registered = FindNetworkedProperties(GLuauLoadingSandboxEngine, FName(ComponentName.Len(), *ComponentName));
+	if (Registered == nullptr)
+	{
+		return;
+	}
+	for (const FLuauNetworkedProperty& Property : Registered->Properties)
+	{
+		// NOTE: shipping writes each property's default here with 0x1447c6070 (see slot 193); not reconstructed, so Properties stays empty.
 		(void)Property;
+		(void)PropertiesNode;
 	}
 }
 
-// slot 204, 0x145445cf0: zeroes the 0x90-byte return value.
-FLuauBehaviorTypeDefinitions ULuauBehavior::LuauSlot204_GetLuauTypeDefinitions()
+// slot 205, 0x1447234f0: zeroes the 0x90-byte return value.
+FLuauBehaviorTypeDefinitions ULuauBehavior::LuauSlot205_GetLuauTypeDefinitions()
 {
 	return FLuauBehaviorTypeDefinitions();
 }
 
-// slot 205, 0x1447234f0: returns the empty wide literal. No overrides and no callers found (role unknown).
-const TCHAR* ULuauBehavior::LuauSlot205_GetUnknownText()
+// slot 206, 0x1447234e0: returns the empty wide literal. No overrides and no callers found (role unknown).
+const TCHAR* ULuauBehavior::LuauSlot206_GetUnknownText()
 {
 	return TEXT("");
 }
 
-// slot 206, shared empty body 0x140faad80. Overrides draw ImGui debug panels (UBasicButtonComponent 0x1453b5430[22284]: "Press", "Text", ...).
-void ULuauBehavior::LuauSlot206_DrawImGuiDebug()
+// slot 207, shared empty body 0x140faad80. Overrides draw ImGui debug panels (UBasicButtonComponent: "Press", "Text", ...).
+void ULuauBehavior::LuauSlot207_DrawImGuiDebug()
 {
 }
 
-// slot 207, shared empty body 0x140faad80. Quest overrides (URedCoinTimedQuestComponent 0x145471e00[22284], URockWallQuestComponent 0x145471e70[22284])
-// show their quest objects (flag +0x2A1 = 1, unhide).
-void ULuauBehavior::LuauSlot207_ShowQuestObjects()
+// slot 208, shared empty body 0x140faad80. Quest overrides (URedCoinTimedQuestComponent, URockWallQuestComponent) show their quest objects
+// (flag +0x2A1 = 1, unhide).
+void ULuauBehavior::LuauSlot208_ShowQuestObjects()
 {
 }
 
-// slot 208, shared empty body 0x140faad80. Quest overrides (0x145500790 / 0x145500800) hide them again (flag = 0, hide).
-void ULuauBehavior::LuauSlot208_HideQuestObjects()
+// slot 209, shared empty body 0x140faad80. Quest overrides (0x145500790 / 0x145500800) hide them again (flag = 0, hide).
+void ULuauBehavior::LuauSlot209_HideQuestObjects()
 {
 }
 
+// Not shipping functions: helpers for the components' inlined game-data writes (see the header).
 void ULuauBehavior::SetGameDataBool(FName Field, bool Value)
 {
 	if (GameDataRef.Holder == nullptr)

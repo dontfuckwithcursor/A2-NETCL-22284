@@ -189,11 +189,11 @@ public:
 	void HandleAfterSpawnBall(FGuid RequestId, ADiscEntity* Entity);                            // 0x1453b3b10[22284]
 	FString CachedSlotID; // shipping +0x670 (copy of ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID)
 
-	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1453aa250[22284]
-	virtual void LuauSlot197_BindServerData() override;                          // slot 197, 0x1453c0dc0[22284]
-	virtual void LuauSlot199_BindGameData() override;                            // slot 199, 0x145391120[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;                           // slot 200, 0x1453e7cb0
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a66a0[22284] (no Super call); 193 = Super thunk
+	virtual void LuauSlot196_OnGameDataChanged() override;                       // slot 196, 0x1453aa250[22284]
+	virtual void LuauSlot198_BindServerData() override;                          // slot 198, 0x1453c0dc0[22284]
+	virtual void LuauSlot200_BindGameData() override;                            // slot 200, 0x145391120[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;                           // slot 201, 0x1453e7cb0
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x1453a66a0[22284] (no Super call); 193 = Super thunk
 
 private:
 	FString AttachedSlotID; // shipping +0x670 (the gamemode's attached slot ID, copied by slots 197 / 199)

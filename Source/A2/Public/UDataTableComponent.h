@@ -109,8 +109,8 @@ public:
 	// Non-reflected state of the ImGui table editor (slot 206, see FDataTableEditorState)
 	FDataTableEditorState Editor;
 
-	// slot 206, 0x1453b58a0[22284]: the copyFrom / copyId controls and the "Table Editor" window.
-	virtual void LuauSlot206_DrawImGuiDebug() override;
+	// slot 207, 0x1453b58a0[22284]: the copyFrom / copyId controls and the "Table Editor" window.
+	virtual void LuauSlot207_DrawImGuiDebug() override;
 
 protected:
 	// helpers of slot 206 (names INFERRED)
@@ -125,12 +125,12 @@ protected:
 	FDataTableCellValue& GetOrAddPendingCell(int32& Row, int32& Col);
 
 public:
-	// slot 199 0x145391570[22284]: widget Setup, the three byte fields of gameData (layoutSettings / sharedStyles / tableData) subscribed and
+	// slot 200 0x145391570[22284]: widget Setup, the three byte fields of gameData (layoutSettings / sharedStyles / tableData) subscribed and
 	// applied, the serverData copyFrom / copyId mirror registry, the widget cull distance, a redraw.
-	virtual void LuauSlot199_BindGameData() override;
-	virtual bool LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData) override; // slot 192, 0x145401ab0
-	virtual void LuauSlot197_BindServerData() override;                                                 // slot 197, 0x1453c0f40[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;                        // slot 203, 0x1453a6990[22284] (no Super call)
+	virtual void LuauSlot200_BindGameData() override;
+	virtual bool LuauSlot193_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData, USandboxEngine* SandboxEngine) override; // slot 193, 0x145401ab0
+	virtual void LuauSlot198_BindServerData() override;                                                 // slot 198, 0x1453c0f40[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;                        // slot 204, 0x1453a6990[22284] (no Super call)
 	// Slots 209..211 are new virtuals of this class (the vtable's last three entries): the byte-blob appliers.
 	virtual void ApplyLayoutBytes(const TArray<uint8>& Bytes); // slot 209, 0x1453afac0[22284]
 	virtual void ApplyStylesBytes(const TArray<uint8>& Bytes); // slot 210, 0x145406340

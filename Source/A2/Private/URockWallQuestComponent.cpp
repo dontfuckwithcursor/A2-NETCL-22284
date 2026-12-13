@@ -40,11 +40,6 @@ URockWallQuestComponent::URockWallQuestComponent()
 	ThrusterResponseType = EA2RockWallThrusterResponseType::FailOnThrusters; // +0x490 = 0
 	ComponentName = FString("rockWallQuest");
 	DefaultNetVarNames = {};
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "DisabledHandholds", "DisabledHandholds");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "FailureHandholds", "FailureHandholds");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "RequiredHandholds", "RequiredHandholds");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "TargetQuest", "TargetQuest");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "ThrusterResponseType", "ThrusterResponseType");
 }
 
 // 0x145458c10[22284] (via the TFunction thunk 0x14545e090[22284]): ObjectData.Properties["ThrusterResponseType"] = the serialized Luau enum value
@@ -98,10 +93,10 @@ FLuauBehaviorMigrations URockWallQuestComponent::LuauSlot191_GetMigrations()
 	return Migrations;
 }
 
-// slot 196, 0x145471ba0[22284]
-void URockWallQuestComponent::LuauSlot196_OnServerDataChanged()
+// slot 197, 0x145471ba0[22284]
+void URockWallQuestComponent::LuauSlot197_OnServerDataChanged()
 {
-	Super::LuauSlot196_OnServerDataChanged(); // 0x1454478a0
+	Super::LuauSlot197_OnServerDataChanged(); // 0x1454478a0
 	if (!TargetQuest.Guid.IsValid()) // the four dwords of +0x480 OR-ed
 	{
 		return;
@@ -118,10 +113,10 @@ void URockWallQuestComponent::LuauSlot196_OnServerDataChanged()
 	OnServerDataChangedEvent.Broadcast(); // +0x4D8
 }
 
-// slot 200, 0x144751f70
-void URockWallQuestComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x144751f70
+void URockWallQuestComponent::LuauSlot201_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	if (UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>())
 	{
 		Progression->UnregisterQuestListener(this);
@@ -129,14 +124,14 @@ void URockWallQuestComponent::LuauSlot200_UnbindNetVars()
 	OnCleanupEvent.Broadcast(); // +0x498
 }
 
-// slot 207, 0x145471e70[22284]
-void URockWallQuestComponent::LuauSlot207_ShowQuestObjects()
+// slot 208, 0x145471e70[22284]
+void URockWallQuestComponent::LuauSlot208_ShowQuestObjects()
 {
 	OnStartInspectionEvent.Broadcast(); // +0x4E8
 }
 
-// slot 208, 0x145500800
-void URockWallQuestComponent::LuauSlot208_HideQuestObjects()
+// slot 209, 0x145500800
+void URockWallQuestComponent::LuauSlot209_HideQuestObjects()
 {
 	OnEndInspectionEvent.Broadcast(); // +0x4A8
 }
@@ -151,4 +146,15 @@ void URockWallQuestComponent::HandleQuestStarted()
 void URockWallQuestComponent::HandleQuestEnded(EQuestDelegateEndReason EndReason)
 {
 	OnQuestEndEvent.Broadcast(EndReason); // +0x4B8
+}
+
+// slot 192, 0x1454f8eb0: one 0x1447d5f50 call per property (URockWallQuestComponent::StaticClass() = Z_Construct_UClass_URockWallQuestComponent_NoRegister each time).
+void URockWallQuestComponent::LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out)
+{
+	Out.AddNetworkedProperty(URockWallQuestComponent::StaticClass(), "DisabledHandholds", "DisabledHandholds", false);
+	Out.AddNetworkedProperty(URockWallQuestComponent::StaticClass(), "FailureHandholds", "FailureHandholds", false);
+	Out.AddNetworkedProperty(URockWallQuestComponent::StaticClass(), "RequiredHandholds", "RequiredHandholds", false);
+	Out.AddNetworkedProperty(URockWallQuestComponent::StaticClass(), "TargetQuest", "TargetQuest", false);
+	Out.AddNetworkedProperty(URockWallQuestComponent::StaticClass(), "ThrusterResponseType", "ThrusterResponseType", false);
+	Out.AddNetworkedProperty(URockWallQuestComponent::StaticClass(), "QuestParams", "QuestParams", false);
 }

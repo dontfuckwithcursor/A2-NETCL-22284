@@ -152,10 +152,10 @@ void UEffectVolume::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	delete EffectStore; // 0x1446ada30[22284] + Free
 	EffectStore = nullptr;
 }
-// slot 193, 0x1453a3340[22284]: Super, then the layer store (priority 10) registered with the system
-void UEffectVolume::LuauSlot193_BindPrefab()
+// slot 194, 0x1453a3340[22284]: Super, then the layer store (priority 10) registered with the system
+void UEffectVolume::LuauSlot194_BindPrefab()
 {
-	Super::LuauSlot193_BindPrefab(); // 0x14476d8e0
+	Super::LuauSlot194_BindPrefab(); // 0x14476d8e0
 	EffectStore = new FNetVarStore(); // Malloc 0x670 + 0x1446c3f20
 	EffectStore->Data.Name = GetName(); // store +0x5A8
 	EffectStore->Data.Unknown5C0 = 1;   // +0x5C8
@@ -166,8 +166,8 @@ void UEffectVolume::LuauSlot193_BindPrefab()
 		System->InstanceStores.Add(EffectStore);
 	}
 }
-// slot 195, 0x1453aa6e0[22284]: serverData "teamId" / "priority" / "effects" -> the layer (its root replaced by a copy of "effects")
-void UEffectVolume::LuauSlot195_OnGameDataChanged()
+// slot 196, 0x1453aa6e0[22284]: serverData "teamId" / "priority" / "effects" -> the layer (its root replaced by a copy of "effects")
+void UEffectVolume::LuauSlot196_OnGameDataChanged()
 {
 	float TeamId = 0.f;
 	if (!ReadServerNumber(this, FName("teamId"), TeamId) || EffectStore == nullptr)
@@ -195,10 +195,10 @@ void UEffectVolume::LuauSlot195_OnGameDataChanged()
 		ApplyEffect();
 	}
 }
-// slot 202, 0x1453a4210[22284]: Super, then "effects" (object with an empty "config") and "teamId" (-1020304) when missing
-void UEffectVolume::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a4210[22284]: Super, then "effects" (object with an empty "config") and "teamId" (-1020304) when missing
+void UEffectVolume::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
-	Super::LuauSlot202_ApplyDefaults(Defaults, Properties); // 0x1447534f0
+	Super::LuauSlot203_ApplyDefaults(Defaults, Properties); // 0x1447534f0
 	if (!Defaults->ChildIndices.Contains(FName("effects"))) // 0x144745a90
 	{
 		AddChild(Defaults, MakeObject(FName("effects"), { MakeObject(FName("config"), {}) }));
@@ -208,10 +208,10 @@ void UEffectVolume::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetwo
 		AddChild(Defaults, MakeNumber(FName("teamId"), -1020304.f)); // dword 0x14968db40
 	}
 }
-// slot 203, 0x1453fe350: Super, then "effects" = { config = {} }, "teamId" = -1, "priority" = 50
-void UEffectVolume::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453fe350: Super, then "effects" = { config = {} }, "teamId" = -1, "priority" = 50
+void UEffectVolume::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults); // 0x144767990
+	Super::LuauSlot204_BuildDefaults(Defaults); // 0x144767990
 	AddChild(Defaults, MakeObject(FName("effects"), { MakeObject(FName("config"), {}) }));
 	AddChild(Defaults, MakeNumber(FName("teamId"), -1.f));
 	AddChild(Defaults, MakeNumber(FName("priority"), 50.f));
@@ -248,11 +248,11 @@ void UEffectVolume::RemoveEffect()
 		bEffectApplied = false;
 	}
 }
-// slot 206, 0x145411e50: Apply / Unapply, then the effects tree and the "Add Effects" pull table.
+// slot 207, 0x145411e50: Apply / Unapply, then the effects tree and the "Add Effects" pull table.
 // The two property trees (effects.config and the default config) are drawn by the NetVars debug inspector (UNetVarsManager +0x88,
 // draw 0x1446d9cc0) and a "networked_variable" drag-drop payload is merged into effects.config (0x1446b3a40[22284], then Commit 0x1446eb670).
 // That inspector is not reconstructed (NetVars has no ImGui dependency), so this panel keeps the buttons, labels and popup only.
-void UEffectVolume::LuauSlot206_DrawImGuiDebug()
+void UEffectVolume::LuauSlot207_DrawImGuiDebug()
 {
 	if (!bEffectApplied)
 	{

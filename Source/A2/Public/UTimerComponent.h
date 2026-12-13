@@ -44,11 +44,11 @@ public:
 	virtual void BeginPlay() override;
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
-	// ULuauBehavior game virtuals (primary vtable slots 199/200/202/203).
-	virtual void LuauSlot199_BindGameData() override;
-	virtual void LuauSlot200_UnbindNetVars() override;
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override;
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;
+	// ULuauBehavior game virtuals (primary vtable slots 200/200/202/203).
+	virtual void LuauSlot200_BindGameData() override;
+	virtual void LuauSlot201_UnbindNetVars() override;
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override;
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;
 
 	// Non-reflected members (shipping offsets; zeroed by the ctor 0x1453e41d0)
 	float TimeRemaining = 0.f;   // shipping +0x4A8 (counts down by DeltaTime)

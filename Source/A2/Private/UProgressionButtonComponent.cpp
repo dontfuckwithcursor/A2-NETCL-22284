@@ -46,14 +46,14 @@ void UProgressionButtonComponent::OnPressed()
 	}
 }
 
-// slot 203, 0x14546d7b0[22284]: the string default "TargetQuest" = "", then the base defaults (0x144767990).
-void UProgressionButtonComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x14546d7b0[22284]: the string default "TargetQuest" = "", then the base defaults (0x144767990).
+void UProgressionButtonComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	FNetworkedString* Node = new FNetworkedString(FName("TargetQuest"), FString(TEXT(""))); // Malloc 0x50, type 4
 	NetVarTrackStringAllocation(Node);
 	const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node));
 	Defaults->ChildIndices.Add(Node->Name, Index);
-	Super::LuauSlot203_BuildDefaults(Defaults);
+	Super::LuauSlot204_BuildDefaults(Defaults);
 }
 
 // ctor 0x1454e6410 (shipping; ULuauBehavior() 0x144748860 first)
@@ -63,4 +63,10 @@ UProgressionButtonComponent::UProgressionButtonComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	ComponentName = FString("progressionButton"); // +0x360
 	DefaultNetVarNames = { FName("TargetQuest") }; // +0x370
+}
+
+// slot 192, 0x1454f8ca0: one 0x1447d5f50 call per property (UProgressionButtonComponent::StaticClass() = Z_Construct_UClass_UProgressionButtonComponent_NoRegister each time).
+void UProgressionButtonComponent::LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out)
+{
+	Out.AddNetworkedProperty(UProgressionButtonComponent::StaticClass(), "TargetQuest", "TargetQuest", false);
 }

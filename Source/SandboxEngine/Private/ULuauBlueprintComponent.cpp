@@ -122,9 +122,9 @@ UNetVar* ULuauBlueprintComponent::MakeNetVarForProperty(const FProperty* Propert
 	return Class != nullptr ? NewObject<UNetVar>(GetTransientPackage(), Class) : nullptr;
 }
 
-void ULuauBlueprintComponent::LuauSlot193_BindPrefab()
+void ULuauBlueprintComponent::LuauSlot194_BindPrefab()
 {
-	Super::LuauSlot193_BindPrefab(); // 0x14476d8e0
+	Super::LuauSlot194_BindPrefab(); // 0x14476d8e0
 	AActor* Owner = GetOwner(); // +0x98
 	if (Owner == nullptr)
 	{
@@ -149,15 +149,15 @@ void ULuauBlueprintComponent::LuauSlot193_BindPrefab()
 	}
 }
 
-void ULuauBlueprintComponent::LuauSlot197_BindServerData()
+void ULuauBlueprintComponent::LuauSlot198_BindServerData()
 {
-	Super::LuauSlot197_BindServerData(); // the same subscription as 0x1447718a0
+	Super::LuauSlot198_BindServerData(); // the same subscription as 0x1447718a0
 	FSetup.Broadcast(); // +0x4B8
 }
 
-void ULuauBlueprintComponent::LuauSlot199_BindGameData()
+void ULuauBlueprintComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // the same binding as 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // the same binding as 0x14477d6c0
 	AActor* Owner = GetOwner();
 	if (Owner != nullptr && GameDataRef.Holder != nullptr)
 	{
@@ -184,7 +184,7 @@ void ULuauBlueprintComponent::LuauSlot199_BindGameData()
 	FBeginGamemode.Broadcast(); // +0x488
 }
 
-void ULuauBlueprintComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+void ULuauBlueprintComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	const FName BlueprintKey(TEXT("Blueprint"));
 	UBlueprintGeneratedClass* OwnerClass = Cast<UBlueprintGeneratedClass>(GetOuter()); // the template's outer

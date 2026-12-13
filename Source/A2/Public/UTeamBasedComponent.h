@@ -27,10 +27,10 @@ public:
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;              // slot 119, 0x1453f7f40
 
-	virtual void LuauSlot195_OnGameDataChanged() override;                                 // slot 195, 0x1453add30[22284]
-	virtual void LuauSlot199_BindGameData() override;                                      // slot 199, 0x1453929e0[22284]
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4110[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;           // slot 203, 0x1453a8130[22284]
+	virtual void LuauSlot196_OnGameDataChanged() override;                                 // slot 196, 0x1453add30[22284]
+	virtual void LuauSlot200_BindGameData() override;                                      // slot 200, 0x1453929e0[22284]
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a4110[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;           // slot 204, 0x1453a8130[22284]
 
 private:
 	// 0x145441670 (non-virtual; callers: slot 195 and the OnTeamColorsChanged lambda bound by slot 199). Name INFERRED.

@@ -503,9 +503,9 @@ void UDataTableComponent::ApplyTableBytes(const TArray<uint8>& Bytes)
 	WidgetComponent->RequestRedraw();
 }
 
-// slot 192, 0x145401ab0: the version-3 upgrade prefixes the serverData "default__layoutSettings" blob with a byte 1 (the blob version the
+// slot 193, 0x145401ab0: the version-3 upgrade prefixes the serverData "default__layoutSettings" blob with a byte 1 (the blob version the
 // reader 0x1453d5e90 then consumes), then the base upgrade (0x1454f8ca0).
-bool UDataTableComponent::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData)
+bool UDataTableComponent::LuauSlot193_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData, USandboxEngine* SandboxEngine)
 {
 	if (NewVersion == 3)
 	{
@@ -515,14 +515,14 @@ bool UDataTableComponent::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetwo
 		Upgraded.Append(Node->Value);
 		Node->Value = MoveTemp(Upgraded);
 	}
-	return Super::LuauSlot192_UpgradeObjectData(NewVersion, ObjectData);
+	return Super::LuauSlot193_UpgradeObjectData(NewVersion, ObjectData, SandboxEngine);
 }
 
-// slot 197, 0x1453c0f40[22284]: Super (0x1447718a0); with a table widget: Setup, then the serverData default layout and styles blobs go through
+// slot 198, 0x1453c0f40[22284]: Super (0x1447718a0); with a table widget: Setup, then the serverData default layout and styles blobs go through
 // slots 209 / 210.
-void UDataTableComponent::LuauSlot197_BindServerData()
+void UDataTableComponent::LuauSlot198_BindServerData()
 {
-	Super::LuauSlot197_BindServerData();
+	Super::LuauSlot198_BindServerData();
 	if (WidgetComponent != nullptr && Cast<UDataTableWidget>(WidgetComponent->GetWidget()) != nullptr)
 	{
 		GetTableWidget()->Setup(); // 0x145452f10
@@ -537,9 +537,9 @@ void UDataTableComponent::LuauSlot197_BindServerData()
 	}
 }
 
-// slot 203, 0x1453a6990[22284] (no Super call): the three serverData byte defaults: a 4x4 layout (0x1453d6c20), an empty style list
+// slot 204, 0x1453a6990[22284] (no Super call): the three serverData byte defaults: a 4x4 layout (0x1453d6c20), an empty style list
 // (0x1453d9090) and an empty cell grid (0x145361920).
-void UDataTableComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+void UDataTableComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	auto AddBytes = [Defaults](const char* Name, const TArray<uint8>& Bytes)
 	{
@@ -576,10 +576,10 @@ void UDataTableComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 	}
 }
 
-// slot 199, 0x145391570[22284]
-void UDataTableComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145391570[22284]
+void UDataTableComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	if (UDataTableWidget* Widget = GetTableWidget())
 	{
 		Widget->Setup(); // 0x145452f10
@@ -1336,8 +1336,8 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 	}
 }
 
-// slot 206, 0x1453b58a0[22284]
-void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
+// slot 207, 0x1453b58a0[22284]
+void UDataTableComponent::LuauSlot207_DrawImGuiDebug()
 {
 	DrawServerStringField(this, "copyFrom", "Copying From ID", "Enable Copy From", "Disable Copy From");
 	DrawServerStringField(this, "copyId", "Copy ID", "Enable Copy ID", "Disable Copy ID");

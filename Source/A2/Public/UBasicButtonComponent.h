@@ -53,12 +53,12 @@ public:
 	virtual void BeginPlay() override; // slot 118, 0x1453ec790
 
 	// ULuauBehavior game virtuals (primary vtable 0x1485bc0e0).
-	virtual void LuauSlot193_BindPrefab() override;                                         // slot 193, 0x1453a3330[22284] (jmp Super)
-	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453aa3c0[22284]
-	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x1453913e0[22284]
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4120[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453fe2b0
-	virtual void LuauSlot206_DrawImGuiDebug() override;                                     // slot 206, 0x1453b5430[22284]
+	virtual void LuauSlot194_BindPrefab() override;                                         // slot 194, 0x1453a3330[22284] (jmp Super)
+	virtual void LuauSlot196_OnGameDataChanged() override;                                  // slot 196, 0x1453aa3c0[22284]
+	virtual void LuauSlot200_BindGameData() override;                                       // slot 200, 0x1453913e0[22284]
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a4120[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 204, 0x1453fe2b0
+	virtual void LuauSlot207_DrawImGuiDebug() override;                                     // slot 207, 0x1453b5430[22284]
 
 private:
 	// 0x1453a93a0[22284]: bound to keypadButton's OnLocalButtonPressedNative (AKeypadButton +0x2C0) in BeginPlay.

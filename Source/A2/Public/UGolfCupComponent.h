@@ -53,7 +53,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetOutlineVisibility(bool Show); // thunk 0x14537b9f0
 
-	virtual void LuauSlot197_BindServerData() override;  // slot 197, 0x1453f6180[22284]: Super, then the BallInCup multicast listener
-	virtual void LuauSlot200_UnbindNetVars() override;  // slot 200, 0x1453e9970 (shared body): drop the listeners, then Super
+	virtual void LuauSlot198_BindServerData() override;  // slot 198, 0x1453f6180[22284]: Super, then the BallInCup multicast listener
+	virtual void LuauSlot201_UnbindNetVars() override;  // slot 201, 0x1453e9970 (shared body): drop the listeners, then Super
 	void HandleBallInCupMulticast(int32 Score, ADiscEntity* Entity); // 0x1453dc430[22284]
 };

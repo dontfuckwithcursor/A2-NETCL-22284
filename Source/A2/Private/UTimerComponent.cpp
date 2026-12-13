@@ -97,16 +97,16 @@ void UTimerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActor
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // UActorComponent::TickComponent 0x14371c670
 }
 
-// slot 199, 0x14540df20: tail jump to ULuauBehavior's body.
-void UTimerComponent::LuauSlot199_BindGameData()
+// slot 200, 0x14540df20: tail jump to ULuauBehavior's body.
+void UTimerComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 }
 
-// slot 200, 0x1453989f0[22284]
-void UTimerComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1453989f0[22284]
+void UTimerComponent::LuauSlot201_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	SetComponentTickEnabled(false);
 	TimeRemaining = 0.0f;
 	bTimerRunning = false;
@@ -116,10 +116,10 @@ void UTimerComponent::LuauSlot200_UnbindNetVars()
 	TimerTextArrayToUpdate.Empty(); // Num = 0; ResizeTo(0) 0x140fc5c50 when Max != 0
 }
 
-// slot 202, 0x1453a63c0[22284]: Super, then 4 net vars are added to Properties.
-void UTimerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a63c0[22284]: Super, then 4 net vars are added to Properties.
+void UTimerComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
-	Super::LuauSlot202_ApplyDefaults(Defaults, Properties); // 0x1447534f0
+	Super::LuauSlot203_ApplyDefaults(Defaults, Properties); // 0x1447534f0
 	{
 		// Malloc 0x48 (null-checked new): 0x1446c56f0 type 3, vtable 0x1480dfe50, +0x38 = 0.0f, +0x3C = 0.
 		FNetworkedNumber* Node = new FNetworkedNumber(FName("timerStartedTime"), 0.0f);
@@ -148,10 +148,10 @@ void UTimerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNet
 	}
 }
 
-// slot 203, 0x1453ff970: tail jump to ULuauBehavior's body.
-void UTimerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453ff970: tail jump to ULuauBehavior's body.
+void UTimerComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults); // 0x144767990
+	Super::LuauSlot204_BuildDefaults(Defaults); // 0x144767990
 }
 
 // 0x1453fb370. Shipping repeats the formatting code in each of the 3 branches; only the minutes/seconds source differs.

@@ -278,10 +278,6 @@ URedCoinTimedQuestComponent::URedCoinTimedQuestComponent()
 	ThrusterResponseType = (EA2RedCoinThrusterResponseType)1;
 	ComponentName = FString("redCoinTimedQuest");
 	DefaultNetVarNames = {};
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "Duration", "Duration");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "DoubleTickSoundDuration", "DoubleTickSoundDuration");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "TargetQuest", "TargetQuest");
-	AddNetworkedProperty(PropertyOwner, StaticClass(), "ThrusterResponseType", "ThrusterResponseType");
 }
 // slot 191, 0x1454f8650: {Version 3, { 2 -> MigrateToV2, 3 -> MigrateToV3 }} (SandboxMigrations.json: redCoinTimedQuest latestVersion 3)
 FLuauBehaviorMigrations URedCoinTimedQuestComponent::LuauSlot191_GetMigrations()
@@ -292,9 +288,9 @@ FLuauBehaviorMigrations URedCoinTimedQuestComponent::LuauSlot191_GetMigrations()
 	Migrations.Migrations.Add(3, [](FNetworkedObject* ObjectData) { RedCoinTimedQuest::MigrateToV3(ObjectData); });
 	return Migrations;
 }
-// slot 192, 0x1454f8df0: project file version 6 replaced "CoinTransforms_v1" (a TArray<FTransform>, read with 0x141ed8ef0) by the format-2
+// slot 193, 0x1454f8df0: project file version 6 replaced "CoinTransforms_v1" (a TArray<FTransform>, read with 0x141ed8ef0) by the format-2
 // "CoinTransforms_v2" entries (bools false, NAME_None type). The v1 node stays; the v2 node is added without an existing-name check.
-bool URedCoinTimedQuestComponent::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData)
+bool URedCoinTimedQuestComponent::LuauSlot193_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData, USandboxEngine* SandboxEngine)
 {
 	if (NewVersion == 6)
 	{
@@ -319,23 +315,23 @@ bool URedCoinTimedQuestComponent::LuauSlot192_UpgradeObjectData(int32 NewVersion
 			RedCoinTimedQuest::AddChildNode(ObjectData, V2Node);
 		}
 	}
-	return Super::LuauSlot192_UpgradeObjectData(NewVersion, ObjectData); // 0x1454f8ca0
+	return Super::LuauSlot193_UpgradeObjectData(NewVersion, ObjectData, SandboxEngine); // 0x14476d8e0
 }
-// slot 197, 0x145483c90[22284]
-void URedCoinTimedQuestComponent::LuauSlot197_BindServerData()
+// slot 198, 0x145483c90[22284]
+void URedCoinTimedQuestComponent::LuauSlot198_BindServerData()
 {
-	Super::LuauSlot197_BindServerData(); // 0x1447718a0
+	Super::LuauSlot198_BindServerData(); // 0x1447718a0
 	SyncCoins();
 }
-// slot 199, 0x14545a580[22284]
-void URedCoinTimedQuestComponent::LuauSlot199_BindGameData()
+// slot 200, 0x14545a580[22284]
+void URedCoinTimedQuestComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	SyncCoins();
 }
-// slot 203, 0x14546d910[22284]: "CoinTransforms_v2" (empty format-2 array: 8 bytes), TargetQuest "" (string node), Duration 10, DoubleTickSoundDuration 7,
+// slot 204, 0x14546d910[22284]: "CoinTransforms_v2" (empty format-2 array: 8 bytes), TargetQuest "" (string node), Duration 10, DoubleTickSoundDuration 7,
 // then the base defaults.
-void URedCoinTimedQuestComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+void URedCoinTimedQuestComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	TArray<uint8> Bytes;
 	TArray<FRedCoinEntry> NoEntries;
@@ -352,10 +348,10 @@ void URedCoinTimedQuestComponent::LuauSlot203_BuildDefaults(FNetworkedObject* De
 	FNetworkedNumber* DoubleTickNode = new FNetworkedNumber(FName("DoubleTickSoundDuration"), 7.f);
 	NetVarTrackNumberAllocation(DoubleTickNode);
 	RedCoinTimedQuest::AddChildNode(Defaults, DoubleTickNode);
-	Super::LuauSlot203_BuildDefaults(Defaults); // 0x144767990
+	Super::LuauSlot204_BuildDefaults(Defaults); // 0x144767990
 }
-// slot 207, 0x145471e00[22284]: every coin is shown (scene manager registration or unhidden mesh).
-void URedCoinTimedQuestComponent::LuauSlot207_ShowQuestObjects()
+// slot 208, 0x145471e00[22284]: every coin is shown (scene manager registration or unhidden mesh).
+void URedCoinTimedQuestComponent::LuauSlot208_ShowQuestObjects()
 {
 	for (AA2RedCoinActor* Coin : SpawnedCoins) // +0x478, no null check in shipping
 	{
@@ -370,8 +366,8 @@ void URedCoinTimedQuestComponent::LuauSlot207_ShowQuestObjects()
 		}
 	}
 }
-// slot 208, 0x145500790: every coin is hidden.
-void URedCoinTimedQuestComponent::LuauSlot208_HideQuestObjects()
+// slot 209, 0x145500790: every coin is hidden.
+void URedCoinTimedQuestComponent::LuauSlot209_HideQuestObjects()
 {
 	for (AA2RedCoinActor* Coin : SpawnedCoins)
 	{
@@ -469,7 +465,7 @@ void URedCoinTimedQuestComponent::SyncCoins()
 			{
 				AA2RedCoinActor* Coin = SpawnedCoins.Pop(); // shrinks (0x140fc5bc0)
 				Coin->Destroy(false, true);                 // 0x1434eda20
-				if (Unknown359 != 0)                        // ULuauBehavior +0x359
+				if (Unknown361 != 0)                        // ULuauBehavior +0x361 (CL 22284 +0x359); TODO(ida31419): confirm against the 31419 body
 				{
 					Coin->bShownInScene = true;
 					if (Coin->bUsesSceneManager)
@@ -556,10 +552,10 @@ void URedCoinTimedQuestComponent::OnExitCoinEditMode()
 }
 
 
-// slot 196, 0x145500340
-void URedCoinTimedQuestComponent::LuauSlot196_OnServerDataChanged()
+// slot 197, 0x145500340
+void URedCoinTimedQuestComponent::LuauSlot197_OnServerDataChanged()
 {
-	Super::LuauSlot196_OnServerDataChanged(); // 0x1454478a0
+	Super::LuauSlot197_OnServerDataChanged(); // 0x1454478a0
 	AA2RedCoinTimedQuestActor* QuestActor = Cast<AA2RedCoinTimedQuestActor>(GetOwner()); // owner +0x98, not null-checked in shipping
 	QuestActor->DoubleTickSoundDuration = DoubleTickSoundDuration; // +0x340 <- +0x450
 	QuestActor->Duration = Duration;                               // +0x344 <- +0x454
@@ -577,10 +573,10 @@ void URedCoinTimedQuestComponent::LuauSlot196_OnServerDataChanged()
 	}
 	SyncCoins(); // 0x14551a5a0
 }
-// slot 200, 0x1454ec3e0
-void URedCoinTimedQuestComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1454ec3e0
+void URedCoinTimedQuestComponent::LuauSlot201_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	for (AA2RedCoinActor* Coin : SpawnedCoins) // +0x478
 	{
 		if (Coin != nullptr)
@@ -717,3 +713,13 @@ void URedCoinTimedQuestComponent::HandleQuestEnded(EQuestDelegateEndReason EndRe
 	}
 }
 #endif // CL 22284 reference (stubbed)
+
+// slot 192, 0x1454f8df0: one 0x1447d5f50 call per property (URedCoinTimedQuestComponent::StaticClass() = Z_Construct_UClass_URedCoinTimedQuestComponent_NoRegister each time).
+void URedCoinTimedQuestComponent::LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out)
+{
+	Out.AddNetworkedProperty(URedCoinTimedQuestComponent::StaticClass(), "Duration", "Duration", false);
+	Out.AddNetworkedProperty(URedCoinTimedQuestComponent::StaticClass(), "DoubleTickSoundDuration", "DoubleTickSoundDuration", false);
+	Out.AddNetworkedProperty(URedCoinTimedQuestComponent::StaticClass(), "TargetQuest", "TargetQuest", false);
+	Out.AddNetworkedProperty(URedCoinTimedQuestComponent::StaticClass(), "ThrusterResponseType", "ThrusterResponseType", false);
+	Out.AddNetworkedProperty(URedCoinTimedQuestComponent::StaticClass(), "QuestParams", "QuestParams", false);
+}

@@ -32,4 +32,6 @@ public:
 	void OnPlayerStartHole(int32 PlayerID, int32 HoleNumber); // thunk 0x14537ae80
 	UFUNCTION()
 	void SetParValues(const TArray<int32>& ParValues); // thunk 0x14537ba80
+	// slot 192, 0x1453fac70 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

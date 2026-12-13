@@ -45,8 +45,8 @@ void UTeamBasedComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-// slot 195, 0x1453add30[22284] (no Super call).
-void UTeamBasedComponent::LuauSlot195_OnGameDataChanged()
+// slot 196, 0x1453add30[22284] (no Super call).
+void UTeamBasedComponent::LuauSlot196_OnGameDataChanged()
 {
 	float NewTeamID;
 	{
@@ -69,10 +69,10 @@ void UTeamBasedComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 199, 0x1453929e0[22284]
-void UTeamBasedComponent::LuauSlot199_BindGameData()
+// slot 200, 0x1453929e0[22284]
+void UTeamBasedComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	// ModuleSlot (+0x448) -> ModuleState (+0x300) -> OnTeamColorsChanged (+0x6B8), no null checks. Inlined TMulticastDelegate::Add of a lambda
 	// delegate (0x20-byte instance: vtable 0x148557178[22284], handle +0x10, captured this +0x18); the handle is discarded.
 	ModuleSlot->ModuleState->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& TeamColors)
@@ -81,16 +81,16 @@ void UTeamBasedComponent::LuauSlot199_BindGameData()
 	});
 }
 
-// slot 202, 0x1453a4110[22284]: jmp ULuauBehavior 0x1447534f0.
-void UTeamBasedComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a4110[22284]: jmp ULuauBehavior 0x1447534f0.
+void UTeamBasedComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
-	Super::LuauSlot202_ApplyDefaults(Defaults, Properties);
+	Super::LuauSlot203_ApplyDefaults(Defaults, Properties);
 }
 
-// slot 203, 0x1453a8130[22284]
-void UTeamBasedComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453a8130[22284]
+void UTeamBasedComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults); // 0x144767990
+	Super::LuauSlot204_BuildDefaults(Defaults); // 0x144767990
 	// Malloc 0x48 (null-checked new) with the FNetworkedNumber ctor inlined (0x1446c56f0 type 3, vtable 0x1480dfe50, +0x3C = 0, +0x38 = -1.0f, isnan).
 	FNetworkedNumber* Node = new FNetworkedNumber(FName("default__teamID"), -1.0f);
 	NetVarTrackNumberAllocation(Node); // 0x1446c1980

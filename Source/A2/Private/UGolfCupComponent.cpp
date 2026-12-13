@@ -61,22 +61,22 @@ void UGolfCupComponent::SetOutlineVisibility(bool Show)
 	OnSetOutlineVisibility.Broadcast(Show);
 }
 
-// slot 197, 0x1453f6180[22284]
-void UGolfCupComponent::LuauSlot197_BindServerData()
+// slot 198, 0x1453f6180[22284]
+void UGolfCupComponent::LuauSlot198_BindServerData()
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::LuauSlot197_BindServerData(); // 0x1447718a0
+	Super::LuauSlot198_BindServerData(); // 0x1447718a0
 }
 
-// slot 200, 0x1453e9970
-void UGolfCupComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1453e9970
+void UGolfCupComponent::LuauSlot201_UnbindNetVars()
 {
 	if (UNetEventsManager* NetEventsManager = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UNetEventsManager>() : nullptr)
 	{
 		NetEventsManager->RemoveObjectListeners(this); // 0x1446dc440[22284]
 	}
-	Super::LuauSlot200_UnbindNetVars();
+	Super::LuauSlot201_UnbindNetVars();
 }
 
 // 0x1453dc430[22284]: every machine fires the multicast delegate (+0x460)
@@ -108,10 +108,10 @@ void UGolfCupComponent::BallInCup(int32 Score, ADiscEntity* Entity)
 		OnBallInCup_Server.Broadcast(this, Score, Entity);
 	}
 }
-// slot 197, 0x1453f6180[22284]
-void UGolfCupComponent::LuauSlot197_BindServerData()
+// slot 198, 0x1453f6180[22284]
+void UGolfCupComponent::LuauSlot198_BindServerData()
 {
-	Super::LuauSlot197_BindServerData(); // 0x1447718a0
+	Super::LuauSlot198_BindServerData(); // 0x1447718a0
 	if (UNetEventsManager* NetEventsManager = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UNetEventsManager>() : nullptr) // 0x146712e20[22284]
 	{
 		// AddListener<int32, ADiscEntity*> 0x1453d2cd0[22284] on "<prefab NetworkGUId (+0x438 -> +0x248)>_GolfCupComponent_BallInCup"

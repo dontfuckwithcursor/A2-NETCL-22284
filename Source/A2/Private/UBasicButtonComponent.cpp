@@ -88,14 +88,14 @@ void UBasicButtonComponent::BeginPlay()
 	Cast<AKeypadButton>(GetOwner())->OnLocalButtonPressedNative.BindUObject(this, &UBasicButtonComponent::HandleKeypadButtonPressed);
 }
 
-// slot 193, 0x1453a3330[22284]: jmp 0x14476d8e0.
-void UBasicButtonComponent::LuauSlot193_BindPrefab()
+// slot 194, 0x1453a3330[22284]: jmp 0x14476d8e0.
+void UBasicButtonComponent::LuauSlot194_BindPrefab()
 {
-	Super::LuauSlot193_BindPrefab();
+	Super::LuauSlot194_BindPrefab();
 }
 
-// slot 195, 0x1453aa3c0[22284] (no Super call). Each leaf optional is destroyed right after its value is read.
-void UBasicButtonComponent::LuauSlot195_OnGameDataChanged()
+// slot 196, 0x1453aa3c0[22284] (no Super call). Each leaf optional is destroyed right after its value is read.
+void UBasicButtonComponent::LuauSlot196_OnGameDataChanged()
 {
 	TOptional<FNetVarRef> TextRef = GameDataRef.FindLeaf(FName("buttonText"), false); // 0x1446b9ff0
 	FString NewText = static_cast<FNetworkedString*>(BasicButtonLeafNode(TextRef))->Value;
@@ -143,18 +143,18 @@ void UBasicButtonComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 199, 0x1453913e0[22284]
-void UBasicButtonComponent::LuauSlot199_BindGameData()
+// slot 200, 0x1453913e0[22284]
+void UBasicButtonComponent::LuauSlot200_BindGameData()
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 }
 
-// slot 202, 0x1453a4120[22284]: Super, then FNetworkedBool "onCooldown" = false is added to Properties.
-void UBasicButtonComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a4120[22284]: Super, then FNetworkedBool "onCooldown" = false is added to Properties.
+void UBasicButtonComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
-	Super::LuauSlot202_ApplyDefaults(Defaults, Properties); // 0x1447534f0
+	Super::LuauSlot203_ApplyDefaults(Defaults, Properties); // 0x1447534f0
 	// Malloc 0x40 (null-checked new): 0x1446c56f0 type 2, vtable 0x1480dfe48, +0x38 = false, +0x3C = 0.
 	FNetworkedBool* Node = new FNetworkedBool(FName("onCooldown"), false);
 	NetVarTrackBoolAllocation(Node); // 0x1446c1aa0
@@ -162,8 +162,8 @@ void UBasicButtonComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults
 	Properties->ChildIndices.Add(Node->Name, Index);                    // +0x38, 0x141042150
 }
 
-// slot 203, 0x1453fe2b0 (no Super call).
-void UBasicButtonComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453fe2b0 (no Super call).
+void UBasicButtonComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	{
 		const FString DefaultButtonText("Press Me!"); // built first, freed after the add
@@ -180,8 +180,8 @@ void UBasicButtonComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults
 	Defaults->ChildIndices.Add(LengthNode->Name, Index);
 }
 
-// slot 206, 0x1453b5430[22284] (base: empty).
-void UBasicButtonComponent::LuauSlot206_DrawImGuiDebug()
+// slot 207, 0x1453b5430[22284] (base: empty).
+void UBasicButtonComponent::LuauSlot207_DrawImGuiDebug()
 {
 	// gameData (key 0x149C09028[22284]) / serverData (0x149C09020[22284]) of the prefab, FindOrAdd 0x14473a600 on RootRef
 	TOptional<FNetVarRef> GameData = RootRef.Holder != nullptr ? RootRef.FindChild(FName("gameData"), false) : TOptional<FNetVarRef>();
@@ -316,10 +316,10 @@ void UBasicButtonComponent::SetOnCooldown(bool newBool)
 
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 199, 0x1453913e0[22284]
-void UBasicButtonComponent::LuauSlot199_BindGameData()
+// slot 200, 0x1453913e0[22284]
+void UBasicButtonComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	UNetEventsManager* Manager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00, once
 	// AddServerListener 0x145382670[22284] (EventID by value: the operator+ result is passed straight in).
 	Manager->AddServerListener(this, &UBasicButtonComponent::OnPressServer, ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnPress_Server"));

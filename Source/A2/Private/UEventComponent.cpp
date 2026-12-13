@@ -137,9 +137,9 @@ namespace
 	}
 }
 
-void UEventComponent::LuauSlot199_BindGameData()
+void UEventComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	if (NetEventsManager == nullptr || RootRef.Id.Store == nullptr)
 	{

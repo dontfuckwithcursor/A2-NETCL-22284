@@ -308,7 +308,7 @@ void FNetVarSubscriptionRegistry::NotifyChildDetached(const FNetVarId& ParentId,
 
 // ---- child subscriptions ----
 FNetVarChildSubscription::FNetVarChildSubscription(TFunction<void(const FNetVarRef&)> InCallback, uint8 InTypeFilter, bool bInRemoved)
-	: FNetVarSubscription(nullptr, true, true)
+	: FNetVarSubscription(nullptr, FString(TEXT("UNKNOWN")), true, true) // TODO(ida31419): 31419 child-subscription ctor not re-derived (name argument)
 	, Callback(MoveTemp(InCallback))
 	, TypeFilter(InTypeFilter)
 	, bRemoved(bInRemoved)

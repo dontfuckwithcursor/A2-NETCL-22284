@@ -42,3 +42,9 @@ void UGolfScoreManagerComponent::SetParValues(const TArray<int32>& ParValues)
 	// TODO: reconstruct from IDA
 }
 
+
+// slot 192, 0x1453fac70: one 0x1447d5f50 call per property (UGolfScoreManagerComponent::StaticClass() = Z_Construct_UClass_UGolfScoreManagerComponent_NoRegister each time).
+void UGolfScoreManagerComponent::LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out)
+{
+	Out.AddNetworkedProperty(UGolfScoreManagerComponent::StaticClass(), "ScoreboardComponents", "ScoreboardComponents", false);
+}

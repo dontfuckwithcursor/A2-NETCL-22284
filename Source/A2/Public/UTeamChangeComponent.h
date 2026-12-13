@@ -85,14 +85,14 @@ public:
 
 	UTeamChangeComponent();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	// slot 199 0x14544b3f0: Super, the two "_TeamChangeActor_*Overlap_OnServer" listeners on the actor, the module state ticket-manager
+	// slot 200 0x14544b3f0: Super, the two "_TeamChangeActor_*Overlap_OnServer" listeners on the actor, the module state ticket-manager
 	// hooks (handles +0x4B0 / +0x4B8) and the actor's gamemode begun / stopped bindings.
-	virtual void LuauSlot195_OnGameDataChanged() override;                                     // slot 195, 0x1453adea0[22284]
-	virtual void LuauSlot198_OnPrefabEvent() override;                                        // slot 198, 0x1453b3fa0[22284]
-	virtual void LuauSlot199_BindGameData() override;
-	virtual void LuauSlot200_UnbindNetVars() override;                                        // slot 200, 0x145432d40
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a5830[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;              // slot 203, 0x145444ba0
+	virtual void LuauSlot196_OnGameDataChanged() override;                                     // slot 196, 0x1453adea0[22284]
+	virtual void LuauSlot199_OnPrefabEvent() override;                                        // slot 199, 0x1453b3fa0[22284]
+	virtual void LuauSlot200_BindGameData() override;
+	virtual void LuauSlot201_UnbindNetVars() override;                                        // slot 201, 0x145432d40
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a5830[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;              // slot 204, 0x145444ba0
 	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x4B0
 	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x4B8
 

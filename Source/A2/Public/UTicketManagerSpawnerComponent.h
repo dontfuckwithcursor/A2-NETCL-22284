@@ -42,13 +42,13 @@ public:
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;              // slot 119, 0x14543de80
 	// ULuauBehavior game virtual overrides (primary vtable 0x1486471b0)
-	virtual void LuauSlot195_OnGameDataChanged() override;                                // slot 195, 0x1453ae0c0[22284]
-	virtual void LuauSlot199_BindGameData() override;                                     // slot 199, 0x145392fc0[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;                                    // slot 200, empty 0x140faad80 (no Super call)
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a5ac0[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;          // slot 203, 0x145444dd0
-	virtual FLuauBehaviorTypeDefinitions LuauSlot204_GetLuauTypeDefinitions() override;   // slot 204, 0x1454405b0
-	virtual void LuauSlot206_DrawImGuiDebug() override;                                   // slot 206, 0x1453b98a0[22284]
+	virtual void LuauSlot196_OnGameDataChanged() override;                                // slot 196, 0x1453ae0c0[22284]
+	virtual void LuauSlot200_BindGameData() override;                                     // slot 200, 0x145392fc0[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;                                    // slot 201, empty 0x140faad80 (no Super call)
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a5ac0[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;          // slot 204, 0x145444dd0
+	virtual FLuauBehaviorTypeDefinitions LuauSlot205_GetLuauTypeDefinitions() override;   // slot 205, 0x1454405b0
+	virtual void LuauSlot207_DrawImGuiDebug() override;                                   // slot 207, 0x1453b98a0[22284]
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	ATicketManager* GetSpawnedTicketManager(); // thunk 0x1453a9ec0

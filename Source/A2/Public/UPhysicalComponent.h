@@ -98,10 +98,10 @@ protected:
 	// 0x145415b70 (non-UFUNCTION; ProfileName by value). Writes the Luau properties "collisionProfile" and, if bAlsoSetDefault, "default__collisionProfile".
 	void SetCollisionProfileProperty(FString ProfileName, bool bAlsoSetDefault);
 
-	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1453ac180[22284]
-	virtual void LuauSlot199_BindGameData() override;                            // slot 199, 0x145392900[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;                           // slot 200, 0x1453e9970
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a7ef0[22284] (206 = ImGui panel 0x1453b8d00[22284])
+	virtual void LuauSlot196_OnGameDataChanged() override;                       // slot 196, 0x1453ac180[22284]
+	virtual void LuauSlot200_BindGameData() override;                            // slot 200, 0x145392900[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;                           // slot 201, 0x1453e9970
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x1453a7ef0[22284] (206 = ImGui panel 0x1453b8d00[22284])
 
 private:
 	/** 0x1453b0bb0[22284]: the "_PhysicalComponent_OnServer" server listener: OnOverlapByPlayerServer.Broadcast(PlayerIndex). */

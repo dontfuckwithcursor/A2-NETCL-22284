@@ -235,12 +235,14 @@ struct FNetVarSubscriberList;
 class FNetVarSubscriptionManager;
 struct FNetVarSubscriptionContext;
 
-// Heap subscription node. Shipping sizeof 0x20 (deleting dtor 0x1446cabd0 frees 0x20). vtable 0x148020FD8[22284], 4 slots.
+// Heap subscription node. CL 31419: shipping sizeof 0x30 (Malloc 0x30 in FNetVarSubscriptionManager::Subscribe 0x144741f50); CL 22284 was 0x20.
+// The 31419 ctor 0x1446c53b0 first stores a base vtable (0x1480DFB00) and builds DebugName = "UNKNOWN", then stores this class's vtable
+// (0x1480DFB18), moves the delegate in and assigns DebugName. 4 slots.
 class NETVARS_API FNetVarSubscription
 {
 public:
-	// 0x14464b870[22284] (InDelegate by value: the callee destroys the moved-from parameter)
-	FNetVarSubscription(TUniquePtr<TDelegate<void()>> InDelegate, bool bInUnknown18, bool bInUnknown19);
+	// 0x1446c53b0 (this, &InDelegate, &InDebugName, bInUnknown28, bInUnknown29): the callee destroys the moved-from delegate pointer.
+	FNetVarSubscription(TUniquePtr<TDelegate<void()>> InDelegate, const FString& InDebugName, bool bInUnknown28, bool bInUnknown29);
 	// slot 0, 0x1446cabd0: destroys the owned delegate (TDelegate dtor + 16-byte free)
 	virtual ~FNetVarSubscription();
 	// slot 1, 0x1446ce6c0: List->Subscriptions.Add(this)
@@ -250,10 +252,11 @@ public:
 	// slot 3, 0x1446e4ec0: Delegate->Execute() (no bound check in shipping; Node is not read). Callers 0x1446704f0[22284] / 0x14470dd00[22284] pass rdx = node.
 	virtual void Invoke(FNetworkedVariable* Node);
 
-	FNetVarSubscriberList* List = nullptr;           // +0x08 zeroed by the ctor, set by the registry 0x144652bb0[22284] (the list it was added to)
-	TUniquePtr<TDelegate<void()>> Delegate;          // +0x10 heap TDelegate<void()> (16 bytes)
-	bool bUnknown18;                                 // +0x18 (Subscribe passes true)
-	bool bUnknown19;                                 // +0x19 (Subscribe passes true)
+	FNetVarSubscriberList* List = nullptr;           // +0x08 zeroed by the ctor, set by the registry Register 0x1446cd800 (the list it was added to)
+	FString DebugName = TEXT("UNKNOWN");             // +0x10 CL 31419: the subscriber's name (e.g. "%s::OnDataChanged"); default "UNKNOWN" (ANSI literal)
+	TUniquePtr<TDelegate<void()>> Delegate;          // +0x20 heap TDelegate<void()> (16 bytes)
+	bool bUnknown28;                                 // +0x28 (Subscribe passes true)
+	bool bUnknown29;                                 // +0x29 (Subscribe passes true)
 };
 
 // Returned by the registry 0x144652bb0[22284]. Shipping sizeof 0x20 = UA2FeatureFlagSubsystem +0xF8..+0x117 (BindToWorld 0x145379f90[22284] copies
@@ -279,5 +282,5 @@ static_assert(sizeof(FNetVarRefTrackerEntry) == 0x70 && STRUCT_OFFSET(FNetVarRef
 static_assert(sizeof(TPair<FNetVarId, FNetVarRefTrackerEntry>) == 0x88, "shipping: value at pair +0x18, pair stride 0x90 with the hash links");
 static_assert(sizeof(FNetVarRefTracker) == 0x60 && STRUCT_OFFSET(FNetVarRefTracker, bUnknown50) == 0x50
 	&& STRUCT_OFFSET(FNetVarRefTracker, Store) == 0x58, "shipping tracker layout (Malloc 0x60 in 0x1446c59d0)");
-static_assert(sizeof(FNetVarSubscription) == 0x20, "shipping sizeof 0x20");
+static_assert(sizeof(FNetVarSubscription) == 0x30, "shipping sizeof 0x30 (CL 31419)");
 static_assert(sizeof(FNetVarSubscriptionHandle) == 0x20, "shipping sizeof 0x20 (UA2FeatureFlagSubsystem +0xF8..+0x117)");

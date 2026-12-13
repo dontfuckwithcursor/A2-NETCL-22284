@@ -42,8 +42,8 @@ public:
 	UPROPERTY()
 	TObjectPtr<UActorReplicationBridge> ReplicationBridge; // 0x04B0
 
-	// slot 199, 0x145392290[22284]: Super, then the four net event listeners of this prefab
-	virtual void LuauSlot199_BindGameData() override;
+	// slot 200, 0x145392290[22284]: Super, then the four net event listeners of this prefab
+	virtual void LuauSlot200_BindGameData() override;
 	virtual void BeginPlay() override; // slot 118, 0x1453ecb30
 	void SendLuaData(const FLuaRef& Ref, const TCHAR* Suffix);
 	void HandleServerData(TArray<uint8> Data);    // 0x1453b0bc0[22284] (server listener)

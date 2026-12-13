@@ -58,8 +58,8 @@ void ULevelSwapperComponent::BindLuauClasses(ULuauVM* luauVM)
 	A2LuauClasses::ClassWithInstanceGetter(luauVM, "LevelSwapper", "getLevelSwapper", ULevelSwapperComponent::StaticClass());
 }
 
-// slot 203, 0x1453a7970[22284] (no Super call): five empty string defaults.
-void ULevelSwapperComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453a7970[22284] (no Super call): five empty string defaults.
+void ULevelSwapperComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	for (const char* Name : { "default__arena", "default__currentLevel", "default__currentBubble", "default__currentTunnels", "default__arenaWallsLoaded" })
 	{

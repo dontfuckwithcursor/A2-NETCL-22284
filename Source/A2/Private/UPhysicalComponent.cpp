@@ -213,9 +213,9 @@ void UPhysicalComponent::HandleOverlapOnServer(int32 PlayerIndex)
 	OnOverlapByPlayerServer.Broadcast(PlayerIndex); // +0x4E0
 }
 
-// slot 195, 0x1453ac180[22284] (no Super call). Unless the client-side override is active, the mesh follows "isVisible"; a non-empty
+// slot 196, 0x1453ac180[22284] (no Super call). Unless the client-side override is active, the mesh follows "isVisible"; a non-empty
 // "collisionProfile" is applied to the collider. Both leaves are IsSet-checked here.
-void UPhysicalComponent::LuauSlot195_OnGameDataChanged()
+void UPhysicalComponent::LuauSlot196_OnGameDataChanged()
 {
 	auto LeafNode = [](const TOptional<FNetVarRef>& Ref) -> FNetworkedVariable*
 	{
@@ -248,26 +248,26 @@ void UPhysicalComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 199, 0x145392900[22284]: Super, then the server listener for "<prefab Idx>_PhysicalComponent_OnServer".
-void UPhysicalComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145392900[22284]: Super, then the server listener for "<prefab Idx>_PhysicalComponent_OnServer".
+void UPhysicalComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	NetEventsManager->AddServerListener<int32>(this, &UPhysicalComponent::HandleOverlapOnServer,
 		GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_PhysicalComponent_OnServer")); // 0x1453828c0[22284]
 }
 
-// slot 200, 0x1453e9970: drop this object's net-event listeners, then Super.
-void UPhysicalComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x1453e9970: drop this object's net-event listeners, then Super.
+void UPhysicalComponent::LuauSlot201_UnbindNetVars()
 {
 	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440[22284]
-	Super::LuauSlot200_UnbindNetVars();
+	Super::LuauSlot201_UnbindNetVars();
 }
 
-// slot 203, 0x1453a7ef0[22284]: Super, then "default__isVisible" = true and "default__collisionProfile" = "".
-void UPhysicalComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453a7ef0[22284]: Super, then "default__isVisible" = true and "default__collisionProfile" = "".
+void UPhysicalComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults);
+	Super::LuauSlot204_BuildDefaults(Defaults);
 	FNetworkedBool* VisibleNode = new FNetworkedBool(FName("default__isVisible"), true); // Malloc 0x40, type 2
 	NetVarTrackBoolAllocation(VisibleNode);
 	int32 Index = Defaults->Children.Add(FNetVarNodePtr(VisibleNode));

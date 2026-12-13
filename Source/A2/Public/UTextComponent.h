@@ -27,5 +27,7 @@ public:
 
 	UTextComponent(); // 0x1454e6a10
 
-	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x145500630
+	virtual void LuauSlot197_OnServerDataChanged() override; // slot 197, 0x145500630
+	// slot 192, 0x1454f8fa0 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

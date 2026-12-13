@@ -392,7 +392,7 @@ void UGamemodesManager::ApplyPrefabDefaults(FNetworkedVariable* EntryNode)
 			}
 			if (Class.Get() != ULuauBlueprintComponent::StaticClass())
 			{
-				Class->GetDefaultObject<ULuauBehavior>()->LuauSlot202_ApplyDefaults(Prefab->ServerDataChild, Prefab->GameDataChild);
+				Class->GetDefaultObject<ULuauBehavior>()->LuauSlot203_ApplyDefaults(Prefab->ServerDataChild, Prefab->GameDataChild);
 				continue;
 			}
 			UBlueprintGeneratedClass::ForEachGeneratedClassInHierarchy((*Definition)->Blueprint.Get(), [Prefab](const UBlueprintGeneratedClass* Generated)
@@ -403,7 +403,7 @@ void UGamemodesManager::ApplyPrefabDefaults(FNetworkedVariable* EntryNode)
 					{
 						if (ULuauBlueprintComponent* Template = Node != nullptr ? Cast<ULuauBlueprintComponent>(Node->ComponentTemplate) : nullptr)
 						{
-							Template->LuauSlot202_ApplyDefaults(Prefab->ServerDataChild, Prefab->GameDataChild);
+							Template->LuauSlot203_ApplyDefaults(Prefab->ServerDataChild, Prefab->GameDataChild);
 						}
 					}
 				}
@@ -506,7 +506,10 @@ void UGamemodesManager::ApplyObjectUpgrades(FNetworkedVariable* EntryNode, int32
 			{
 				if (ULuauBehavior* Behavior = Cast<ULuauBehavior>(Component))
 				{
-					Behavior->LuauSlot192_UpgradeObjectData(NewVersion, Prefab->ServerDataChild); // vslot 0x600
+					// CL 31419 loader 0x144782660: the engine goes in as the 4th argument and in GLuauLoadingSandboxEngine (0x149d25750) for the call.
+					GLuauLoadingSandboxEngine = SandboxEngine;
+					Behavior->LuauSlot193_UpgradeObjectData(NewVersion, Prefab->ServerDataChild, SandboxEngine); // vtable +0x608 (slot 193)
+					GLuauLoadingSandboxEngine = nullptr;
 				}
 			}
 		}

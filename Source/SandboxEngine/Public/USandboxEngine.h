@@ -77,6 +77,12 @@ public:
 
 	/** shipping global map 0x149581180[22284]: ULuauBehavior subclasses by their CDO's ComponentName (filled by SetupPrefabTypes). */
 	static TMap<FName, UClass*> LuauBehaviorClassesByName;
+	/** CL 31419 global map 0x149693010: every ULuauBehavior class -> its CDO's ComponentFName (RegisterLuauBehaviorClasses; read by 0x1447bf760). */
+	static TMap<UClass*, FName> LuauBehaviorComponentNames;
+	/** CL 31419 0x1447c7170 (called from BeginPlay 0x1447afd60 after the subsystems are cached): for every ULuauBehavior class's CDO, caches
+	 *  ComponentFName, records the class in LuauBehaviorComponentNames and runs the CDO's slot 192 on the class's
+	 *  PrefabTypeManager->NetworkedPropertiesByComponent entry (engine pointer set first). Name INFERRED. */
+	void RegisterLuauBehaviorClasses();
 
 	FMigrationHistoryFullState MigrationHistory; // shipping +0x58 (SandboxMigrations.json; +0xA8 version, +0xB0 changes)
 	/** shipping +0x338: error reports (title, message, details) raised while loading content (listener array at its +0x38, notify 0x14470e370[22284]). */

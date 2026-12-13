@@ -23,5 +23,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void OnPressed(); // thunk 0x14538e440
 
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x14546d7b0[22284] (Super last); 196 = Super thunk
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x14546d7b0[22284] (Super last); 196 = Super thunk
+	// slot 192, 0x1454f8ca0 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

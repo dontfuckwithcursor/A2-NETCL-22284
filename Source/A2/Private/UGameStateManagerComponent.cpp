@@ -93,8 +93,8 @@ void UGameStateManagerComponent::EndPlay(const EEndPlayReason::Type EndPlayReaso
 {
 	Super::EndPlay(EndPlayReason);
 }
-// slot 195, 0x1453aa9e0[22284] (base: empty). The leaf is read without an IsSet check (cvttss2si on the number node's +0x38).
-void UGameStateManagerComponent::LuauSlot195_OnGameDataChanged()
+// slot 196, 0x1453aa9e0[22284] (base: empty). The leaf is read without an IsSet check (cvttss2si on the number node's +0x38).
+void UGameStateManagerComponent::LuauSlot196_OnGameDataChanged()
 {
 	TOptional<FNetVarRef> StateRef = GameDataRef.FindLeaf(FName("currentState"), false); // 0x1446b9ff0
 	const int32 NewState = (int32)static_cast<FNetworkedNumber*>(GameStateLeafNode(StateRef))->Value;
@@ -109,20 +109,20 @@ void UGameStateManagerComponent::LuauSlot195_OnGameDataChanged()
 		OnGameStateChanged.Broadcast((uint8)NewState, (EStateNames)0); // 0x145322030[22284]
 	}
 }
-// slot 199, 0x145392520[22284]
-void UGameStateManagerComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145392520[22284]
+void UGameStateManagerComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	GetArenaWalls.Broadcast();          // 0x14322ca20
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	const FString EventSuffix = FString("_GameStateManager_BallHitEvent_Server");
 	// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0), passed by value to AddListener<int32> 0x145381ec0[22284].
 	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::BallHitEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix);
 }
-// slot 200, 0x145432b30. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
-void UGameStateManagerComponent::LuauSlot200_UnbindNetVars()
+// slot 201, 0x145432b30. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
+void UGameStateManagerComponent::LuauSlot201_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	UWorld* World = GetWorld();
 	if (World == nullptr || World->GetNetMode() != NM_Client) // UWorld::InternalGetNetMode 0x14402cf90, cmp 3
@@ -130,8 +130,8 @@ void UGameStateManagerComponent::LuauSlot200_UnbindNetVars()
 		NetEventsManager->RemoveObjectListeners(this); // 0x14467c440[22284] (tail call)
 	}
 }
-// slot 202, 0x1453a4460[22284] (no Super call): only "currentState", from "default__currentState" (child lookup 0x144745a90)
-void UGameStateManagerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a4460[22284] (no Super call): only "currentState", from "default__currentState" (child lookup 0x144745a90)
+void UGameStateManagerComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	const int32* DefaultIndex = Defaults->ChildIndices.Find(FName("default__currentState"));
 	const FNetworkedVariable* Default = DefaultIndex != nullptr && Defaults->Children.IsValidIndex(*DefaultIndex) ? Defaults->Children[*DefaultIndex].Get() : nullptr;
@@ -144,8 +144,8 @@ void UGameStateManagerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Def
 	const int32 Index = Properties->Children.Add(FNetVarNodePtr(Node));
 	Properties->ChildIndices.Add(Node->Name, Index); // 0x141042150
 }
-// slot 203, 0x145444ac0 (no Super call).
-void UGameStateManagerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x145444ac0 (no Super call).
+void UGameStateManagerComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	// Malloc 0x48: 0x1446c56f0 type 3, vtable 0x1480dfe50, +0x38 = 0.0f, +0x3C = 0.
 	FNetworkedNumber* Node = new FNetworkedNumber(FName("default__currentState"), 0.0f);

@@ -118,11 +118,11 @@ public:
 	virtual void OnRegister() override;                                                     // slot 102, 0x145407e50
 	virtual void BeginPlay() override;                                                      // slot 118, 0x1453ecc20
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14541ec50
-	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ab070[22284]
-	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x145392640[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x1453e94a0
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4880[22284]
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453fe8b0
+	virtual void LuauSlot196_OnGameDataChanged() override;                                  // slot 196, 0x1453ab070[22284]
+	virtual void LuauSlot200_BindGameData() override;                                       // slot 200, 0x145392640[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;                                      // slot 201, 0x1453e94a0
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453a4880[22284]
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 204, 0x1453fe8b0
 
 protected:
 	// shipping 0x1453b4170[22284]: timer callback that posts the queued goal.

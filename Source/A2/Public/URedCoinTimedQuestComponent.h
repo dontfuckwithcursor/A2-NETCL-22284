@@ -69,14 +69,14 @@ public:
 
 	// ULuauBehavior game virtual overrides (primary vtable URedCoinTimedQuestComponent_VFT 0x148614380)
 	virtual FLuauBehaviorMigrations LuauSlot191_GetMigrations() override;                                  // slot 191, 0x1454f8650
-	virtual bool LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData) override;   // slot 192, 0x1454f8df0
-	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x145500340
-	virtual void LuauSlot197_BindServerData() override;      // slot 197, 0x145483c90[22284]
-	virtual void LuauSlot199_BindGameData() override;        // slot 199, 0x14545a580[22284]
-	virtual void LuauSlot200_UnbindNetVars() override;       // slot 200, 0x1454ec3e0
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x14546d910[22284]
-	virtual void LuauSlot207_ShowQuestObjects() override;    // slot 207, 0x145471e00[22284]
-	virtual void LuauSlot208_HideQuestObjects() override;    // slot 208, 0x145500790
+	virtual bool LuauSlot193_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData, USandboxEngine* SandboxEngine) override;   // slot 193, 0x1454f8df0
+	virtual void LuauSlot197_OnServerDataChanged() override; // slot 197, 0x145500340
+	virtual void LuauSlot198_BindServerData() override;      // slot 198, 0x145483c90[22284]
+	virtual void LuauSlot200_BindGameData() override;        // slot 200, 0x14545a580[22284]
+	virtual void LuauSlot201_UnbindNetVars() override;       // slot 201, 0x1454ec3e0
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x14546d910[22284]
+	virtual void LuauSlot208_ShowQuestObjects() override;    // slot 208, 0x145471e00[22284]
+	virtual void LuauSlot209_HideQuestObjects() override;    // slot 209, 0x145500790
 
 private:
 	// Quest delegate targets bound by slot 196 on UClientProgression's per-quest delegates (native, not UFUNCTIONs).
@@ -87,4 +87,6 @@ private:
 	TArray<FRedCoinEntry> ReadCoinEntries() const;
 	// 0x14551a5a0: spawns / destroys / places the coin actors from the "CoinTransforms_v2" server data.
 	void SyncCoins();
+	// slot 192, 0x1454f8df0 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

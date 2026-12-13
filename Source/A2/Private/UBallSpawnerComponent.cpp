@@ -898,8 +898,8 @@ static void RegisterBallWithSlot(AModuleSlot* Slot, AActor* Ball, ADiscEntity* D
 		Disc->GetGameSoundManagerEvent(FName(*Slot->SlotID)); // 0x1453162b0[22284], SlotID +0x390
 	}
 }
-// slot 195, 0x1453aa250[22284] (no Super call): every spawned ball is re-announced (DiscWasSpawned) and re-attached to the module slot.
-void UBallSpawnerComponent::LuauSlot195_OnGameDataChanged()
+// slot 196, 0x1453aa250[22284] (no Super call): every spawned ball is re-announced (DiscWasSpawned) and re-attached to the module slot.
+void UBallSpawnerComponent::LuauSlot196_OnGameDataChanged()
 {
 	for (AActor* Ball : SpawnedBalls) // +0x4F0
 	{
@@ -916,11 +916,11 @@ void UBallSpawnerComponent::LuauSlot195_OnGameDataChanged()
 		}
 	}
 }
-// slot 197, 0x1453c0dc0[22284]: Super, cache the gamemode's slot ID, then (not on a client) spawn the ball now when "spawnOnStart" is set
+// slot 198, 0x1453c0dc0[22284]: Super, cache the gamemode's slot ID, then (not on a client) spawn the ball now when "spawnOnStart" is set
 // and park it (simulation off) until it is used.
-void UBallSpawnerComponent::LuauSlot197_BindServerData()
+void UBallSpawnerComponent::LuauSlot198_BindServerData()
 {
-	Super::LuauSlot197_BindServerData(); // 0x1447718a0
+	Super::LuauSlot198_BindServerData(); // 0x1447718a0
 	TOptional<FNetVarRef> SpawnOnStartRef = ServerDataRef.FindLeaf(FName("spawnOnStart"), false); // +0x2D0
 	if (AttachedSlotID.Len() == 0) // Num <= 1
 	{
@@ -938,21 +938,21 @@ void UBallSpawnerComponent::LuauSlot197_BindServerData()
 		}
 	}
 }
-// slot 199, 0x145391120[22284]: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
+// slot 200, 0x145391120[22284]: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
 // existing ball is re-bound to this spawner and its slot and forced to update.
 // The three listeners: SpawnBallWithParameters_Server 0x1453c29b0[22284] (0x145382d60[22284]), DestroyBall_Server 0x14539ab20[22284] (0x145382b10[22284]), both off
 // clients, and AfterSpawnBall 0x1453b3b10[22284] (0x145381c70[22284]).
-void UBallSpawnerComponent::LuauSlot199_BindGameData()
+void UBallSpawnerComponent::LuauSlot200_BindGameData()
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 }
-// slot 200, 0x1453e7cb0: Super, drop this object's net-event listeners, destroy the current ball (when it is not one of the spawned
+// slot 201, 0x1453e7cb0: Super, drop this object's net-event listeners, destroy the current ball (when it is not one of the spawned
 // balls) and every spawned ball, then forget them all.
-void UBallSpawnerComponent::LuauSlot200_UnbindNetVars()
+void UBallSpawnerComponent::LuauSlot201_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
 	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440[22284]
 	if (Disc != nullptr && !SpawnedBalls.Contains(Disc))
 	{
@@ -969,8 +969,8 @@ void UBallSpawnerComponent::LuauSlot200_UnbindNetVars()
 	PersonalBalls.Empty(); // +0x500 (shrinks to the inline hash when it had more than one bucket)
 	Disc = nullptr;
 }
-// slot 203, 0x1453a66a0[22284] (no Super call): the "spawnOnStart" default (no "default__" prefix in shipping) = true.
-void UBallSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1453a66a0[22284] (no Super call): the "spawnOnStart" default (no "default__" prefix in shipping) = true.
+void UBallSpawnerComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	FNetworkedBool* SpawnOnStartNode = new FNetworkedBool(FName("spawnOnStart"), true); // Malloc 0x40, type 2
 	NetVarTrackBoolAllocation(SpawnOnStartNode);
@@ -1170,13 +1170,13 @@ ADiscEntity* UBallSpawnerComponent::SpawnBallWithParameters(const FBallSpawnPara
 	SpawnRequests.RemoveAndCopyValue(RequestId, Result);
 	return Result.Get();
 }
-// slot 199, 0x145391120[22284]: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
+// slot 200, 0x145391120[22284]: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
 // existing ball is re-bound to this spawner and its slot and forced to update.
 // The three listeners: SpawnBallWithParameters_Server 0x1453c29b0[22284] (0x145382d60[22284]), DestroyBall_Server 0x14539ab20[22284] (0x145382b10[22284]), both off
 // clients, and AfterSpawnBall 0x1453b3b10[22284] (0x145381c70[22284]).
-void UBallSpawnerComponent::LuauSlot199_BindGameData()
+void UBallSpawnerComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID;
 	if (UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>())
 	{

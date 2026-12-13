@@ -549,7 +549,7 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 				}
 			});
 			OverrideRef->Holder->SubscriptionManager->Context->SubscriptionRegistry->Register(this, OverrideRef->Id,
-				new FNetVarSubscription(MoveTemp(Delegate), true, true));
+				new FNetVarSubscription(MoveTemp(Delegate), FString(TEXT("UNKNOWN")), true, true)); // TODO(ida31419): 31419 passes "ModuleState::UpdateConfig"
 		}
 		ConfigRef.Holder->SubscriptionManager->Subscribe(ConfigRef, this, &UModuleState::HandleConfigChanged); // 0x1446B9240[22284], handle discarded
 		RefreshTeamSizes();                  // 0x1446F6C80[22284]

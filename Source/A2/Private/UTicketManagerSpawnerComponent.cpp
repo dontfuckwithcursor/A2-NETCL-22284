@@ -111,10 +111,10 @@ void UTicketManagerSpawnerComponent::SpawnTicketManager(const TMap<FName, float>
 {
 }
 
-// slot 199, 0x145392fc0[22284]
-void UTicketManagerSpawnerComponent::LuauSlot199_BindGameData()
+// slot 200, 0x145392fc0[22284]
+void UTicketManagerSpawnerComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	// +0x438 -> +0x440 -> +0x320 -> +0x390 (no null checks), assigned with the range ctor 0x140fd16e0 (Len)
 	AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID;
 
@@ -164,13 +164,13 @@ void UTicketManagerSpawnerComponent::LuauSlot199_BindGameData()
 	SpawnTicketManager(Sizes, Colors); // vtable +0x688 (slot 209), maps copied (0x144fb3590[22284])
 }
 
-// slot 200, shared empty body 0x140faad80: shipping overrides ULuauBehavior's unbind with nothing (no Super call).
-void UTicketManagerSpawnerComponent::LuauSlot200_UnbindNetVars()
+// slot 201, shared empty body 0x140faad80: shipping overrides ULuauBehavior's unbind with nothing (no Super call).
+void UTicketManagerSpawnerComponent::LuauSlot201_UnbindNetVars()
 {
 }
 
-// slot 204, 0x1454405b0
-FLuauBehaviorTypeDefinitions UTicketManagerSpawnerComponent::LuauSlot204_GetLuauTypeDefinitions()
+// slot 205, 0x1454405b0
+FLuauBehaviorTypeDefinitions UTicketManagerSpawnerComponent::LuauSlot205_GetLuauTypeDefinitions()
 {
 	FLuauBehaviorTypeDefinitions Definitions; // four empty FStrings (built from the empty literal), Unknown50 zeroed
 	Definitions.Declarations = FString("local SpawnTicketManager: () -> ()\nlocal KillTicketManager: () -> ()\n");
@@ -217,12 +217,12 @@ namespace TicketManagerSpawnerNetVars
 	}
 }
 
-// slot 195, 0x1453ae0c0[22284] (no Super call). Reads gameData's TeamSizes / MaxTeamSizes / TeamColors (number maps) and TeamDisplayStrings
+// slot 196, 0x1453ae0c0[22284] (no Super call). Reads gameData's TeamSizes / MaxTeamSizes / TeamColors (number maps) and TeamDisplayStrings
 // (string map) through four map views (0x1446fa700[22284] / 0x1446c2950[22284]; GetValues 0x1446df7d0[22284], or the cached-node path 0x144aeef40 +
 // 0x14473f8c0[22284] when the record has a pending replacement), builds the key and value arrays of each (0x1434c5310 / 0x1446b19a0[22284] /
 // 0x1434c5650) and copies the display strings into a TArray<FString>, then destroys everything: the body has no lasting effect beyond
 // the views' record reads (debug code whose consumer was compiled out).
-void UTicketManagerSpawnerComponent::LuauSlot195_OnGameDataChanged()
+void UTicketManagerSpawnerComponent::LuauSlot196_OnGameDataChanged()
 {
 	TOptional<FNetVarRef> GameData = RootRef.FindChild(FName(TEXT("gameData")), false); // 0x14473a600 per lookup in shipping
 	if (!GameData.IsSet())
@@ -261,8 +261,8 @@ void UTicketManagerSpawnerComponent::LuauSlot195_OnGameDataChanged()
 	DisplayStrings.GenerateValueArray(Strings);
 }
 
-// slot 202, 0x1453a5ac0[22284] (no Super call)
-void UTicketManagerSpawnerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
+// slot 203, 0x1453a5ac0[22284] (no Super call)
+void UTicketManagerSpawnerComponent::LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	using namespace TicketManagerSpawnerNetVars;
 	AddChild(Properties, MakeObject(FName("TeamSizes"), { MakeNumber(FName(TEXT("0")), -1.0f), MakeNumber(FName(TEXT("1")), -1.0f) }));
@@ -294,8 +294,8 @@ void UTicketManagerSpawnerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject*
 	}
 }
 
-// slot 203, 0x145444dd0 (no Super call)
-void UTicketManagerSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x145444dd0 (no Super call)
+void UTicketManagerSpawnerComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
 	using namespace TicketManagerSpawnerNetVars;
 	// Malloc 0x40, type 2, vtable 0x1480dfe48, +0x38 = true (UBoolNetVar::MakeBool_Implementation = tracker)
@@ -306,9 +306,9 @@ void UTicketManagerSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject*
 	AddChild(Defaults, MakeObject(FName("TeamColors"), { MakeNumber(FName(TEXT("0")), 4.0f), MakeNumber(FName(TEXT("1")), 0.0f) }));
 }
 
-// slot 206, 0x1453b98a0[22284]: editable "Max Team Sizes" table of serverData.MaxTeamSizes; an edit writes the whole map to gameData (when
+// slot 207, 0x1453b98a0[22284]: editable "Max Team Sizes" table of serverData.MaxTeamSizes; an edit writes the whole map to gameData (when
 // bound) and to serverData (SetValues: record node, Values copy 0x144fb3590[22284], MakeNode 0x1446d8c20[22284], ReplaceNode 0x1446dd010[22284]).
-void UTicketManagerSpawnerComponent::LuauSlot206_DrawImGuiDebug()
+void UTicketManagerSpawnerComponent::LuauSlot207_DrawImGuiDebug()
 {
 	ImGui::SeparatorText("Max Team Sizes"); // 0x14456b430
 	if (!ImGui::BeginTable("Teams", 3, 0, ImVec2(0.0f, 0.0f))) // 0x1444654b0

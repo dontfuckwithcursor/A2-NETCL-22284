@@ -16,4 +16,6 @@ class SANDBOXENGINE_API USubModuleBehaviour : public ULuauBehavior
 public:
 	UPROPERTY()
 	int32 SubModuleIndex = 0; // 0x0450
+	// slot 192, 0x144760600 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
+	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
 };

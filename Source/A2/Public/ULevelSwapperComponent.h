@@ -37,7 +37,7 @@ public:
 
 
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x1453f7fb0
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a7970[22284] (no Super call)
+	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override; // slot 204, 0x1453a7970[22284] (no Super call)
 
 private:
 	// 0x145420410 (name inferred): unloads the loaded level whose world name contains CurrentLevel + "_Geo". Called first in EndPlay.

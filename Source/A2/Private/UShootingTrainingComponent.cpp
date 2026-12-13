@@ -195,10 +195,10 @@ static FNetworkedVariable* ShootingTrainingLeafNode(const TOptional<FNetVarRef>&
 	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
 }
 
-// slot 195, 0x1454b6c90[22284] (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
+// slot 196, 0x1454b6c90[22284] (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
 // BlueprintShootingDifficultyChanged; enabled change -> BlueprintOnEnabled / BlueprintOnDisabled; best goal counts only ever rise; any record or
 // record holder change -> BlueprintUpdateLeaderboard.
-void UShootingTrainingComponent::LuauSlot195_OnGameDataChanged()
+void UShootingTrainingComponent::LuauSlot196_OnGameDataChanged()
 {
 	auto ReadBool = [this](const char* Field)
 	{
@@ -280,10 +280,10 @@ void UShootingTrainingComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 203, 0x1454b49f0[22284]: Super (0x144767990), then the "default__shootingTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
-void UShootingTrainingComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
+// slot 204, 0x1454b49f0[22284]: Super (0x144767990), then the "default__shootingTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
+void UShootingTrainingComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 {
-	Super::LuauSlot203_BuildDefaults(Defaults);
+	Super::LuauSlot204_BuildDefaults(Defaults);
 	auto AddNode = [Defaults](FNetworkedVariable* Node)
 	{
 		const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node));
