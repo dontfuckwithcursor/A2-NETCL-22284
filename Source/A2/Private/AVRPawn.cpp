@@ -652,6 +652,8 @@
 #include "AAxPlayerState.h"
 #include "AA2GatlingBallGun.h"
 #include "ACTFBall.h"
+#include "UA2ModerationSubsystem.h"
+#include "AAxGameState.h"
 #include "UA2RollbackPlayer.h"
 #include "ALevelEditorPawn.h"
 #include "ULevelEditorMinimalSubsystem.h"
@@ -4071,11 +4073,13 @@ void AVRPawn::ClientWriteInventoryPersistentDataThrottled()
 // native thunk -> impl 0x1455ab710
 void AVRPawn::ClientWriteSettingsAndSafetyPersistentDataThrottled()
 {
+	// impl 0x1455ab710
 	if (GetWorld() == nullptr)
 	{
 		return;
 	}
-	GetWorldTimerManager().SetTimer(SettingsWriteTimer, FTimerDelegate::CreateUObject(this, &AVRPawn::WriteSettingsAndSafetyPersistentData), 5.0f, false);
+	OnSettingsAndSafetyUpdated.Broadcast(SettingsAndSafetyData); // +0x1CC0, 0x1453a5450
+	GetWorldTimerManager().SetTimer(SettingsWriteTimer, FTimerDelegate::CreateUObject(this, &AVRPawn::WriteSettingsAndSafetyPersistentData), 1.0f, false, -1.0f); // +0x1D20
 }
 
 // shipping 0x1454e2000[22284] (0xfb bytes; name from its UE_LOG record 0x148576DD8[22284], VRPawn.cpp:11288; mc helper #54 from pedis).
@@ -5188,20 +5192,142 @@ void AVRPawn::Respawn()
 }
 
 // 0x1455a4d90
-void AVRPawn::AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(AController* AddedController)
+void AVRPawn::AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(AVRPlayerController* AddedController)
 {
-	// TODO(ida31419 0x1455a4d90): not reconstructed yet. Null controller -> A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::
-	// AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer", 7713, "Invalid added controller."); then under
-	// ServerOnlySettingsLock looks the controller's MothershipId up, consults the moderation subsystem (0x145497e30), appends an
-	// FA2SettingsAndSafetyPlayerEntry for its AVRPawn and marks ClientVersionOfServerOnlySettingsAndSafetyData dirty.
+	if (AddedController == nullptr)
+	{
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer", 7713, TEXT("Invalid added controller."));
+		return;
+	}
+	const FString MothershipId = AddedController->MothershipId; // +0x8E8 (copied)
+	FScopeLock Lock(&ServerOnlySettingsLock); // +0x1C38
+	FA2ServerOnlySettingsAndSafetyPlayerEntry* ServerEntry = ServerOnlySettingsByMothershipId.Find(MothershipId);
+	if (ServerEntry == nullptr)
+	{
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer", 7723, TEXT("Invalid server entry."));
+		return;
+	}
+	UA2ModerationSubsystem* Moderation = GetGameInstance()->GetSubsystem<UA2ModerationSubsystem>(); // 0x145497e30
+	if (Moderation == nullptr)
+	{
+		return;
+	}
+	ServerEntry->bMutedForAll = Moderation->ServerOnlyMuteForAllMothershipIDs.Contains(MothershipId); // +0x40, 0x14109a050
+	FA2SettingsAndSafetyPlayerEntry ClientEntry;
+	ClientEntry.bGhosted = ServerEntry->bGhosted;
+	ClientEntry.bMuted = ServerEntry->bMuted;
+	ClientEntry.bMutedForAll = ServerEntry->bMutedForAll;
+	ClientEntry.bMuteDirty = false;
+	ClientEntry.Pawn = Cast<AVRPawn>(AddedController->GetPawn()); // +0x2E0
+	FA2SettingsAndSafetyPlayerEntry* Existing = ClientVersionOfServerOnlySettingsAndSafetyData.FindByPredicate(
+		[AddedController](const FA2SettingsAndSafetyPlayerEntry& Entry) { return Entry.Pawn == AddedController->GetPawn(); });
+	if (Existing == nullptr)
+	{
+		ClientVersionOfServerOnlySettingsAndSafetyData.Add(ClientEntry);
+	}
+	else
+	{
+		if (Existing->bGhosted == ClientEntry.bGhosted && Existing->bMuted == ClientEntry.bMuted && Existing->bMutedForAll == ClientEntry.bMutedForAll
+			&& Existing->bMuteDirty == ClientEntry.bMuteDirty && Existing->Pawn == ClientEntry.Pawn)
+		{
+			return;
+		}
+		*Existing = ClientEntry;
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, ClientVersionOfServerOnlySettingsAndSafetyData, this); // rep index 20
 }
 
 // 0x1455bf6b0
 void AVRPawn::RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer()
 {
-	// TODO(ida31419 0x1455bf6b0): not reconstructed yet. Under ServerOnlySettingsLock: needs an AAxGameState (world +0x160) and the
-	// moderation subsystem (0x145497e30; else Error on LogA2 "AVRPawn::RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer:
-	// Unable to get moderation subsystem."), then walks ServerOnlySettingsByMothershipId to rebuild the client array.
+	FScopeLock Lock(&ServerOnlySettingsLock); // +0x1C38
+	AAxGameState* GameState = Cast<AAxGameState>(GetWorld()->GetGameState()); // world +0x160
+	if (GameState == nullptr)
+	{
+		return;
+	}
+	UA2ModerationSubsystem* Moderation = GetGameInstance()->GetSubsystem<UA2ModerationSubsystem>(); // 0x145497e30
+	if (Moderation == nullptr)
+	{
+		UE_LOG(LogA2, Error, TEXT("AVRPawn::RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer: Unable to get moderation subsystem."));
+		return;
+	}
+	for (TPair<FString, FA2ServerOnlySettingsAndSafetyPlayerEntry>& Pair : ServerOnlySettingsByMothershipId)
+	{
+		Pair.Value.bMutedForAll = false;
+	}
+	for (const FString& MutedId : Moderation->ServerOnlyMuteForAllMothershipIDs) // +0x40
+	{
+		if (FA2ServerOnlySettingsAndSafetyPlayerEntry* Entry = ServerOnlySettingsByMothershipId.Find(MutedId))
+		{
+			Entry->bMutedForAll = true;
+		}
+		else
+		{
+			FA2ServerOnlySettingsAndSafetyPlayerEntry NewEntry;
+			NewEntry.MothershipID = MutedId;
+			NewEntry.bMutedForAll = true;
+			ServerOnlySettingsByMothershipId.Add(MutedId, NewEntry); // 0x14559a4f0
+		}
+	}
+	TArray<FA2SettingsAndSafetyPlayerEntry> NewClientVersion;
+	for (APlayerState* PlayerState : GameState->PlayerArray) // +0x2B8
+	{
+		AVRPawn* Other = Cast<AVRPawn>(PlayerState->GetPawn()); // +0x318
+		if (!IsValid(Other) || Other == this)
+		{
+			continue;
+		}
+		AVRPlayerController* OtherPC = Cast<AVRPlayerController>(PlayerState->GetOwningController()); // 0x143d69830
+		if (OtherPC == nullptr)
+		{
+			continue;
+		}
+		if (const FA2ServerOnlySettingsAndSafetyPlayerEntry* Entry = ServerOnlySettingsByMothershipId.Find(OtherPC->MothershipId))
+		{
+			FA2SettingsAndSafetyPlayerEntry ClientEntry;
+			ClientEntry.bGhosted = Entry->bGhosted;
+			ClientEntry.bMuted = Entry->bMuted;
+			ClientEntry.bMutedForAll = Entry->bMutedForAll;
+			ClientEntry.Pawn = Other;
+			NewClientVersion.Add(ClientEntry);
+		}
+	}
+	bool bSame = NewClientVersion.Num() == ClientVersionOfServerOnlySettingsAndSafetyData.Num();
+	for (int32 Index = 0; bSame && Index < NewClientVersion.Num(); ++Index)
+	{
+		const FA2SettingsAndSafetyPlayerEntry& A = NewClientVersion[Index];
+		const FA2SettingsAndSafetyPlayerEntry& B = ClientVersionOfServerOnlySettingsAndSafetyData[Index];
+		bSame = A.bGhosted == B.bGhosted && A.bMuted == B.bMuted && A.bMutedForAll == B.bMutedForAll && A.bMuteDirty == B.bMuteDirty && A.Pawn == B.Pawn;
+	}
+	if (!bSame)
+	{
+		ClientVersionOfServerOnlySettingsAndSafetyData = NewClientVersion; // +0x1C18
+		MARK_PROPERTY_DIRTY_FROM_NAME(AVRPawn, ClientVersionOfServerOnlySettingsAndSafetyData, this); // rep index 20
+	}
+}
+
+// 0x1455cfea0 (VRPawn.cpp 7660 / 7667)
+void AVRPawn::WriteToPersistenceFromClient(const FString& KeyName, const FString& JsonData)
+{
+	if (GetWorld() == nullptr || GetWorld()->GetGameInstance() == nullptr)
+	{
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::WriteToPersistenceFromClient", 7660, TEXT("Failed to write, invalid world, or game instance."));
+		return;
+	}
+	UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>(); // 0x1454e2090
+	if (Persistence == nullptr)
+	{
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::WriteToPersistenceFromClient", 7667, TEXT("Failed to write, unable to get persistence subsystem."));
+		return;
+	}
+	Persistence->SaveData(0, KeyName, JsonData); // 0x1454d1110
+}
+
+// 0x1455cfc70
+void AVRPawn::SendServerOnlySettingsAndSafetyToServer()
+{
+	Server_WriteServerOnlySettingsAndSafetyPersistentData(Cast<AVRPlayerController>(GetController()), ClientVersionOfServerOnlySettingsAndSafetyData); // 0x1453a64d0, +0x1C18
 }
 
 // 0x1455bb440 (VRPawn.cpp 7971-7978)
@@ -5337,27 +5463,15 @@ void AVRPawn::TryMuteForOtherPawns()
 // shipping sub_1454E2820
 void AVRPawn::WriteSettingsAndSafetyPersistentData()
 {
-	UWorld* World = GetWorld();
-	if (World == nullptr || World->GetGameInstance() == nullptr)
-	{
-		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteSettingsAndSafetyPersistentData: Failed to write, invalid world, or game instance."));
-		return;
-	}
-	UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>();
-	if (Persistence == nullptr)
-	{
-		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteSettingsAndSafetyPersistentData: Failed to write, unable to get persistence subsystem."));
-		return;
-	}
+	// 0x1455ab5c0 (shipping log context "AVRPawn::ClientWriteSettingsAndSafetyPersistentData", VRPawn.cpp 8462)
 	FString JsonData;
-	const bool bConverted = FJsonObjectConverter::UStructToJsonObjectString(FA2SettingsAndSafety::StaticStruct(), &SettingsAndSafetyData, JsonData, 0, 0, 0, nullptr, true);
-	if (bConverted)
+	if (FJsonObjectConverter::UStructToJsonObjectString(FA2SettingsAndSafety::StaticStruct(), &SettingsAndSafetyData, JsonData, 0, 0, 0, nullptr, true)) // +0x1CD0
 	{
-		Persistence->SaveData(0, SettingsAndSafetyPersistenceKey, JsonData); // 0x14543d5a0[22284]
+		WriteToPersistenceFromClient(SettingsAndSafetyPersistenceKey, JsonData); // 0x1455cfea0, qword_149D7CE20
 	}
 	else
 	{
-		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientWriteSettingsAndSafetyPersistentData: Failed to write, unable to convert object to JSON."));
+		A2_LOG_FL(LogA2Persistence, Warning, "AVRPawn::ClientWriteSettingsAndSafetyPersistentData", 8462, TEXT("Failed to write, unable to convert object to JSON."));
 	}
 }
 // native thunk 0x1453ac470
@@ -6482,7 +6596,12 @@ void AVRPawn::UpdateServerOnlySettingsAndSafetyFromClient(const FA2SettingsAndSa
 // native thunk 0x1453b0ac0
 void AVRPawn::WriteServerOnlySettingsAndSafetyPersistentDataThrottledFromClient()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455cfcd0
+	if (GetWorld() == nullptr)
+	{
+		return;
+	}
+	GetWorldTimerManager().SetTimer(ServerOnlySettingsWriteTimer, FTimerDelegate::CreateUObject(this, &AVRPawn::SendServerOnlySettingsAndSafetyToServer), 1.0f, false, -1.0f); // +0x1C28
 }
 
 

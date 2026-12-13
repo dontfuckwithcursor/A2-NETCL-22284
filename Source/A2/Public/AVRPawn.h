@@ -1264,7 +1264,7 @@ public:
 	void ClampPawnSpeed(float MaxSpeed);
 	bool bEnableThrusters = false;          // shipping +0x1C89 (UA2Config "enableThrusters" copied in the ctor; AGravitySphereActor overrides it per zone)
 	bool bSlidingAllowed = true;            // shipping +0x1C88 (ctor true; AGravitySphereActor writes !DisableSlidingOutsideArenaZones)
-	FTimerHandle SettingsWriteTimer;        // shipping +0x1ED0
+	FTimerHandle SettingsWriteTimer;        // shipping +0x1D20 (CL 31419; +0x1ED0 in CL 22284)
 	FTimerHandle InventoryWriteTimer;       // shipping +0x2068
 	bool bInventoryLoadRequested = false;   // shipping +0x2070
 	bool bSettingsAndSafetyLoadRequested = false; // shipping +0x1ED8 (ctor 0 at 0x1454d9285[22284]; set by ClientReadSettingsAndSafetyPersistentData)
@@ -1446,8 +1446,13 @@ public:
 	 *  clears RespawnTimer; on authority with an AA2GameModeBase, unfreezes, restores Health and Client_TeleportTo's the active spawn
 	 *  checkpoint (else the first APlayerStart, else the origin). */
 	void Respawn();
-	/** shipping 0x1455a4d90 (name from its log context, VRPawn.cpp 7713): adds one client-visible entry for AddedController's pawn. */
-	void AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(AController* AddedController);
+	/** shipping 0x1455cfea0 (name from its log context, VRPawn.cpp 7660/7667): SaveData(0, KeyName, JsonData) on the persistence subsystem. */
+	void WriteToPersistenceFromClient(const FString& KeyName, const FString& JsonData);
+	/** shipping 0x1455cfc70 (name INFERRED): timer callback of WriteServerOnlySettingsAndSafetyPersistentDataThrottledFromClient. */
+	void SendServerOnlySettingsAndSafetyToServer();
+	FTimerHandle ServerOnlySettingsWriteTimer;  // shipping +0x1C28
+	/** shipping 0x1455a4d90 (name from its log context, VRPawn.cpp 7713/7723): adds or refreshes the client-visible entry for AddedController's pawn. */
+	void AddSingleClientVersionOfServerOnlySettingsAndSafetyDataFromServer(AVRPlayerController* AddedController);
 	/** shipping 0x1455bf6b0 (name from its log context, VRPawn.cpp 8031): rebuilds ClientVersionOfServerOnlySettingsAndSafetyData from the
 	 *  server-only map (AAxGameState players, moderation subsystem 0x145497e30). */
 	void RebuildClientVersionOfServerOnlySettingsAndSafetyDataFromServer();
