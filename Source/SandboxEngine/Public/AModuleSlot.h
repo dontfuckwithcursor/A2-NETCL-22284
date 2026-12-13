@@ -110,4 +110,8 @@ public:
 	void PushNetVars(); // thunk 0x1447247b0
 	UFUNCTION()
 	void UpdateSlotIDFromPosition(); // thunk 0x1447252f0
+
+	// CL 31419 0x144782150 (new; name INFERRED): if (ModuleState) ModuleState->BroadcastBallSettings() (tail jump 0x1447787b0).
+	// Callers: UBallSpawnerComponent slot 200 0x1453e7cb0, ADiscEntity::OnRep_ModuleSlot 0x145408100.
+	void BroadcastBallSettings();
 };

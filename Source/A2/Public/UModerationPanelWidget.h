@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
+#include "OnlineSubsystemMothershipTypes.h"
 #include "Blueprint/UserWidget.h"
 #include "UModerationPanelWidget.generated.h"
 
@@ -97,5 +98,8 @@ public:
 
 protected:
 	virtual void NativeConstruct() override;
+	/** CL 31419 0x14557cde0 (non-reflected; name INFERRED): the six report buttons' shared body. Reports Pawn through the local pawn's
+	 *  UA2PlayerModerationComponent (Server_ReportPlayer, empty reason). */
+	void ReportPlayer(AVRPawn* Pawn, EReportCategory Category);
 	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override;
 };

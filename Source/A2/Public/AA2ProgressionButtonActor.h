@@ -35,6 +35,7 @@ public:
 	float Cooldown = 0.f; // 0x02B8
 	UPROPERTY(EditAnywhere, Category="A2")
 	bool bLocked = false; // 0x02BC
+	float NextAllowedPressTime = 0.0f; // shipping +0x2C0, non-reflected (World TimeSeconds + Cooldown)
 	UPROPERTY(EditAnywhere, Category="A2")
 	FGuid RequiredActiveQuestID; // 0x02C4
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
@@ -49,8 +50,6 @@ public:
 	UFUNCTION()
 	void OnQuestProgressionUpdated(const FAAPlayerQuestInstance& QuestProgression); // thunk 0x145335740
 
-	// Non-reflected members (shipping offsets)
-	float NextAllowedPressTime = 0.0f; // shipping +0x2B8 (World TimeSeconds + Cooldown)
 	UFUNCTION()
 	void OnServerDataChanged(); // thunk 0x145335a30
 	UFUNCTION(BlueprintNativeEvent, Category="A2")

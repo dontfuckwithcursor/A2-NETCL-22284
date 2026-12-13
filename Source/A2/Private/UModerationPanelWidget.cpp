@@ -1,12 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145330a40); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b2190); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145577f40): cited-game function CHANGED since CL 22284 (0x1454ba330); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145577f60): cited-game function CHANGED since CL 22284 (0x1454ba3a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145577f80): cited-game function CHANGED since CL 22284 (0x1454ba420); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145577fa0): cited-game function CHANGED since CL 22284 (0x1454ba4a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145577fc0): cited-game function CHANGED since CL 22284 (0x1454ba520); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145577fe0): cited-game function CHANGED since CL 22284 (0x1454ba5a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145598700): cited-game function CHANGED since CL 22284 (0x1454d2910); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: done: all 9 UFUNCTIONs, NativeConstruct (binds ReportButton0..5 OnClicked), NativeTick (Super only, 0x145572930 is a jmp to the parent).
@@ -15,6 +9,8 @@
 // NOTE: ctor is the implicit FObjectInitializer ctor (only members zeroed: bShouldRepaint, StoredPawnList).
 #include "UModerationPanelWidget.h"
 #include "AVRPawn.h"
+#include "A2Log.h"
+#include "UA2PlayerModerationComponent.h"
 #include "Components/Button.h"
 #include "Components/HorizontalBox.h"
 #include "Components/InvalidationBox.h"
@@ -39,46 +35,58 @@ void UModerationPanelWidget::NativeTick(const FGeometry& MyGeometry, float InDel
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 }
+// 0x14557cde0
+void UModerationPanelWidget::ReportPlayer(AVRPawn* Pawn, EReportCategory Category)
+{
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // vtable +0x188, 0x1455b2170
+	UA2PlayerModerationComponent* Moderation = LocalPawn->FindComponentByClass<UA2PlayerModerationComponent>(); // vtable +0x6F0
+	if (Moderation == nullptr)
+	{
+		UE_LOG(LogA2Moderation, Error, TEXT("No ModerationComponent found")); // ModerationPanelWidget.cpp:188
+		return;
+	}
+	if (Pawn == nullptr)
+	{
+		UE_LOG(LogA2Moderation, Error, TEXT("No pawn found to report")); // ModerationPanelWidget.cpp:193
+		return;
+	}
+	Moderation->Server_ReportPlayer(Pawn, Category, FString(TEXT(""))); // 0x1453286c0
+}
+
 // native thunk 0x145385060, impl 0x145577f40
 void UModerationPanelWidget::OnReportButtonClicked0()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	ReportPlayer(StoredPawnList[0], EReportCategory::Other); // 0x14557cde0, category 11
 }
 
 // native thunk 0x145385080, impl 0x145577f60
 void UModerationPanelWidget::OnReportButtonClicked1()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	ReportPlayer(StoredPawnList[1], EReportCategory::Other); // 0x14557cde0, category 11
 }
 
 // native thunk 0x1453850a0, impl 0x145577f80
 void UModerationPanelWidget::OnReportButtonClicked2()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	ReportPlayer(StoredPawnList[2], EReportCategory::Other); // 0x14557cde0, category 11
 }
 
 // native thunk 0x1453850c0, impl 0x145577fa0
 void UModerationPanelWidget::OnReportButtonClicked3()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	ReportPlayer(StoredPawnList[3], EReportCategory::Other); // 0x14557cde0, category 11
 }
 
 // native thunk 0x1453850e0, impl 0x145577fc0
 void UModerationPanelWidget::OnReportButtonClicked4()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	ReportPlayer(StoredPawnList[4], EReportCategory::Other); // 0x14557cde0, category 11
 }
 
 // native thunk 0x145385100, impl 0x145577fe0
 void UModerationPanelWidget::OnReportButtonClicked5()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	ReportPlayer(StoredPawnList[5], EReportCategory::Other); // 0x14557cde0, category 11
 }
 
 // native thunk 0x145385930, impl 0x1455902a0
@@ -147,79 +155,3 @@ void UModerationPanelWidget::InvalidateAndSetRepaint(UInvalidationBox* Invalidat
 	}
 }
 #endif // CL 22284 reference
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x145385060, impl 0x145577f40
-void UModerationPanelWidget::OnReportButtonClicked0()
-{
-	if (StoredPawnList[0])
-	{
-		AVRPawn::GetLocalPlayer(GetWorld())->Server_ReportOtherPlayer(StoredPawnList[0], 0);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("No user found to report"));
-	}
-}
-// native thunk 0x145385080, impl 0x145577f60
-void UModerationPanelWidget::OnReportButtonClicked1()
-{
-	if (StoredPawnList[1])
-	{
-		AVRPawn::GetLocalPlayer(GetWorld())->Server_ReportOtherPlayer(StoredPawnList[1], 0);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("No user found to report"));
-	}
-}
-// native thunk 0x1453850a0, impl 0x145577f80
-void UModerationPanelWidget::OnReportButtonClicked2()
-{
-	if (StoredPawnList[2])
-	{
-		AVRPawn::GetLocalPlayer(GetWorld())->Server_ReportOtherPlayer(StoredPawnList[2], 0);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("No user found to report"));
-	}
-}
-// native thunk 0x1453850c0, impl 0x145577fa0
-void UModerationPanelWidget::OnReportButtonClicked3()
-{
-	if (StoredPawnList[3])
-	{
-		AVRPawn::GetLocalPlayer(GetWorld())->Server_ReportOtherPlayer(StoredPawnList[3], 0);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("No user found to report"));
-	}
-}
-// native thunk 0x1453850e0, impl 0x145577fc0
-void UModerationPanelWidget::OnReportButtonClicked4()
-{
-	if (StoredPawnList[4])
-	{
-		AVRPawn::GetLocalPlayer(GetWorld())->Server_ReportOtherPlayer(StoredPawnList[4], 0);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("No user found to report"));
-	}
-}
-// native thunk 0x145385100, impl 0x145577fe0
-void UModerationPanelWidget::OnReportButtonClicked5()
-{
-	if (StoredPawnList[5])
-	{
-		AVRPawn::GetLocalPlayer(GetWorld())->Server_ReportOtherPlayer(StoredPawnList[5], 0);
-	}
-	else
-	{
-		UE_LOG(LogTemp, Error, TEXT("No user found to report"));
-	}
-}
-#endif // CL 22284 reference (stubbed)

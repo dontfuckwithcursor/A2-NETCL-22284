@@ -5,7 +5,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145421b40); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454bc9d0): cited-game function CHANGED since CL 22284 (0x145423c60); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145423fd0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454c1180): cited-game function CHANGED since CL 22284 (0x145428960); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14542bd70); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145434750); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145436d00); re-reconstruct from the 31419 binary
@@ -178,8 +177,12 @@ void AServerBrowser::GetSearchResults()
 // native thunk 0x145397560, impl 0x1454c1180
 void AServerBrowser::HandleButtonPressed(const FString& buttonVal)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (SessionsByButtonValue.Contains(buttonVal)) // +0x328 (0x145496da0)
+	{
+		UA2SessionSubsystem* SessionSubsystem = GetGameInstance()->GetSubsystem<UA2SessionSubsystem>(); // 0x145497fb0
+		const FA2SessionSearchResult* Result = SessionsByButtonValue.Find(buttonVal);
+		SessionSubsystem->A2JoinSession(FA2SessionSearchResult(*Result), false); // copy 0x145338ac0, 0x1454ac000
+	}
 }
 
 // 0x145436d00[22284]
@@ -306,17 +309,3 @@ void AServerBrowser::OnSessionSearchComplete(bool bWasSuccessful, const TArray<F
 		}
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x145397560, impl 0x1454c1180
-void AServerBrowser::HandleButtonPressed(const FString& buttonVal)
-{
-	if (SessionsByButtonValue.Contains(buttonVal))
-	{
-		UA2SessionSubsystem* SessionSubsystem = GetGameInstance()->GetSubsystem<UA2SessionSubsystem>();
-		const FA2SessionSearchResult* Result = SessionsByButtonValue.Find(buttonVal);
-		SessionSubsystem->A2JoinSession(*Result);
-	}
-}
-#endif // CL 22284 reference (stubbed)

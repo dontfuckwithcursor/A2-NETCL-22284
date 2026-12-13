@@ -659,6 +659,7 @@
 #include "Blueprint/UserWidget.h"
 #include "UA2AnimationSubsystem.h"
 #include "CoreGlobals.h"
+#include "UA2CTFParticipantComponent.h"
 
 AVRPawn* AVRPawn::LocalInstance = nullptr;
 AVRPawn::FOnAnyPawnArenaSlotEvent AVRPawn::OnAnyPlayerEnteredArena;
@@ -3370,6 +3371,12 @@ bool AVRPawn::CanTouchBalls() const
 		return true;
 	}
 	return entity->GetEntityView().GetFragmentData<FA2PlayerReplicatedDataFragment>().FrequentData.bCanHoldBall; // fragment +0xE2
+}
+
+// 0x1455a9ae0 (name INFERRED)
+bool AVRPawn::CanUseProgressionButtons() const
+{
+	return !(CTFParticipant != nullptr && CTFParticipant->CTFGame != nullptr);
 }
 
 // shipping 0x1455b9e40 (name from its log record 0x148575DF8[22284]): local-player setup once this pawn is possessed by the local VR controller.

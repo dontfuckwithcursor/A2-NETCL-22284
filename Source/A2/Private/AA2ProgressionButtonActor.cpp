@@ -4,7 +4,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f8f00); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454e3e20): owned function CHANGED since CL 22284 (0x1454534f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454eca10): owned function CHANGED since CL 22284 (0x14545ab90); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454fdb80): cited-game function CHANGED since CL 22284 (0x1454702a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454fdd90): cited-game function CHANGED since CL 22284 (0x145470390); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454ff650): cited-game function CHANGED since CL 22284 (0x1454709a0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
@@ -19,6 +18,7 @@
 #include "USandboxEngine.h"
 #include "UPrefabLODSystem.h"
 #include "AVRPawn.h"
+#include "AkGameplayStatics.h"
 #include "UA2SoundComponent.h"
 #include "UProgressionButtonComponent.h"
 #include "A2PropertyBag.h"
@@ -51,8 +51,23 @@ AA2ProgressionButtonActor::AA2ProgressionButtonActor()
 // native thunk 0x145335440, impl 0x1454fdb80
 void AA2ProgressionButtonActor::OnLocalButtonBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetWorld() == nullptr)
+	{
+		return;
+	}
+
+	const float Now = GetWorld()->TimeSeconds; // world +0x6C0, narrowed to float
+	if (Now >= NextAllowedPressTime && OtherActor != nullptr) // +0x2C0
+	{
+		AVRPawn* VRPawn = Cast<AVRPawn>(OtherActor);
+		if (VRPawn != nullptr && IsValid(VRPawn) && VRPawn->IsLocallyControlled() && VRPawn->CanUseProgressionButtons()) // 0x1455a9ae0
+		{
+			NextAllowedPressTime = Now + Cooldown;
+			// CL 31419: posted at the actor's transform (UAkGameplayStatics::PostEventAtLocation 0x1452a8360), not through the sound component.
+			UAkGameplayStatics::PostEventAtLocation(ButtonPushAkAudioEvent, GetActorLocation(), GetActorRotation(), GetWorld());
+			OnButtonPressedLocally.Broadcast(this, VRPawn); // 0x143497930
+		}
+	}
 }
 
 // native thunk 0x1453356a0, impl 0x1454fdd90
@@ -104,28 +119,3 @@ void AA2ProgressionButtonActor::SetLocked_Implementation(const bool bLockedNotUn
 {
 	// TODO: reconstruct from IDA
 }
-
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x145335440, impl 0x1454fdb80
-void AA2ProgressionButtonActor::OnLocalButtonBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	if (GetWorld() == nullptr)
-	{
-		return;
-	}
-
-	const double Now = GetWorld()->TimeSeconds;
-	if (Now >= NextAllowedPressTime && OtherActor != nullptr)
-	{
-		AVRPawn* VRPawn = Cast<AVRPawn>(OtherActor);
-		if (VRPawn != nullptr && IsValid(VRPawn) && VRPawn->IsLocallyControlled())
-		{
-			NextAllowedPressTime = Now + Cooldown;
-			ProgressionButtonSoundComponent->PostAkEvent(ButtonPushAkAudioEvent, 0, FOnAkPostEventCallback());
-			OnButtonPressedLocally.Broadcast(this, VRPawn);
-		}
-	}
-}
-#endif // CL 22284 reference (stubbed)

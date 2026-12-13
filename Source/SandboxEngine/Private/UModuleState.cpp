@@ -129,6 +129,7 @@
 #include "NetworkedVariable.h"
 #include "UObject/Package.h"
 #include "ModuleStateConfigVariable.h"
+#include "AModuleSlot.h"
 
 // Shared body of GetGamemode{Bool,Float,String}Variable (impls 0x14475e530 / 0x14475e6e0 / 0x14475e890, same shape):
 // Leaf = VariablesRef (+0xA0).FindLeaf(VariableName) (0x1446b9ff0); when it exists and its linked node (pool select of Leaf.Id) has the
@@ -819,3 +820,82 @@ void UModuleState::NotifyRoundsWonChanged(int32 Team, int32 Rounds)
 // (mc #55) ATeamDisplay lambda 0x14538eac0[22284] / EndPlay 0x14539eb80[22284]
 // static_assert(STRUCT_OFFSET(UModuleState, OnTeamDisplayStringsChanged) == 0x760, "UModuleState +0x760 (ATeamDisplay 0x14538eac0[22284])");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 #endif
+
+// CL 31419 0x1447787b0. The per-field lookups are this function's own: FindChild 0x1446b9b90 on the BallSettings ref, then the
+// "absent value" test 0x14473c580 (see BallSettingNode), then the node's value at +0x38 read without a type check.
+namespace
+{
+	// The node of a FindChild hit, or null for a miss or for an absent value.
+	// TODO(ida31419 0x14473c580): shipping's test reads a CL 31419 store set (+0x338) and two node virtuals (+0x10 / +0x18) that the CL 22284
+	// NetVars layout here does not have; only the miss half is reproduced. Re-derive once NetVars is moved to the 31419 layout.
+	const FNetworkedVariable* BallSettingNode(const FNetVarRef& BallSettings, const TCHAR* Key)
+	{
+		TOptional<FNetVarRef> Leaf = BallSettings.FindChild(FName(Key), false); // 0x1446b9b90
+		if (!Leaf.IsSet())
+		{
+			return nullptr;
+		}
+		const FNetVarRef& Ref = Leaf.GetValue();
+		return (Ref.Id.Local.PoolSelect == 0 ? Ref.Id.StoreData->Records0 : Ref.Id.StoreData->Records1).GetData()[Ref.Id.Local.Index]->Node;
+	}
+	void ReadBallSetting(const FNetVarRef& BallSettings, const TCHAR* Key, float& Out)
+	{
+		if (const FNetworkedVariable* Node = BallSettingNode(BallSettings, Key))
+		{
+			Out = static_cast<const FNetworkedNumber*>(Node)->Value; // +0x38
+		}
+	}
+	void ReadBallSetting(const FNetVarRef& BallSettings, const TCHAR* Key, bool& Out)
+	{
+		if (const FNetworkedVariable* Node = BallSettingNode(BallSettings, Key))
+		{
+			Out = static_cast<const FNetworkedBool*>(Node)->Value; // +0x38
+		}
+	}
+}
+
+void UModuleState::BroadcastBallSettings()
+{
+	if (ConfigRef.Holder == nullptr || !IsValid(Slot) || Slot->DiscEntities.Num() == 0) // +0x120, +0x210 (RF_MirroredGarbage), slot +0x2B0
+	{
+		return;
+	}
+	// shipping defaults, stored inline (constants 0x148119d60 / 0x148119d80)
+	FBallSettings Settings;
+	Settings.Radius = 25.0f;
+	Settings.EffectiveMass = 2.0f;
+	Settings.bUseMagnus = true;
+	Settings.bUseReverseMagnus = true;
+	Settings.bScaleMagnusAgainstGravity = true;
+	Settings.MagnusEffectFactor = 9.0f;
+	Settings.AlwaysPushbackPercentage = 0.0f;
+	Settings.MaxSpeed = 0.0f;
+	Settings.Restitution = 0.7f;
+	Settings.GravityScale = 0.98f;
+	Settings.RollingFriction = 0.12f;
+	Settings.EffectiveDrag = 0.1244f;
+	Settings.AngularDamping = 2.5f;
+	Settings.MaxDragAcceleration = 126.0f;
+
+	TOptional<FNetVarRef> BallSettings = ConfigRef.FindLeaf(FName("BallSettings"), false); // 0x1446b9ff0
+	if (BallSettings.IsSet()) // NOTE: shipping also skips the reads when 0x14473c580 reports the BallSettings value absent (see BallSettingNode)
+	{
+		const FNetVarRef& Ref = BallSettings.GetValue();
+		ReadBallSetting(Ref, TEXT("Radius"), Settings.Radius);
+		ReadBallSetting(Ref, TEXT("EffectiveMass"), Settings.EffectiveMass);
+		ReadBallSetting(Ref, TEXT("bUseMagnusEffect"), Settings.bUseMagnus);
+		ReadBallSetting(Ref, TEXT("bUseReverseMagnusEffect"), Settings.bUseReverseMagnus);
+		ReadBallSetting(Ref, TEXT("bScaleMagnusAgainstGravity"), Settings.bScaleMagnusAgainstGravity);
+		ReadBallSetting(Ref, TEXT("MagnusEffectFactor"), Settings.MagnusEffectFactor);
+		ReadBallSetting(Ref, TEXT("AlwaysPushbackPercentage"), Settings.AlwaysPushbackPercentage);
+		ReadBallSetting(Ref, TEXT("MaxSpeed"), Settings.MaxSpeed);
+		ReadBallSetting(Ref, TEXT("Restitution"), Settings.Restitution);
+		ReadBallSetting(Ref, TEXT("GravityScale"), Settings.GravityScale);
+		ReadBallSetting(Ref, TEXT("RollingFriction"), Settings.RollingFriction);
+		ReadBallSetting(Ref, TEXT("EffectiveDrag"), Settings.EffectiveDrag);
+		ReadBallSetting(Ref, TEXT("AngularDamping"), Settings.AngularDamping);
+		// NOTE: shipping bug, kept: MaxDragAcceleration is stored into the AngularDamping slot (+0x28, 0x144778f25), not +0x2C.
+		ReadBallSetting(Ref, TEXT("MaxDragAcceleration"), Settings.AngularDamping);
+	}
+	Slot->OnBallSettingsChanged.Broadcast(Settings); // +0x2E8, 0x144723360
+}

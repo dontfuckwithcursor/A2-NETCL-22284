@@ -644,6 +644,7 @@ void ADiscEntity::OnRep_ModuleSlot()
 	if (ModuleSlot)
 	{
 		ModuleSlot->DiscEntities.AddUnique(this);
+		ModuleSlot->BroadcastBallSettings(); // CL 31419: 0x144782150
 	}
 }
 

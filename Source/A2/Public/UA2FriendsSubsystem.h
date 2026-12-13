@@ -24,20 +24,21 @@ public:
 
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void GetFriends();
+	// CL 31419: the four presence setters are virtual (slots 90-93, declared in slot order; the thunks call through vtable +0x2D0..+0x2E8).
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetPresenceDeeplinkMessage(const FString& NewDeeplink); // thunk 0x14531a900
-	UFUNCTION(BlueprintImplementableEvent, Category="A2")
-	void SetPresenceDeeplinkMessage_BP(const FString& NewDeeplink);
-	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetPresenceDestination(const FString& NewDestinationApiName); // thunk 0x14531a9a0
+	virtual void SetPresenceDestination(const FString& NewDestinationApiName); // thunk 0x14531a9a0, slot 90 -> 0x1453189b0
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void SetPresenceDestination_BP(const FString& NewDestinationApiName);
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetPresenceLobbyID(const FString& NewLobbyID); // thunk 0x14531aa40
+	virtual void SetPresenceDeeplinkMessage(const FString& NewDeeplink); // thunk 0x14531a900, slot 91 -> 0x145318900
+	UFUNCTION(BlueprintImplementableEvent, Category="A2")
+	void SetPresenceDeeplinkMessage_BP(const FString& NewDeeplink);
+	UFUNCTION(BlueprintCallable, Category="A2")
+	virtual void SetPresenceLobbyID(const FString& NewLobbyID); // thunk 0x14531aa40, slot 92 -> 0x145318a60
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void SetPresenceLobbyID_BP(const FString& NewLobbyID);
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetPresenceMatchID(const FString& NewMatchID); // thunk 0x14531aae0
+	virtual void SetPresenceMatchID(const FString& NewMatchID); // thunk 0x14531aae0, slot 93 -> 0x145318b10
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void SetPresenceMatchID_BP(const FString& NewMatchID);
 };

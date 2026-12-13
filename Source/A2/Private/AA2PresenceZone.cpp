@@ -1,8 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 0x145464530): owned function CHANGED since CL 22284 (0x1453d46c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453dca70); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14547e1e0): cited-game function CHANGED since CL 22284 (0x1453f07d0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14547e7d0): cited-game function CHANGED since CL 22284 (0x1453f0930); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: Complete: ctor (0x145464530, default ctor via ictor 0x14532c100), BeginPlay (slot 114, 0x1453dca70[22284]),
 // NOTE:   OnOverlapBegin (0x14547e1e0), OnOverlapEnd (0x14547e7d0). Real vtable 0x14849ee58[22284] (only slots 0/114 differ from AActor).
@@ -11,6 +9,8 @@
 #include "AA2PresenceZone.h"
 #include "AAxPlayerState.h"
 #include "AVRPlayerController.h"
+#include "UA2FriendsSubsystem.h"
+#include "Engine/GameInstance.h"
 #include "GameFramework/Pawn.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/BoxComponent.h"
@@ -53,43 +53,36 @@ void AA2PresenceZone::BeginPlay()
 // impl 0x14547e1e0
 void AA2PresenceZone::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-// native thunk 0x14532f1f0
-// impl 0x14547e7d0
-void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x14532ef90
-// impl 0x14547e1e0
-void AA2PresenceZone::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
 	if (!OtherActor || !OtherComp)
 	{
 		return;
 	}
 	APawn* Pawn = Cast<APawn>(OtherActor);
-	if (!Pawn || OtherComp != Pawn->GetRootComponent())
+	if (!Pawn || !Pawn->IsLocallyControlled() || OtherComp != Pawn->GetRootComponent()) // CL 31419: local pawn only (vtable +0x7D8)
 	{
 		return;
 	}
-	AVRPlayerController* PC = Cast<AVRPlayerController>(Pawn->GetController());
-	if (!PC)
+	AVRPlayerController* PC = Cast<AVRPlayerController>(Pawn->GetController()); // pawn +0x2D8
+	if (!PC || !PC->PlayerState || !PC->PlayerState->IsA<AAxPlayerState>()) // controller +0x2A8
 	{
 		return;
 	}
-	if (AAxPlayerState* PlayerState = Cast<AAxPlayerState>(PC->PlayerState))
+	AAxPlayerState* PlayerState = static_cast<AAxPlayerState*>(PC->PlayerState.Get());
+	PlayerState->Server_SetPresenceString(ZoneName); // 0x14532d7a0, +0x2B0
+	PlayerState->Server_SetDistrict(District);       // 0x14532d660, +0x2E0
+	if (UA2FriendsSubsystem* Friends = GetGameInstance()->GetSubsystem<UA2FriendsSubsystem>()) // 0x1434f8f10 + 0x100
 	{
-		PlayerState->SetPresenceString(ZoneName);
+		if (DestinationID.Len() > 0) // +0x2C0
+		{
+			Friends->SetPresenceDestination(DestinationID); // vtable +0x2D0
+		}
+		if (DeeplinkMessage.Len() > 0) // +0x2D0
+		{
+			Friends->SetPresenceDeeplinkMessage(DeeplinkMessage); // vtable +0x2D8
+		}
 	}
 }
+
 // native thunk 0x14532f1f0
 // impl 0x14547e7d0
 void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
@@ -99,26 +92,23 @@ void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* 
 		return;
 	}
 	APawn* Pawn = Cast<APawn>(OtherActor);
-	if (!Pawn)
+	if (!Pawn || !Pawn->IsLocallyControlled()) // CL 31419: local pawn only (vtable +0x7D8)
 	{
 		return;
 	}
 	AVRPlayerController* PC = Cast<AVRPlayerController>(Pawn->GetController());
-	if (OtherComp != Pawn->GetRootComponent() || !PC)
+	if (OtherComp != Pawn->GetRootComponent() || !PC || !PC->PlayerState || !PC->PlayerState->IsA<AAxPlayerState>())
 	{
 		return;
 	}
-	AAxPlayerState* PlayerState = Cast<AAxPlayerState>(PC->PlayerState);
-	if (!PlayerState)
-	{
-		return;
-	}
+	AAxPlayerState* PlayerState = static_cast<AAxPlayerState*>(PC->PlayerState.Get());
 
 	TArray<AActor*> OverlappingZones;
 	OtherActor->GetOverlappingActors(OverlappingZones, AA2PresenceZone::StaticClass());
 	if (OverlappingZones.Num() == 0)
 	{
-		PlayerState->SetPresenceString(FString("Space"));
+		PlayerState->Server_SetPresenceString(FString("Space"));
+		PlayerState->Server_SetDistrict(0);
 		return;
 	}
 	if (OverlappingZones.Num() == 1)
@@ -126,11 +116,13 @@ void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* 
 		AA2PresenceZone* OnlyZone = Cast<AA2PresenceZone>(OverlappingZones[0]);
 		if (OnlyZone == this)
 		{
-			PlayerState->SetPresenceString(FString("Space"));
+			PlayerState->Server_SetPresenceString(FString("Space"));
+			PlayerState->Server_SetDistrict(0);
 		}
 		else
 		{
-			PlayerState->SetPresenceString(OnlyZone->ZoneName);
+			PlayerState->Server_SetPresenceString(OnlyZone->ZoneName);
+			PlayerState->Server_SetDistrict(OnlyZone->District);
 		}
 		return;
 	}
@@ -140,14 +132,14 @@ void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* 
 	for (AActor* Actor : OverlappingZones)
 	{
 		AA2PresenceZone* Zone = Cast<AA2PresenceZone>(Actor);
-		if (BestZone->Volume > Zone->Volume && Zone != this)
+		if (BestZone->Volume > Zone->Volume && Zone != this) // +0x2E4
 		{
 			BestZone = Zone;
 		}
 	}
 	if (IsValid(BestZone))
 	{
-		PlayerState->SetPresenceString(BestZone->ZoneName);
+		PlayerState->Server_SetPresenceString(BestZone->ZoneName);
+		PlayerState->Server_SetDistrict(BestZone->District);
 	}
 }
-#endif // CL 22284 reference (stubbed)

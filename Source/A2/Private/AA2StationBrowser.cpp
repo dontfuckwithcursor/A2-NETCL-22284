@@ -13,7 +13,6 @@
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145421bd0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454c0280): cited-game function CHANGED since CL 22284 (0x1454280a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454c0690): cited-game function CHANGED since CL 22284 (0x1454283d0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454c0e90): cited-game function CHANGED since CL 22284 (0x145428580); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14542b980); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454c8880): cited-game function CHANGED since CL 22284 (0x145433eb0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454c8900): cited-game function CHANGED since CL 22284 (0x1454341b0); re-reconstruct from the 31419 binary
@@ -28,6 +27,7 @@
 // NOTE: slots 227/228 are not overridden in shipping (AA2KioskActor 0x145441d10 / 0x145453c30).
 // NOTE: Log text/lines from A2\Source\A2\Private\Online\A2StationBrowser.cpp (192, 200, 215), LogTemp Warning.
 #include "AA2StationBrowser.h"
+#include "A2Log.h"
 #include "AVRPawn.h"
 #include "UA2SessionSubsystem.h"
 #include "Engine/GameInstance.h"
@@ -214,8 +214,36 @@ TArray<FName> AA2StationBrowser::GetSortedStationNames(const TMap<FName, FA2Sess
 // native thunk 0x145348220, impl 0x1454c0e90
 void AA2StationBrowser::HandleButtonPressed(const FString& ButtonVal)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const TCHAR* Message;
+	const FA2SessionSearchResult* StationData = SessionsMap.Find(ButtonVal); // +0x350 (0x145496da0)
+	if (StationData == nullptr)
+	{
+		UE_LOG(LogA2, Warning, TEXT("AA2StationBrowser::HandleButtonPressed(\"%s\") not found in SessionsMap."), *ButtonVal); // A2StationBrowser.cpp:350
+		Message = TEXT("Failed to join station.  Station not found in session map.");
+	}
+	else
+	{
+		// TravelToStation (thunk 0x145348a30) inlined, its message routed to SetJoinMessageText below.
+		UE_LOG(LogA2, Warning, TEXT("AA2StationBrowser::TravelToStation(\"%s\"). Joining..."), *StationData->Name); // A2StationBrowser.cpp:320
+		if (UGameInstance* GameInstance = GetGameInstance()) // 0x1434f8f10
+		{
+			if (UA2SessionSubsystem* SessionSubsystem = GameInstance->GetSubsystem<UA2SessionSubsystem>()) // 0x145497fb0
+			{
+				Message = SessionSubsystem->A2JoinSession(FA2SessionSearchResult(*StationData), false) // copy 0x145338ac0, 0x1454ac000
+					? TEXT("")
+					: TEXT("Failed to join station.  Invalid attempt.");
+			}
+			else
+			{
+				Message = TEXT("Failed to join station.  Subsystem error.");
+			}
+		}
+		else
+		{
+			Message = TEXT("Failed to join station.  Game instance error.");
+		}
+	}
+	SetJoinMessageText(FString(Message)); // BlueprintImplementableEvent thunk 0x1453465a0
 }
 
 // native thunk 0x1453482c0, impl 0x1454c8880
@@ -342,17 +370,5 @@ TArray<FName> AA2StationBrowser::GetSortedStationNames(const TMap<FName, FA2Sess
 		});
 	}
 	return Names;
-}
-// native thunk 0x145348220, impl 0x1454c0e90
-void AA2StationBrowser::HandleButtonPressed(const FString& ButtonVal)
-{
-	if (SessionsMap.Find(ButtonVal) == nullptr)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("AA2StationBrowser::HandleButtonPressed(\"%s\") not found in SessionsMap."), *ButtonVal);
-		return;
-	}
-	UE_LOG(LogTemp, Warning, TEXT("AA2StationBrowser::HandleButtonPressed(\"%s\"). Joining..."), *ButtonVal);
-	UA2SessionSubsystem* SessionSubsystem = GetGameInstance()->GetSubsystem<UA2SessionSubsystem>();
-	SessionSubsystem->A2JoinSession(*SessionsMap.Find(ButtonVal));
 }
 #endif // CL 22284 reference (stubbed)

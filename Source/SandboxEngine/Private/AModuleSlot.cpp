@@ -222,3 +222,12 @@ void AModuleSlot::UpdateSlotIDFromPosition()
 	&& STRUCT_OFFSET(AModuleSlot, ModuleState) == 0x300 && STRUCT_OFFSET(AModuleSlot, TicketManager) == 0x438 && sizeof(AModuleSlot) == 0x450,
 	"AModuleSlot BeginPlay handles (0x14474c930)");
 #endif
+
+// CL 31419 0x144782150
+void AModuleSlot::BroadcastBallSettings()
+{
+	if (ModuleState)
+	{
+		ModuleState->BroadcastBallSettings(); // 0x1447787b0 (tail jump)
+	}
+}

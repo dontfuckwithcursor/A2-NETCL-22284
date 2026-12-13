@@ -237,4 +237,9 @@ public:
 	// lock count +0x78C, ExecuteIfSafe vslot +0x60 with both ints, compaction 0x140fd2230). Name INFERRED.
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnRoundsWonChangedNative, int32 /*Team*/, int32 /*Rounds*/);
 	FOnRoundsWonChangedNative OnRoundsWonChangedNative;                                      // shipping +0x778
+
+	// CL 31419 0x1447787b0 (new; name INFERRED). Called through AModuleSlot::BroadcastBallSettings 0x144782150. With a config ref and a live
+	// slot that has disc entities, reads config.BallSettings (FindLeaf 0x1446b9ff0, then FindChild 0x1446b9b90 per field) over the shipping
+	// defaults and broadcasts the result on Slot->OnBallSettingsChanged (+0x2E8, 0x144723360).
+	void BroadcastBallSettings();
 };

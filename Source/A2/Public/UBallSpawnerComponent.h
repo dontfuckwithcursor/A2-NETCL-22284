@@ -160,7 +160,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SpawnBallTest(const TArray<FBallSpawnParameters>& Parameters); // thunk 0x14535e650
 	UFUNCTION(BlueprintCallable, Category="A2")
-	ADiscEntity* SpawnBallWithParameters(const FBallSpawnParameters& Parameters); // thunk 0x14535e770
+	ADiscEntity* SpawnBallWithParameters(FBallSpawnParameters Parameters); // thunk 0x14535e770 (by value in the 31419 reflection; impl 0x1454194f0 writes TargetPlayerIndex in place)
 	UFUNCTION(BlueprintCallable, Category="A2")
 	ADiscEntity* SpawnHeartBall(const FVector& HandLocation); // thunk 0x14535e880
 	UFUNCTION(BlueprintCallable, Category="A2")
@@ -185,7 +185,8 @@ public:
 	bool bSpawnRequestOpen = false;
 	// net event handlers (slot 199 listeners)
 	void HandleSpawnBallWithParametersServer(FGuid RequestId, FBallSpawnParameters Parameters); // 0x1453c29b0[22284]
-	void HandleDestroyBallServer(FGuid RequestId, ADiscEntity* Entity);                         // 0x14539ab20[22284]
+	void HandleDestroyBallServer(FGuid RequestId, ADiscEntity* Entity);                         // 0x1453f3870
+	void ReleaseBall(ADiscEntity* Entity);                                                       // CL 31419 0x1453f3cf0 (name INFERRED)
 	void HandleAfterSpawnBall(FGuid RequestId, ADiscEntity* Entity);                            // 0x1453b3b10[22284]
 	FString CachedSlotID; // shipping +0x670 (copy of ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID)
 

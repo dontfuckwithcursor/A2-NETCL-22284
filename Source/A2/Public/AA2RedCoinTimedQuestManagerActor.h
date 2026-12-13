@@ -16,6 +16,10 @@ UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2RedCoinTimedQuestManagerActor : public AActor
 {
 	GENERATED_BODY()
+private:
+	int32 ActiveGroupIndex = -1; // shipping +0x2A0 (non-reflected; the ctor writes both as one qword -1)
+	int32 ActivePairIndex = -1;  // shipping +0x2A4
+
 public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	TArray<FA2RedCoinTimedQuestArray> Groups; // 0x02A8
@@ -37,9 +41,4 @@ public:
 private:
 	/** shipping 0x1454f5480: fails the currently active quest (if any) and clears the active indices. */
 	bool FailActiveQuest();
-	/** shipping 0x14548d320[22284]: undoes the thruster response applied when the quest was started. */
-	void RemoveThrusterResponse(const AVRPawn* Pawn);
-
-	int32 ActiveGroupIndex = -1; // shipping +0x298
-	int32 ActivePairIndex = -1;  // shipping +0x29C
 };

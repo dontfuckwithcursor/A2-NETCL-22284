@@ -4,3 +4,5 @@
 #include "A2Log.h"
 
 DEFINE_LOG_CATEGORY(LogA2);
+DEFINE_LOG_CATEGORY(LogA2Moderation);
+DEFINE_LOG_CATEGORY(LogGenericPooling);

@@ -673,6 +673,9 @@ public:
 	void GenerateBallSimInput(int32 SimIndex, int32 Frame, bool bLastSubStep);
 	/** shipping 0x1454e9930[22284]: whether the ball sim lets this player's contacts touch balls (replicated bCanHoldBall; true without an entity). */
 	bool CanTouchBalls() const;
+	/** CL 31419 0x1455a9ae0 (non-reflected; name INFERRED): false while the pawn takes part in a CTF game (CTFParticipant +0x1AA0 -> CTFGame +0xB0).
+	 *  Gates the progression buttons (AA2ProgressionButtonActor::OnLocalButtonBeginOverlap). */
+	bool CanUseProgressionButtons() const;
 	UFUNCTION()
 	static AVRPawn* GetLocalPlayer(UWorld* World); // thunk 0x1453a9540
 	UFUNCTION()

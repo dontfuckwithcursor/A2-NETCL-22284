@@ -13,16 +13,10 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14532b9b0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14532b9f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14532ba40); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145382670); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453913e0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453ec790): owned function CHANGED since CL 22284 (0x1453953d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a3330); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4120); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453fe2b0): owned function CHANGED since CL 22284 (0x1453a6780); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454017a0): cited-game function CHANGED since CL 22284 (0x1453a8d30); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145401860): cited-game function CHANGED since CL 22284 (0x1453a8e60); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a93a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a9470); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453aa3c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453aeea0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453b5430); re-reconstruct from the 31419 binary
@@ -143,12 +137,16 @@ void UBasicButtonComponent::LuauSlot196_OnGameDataChanged()
 	}
 }
 
-// slot 200, 0x1453913e0[22284]
+// slot 200, 0x1453e8020
 void UBasicButtonComponent::LuauSlot200_BindGameData()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x144751f70
+	UNetEventsManager* Manager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00, once
+	// AddServerListener 0x1453d9c40 (EventID by value: the operator+ result is passed straight in); GUID text 0x1410e9f00(.., 2).
+	Manager->AddServerListener(this, &UBasicButtonComponent::OnPressServer, ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnPress_Server"));
+	Manager->AddServerListener(this, &UBasicButtonComponent::OnPressByGamemodePlayerServer, ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnPressByGamemodePlayer_Server"));
+	Manager->AddServerListener(this, &UBasicButtonComponent::OnDisableServer, ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnDisable_Server"));
+	Manager->AddServerListener(this, &UBasicButtonComponent::OnEnableServer, ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnEnable_Server"));
 }
 
 // slot 203, 0x1453a4120[22284]: Super, then FNetworkedBool "onCooldown" = false is added to Properties.
@@ -224,14 +222,18 @@ void UBasicButtonComponent::LuauSlot207_DrawImGuiDebug()
 	ImGui::Button("PressServer"); // result unused in shipping
 }
 
-// 0x1453a93a0[22284]
+// 0x1454020b0
 void UBasicButtonComponent::HandleKeypadButtonPressed(const FString& ButtonValue)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// NOTE: shipping takes ButtonValue by value (native delegate TDelegate<void(FString)>); AKeypadButton declares it const FString&.
+	//   The call behaves the same (the copy shipping frees at the end, tail jump 0x141025c90, is the only difference).
+	if (!bOnCooldown || CooldownLength == 0.0f) // +0x4C4, +0x4C0
+	{
+		GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnPress_Server")); // 0x14541f9d0
+	}
 }
 
-// 0x1453a9470[22284] (server listener "<GUID>_ButtonComponent_OnPress_Server")
+// 0x1454021b0 (server listener "<GUID>_ButtonComponent_OnPress_Server")
 void UBasicButtonComponent::OnPressServer()
 {
 	UWorld* World = GetWorld();
@@ -247,7 +249,23 @@ void UBasicButtonComponent::OnPressServer()
 	OnButtonPressEvent.Broadcast(); // 0x14322ca20
 }
 
-// 0x1453aeea0[22284] (server listener "<GUID>_ButtonComponent_OnDisable_Server")
+// 0x145402380 (server listener "<GUID>_ButtonComponent_OnPressByGamemodePlayer_Server"): OnPressServer with the gamemode-player delegate.
+void UBasicButtonComponent::OnPressByGamemodePlayerServer()
+{
+	UWorld* World = GetWorld();
+	if (World && World->IsNetMode(NM_Client)) // 0x14402cf90 == 3
+	{
+		return;
+	}
+	if (CooldownLength > 0.0f)
+	{
+		NetVarSetBool(GameDataRef.FindLeaf(FName("onCooldown"), false).GetValue(), true); // +0x290, 0x1446b9ff0 + 0x1446bdc30
+		keypadButton->StartOnCooldownServer(CooldownLength); // +0x4C8, 0x14537eb40
+	}
+	OnButtonPressByGamemodePlayerEvent.Broadcast(); // +0x490, 0x14322ca20
+}
+
+// 0x145405b60 (server listener "<GUID>_ButtonComponent_OnDisable_Server")
 void UBasicButtonComponent::OnDisableServer()
 {
 	UWorld* World = GetWorld();
@@ -291,15 +309,15 @@ void UBasicButtonComponent::BindLuauClasses(ULuauVM* luauVM)
 // native thunk 0x1453646e0, impl 0x1454017a0
 void UBasicButtonComponent::LuaDisableButton()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: the event id prefix is the prefab component GUID (DigitsWithHyphens, 0x1410e9f00(.., 2)).
+	GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnDisable_Server")); // 0x14473bc00, 0x14541f9d0
 }
 
 // native thunk 0x145364700, impl 0x145401860
 void UBasicButtonComponent::LuaEnableButton()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: the event id prefix is the prefab component GUID (DigitsWithHyphens, 0x1410e9f00(.., 2)).
+	GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) + FString("_ButtonComponent_OnEnable_Server")); // 0x14473bc00, 0x14541f9d0
 }
 
 // native thunk 0x145364a70, impl 0x145415a20. The temporary optional is destroyed right after the set (no IsSet check in shipping).
@@ -313,37 +331,3 @@ void UBasicButtonComponent::SetOnCooldown(bool newBool)
 {
 	NetVarSetBool(GameDataRef.FindLeaf(FName("onCooldown"), false).GetValue(), newBool); // 0x1446b9ff0 + 0x1446bdc30
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// slot 200, 0x1453913e0[22284]
-void UBasicButtonComponent::LuauSlot200_BindGameData()
-{
-	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
-	UNetEventsManager* Manager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00, once
-	// AddServerListener 0x145382670[22284] (EventID by value: the operator+ result is passed straight in).
-	Manager->AddServerListener(this, &UBasicButtonComponent::OnPressServer, ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnPress_Server"));
-	Manager->AddServerListener(this, &UBasicButtonComponent::OnDisableServer, ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnDisable_Server"));
-	Manager->AddServerListener(this, &UBasicButtonComponent::OnEnableServer, ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnEnable_Server"));
-}
-// 0x1453a93a0[22284]
-void UBasicButtonComponent::HandleKeypadButtonPressed(const FString& ButtonValue)
-{
-	// NOTE: shipping takes ButtonValue by value (native delegate TDelegate<void(FString)>); AKeypadButton declares it const FString&.
-	//   The call behaves the same (the copy shipping frees at the end, tail jump 0x141025c90, is the only difference).
-	if (!bOnCooldown || CooldownLength == 0.0f)
-	{
-		GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnPress_Server"));
-	}
-}
-// native thunk 0x1453646e0, impl 0x1454017a0
-void UBasicButtonComponent::LuaDisableButton()
-{
-	GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnDisable_Server"));
-}
-// native thunk 0x145364700, impl 0x145401860
-void UBasicButtonComponent::LuaEnableButton()
-{
-	GetWorld()->GetSubsystem<UNetEventsManager>()->SendEvent(ObjectPrefabComponent->NetworkGUId + FString("_ButtonComponent_OnEnable_Server"));
-}
-#endif // CL 22284 reference (stubbed)
