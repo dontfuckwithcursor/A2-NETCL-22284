@@ -4,12 +4,10 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d3420); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d3850); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145466c50): owned function CHANGED since CL 22284 (0x1453d8500); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14546f130): owned function CHANGED since CL 22284 (0x1453df6a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145470570): cited-game function CHANGED since CL 22284 (0x1453e3460); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145470a90): cited-game function CHANGED since CL 22284 (0x1453e3800); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454710d0): cited-game function CHANGED since CL 22284 (0x1453e3cb0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145473820): cited-game function CHANGED since CL 22284 (0x1453e5fa0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454774c0): owned function CHANGED since CL 22284 (0x1453e86b0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453e8710); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e8ad0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e8b00); re-reconstruct from the 31419 binary
@@ -273,17 +271,112 @@ static FNetVarSubscriptionHandle BindBallSettingEnum(UObject* Listener, uint8* M
 // slot 118 0x14546f130
 void UPropMovementComponent::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::BeginPlay(); // 0x1436f9ba0
+	// registration: with bRegisterWithManager, subsystem-ticked props join the game state's PropMovementManagerComponent; otherwise they
+	// join the offline ball simulation (UOfflineBallSimSubsystem, World +0x1D8). Either way the component stops ticking itself.
+	if (bRegisterWithManager) // +0x121
+	{
+		if (bTickWithSubsystem) // +0x120
+		{
+			AAxGameState* GameState = (GetOwner() != nullptr && GetOwner()->GetWorld() != nullptr) ? Cast<AAxGameState>(GetOwner()->GetWorld()->GetGameState()) : nullptr;
+			if (GameState != nullptr && GameState->PropMovementManagerComponent != nullptr) // +0x350
+			{
+				GameState->PropMovementManagerComponent->PropMovementComponents.Add(this); // +0xA8
+			}
+			SetComponentTickEnabled(false); // vtable +0x3D8
+		}
+	}
+	else
+	{
+		// CL 31419: a world subsystem (0x1454615a0), which refreshes itself from its dirty flag
+		UOfflineBallSimSubsystem* OfflineSim = GetWorld()->GetSubsystem<UOfflineBallSimSubsystem>();
+		if (bTickWithSubsystem && OfflineSim != nullptr)
+		{
+			OfflineSim->AddProp(this); // 0x1455466e0
+			SetComponentTickEnabled(false);
+		}
+	}
+
+	// shipping stores acos(clamp(degrees * pi / 180, -1, 1)) here (not a cosine of the angle)
+	RollingNormalAlignmentDotThreshold = FMath::Acos(FMath::Clamp(RollingNormalAlignmentThresholdDegrees * 0.017453292f, -1.0f, 1.0f)); // +0x594
+
+	// 19 config-bound members: the initial override (if flagged) is applied, then a config.ballSettings value subscription keeps the member in
+	// sync with later config changes (handles at +0x270, stride 0x20; see BindBallSetting* above).
+	ApplyPropConfigOverride(this, RollingBounceSpeedThreshold, A2ConfigKeys::rollingBounceSpeedThreshold);
+	BallSettingsSubscriptions[0] = BindBallSettingFloat(this, &RollingBounceSpeedThreshold, TEXT("rollingBounceSpeedThreshold"));
+	ApplyPropConfigOverride(this, Restitution, A2ConfigKeys::restitution);
+	BallSettingsSubscriptions[1] = BindBallSettingFloat(this, &Restitution, TEXT("restitution"));
+	uint8 BounceModeValue = BounceMode;
+	ApplyPropConfigOverrideRounded(this, BounceModeValue, A2ConfigKeys::bounceMode);
+	BounceMode = (EPropBouncePhysicsMode)BounceModeValue;
+	BallSettingsSubscriptions[2] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&BounceMode), 4, TEXT("bounceMode")); // +0x13C
+	uint8 MassModeValue = MassDistribution;
+	ApplyPropConfigOverrideRounded(this, MassModeValue, A2ConfigKeys::massDistribution);
+	MassDistribution = (EPropMassMode)MassModeValue;
+	BallSettingsSubscriptions[3] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&MassDistribution), 2, TEXT("massDistribution")); // +0x13D
+	ApplyPropConfigOverride(this, bFrictionAffectsBounceDirection, A2ConfigKeys::frictionAffectsBounceDirection);
+	BallSettingsSubscriptions[4] = BindBallSettingBool(this, &bFrictionAffectsBounceDirection, TEXT("frictionAffectsBounceDirection"));
+	ApplyPropConfigOverride(this, FrictionBounceScale, A2ConfigKeys::frictionBounceScale);
+	BallSettingsSubscriptions[5] = BindBallSettingFloat(this, &FrictionBounceScale, TEXT("frictionBounceScale"));
+	ApplyPropConfigOverride(this, SpinBounceFrictionScale, A2ConfigKeys::spinBounceFrictionScale);
+	BallSettingsSubscriptions[6] = BindBallSettingFloat(this, &SpinBounceFrictionScale, TEXT("spinBounceFrictionScale"));
+	ApplyPropConfigOverride(this, CrossSpinCurveStrength, A2ConfigKeys::crossSpinCurveStrength);
+	BallSettingsSubscriptions[7] = BindBallSettingFloat(this, &CrossSpinCurveStrength, TEXT("crossSpinCurveStrength"));
+	ApplyPropConfigOverride(this, CrossSpinAngularDecayFactor, A2ConfigKeys::crossSpinAngularDecayFactor);
+	BallSettingsSubscriptions[8] = BindBallSettingFloat(this, &CrossSpinAngularDecayFactor, TEXT("crossSpinAngularDecayFactor"));
+	ApplyPropConfigOverride(this, bUseSurfacePhysicsMaterials, A2ConfigKeys::useSurfacePhysicsMaterials);
+	BallSettingsSubscriptions[9] = BindBallSettingBool(this, &bUseSurfacePhysicsMaterials, TEXT("useSurfacePhysicsMaterials"));
+	ApplyPropConfigOverride(this, RollingFriction, A2ConfigKeys::rollingFriction);
+	BallSettingsSubscriptions[10] = BindBallSettingFloat(this, &RollingFriction, TEXT("rollingFriction"));
+	ApplyPropConfigOverride(this, KineticFriction, A2ConfigKeys::kineticFriction);
+	BallSettingsSubscriptions[11] = BindBallSettingFloat(this, &KineticFriction, TEXT("kineticFriction"));
+	ApplyPropConfigOverride(this, StaticFriction, A2ConfigKeys::staticFriction);
+	BallSettingsSubscriptions[12] = BindBallSettingFloat(this, &StaticFriction, TEXT("staticFriction"));
+	ApplyPropConfigOverride(this, AngularDamping, A2ConfigKeys::angularDamping);
+	BallSettingsSubscriptions[13] = BindBallSettingFloat(this, &AngularDamping, TEXT("angularDamping"));
+	ApplyPropConfigOverride(this, AngularDampingWhenStopped, A2ConfigKeys::angularDampingWhenStopped);
+	BallSettingsSubscriptions[14] = BindBallSettingFloat(this, &AngularDampingWhenStopped, TEXT("angularDampingWhenStopped"));
+	ApplyPropConfigOverride(this, RollingGravityMultiplier, A2ConfigKeys::rollingGravityMultiplier);
+	BallSettingsSubscriptions[15] = BindBallSettingFloat(this, &RollingGravityMultiplier, TEXT("rollingGravityMultiplier"));
+	ApplyPropConfigOverride(this, EffectiveMass, A2ConfigKeys::effectiveMass);
+	BallSettingsSubscriptions[16] = BindBallSettingFloat(this, &EffectiveMass, TEXT("effectiveMass"));
+	ApplyPropConfigOverride(this, bApplyMagnusEffect, A2ConfigKeys::applyMagnusEffect);
+	BallSettingsSubscriptions[17] = BindBallSettingBool(this, &bApplyMagnusEffect, TEXT("applyMagnusEffect"));
+	ApplyPropConfigOverride(this, MagnusEffectFactor, A2ConfigKeys::magnusEffectFactor);
+	BallSettingsSubscriptions[18] = BindBallSettingFloat(this, &MagnusEffectFactor, TEXT("magnusEffectFactor"));
+
+	MomentOfInertia = EffectiveMass * (MassDistribution == 1 ? 0.66666669f : 0.40000001f) * (EffectiveRadius * EffectiveRadius); // +0x148
+
+	LODComponent = Cast<UA2LODComponent>(GetOwner()->FindComponentByClass(UA2LODComponent::StaticClass())); // vtable +0x6F0
+	if (LODComponent != nullptr)
+	{
+		LODComponent->RegisterChild(this); // 0x14557ab50 (IA2LODChild at +0x110)
+	}
+	GetGravityComponent(); // gravityComponent (+0x4D8) cached when still null (inline 0x145478a50)
 }
 
 // slot 119 0x1454774c0
 void UPropMovementComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetWorld() != nullptr)
+	{
+		if (UOfflineBallSimSubsystem* OfflineSim = GetWorld()->GetSubsystem<UOfflineBallSimSubsystem>()) // 0x1454615a0
+		{
+			OfflineSim->RemoveProp(this); // 0x145555100
+		}
+	}
+	if (LODComponent)
+	{
+		LODComponent->UnregisterChild(this); // 0x145594e70 (0x1453e8710[22284], IA2LODChild this+0x110; mc helper #23)
+	}
 	Super::EndPlay(EndPlayReason);
+	if (EndPlayReason != EEndPlayReason::Quit)
+	{
+		for (const FNetVarSubscriptionHandle& Subscription : BallSettingsSubscriptions) // +0x270, stride 0x20
+		{
+			A2UnsubscribeNetVar(this, Subscription); // 0x14545b3b0 (copy)
+		}
+	}
 }
 
 // slot 121 0x14548c660. UProjectileMovementComponent::TickComponent fork. Before the simulation: CCD follows the LOD distance (on beyond
@@ -1654,112 +1747,4 @@ static void ApplyPropConfigOverrideRounded(const UObject* Context, uint8& Member
 	}
 }
 
-// slot 118 0x14546f130
-void UPropMovementComponent::BeginPlay()
-{
-	Super::BeginPlay(); // 0x1436f9ba0
-	// registration: with bRegisterWithManager, subsystem-ticked props join the game state's PropMovementManagerComponent; otherwise they
-	// join the offline ball simulation (UOfflineBallSimSubsystem, World +0x1D8). Either way the component stops ticking itself.
-	if (bRegisterWithManager) // +0x121
-	{
-		if (bTickWithSubsystem) // +0x120
-		{
-			AAxGameState* GameState = (GetOwner() != nullptr && GetOwner()->GetWorld() != nullptr) ? Cast<AAxGameState>(GetOwner()->GetWorld()->GetGameState()) : nullptr;
-			if (GameState != nullptr && GameState->PropMovementManagerComponent != nullptr) // +0x350
-			{
-				GameState->PropMovementManagerComponent->PropMovementComponents.Add(this); // +0xA8
-			}
-			SetComponentTickEnabled(false); // vtable +0x3D8
-		}
-	}
-	else
-	{
-		UGameInstance* GameInstance = GetWorld() != nullptr ? GetWorld()->GetGameInstance() : nullptr;
-		UOfflineBallSimSubsystem* OfflineSim = GameInstance != nullptr ? GameInstance->GetSubsystem<UOfflineBallSimSubsystem>() : nullptr; // 0x1453D01F0[22284]
-		if (bTickWithSubsystem && OfflineSim != nullptr)
-		{
-			OfflineSim->Props.Add(this); // 0x14547B700[22284] (Props +0x48)
-			OfflineSim->RefreshOfflineSimulation(); // 0x14547ad70[22284]
-			SetComponentTickEnabled(false);
-		}
-	}
-
-	// shipping stores acos(clamp(degrees * pi / 180, -1, 1)) here (not a cosine of the angle)
-	RollingNormalAlignmentDotThreshold = FMath::Acos(FMath::Clamp(RollingNormalAlignmentThresholdDegrees * 0.017453292f, -1.0f, 1.0f)); // +0x594
-
-	// 19 config-bound members: the initial override (if flagged) is applied, then a config.ballSettings value subscription keeps the member in
-	// sync with later config changes (handles at +0x270, stride 0x20; see BindBallSetting* above).
-	ApplyPropConfigOverride(this, RollingBounceSpeedThreshold, A2ConfigKeys::rollingBounceSpeedThreshold);
-	BallSettingsSubscriptions[0] = BindBallSettingFloat(this, &RollingBounceSpeedThreshold, TEXT("rollingBounceSpeedThreshold"));
-	ApplyPropConfigOverride(this, Restitution, A2ConfigKeys::restitution);
-	BallSettingsSubscriptions[1] = BindBallSettingFloat(this, &Restitution, TEXT("restitution"));
-	uint8 BounceModeValue = BounceMode;
-	ApplyPropConfigOverrideRounded(this, BounceModeValue, A2ConfigKeys::bounceMode);
-	BounceMode = (EPropBouncePhysicsMode)BounceModeValue;
-	BallSettingsSubscriptions[2] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&BounceMode), 4, TEXT("bounceMode")); // +0x13C
-	uint8 MassModeValue = MassDistribution;
-	ApplyPropConfigOverrideRounded(this, MassModeValue, A2ConfigKeys::massDistribution);
-	MassDistribution = (EPropMassMode)MassModeValue;
-	BallSettingsSubscriptions[3] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&MassDistribution), 2, TEXT("massDistribution")); // +0x13D
-	ApplyPropConfigOverride(this, bFrictionAffectsBounceDirection, A2ConfigKeys::frictionAffectsBounceDirection);
-	BallSettingsSubscriptions[4] = BindBallSettingBool(this, &bFrictionAffectsBounceDirection, TEXT("frictionAffectsBounceDirection"));
-	ApplyPropConfigOverride(this, FrictionBounceScale, A2ConfigKeys::frictionBounceScale);
-	BallSettingsSubscriptions[5] = BindBallSettingFloat(this, &FrictionBounceScale, TEXT("frictionBounceScale"));
-	ApplyPropConfigOverride(this, SpinBounceFrictionScale, A2ConfigKeys::spinBounceFrictionScale);
-	BallSettingsSubscriptions[6] = BindBallSettingFloat(this, &SpinBounceFrictionScale, TEXT("spinBounceFrictionScale"));
-	ApplyPropConfigOverride(this, CrossSpinCurveStrength, A2ConfigKeys::crossSpinCurveStrength);
-	BallSettingsSubscriptions[7] = BindBallSettingFloat(this, &CrossSpinCurveStrength, TEXT("crossSpinCurveStrength"));
-	ApplyPropConfigOverride(this, CrossSpinAngularDecayFactor, A2ConfigKeys::crossSpinAngularDecayFactor);
-	BallSettingsSubscriptions[8] = BindBallSettingFloat(this, &CrossSpinAngularDecayFactor, TEXT("crossSpinAngularDecayFactor"));
-	ApplyPropConfigOverride(this, bUseSurfacePhysicsMaterials, A2ConfigKeys::useSurfacePhysicsMaterials);
-	BallSettingsSubscriptions[9] = BindBallSettingBool(this, &bUseSurfacePhysicsMaterials, TEXT("useSurfacePhysicsMaterials"));
-	ApplyPropConfigOverride(this, RollingFriction, A2ConfigKeys::rollingFriction);
-	BallSettingsSubscriptions[10] = BindBallSettingFloat(this, &RollingFriction, TEXT("rollingFriction"));
-	ApplyPropConfigOverride(this, KineticFriction, A2ConfigKeys::kineticFriction);
-	BallSettingsSubscriptions[11] = BindBallSettingFloat(this, &KineticFriction, TEXT("kineticFriction"));
-	ApplyPropConfigOverride(this, StaticFriction, A2ConfigKeys::staticFriction);
-	BallSettingsSubscriptions[12] = BindBallSettingFloat(this, &StaticFriction, TEXT("staticFriction"));
-	ApplyPropConfigOverride(this, AngularDamping, A2ConfigKeys::angularDamping);
-	BallSettingsSubscriptions[13] = BindBallSettingFloat(this, &AngularDamping, TEXT("angularDamping"));
-	ApplyPropConfigOverride(this, AngularDampingWhenStopped, A2ConfigKeys::angularDampingWhenStopped);
-	BallSettingsSubscriptions[14] = BindBallSettingFloat(this, &AngularDampingWhenStopped, TEXT("angularDampingWhenStopped"));
-	ApplyPropConfigOverride(this, RollingGravityMultiplier, A2ConfigKeys::rollingGravityMultiplier);
-	BallSettingsSubscriptions[15] = BindBallSettingFloat(this, &RollingGravityMultiplier, TEXT("rollingGravityMultiplier"));
-	ApplyPropConfigOverride(this, EffectiveMass, A2ConfigKeys::effectiveMass);
-	BallSettingsSubscriptions[16] = BindBallSettingFloat(this, &EffectiveMass, TEXT("effectiveMass"));
-	ApplyPropConfigOverride(this, bApplyMagnusEffect, A2ConfigKeys::applyMagnusEffect);
-	BallSettingsSubscriptions[17] = BindBallSettingBool(this, &bApplyMagnusEffect, TEXT("applyMagnusEffect"));
-	ApplyPropConfigOverride(this, MagnusEffectFactor, A2ConfigKeys::magnusEffectFactor);
-	BallSettingsSubscriptions[18] = BindBallSettingFloat(this, &MagnusEffectFactor, TEXT("magnusEffectFactor"));
-
-	MomentOfInertia = EffectiveMass * (MassDistribution == 1 ? 0.66666669f : 0.40000001f) * (EffectiveRadius * EffectiveRadius); // +0x148
-
-	LODComponent = Cast<UA2LODComponent>(GetOwner()->FindComponentByClass(UA2LODComponent::StaticClass())); // vtable +0x6F0
-	if (LODComponent != nullptr)
-	{
-		LODComponent->RegisterChild(this); // 0x14557ab50 (IA2LODChild at +0x110)
-	}
-	GetGravityComponent(); // gravityComponent (+0x4D8) cached when still null (inline 0x145478a50)
-}
-// slot 119 0x1454774c0
-void UPropMovementComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
-{
-	UGameInstance* GameInstance = GetWorld() != nullptr ? GetWorld()->GetGameInstance() : nullptr;
-	if (UOfflineBallSimSubsystem* OfflineSim = GameInstance != nullptr ? GameInstance->GetSubsystem<UOfflineBallSimSubsystem>() : nullptr) // 0x1453D01F0[22284]
-	{
-		OfflineSim->Props.Remove(this); // 0x14548D5C0[22284] (every matching weak pointer)
-	}
-	if (LODComponent)
-	{
-		LODComponent->UnregisterChild(this); // 0x145594e70 (0x1453e8710[22284], IA2LODChild this+0x110; mc helper #23)
-	}
-	Super::EndPlay(EndPlayReason);
-	if (EndPlayReason != EEndPlayReason::Quit)
-	{
-		for (const FNetVarSubscriptionHandle& Subscription : BallSettingsSubscriptions) // +0x270, stride 0x20
-		{
-			A2UnsubscribeNetVar(this, Subscription); // 0x14545b3b0 (copy)
-		}
-	}
-}
 #endif // CL 22284 reference (stubbed)

@@ -19,6 +19,8 @@ class A2_API UOfflineBallSimSubsystem : public UTickableWorldSubsystem
 	GENERATED_BODY()
 
 public:
+	/** CL 31419 shipping +0x40: set by AddProp / RemoveProp (the prop list changed); the subsystem tick rebuilds the offline sim from it. */
+	bool bPropsDirty = false;
 	UPROPERTY()
 	TWeakObjectPtr<AVRPawn> LocalPlayer; // 0x0044
 	UPROPERTY()
@@ -28,9 +30,14 @@ public:
 	UPROPERTY()
 	TArray<TWeakObjectPtr<UPropMovementComponent>> Props; // 0x0060
 
+	// TODO(31419 layout): CL 31419 is a UTickableWorldSubsystem of size 0x70 with no room for this member; find where the sim index lives now.
 	/** shipping +0x30 (ctor 0x145382ee0): SimIndex of the local offline ball simulation (RefreshOfflineSimulation 0x14547ad70[22284]). */
 	int32 OfflineSimIndex = -2;
 
 	/** shipping 0x14547ad70[22284]: rebuilds the offline simulation from LocalPlayer and every prop that is not already in a networked sim. */
 	void RefreshOfflineSimulation();
+	/** CL 31419 0x1455466e0: Props.Add, then bPropsDirty. */
+	void AddProp(UPropMovementComponent* Prop);
+	/** CL 31419 0x145555100: Props.Remove (every matching weak pointer), then bPropsDirty. */
+	void RemoveProp(UPropMovementComponent* Prop);
 };

@@ -34,8 +34,6 @@
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14546d910); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454f8df0): owned function CHANGED since CL 22284 (0x14546eec0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145500790): owned function CHANGED since CL 22284 (0x14546ff70); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454ff3f0): cited-game function CHANGED since CL 22284 (0x145470720); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454ff760): cited-game function CHANGED since CL 22284 (0x145470c80); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145500340): owned function CHANGED since CL 22284 (0x145471a10); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145471e00); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145471f40); re-reconstruct from the 31419 binary
@@ -56,6 +54,7 @@
 #include "AA2RedCoinTimedQuestActor.h"
 #include "AVRPlayerController.h"
 #include "UA2GameObjectSceneManagerComponent.h"
+#include "UA2PreventQuestCheatingComponent.h"
 #include "UA2QuestProgressComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
@@ -535,10 +534,11 @@ void URedCoinTimedQuestComponent::OnBeforeEnterCoinEditMode()
 {
 }
 
-// native thunk 0x14538e420
+// native thunk 0x14538e420, impl 0x1454fd4c0
 void URedCoinTimedQuestComponent::OnCheated()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1454fd4c0: the anti-cheat component reported a violation, so the quest fails
+	GetWorld()->GetSubsystem<UClientProgression>()->StopQuest(TargetQuest.Guid, EQuestDelegateEndReason::Failed); // 0x144702b00, 0x144716a30 (+0x458)
 }
 
 // native thunk 0x14531db40 (empty)
@@ -594,15 +594,62 @@ void URedCoinTimedQuestComponent::LuauSlot201_UnbindNetVars()
 // pawn, and the thruster response is armed.
 void URedCoinTimedQuestComponent::HandleQuestStarted()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	AA2RedCoinTimedQuestActor* QuestActor = Cast<AA2RedCoinTimedQuestActor>(GetOwner());
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
+	if (LocalPawn == nullptr)
+	{
+		return;
+	}
+	for (AA2RedCoinActor* Coin : SpawnedCoins) // +0x478, no null check in shipping
+	{
+		Coin->bShownInScene = true; // +0x2A9
+		if (Coin->bUsesSceneManager) // +0x2AA
+		{
+			UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(Coin->StaticMeshComponent, true); // +0x2C0, 0x1454824b0
+		}
+		else
+		{
+			Coin->StaticMeshComponent->SetHiddenInGame(false);
+		}
+	}
+	QuestActor->OnClientOwningConnectionInteraction(LocalPawn, 0); // IA2OwningConnectionInterface (+0x2A0) slot 2
+	// CL 31419: the thruster responses are replaced by the pawn's quest anti-cheat component (+0x1950)
+	LocalPawn->PreventQuestCheatingComponent->OnCheated.AddDynamic(this, &URedCoinTimedQuestComponent::OnCheated); // +0xA8
+	LocalPawn->PreventQuestCheatingComponent->StartPreventCheating(this, QuestParams); // +0x469
 }
 // 0x1454ff3f0: the target quest ended on this client: the thruster response is released, the coins are hidden and collected, and the
 // quest actor's unique-client timer stops (canceled / succeeded) or fails (failed).
 void URedCoinTimedQuestComponent::HandleQuestEnded(EQuestDelegateEndReason EndReason)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()->GetWorld()); // world vtable +0x188 (GetWorld), 0x1455b2170
+	if (LocalPawn != nullptr)
+	{
+		// CL 31419: the quest anti-cheat component replaces the thruster responses
+		LocalPawn->PreventQuestCheatingComponent->StopPreventCheating(this); // +0x1950
+		LocalPawn->PreventQuestCheatingComponent->OnCheated.RemoveDynamic(this, &URedCoinTimedQuestComponent::OnCheated);
+	}
+	for (AA2RedCoinActor* Coin : SpawnedCoins)
+	{
+		Coin->bShownInScene = false;
+		if (Coin->bUsesSceneManager)
+		{
+			UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(Coin->StaticMeshComponent); // 0x145492c70
+		}
+		else
+		{
+			Coin->StaticMeshComponent->SetHiddenInGame(true);
+		}
+		Coin->Collect(); // 0x145513680
+	}
+	AA2RedCoinTimedQuestActor* QuestActor = Cast<AA2RedCoinTimedQuestActor>(GetOwner());
+	if ((uint8)EndReason < 2)
+	{
+		QuestActor->StopTimerFromUniqueClient(); // vtable +0x730
+	}
+	else if (EndReason == EQuestDelegateEndReason::Failed)
+	{
+		QuestActor->FailQuestFromUniqueClient(); // vtable +0x728
+	}
 }
 
 #if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
@@ -626,94 +673,6 @@ void URedCoinTimedQuestComponent::OnThrustersStateChanged(const AVRPawn* Pawn, c
 	}
 }
 #endif // CL 22284 reference
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1454ff760: the target quest started on this client: the coins are shown, the quest actor starts its unique-client timer for the local
-// pawn, and the thruster response is armed.
-void URedCoinTimedQuestComponent::HandleQuestStarted()
-{
-	AA2RedCoinTimedQuestActor* QuestActor = Cast<AA2RedCoinTimedQuestActor>(GetOwner());
-	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1453a9540 body
-	if (LocalPawn == nullptr)
-	{
-		return;
-	}
-	for (AA2RedCoinActor* Coin : SpawnedCoins) // +0x478, no null check in shipping
-	{
-		Coin->bShownInScene = true; // +0x2A1
-		if (Coin->bUsesSceneManager) // +0x2A2
-		{
-			UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(Coin->StaticMeshComponent, true); // +0x2C0
-		}
-		else
-		{
-			Coin->StaticMeshComponent->SetHiddenInGame(false);
-		}
-	}
-	QuestActor->OnClientOwningConnectionInteraction(LocalPawn, 0); // IA2OwningConnectionInterface (+0x298) slot 2
-	if (LocalPawn->bDoDebugMovement) // pawn +0xC40
-	{
-		return;
-	}
-	if (ThrusterResponseType == EA2RedCoinThrusterResponseType::PreventThrusters) // +0x468
-	{
-		LocalPawn->BoostComponent->AddThrusterDisablingComponent(this); // pawn +0x1BE0
-	}
-	else if (ThrusterResponseType == EA2RedCoinThrusterResponseType::FailOnThrusters)
-	{
-		AVRPlayerController* Controller = LocalPawn->vrController; // pawn +0x1C30
-		if (Controller != nullptr && Controller->bThrustersOn) // +0xC40
-		{
-			GetWorld()->GetSubsystem<UClientProgression>()->StopQuest(TargetQuest.Guid, EQuestDelegateEndReason::Failed); // 0x144716a30
-		}
-		else if (Controller != nullptr) // shipping adds to the null controller's +0xC30 list without a check
-		{
-			Controller->OnThrustersStateChanged.AddDynamic(this, &URedCoinTimedQuestComponent::OnThrustersStateChanged); // +0xC30
-		}
-	}
-}
-// 0x1454ff3f0: the target quest ended on this client: the thruster response is released, the coins are hidden and collected, and the
-// quest actor's unique-client timer stops (canceled / succeeded) or fails (failed).
-void URedCoinTimedQuestComponent::HandleQuestEnded(EQuestDelegateEndReason EndReason)
-{
-	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()->GetWorld()); // world vtable +0x188 (GetWorld)
-	if (LocalPawn != nullptr && !LocalPawn->bDoDebugMovement)
-	{
-		if (ThrusterResponseType == EA2RedCoinThrusterResponseType::PreventThrusters)
-		{
-			LocalPawn->BoostComponent->RemoveThrusterDisablingComponent(this);
-		}
-		else if (ThrusterResponseType == EA2RedCoinThrusterResponseType::FailOnThrusters && LocalPawn->vrController != nullptr)
-		{
-			LocalPawn->vrController->OnThrustersStateChanged.RemoveDynamic(this, &URedCoinTimedQuestComponent::OnThrustersStateChanged);
-		}
-	}
-	for (AA2RedCoinActor* Coin : SpawnedCoins)
-	{
-		Coin->bShownInScene = false;
-		if (Coin->bUsesSceneManager)
-		{
-			UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(Coin->StaticMeshComponent);
-		}
-		else
-		{
-			Coin->StaticMeshComponent->SetHiddenInGame(true);
-		}
-		Coin->Collect(); // 0x145513680
-	}
-	AA2RedCoinTimedQuestActor* QuestActor = Cast<AA2RedCoinTimedQuestActor>(GetOwner());
-	if ((uint8)EndReason < 2)
-	{
-		QuestActor->StopTimerFromUniqueClient(); // vtable +0x738 (slot 231)
-	}
-	else if (EndReason == EQuestDelegateEndReason::Failed)
-	{
-		QuestActor->FailQuestFromUniqueClient(); // vtable +0x730 (slot 230)
-	}
-}
-#endif // CL 22284 reference (stubbed)
-
 // slot 192, 0x1454f8df0: one 0x1447d5f50 call per property (URedCoinTimedQuestComponent::StaticClass() = Z_Construct_UClass_URedCoinTimedQuestComponent_NoRegister each time).
 void URedCoinTimedQuestComponent::LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out)
 {

@@ -53,3 +53,15 @@ void UOfflineBallSimSubsystem::RefreshOfflineSimulation()
 	}
 }
 #endif // CL 22284 reference (stubbed)
+// CL 31419 0x1455466e0
+void UOfflineBallSimSubsystem::AddProp(UPropMovementComponent* Prop)
+{
+	Props.Add(Prop); // +0x60
+	bPropsDirty = true; // +0x40
+}
+// CL 31419 0x145555100
+void UOfflineBallSimSubsystem::RemoveProp(UPropMovementComponent* Prop)
+{
+	Props.Remove(Prop);
+	bPropsDirty = true;
+}

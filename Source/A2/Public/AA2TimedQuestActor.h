@@ -23,6 +23,7 @@ class A2_API AA2TimedQuestActor : public AActor, public IA2OwningConnectionInter
 {
 	GENERATED_BODY()
 public:
+	bool bGlyphMeshRegistered = false; // shipping +0x2B8 (ctor 0, set by BeginPlay after registering the glyph mesh; name INFERRED)
 	UPROPERTY(Instanced)
 	TObjectPtr<USceneComponent> RootSceneComponent; // 0x02C0
 	UPROPERTY(VisibleAnywhere, Category="A2")
@@ -35,9 +36,9 @@ public:
 	TObjectPtr<AVRPawn> UniqueClientPawn; // 0x02E0
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	virtual void CompleteQuestFromUniqueClientInteraction(); // thunk 0x14349d700 // virtual: AA2RedCoinTimedQuestActor overrides it (CL 22284 slot 229); TODO(ida31419): confirm the slot in the 31419 vtable
+	virtual void CompleteQuestFromUniqueClientInteraction(); // slot 228, 0x1454f16f0 (AA2RedCoinTimedQuestActor overrides it)
 	UFUNCTION(BlueprintCallable, Category="A2")
-	virtual void FailQuestFromUniqueClient(); // thunk 0x14349d740
+	virtual void FailQuestFromUniqueClient(); // slot 229, 0x1454f5630 (folded with StopTimerFromUniqueClient, slot 230)
 	UFUNCTION()
 	virtual void OnLocalQuestUpdated(const FAARuntimeQuestState& Quest); // thunk 0x14534d480
 	UFUNCTION(BlueprintCallable, Category="A2")
@@ -47,23 +48,18 @@ public:
 	UFUNCTION()
 	void TestUniqueClientInteraction(); // thunk 0x14534e4f0
 
-	// Game virtuals in shipping (vtable 0x1484b7798[22284]): 227 OnLocalQuestUpdated, 228 FailQuestFromServer,
-	// 229 CompleteQuestFromUniqueClientInteraction, 230 FailQuestFromUniqueClient, 231 StopTimerFromUniqueClient, 232 TickUniqueClientTimer.
+	// Game virtuals in shipping (vtable 0x148592968, 232 slots): 227 OnLocalQuestUpdated, 228 CompleteQuestFromUniqueClientInteraction,
+	// 229 FailQuestFromUniqueClient, 230 StopTimerFromUniqueClient, 231 TickUniqueClientTimer. CL 31419 has no server timers or ActivePlayers.
 	AA2TimedQuestActor(const FObjectInitializer& ObjectInitializer); // 0x1454e48e0
-	virtual void BeginPlay() override; // slot 114, 0x14545b280[22284]
-	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x145486350[22284]
-	// IA2OwningConnectionInterface (I-vtable +0x10 = 0x145472e00[22284]; +0x18 is not overridden)
+	virtual void BeginPlay() override; // slot 114, 0x1454ed2e0
+	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x145513b50
+	// IA2OwningConnectionInterface (+0x2A0, I-vtable 0x1485930a8: +0x10 = 0x1455019c0; +0x18 is not overridden)
 	virtual void OnClientOwningConnectionInteraction(AVRPawn* InstigatorPawn, uint8 Argument) override;
-	virtual void TickUniqueClientTimer(float DeltaSeconds); // slot 232, 0x14548aee0[22284]
+	virtual void TickUniqueClientTimer(float DeltaSeconds); // slot 231, 0x14179f800
 
 protected:
-	void TickServerTimers(float DeltaSeconds); // 0x14548a8a0[22284]
-	void RefreshWidgetComponent(); // 0x14547b210[22284]
-	FString GetPlayerNameForPawn(AVRPawn* Pawn) const; // 0x145468420[22284]
-
-	FCriticalSection ActivePlayersLock; // shipping +0x2D8 (spin count 4000)
-	bool bServerTimerRunning = false; // shipping +0x300
-	bool bUniqueClientTimerRunning = false; // shipping +0x328
+	float UniqueClientTime = 0.f; // shipping +0x2E8
+	bool bUniqueClientTimerRunning = false; // shipping +0x2EC
 public:
 	UFUNCTION(BlueprintPure, Category="A2")
 	UA2CosmeticLoadout* GetCosmeticLoadout() const; // thunk 0x144bfed90
