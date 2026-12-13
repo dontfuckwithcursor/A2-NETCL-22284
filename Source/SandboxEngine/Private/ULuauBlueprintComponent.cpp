@@ -1,7 +1,19 @@
-// @reconstructed
-// NOTE: no native UFUNCTIONs. Overrides: 190 0x1446f21a0, 193 0x1446e0250, 197 0x1446fa530, 199 0x1446cb800, 202 0x1446e4de0.
-// NOTE: Not reconstructed: 194 0x1446d11b0 / 200 0x1446cd6b0 / 203 0x1446e57f0 (the base versions run); slot 202's fallback for a
-// NOTE:   persistent missing from serverData.Blueprint (0x14473b600, the slot-203 defaults) uses the type default instead.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14477d6c0): cited-game function CHANGED since CL 22284 (0x1446cb640); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446cb800); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144752120): owned function CHANGED since CL 22284 (0x1446cd6b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144762f00): owned function CHANGED since CL 22284 (0x1446d11b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14476d8e0): cited-game function CHANGED since CL 22284 (0x1446dff80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446e0250); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446e4de0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144767c70): owned function CHANGED since CL 22284 (0x1446e57f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e9cc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144773040): owned function CHANGED since CL 22284 (0x1446f21a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447718a0): cited-game function CHANGED since CL 22284 (0x1446fa440); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446fa530); re-reconstruct from the 31419 binary
+// NOTE: no native UFUNCTIONs. Overrides: 190 0x144773040, 193 0x1446e0250[22284], 197 0x1446fa530[22284], 199 0x1446cb800[22284], 202 0x1446e4de0[22284].
+// NOTE: Not reconstructed: 194 0x144762f00 / 200 0x144752120 / 203 0x144767c70 (the base versions run); slot 202's fallback for a
+// NOTE:   persistent missing from serverData.Blueprint (0x14473b600[22284], the slot-203 defaults) uses the type default instead.
 #include "ULuauBlueprintComponent.h"
 #include "Engine/BlueprintGeneratedClass.h"
 #include "Engine/ComponentDelegateBinding.h"
@@ -27,7 +39,7 @@
 
 namespace
 {
-	// 0x1446e9cc0: a fresh value node for a "Temporary" property (type default, named after the property)
+	// 0x1446e9cc0[22284]: a fresh value node for a "Temporary" property (type default, named after the property)
 	FNetVarNodePtr MakeDefaultNode(const FProperty* Property)
 	{
 		const FString Name = Property->GetCPPType(nullptr, 0);
@@ -100,7 +112,7 @@ TArray<FObjectProperty*> ULuauBlueprintComponent::FindNetVarProperties(const UCl
 
 UNetVar* ULuauBlueprintComponent::MakeNetVarForProperty(const FProperty* Property)
 {
-	const FString Name = Property->GetCPPType(nullptr, 0); // 0x1446eaa30 reads the C++ type string
+	const FString Name = Property->GetCPPType(nullptr, 0); // 0x14476d370 reads the C++ type string
 	const bool bTemporary = Name.Contains(TEXT("Temporary"));
 	UClass* Class = nullptr;
 	if (Name.Contains(TEXT("Number")))      Class = bTemporary ? UTemporaryNumberNetVar::StaticClass() : UPersistantNumberNetVar::StaticClass();
@@ -112,7 +124,7 @@ UNetVar* ULuauBlueprintComponent::MakeNetVarForProperty(const FProperty* Propert
 
 void ULuauBlueprintComponent::LuauSlot193_BindPrefab()
 {
-	Super::LuauSlot193_BindPrefab(); // 0x1446dff80
+	Super::LuauSlot193_BindPrefab(); // 0x14476d8e0
 	AActor* Owner = GetOwner(); // +0x98
 	if (Owner == nullptr)
 	{
@@ -125,7 +137,7 @@ void ULuauBlueprintComponent::LuauSlot193_BindPrefab()
 	}
 	for (FObjectProperty* Property : FindNetVarProperties(Owner->GetClass(), TEXT("Persistant")))
 	{
-		UNetVar* Var = MakeNetVarForProperty(Property); // 0x1446eaa30
+		UNetVar* Var = MakeNetVarForProperty(Property); // 0x14476d370
 		SetObjectProperty(Owner, Property, Var);
 		if (Var != nullptr && Blueprint.IsSet())
 		{
@@ -139,13 +151,13 @@ void ULuauBlueprintComponent::LuauSlot193_BindPrefab()
 
 void ULuauBlueprintComponent::LuauSlot197_BindServerData()
 {
-	Super::LuauSlot197_BindServerData(); // the same subscription as 0x1446fa440
+	Super::LuauSlot197_BindServerData(); // the same subscription as 0x1447718a0
 	FSetup.Broadcast(); // +0x4B8
 }
 
 void ULuauBlueprintComponent::LuauSlot199_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // the same binding as 0x1446cb640
+	Super::LuauSlot199_BindGameData(); // the same binding as 0x14477d6c0
 	AActor* Owner = GetOwner();
 	if (Owner != nullptr && GameDataRef.Holder != nullptr)
 	{
@@ -213,7 +225,7 @@ void ULuauBlueprintComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaul
 		{
 			continue;
 		}
-		Var->LocalNode.Emplace(MakeDefaultNode(Property)); // 0x1446e9cc0
+		Var->LocalNode.Emplace(MakeDefaultNode(Property)); // 0x1446e9cc0[22284]
 		SetObjectProperty(CDO, Property, Var);
 		Temporaries.Add({ Property, Var });
 	}

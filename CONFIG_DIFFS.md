@@ -1,4 +1,7 @@
-# A2Project config deviations from shipping
+# A2 CL 31419 project config deviations from shipping
+
+**CL 31419 (`++A2+release-apr-2025-CL-31419`).** This project was forked from the CL 22284 reconstruction on 2026-12-13. Every `Config/*.ini` was re-copied from the 31419 shipping pak (source of truth: `C:/RE/A2_31419/Extracted/A2/Config`, unpacked from `A2-Windows.pak`), and the 22284 D1-D4 block was then re-appended. Verified byte-identical to 31419 shipping, apart from the D1-D4 block and the D-PUB-1 redaction below. The history that follows is the 22284 record. It is kept because the same decisions apply.
+
 
 Owner: Theo. Started 2026-12-05 on the Boss's order (config parity is part of 1:1).
 Source of truth: C:/RE/A2/Extracted/A2/Config (the shipping project config). Backup of the pre-parity configs: C:/RE/A2/config_backup_1434.
@@ -30,7 +33,7 @@ Earlier project overrides that are now DROPPED, because shipping covers them:
 - Plugin configs under Extracted/A2/Plugins/*/Config: Wwise BaseWwise.ini and DefaultWwise.ini, Simplygon BaseSimplygon.ini, MetaXRHaptics BaseMetaXRHaptics.ini, and the FilterPlugin.ini files. They belong with their plugins. They get copied when each real plugin replaces its A2Stubs stand-in (e.g. the real OculusXR/MetaXR plugin task).
 
 ## Known startup notes with the shipping config (commandlet check 2026-12-05, exit 0)
-- "OSS: LoadSubsystemModule([EOS]) failed". Shipping config selects EOS, and the EOS online subsystem plugin is not in A2Project. This is a pending plugin-parity item, not a config change.
+- (22284) "OSS: LoadSubsystemModule([EOS]) failed". Shipping config selects EOS, and the EOS online subsystem plugin is not in A2Project. This is a pending plugin-parity item, not a config change.
 - "Feature Flag X wasn't provided a default value" for LoadReplay, CoolFeatureInt/Float/Bool. This is shipping behaviour: these flags have no default in shipping's DefaultGame.ini either.
 
 ## Bugsplat (crash upload): disabled in our editor builds
@@ -54,6 +57,13 @@ Earlier project overrides that are now DROPPED, because shipping covers them:
 | 866 | `+Artifacts` ArtifactName="Server" `ClientSecret` | the shipping secret | `<REDACTED>` |
 | 1412 | `BugSplatClientSecret` | the shipping secret | `<REDACTED>` |
 
+**CL 31419:** the 31419 `DefaultEngine.ini` (1554 lines) has no EOS `+Artifacts` section, because the build moved to `OnlineSubsystemMothership`. Two values are redacted, and they are the only shipping lines that differ:
+
+| line (31419) | setting | shipping | here |
+|---|---|---|---|
+| 469 | `SecurityToken` | the shipping token | `<REDACTED>` |
+| 1453 | `BugSplatClientSecret` | the shipping secret | `<REDACTED>` |
+
 These are the publisher's live credentials, not ours to publish. Non-secret identifiers on those lines (`ClientId`, `ProductId`, `SandboxId`, `DeploymentId`, the dummy `EncryptionKey`) are untouched, so the config keeps its shipping shape and the parity diff stays readable.
 
-Removal plan: none. This deviation is permanent for as long as the repository is public. Parity checks against `C:/RE/A2/Extracted/A2/Config/DefaultEngine.ini` will report these four lines; that is expected, and they are the only lines that should differ.
+Removal plan: none. This deviation is permanent for as long as the repository is public. Parity checks against `C:/RE/A2_31419/Extracted/A2/Config/DefaultEngine.ini` will report these two lines (and the appended D1-D4 block); that is expected, and they are the only lines that should differ.

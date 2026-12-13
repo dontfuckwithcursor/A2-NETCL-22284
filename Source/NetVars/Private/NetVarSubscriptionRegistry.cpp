@@ -1,12 +1,34 @@
-// @reconstructed
-// NOTE: NetVars subscription registry (bin0 helper #9). Done: Register 0x144652bb0, Unregister (handle release) 0x14467c280, the change dispatch
-// NOTE:   NotifyPropertyChanged 0x14465d010 / NotifySubscriptions 0x1446684a0 -> per-type update table 0x14957CD50 -> Internal_PropertyUpdate
-// NOTE:   0x14470dd00 (value types) / 0x14470dd60 (Object/Array) -> FNetVarSubscriberList::NotifySubscriptions 0x1446704f0 -> slot 3 (Invoke 0x14466a050).
-// NOTE:   Subscriber list dtor 0x14464e990. Node path string = FNetVarId::ToString 0x144665f80 (NetVarRef.cpp). Layouts asserted in the header.
-// NOTE: bin0 helper #11: slot 3 now gets the node (Invoke(Node) at 0x14470dd39 / 0x14467051c); FNetVarSubscription::List (+0x08) replaces Unknown08.
-// NOTE: (bin0 helper #12) Done: MarkDirty 0x144666860 (dirty tree DirtyNodes +0x00 / DirtyRoots +0x50, FNetVarDirtyNode 0x58), the child
-// NOTE:   notifications 0x14465ca70 (attach) / 0x14465ccd0 (detach) and the child subscriptions (list +0x40 / +0x50, slot 3 0x1446e2a00).
-// NOTE: (mc helper #56) Done: UnregisterAll 0x14467be90.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14463d520); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144652bb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144662fa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144665f80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e24b0): cited-game function CHANGED since CL 22284 (0x1446666e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e2640): cited-game function CHANGED since CL 22284 (0x144666860); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e33f0): cited-game function CHANGED since CL 22284 (0x144667ad0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446684a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14466b850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446704f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14467051c); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144670e40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446711b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446ef370): cited-game function CHANGED since CL 22284 (0x144673720); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446efbf0): cited-game function CHANGED since CL 22284 (0x144673fb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446efcc0): cited-game function CHANGED since CL 22284 (0x144674ba0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446f1400): cited-game function CHANGED since CL 22284 (0x144675870); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446f83f0): cited-game function CHANGED since CL 22284 (0x14467c280); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e2a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470dd00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470dd39); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470dd60); re-reconstruct from the 31419 binary
+// NOTE: NetVars subscription registry (bin0 helper #9). Done: Register 0x144652bb0[22284], Unregister (handle release) 0x1446f83f0, the change dispatch
+// NOTE:   NotifyPropertyChanged 0x1446d9010 / NotifySubscriptions 0x1446684a0[22284] -> per-type update table 0x14968dee0 -> Internal_PropertyUpdate
+// NOTE:   0x14470dd00[22284] (value types) / 0x14470dd60[22284] (Object/Array) -> FNetVarSubscriberList::NotifySubscriptions 0x1446704f0[22284] -> slot 3 (Invoke 0x1446e4ec0).
+// NOTE:   Subscriber list dtor 0x1446c8110. Node path string = FNetVarId::ToString 0x144665f80[22284] (NetVarRef.cpp). Layouts asserted in the header.
+// NOTE: bin0 helper #11: slot 3 now gets the node (Invoke(Node) at 0x14470dd39[22284] / 0x14467051c[22284]); FNetVarSubscription::List (+0x08) replaces Unknown08.
+// NOTE: (bin0 helper #12) Done: MarkDirty 0x1446e2640 (dirty tree DirtyNodes +0x00 / DirtyRoots +0x50, FNetVarDirtyNode 0x58), the child
+// NOTE:   notifications 0x1446d8a20 (attach) / 0x1446d8cb0 (detach) and the child subscriptions (list +0x40 / +0x50, slot 3 0x1446e2a00[22284]).
+// NOTE: (mc helper #56) Done: UnregisterAll 0x1446f7fe0.
 // NOTE: Finding: the subscription context is the UNetVarSystem itself (registry at +0x80, manager = new {this}).
 #include "NetVarSubscriptionRegistry.h"
 #include "NetVarStore.h"
@@ -14,9 +36,9 @@
 #include "UNetVarSystem.h"
 #include "Internationalization/Regex.h"
 
-// GNetVarPropertyUpdateFns (0x14957CD50) is defined in NetworkedVariable.cpp, next to the registrars that fill it (bin0 helper #10, Theo-approved).
+// GNetVarPropertyUpdateFns (0x14968dee0) is defined in NetworkedVariable.cpp, next to the registrars that fill it (bin0 helper #10, Theo-approved).
 
-// 0x14470dd00
+// 0x14470dd00[22284]
 void NetVarInternalPropertyUpdate_Value(FNetVarSubscriberList* List, FNetworkedVariable* Node, bool bFlag)
 {
 	if (!bFlag)
@@ -24,18 +46,18 @@ void NetVarInternalPropertyUpdate_Value(FNetVarSubscriberList* List, FNetworkedV
 		List->NotifySubscriptions(Node);
 		for (FNetVarSubscription* Subscription : List->ValueSubscriptions)
 		{
-			Subscription->Invoke(Node); // slot 3, rdx = Node (0x14470dd39)
+			Subscription->Invoke(Node); // slot 3, rdx = Node (0x14470dd39[22284])
 		}
 	}
 }
 
-// 0x14470dd60 (a tail jump; the flag is not read)
+// 0x14470dd60[22284] (a tail jump; the flag is not read)
 void NetVarInternalPropertyUpdate_Object(FNetVarSubscriberList* List, FNetworkedVariable* Node, bool bFlag)
 {
 	List->NotifySubscriptions(Node);
 }
 
-// 0x14464e990
+// 0x1446c8110
 FNetVarSubscriberList::~FNetVarSubscriberList()
 {
 	for (FNetVarSubscription* Subscription : ValueSubscriptions)
@@ -60,29 +82,29 @@ FNetVarSubscriberList::~FNetVarSubscriberList()
 	}
 }
 
-// 0x1446704f0
+// 0x1446704f0[22284]
 void FNetVarSubscriberList::NotifySubscriptions(FNetworkedVariable* Node)
 {
 	for (FNetVarSubscription* Subscription : Subscriptions)
 	{
-		Subscription->Invoke(Node); // slot 3, rdx = Node (0x14467051c)
+		Subscription->Invoke(Node); // slot 3, rdx = Node (0x14467051c[22284])
 	}
 }
 
-// 0x144652bb0
+// 0x144652bb0[22284]
 FNetVarSubscriptionHandle FNetVarSubscriptionRegistry::Register(UObject* Listener, const FNetVarId& Id, FNetVarSubscription* Subscription)
 {
 	FNetVarStore* Store = Id.Store;
 	const uint16 Index = Id.Local.Index;
 	if (!StoreSubscriptions.Contains(Store))
 	{
-		StoreSubscriptions.Add(Store, FNetVarStoreSubscriptions(Store)); // Emplace 0x14463df40
+		StoreSubscriptions.Add(Store, FNetVarStoreSubscriptions(Store)); // Emplace 0x1446b7e10
 	}
 	FNetVarStoreSubscriptions& StoreEntry = StoreSubscriptions[Store]; // no null check in shipping
 	if (!StoreEntry.Lists.Contains(Index))
 	{
-		StoreEntry.Lists.Add(Index, MakeUnique<FNetVarSubscriberList>()); // Emplace 0x14463e5a0
-		StoreEntry.Lists[Index]->Name = Id.ToString();                  // 0x144665f80 (inlined), FString move-assign 0x140fbeb00
+		StoreEntry.Lists.Add(Index, MakeUnique<FNetVarSubscriberList>()); // Emplace 0x1446b8470
+		StoreEntry.Lists[Index]->Name = Id.ToString();                  // 0x144665f80[22284] (inlined), FString move-assign 0x140fcf010
 	}
 	Subscription->AddToList(StoreEntry.Lists[Index].Get()); // slot 1
 	Subscription->List = StoreEntry.Lists[Index].Get();
@@ -102,37 +124,37 @@ FNetVarSubscriptionHandle FNetVarSubscriptionRegistry::Register(UObject* Listene
 	}
 
 	FNetVarSubscriptionHandle Handle{ this, SubscriptionId, FString("") };
-	Handle.DebugName = Id.ToString(); // 0x144665f80 (inlined)
-	// Shipping runs the matcher once and discards the result (0x141013850 = FRegexMatcher::FindNext).
+	Handle.DebugName = Id.ToString(); // 0x144665f80[22284] (inlined)
+	// Shipping runs the matcher once and discards the result (0x1410241b0 = FRegexMatcher::FindNext).
 	FRegexMatcher Matcher(FRegexPattern(TEXT("[^a-zA-Z0-9\\-|\\._]")), Handle.DebugName);
 	Matcher.FindNext();
 
-	ListenerHandles.FindOrAdd(Listener);     // AddByHash 0x14463d520 on a miss; result unused
-	ListenerHandles[Listener].Add(Handle);   // Emplace 0x14463d8a0 (copy)
+	ListenerHandles.FindOrAdd(Listener);     // AddByHash 0x14463d520[22284] on a miss; result unused
+	ListenerHandles[Listener].Add(Handle);   // Emplace 0x1446b74c0 (copy)
 	return Handle;
 }
 
-// 0x14467be90 (mc helper #56, decomp scratchpad\mc56\a2.c:464). Name from the IDA DB (INFERRED).
+// 0x1446f7fe0 (mc helper #56, decomp scratchpad\mc56\a2.c:464). Name from the IDA DB (INFERRED).
 void FNetVarSubscriptionRegistry::UnregisterAll(UObject* Listener)
 {
 	if (!ListenerHandles.Contains(Listener)) // inlined probe (PointerHash)
 	{
 		return;
 	}
-	const TSet<FNetVarSubscriptionHandle> Handles = ListenerHandles.FindChecked(Listener); // second probe + set copy 0x14464f060
+	const TSet<FNetVarSubscriptionHandle> Handles = ListenerHandles.FindChecked(Listener); // second probe + set copy 0x1446c88c0
 	for (const FNetVarSubscriptionHandle& Handle : Handles)
 	{
-		Unregister(Listener, Handle); // 0x14467c280 (handle copied by value)
+		Unregister(Listener, Handle); // 0x1446f83f0 (handle copied by value)
 	}
-	ListenerHandles.Remove(Listener); // 0x144673fb0
+	ListenerHandles.Remove(Listener); // 0x1446efbf0
 }
 
-// 0x14467c280
+// 0x1446f83f0
 void FNetVarSubscriptionRegistry::Unregister(UObject* Listener, FNetVarSubscriptionHandle Handle)
 {
 	if (TSet<FNetVarSubscriptionHandle>* Handles = ListenerHandles.Find(Listener))
 	{
-		Handles->Remove(Handle); // RemoveByIndex 0x14183afd0 on the first match
+		Handles->Remove(Handle); // RemoveByIndex 0x141843a30 on the first match
 	}
 	FNetVarSubscription*& Subscription = Subscriptions[Handle.SubscriptionId];
 	if (Subscription)
@@ -147,7 +169,7 @@ void FNetVarSubscriptionRegistry::Unregister(UObject* Listener, FNetVarSubscript
 	}
 }
 
-// 0x14465d010
+// 0x1446d9010
 void FNetVarSubscriptionRegistry::NotifyPropertyChanged(FNetVarStore* Store, uint16 Index)
 {
 	FNetVarId Id(Store, FNetVarLocalId(1, Index));
@@ -166,7 +188,7 @@ void FNetVarSubscriptionRegistry::NotifyPropertyChanged(FNetVarStore* Store, uin
 	}
 }
 
-// 0x1446684a0
+// 0x1446684a0[22284]
 void FNetVarSubscriptionRegistry::NotifySubscriptions(const FNetVarId& Id)
 {
 	if (StoreSubscriptions.Contains(Id.Store))
@@ -183,7 +205,7 @@ void FNetVarSubscriptionRegistry::NotifySubscriptions(const FNetVarId& Id)
 	}
 }
 
-// 0x14466b850
+// 0x14466b850[22284]
 void FNetVarSubscriptionRegistry::Unknown14466B850(const FNetVarId& OldId, const FNetVarId& NewId)
 {
 	// (bin0 helper #13; decomp scratchpad\bin0h12\j2.c:1)
@@ -192,23 +214,23 @@ void FNetVarSubscriptionRegistry::Unknown14466B850(const FNetVarId& OldId, const
 	{
 		return;
 	}
-	// The old list is released and removed (0x144674ba0 on the now-null slot). Shipping never frees it after the merge below (leak kept).
+	// The old list is released and removed (0x1446efcc0 on the now-null slot). Shipping never frees it after the merge below (leak kept).
 	FNetVarSubscriberList* OldList = StoreSubscriptions[OldId.Store].Lists[OldId.Local.Index].Release();
 	StoreSubscriptions[OldId.Store].Lists.Remove(OldId.Local.Index);
 	if (!StoreSubscriptions.Contains(NewId.Store))
 	{
-		StoreSubscriptions.Add(NewId.Store, FNetVarStoreSubscriptions(NewId.Store)); // Emplace 0x14463df40
+		StoreSubscriptions.Add(NewId.Store, FNetVarStoreSubscriptions(NewId.Store)); // Emplace 0x1446b7e10
 	}
 	FNetVarStoreSubscriptions& NewEntry = StoreSubscriptions[NewId.Store]; // unchecked
 	if (!NewEntry.Lists.Contains(NewId.Local.Index))
 	{
-		NewEntry.Lists.Add(NewId.Local.Index, MakeUnique<FNetVarSubscriberList>()); // Malloc 0x60 + zero, Emplace 0x14463e5a0
-		NewEntry.Lists[NewId.Local.Index]->Name = NewId.ToString();                 // inlined path string (as in Register), move-assign 0x140fbeb00
+		NewEntry.Lists.Add(NewId.Local.Index, MakeUnique<FNetVarSubscriberList>()); // Malloc 0x60 + zero, Emplace 0x1446b8470
+		NewEntry.Lists[NewId.Local.Index]->Name = NewId.ToString();                 // inlined path string (as in Register), move-assign 0x140fcf010
 	}
-	NewEntry.Lists[NewId.Local.Index]->TakeSubscriptions(OldList); // tail call 0x1446711b0
+	NewEntry.Lists[NewId.Local.Index]->TakeSubscriptions(OldList); // tail call 0x1446711b0[22284]
 }
 
-// 0x1446711b0 (bin0 helper #13, pedis)
+// 0x1446711b0[22284] (bin0 helper #13, pedis)
 void FNetVarSubscriberList::TakeSubscriptions(FNetVarSubscriberList* Other)
 {
 	for (FNetVarSubscription* Subscription : Other->ValueSubscriptions)
@@ -238,17 +260,17 @@ void FNetVarSubscriberList::TakeSubscriptions(FNetVarSubscriberList* Other)
 	Unknown30.Append(MoveTemp(Other->Unknown30));
 }
 
-// 0x14465ca70 (bin0 helper #13; decomp scratchpad\bin0h13\j1.c:781): a child was attached under NewParentId.
+// 0x1446d8a20 (bin0 helper #13; decomp scratchpad\bin0h13\j1.c:781): a child was attached under NewParentId.
 void FNetVarSubscriptionRegistry::Unknown14465CA70(const FNetVarId& NewParentId, const FNetVarId& Id)
 {
-	MarkDirty(NewParentId)->Unknown50 = 1; // 0x144666860 on a copy, byte +0x50
+	MarkDirty(NewParentId)->Unknown50 = 1; // 0x1446e2640 on a copy, byte +0x50
 	if (!StoreSubscriptions.Contains(NewParentId.Store) || !StoreSubscriptions[NewParentId.Store].Lists.Contains(NewParentId.Local.Index))
 	{
 		return;
 	}
 	FNetVarSubscriberList* List = StoreSubscriptions[NewParentId.Store].Lists[NewParentId.Local.Index].Get();
-	// Stack ref {1, NewParentId, Id, Owner, 0, 0, 0} registered with Owner's tracker (0x144651880 on Owner +0x28) and released by its dtor
-	// (0x144675870 when Owner is set) = the 4-arg FNetVarRef ctor + dtor.
+	// Stack ref {1, NewParentId, Id, Owner, 0, 0, 0} registered with Owner's tracker (0x1446cc3a0 on Owner +0x28) and released by its dtor
+	// (0x1446f1400 when Owner is set) = the 4-arg FNetVarRef ctor + dtor.
 	FNetVarRef Ref(NewParentId, Id, Owner, false);
 	// slot 3 of each child-added subscription with the stack ref (iterated on a copy: a callback may subscribe or unsubscribe)
 	const TArray<FNetVarSubscription*> Subscriptions = List->ChildAddedSubscriptions;
@@ -258,17 +280,17 @@ void FNetVarSubscriptionRegistry::Unknown14465CA70(const FNetVarId& NewParentId,
 	}
 }
 
-// 0x14465ccd0
+// 0x1446d8cb0
 void FNetVarSubscriptionRegistry::NotifyChildDetached(const FNetVarId& ParentId, const FNetVarId& Id)
 {
-	FNetVarDirtyNode* ParentNode = MarkDirty(ParentId); // 0x144666860
+	FNetVarDirtyNode* ParentNode = MarkDirty(ParentId); // 0x1446e2640
 	ParentNode->Unknown50 = 1;
-	if (FNetVarDirtyNode** Child = ParentNode->Children.Find(Id)) // 0x14463d760
+	if (FNetVarDirtyNode** Child = ParentNode->Children.Find(Id)) // 0x1446b7380
 	{
 		FNetVarDirtyNode* Removed = *Child;
 		ParentNode->Children.Remove(Id);
 		DirtyNodes.Remove(Id);
-		delete Removed; // 0x14464d550 + sized free 0x58
+		delete Removed; // 0x1446c68e0 + sized free 0x58
 	}
 	FNetVarStoreSubscriptions* StoreLists = StoreSubscriptions.Find(ParentId.Store);
 	TUniquePtr<FNetVarSubscriberList>* ListPtr = StoreLists != nullptr ? StoreLists->Lists.Find(ParentId.Local.Index) : nullptr;
@@ -293,7 +315,7 @@ FNetVarChildSubscription::FNetVarChildSubscription(TFunction<void(const FNetVarR
 {
 }
 
-// 0x144653950 (added) / 0x1446539a0 (removed)
+// 0x1446ce620 (added) / 0x1446ce670 (removed)
 void FNetVarChildSubscription::AddToList(FNetVarSubscriberList* InList)
 {
 	(bRemoved ? InList->ChildRemovedSubscriptions : InList->ChildAddedSubscriptions).Add(this);
@@ -304,7 +326,7 @@ void FNetVarChildSubscription::RemoveFromList(FNetVarSubscriberList* InList)
 	(bRemoved ? InList->ChildRemovedSubscriptions : InList->ChildAddedSubscriptions).Remove(this);
 }
 
-// 0x1446e2a00: only a child whose node type matches the filter reaches the callback
+// 0x1446e2a00[22284]: only a child whose node type matches the filter reaches the callback
 void FNetVarChildSubscription::InvokeChild(const FNetVarRef& Child)
 {
 	if (TypeFilter != 0)
@@ -337,7 +359,7 @@ void FNetVarSubscriptionManager::SubscribeChildren(const FNetVarRef& Ref, UObjec
 	{
 		return;
 	}
-	for (const FNetVarId& ChildId : Ref.Id.GetChildIds()) // 0x144667ad0
+	for (const FNetVarId& ChildId : Ref.Id.GetChildIds()) // 0x1446e33f0
 	{
 		const FNetVarRecord* Record = (ChildId.Local.PoolSelect != 0 ? ChildId.StoreData->Records1 : ChildId.StoreData->Records0).GetData()[ChildId.Local.Index];
 		if (Record == nullptr || Record->Node == nullptr || (TypeFilter != 0 && Record->Node->Type != TypeFilter))
@@ -349,29 +371,29 @@ void FNetVarSubscriptionManager::SubscribeChildren(const FNetVarRef& Ref, UObjec
 	}
 }
 
-// 0x144666860 (bin0 helper #12; decomp scratchpad\bin0h12\j1.c, decomp_verify clean)
+// 0x1446e2640 (bin0 helper #12; decomp scratchpad\bin0h12\j1.c, decomp_verify clean)
 FNetVarDirtyNode* FNetVarSubscriptionRegistry::MarkDirty(FNetVarId Id)
 {
 	(Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node->Flag19 = 0; // byte +0x19
-	if (!DirtyNodes.Contains(Id)) // probe 0x14463fd20
+	if (!DirtyNodes.Contains(Id)) // probe 0x1446b9a90
 	{
 		if (Id.Local.PoolSelect != 1 || Id.Local.Index != 0)
 		{
-			FNetVarDirtyNode* ParentNode = MarkDirty(Id.GetParentId(false)); // 0x1446666e0, then recursion (no null check)
+			FNetVarDirtyNode* ParentNode = MarkDirty(Id.GetParentId(false)); // 0x1446e24b0, then recursion (no null check)
 			FNetVarDirtyNode* Node = new FNetVarDirtyNode();                 // Malloc 0x58 (null-checked new result)
-			ParentNode->Children.Add(Id, Node);                             // 0x14463f3e0
-			DirtyNodes.Add(Id, Node);                                       // 0x14463f3e0
+			ParentNode->Children.Add(Id, Node);                             // 0x1446b91f0
+			DirtyNodes.Add(Id, Node);                                       // 0x1446b91f0
 			return Node;
 		}
 		FNetVarDirtyNode* Node = new FNetVarDirtyNode();
-		DirtyRoot.Children.Add(Id, Node); // 0x14463f3e0 on +0x50
+		DirtyRoot.Children.Add(Id, Node); // 0x1446b91f0 on +0x50
 		DirtyNodes.Add(Id, Node);
 		return Node;
 	}
-	return DirtyNodes.FindChecked(Id); // second probe 0x14463fd20, unchecked in shipping
+	return DirtyNodes.FindChecked(Id); // second probe 0x1446b9a90, unchecked in shipping
 }
 
-// 0x14464d550 (bin0 helper #13, pedis: recursive call at 0x14464d715, sized free 0x58 at 0x14464d722)
+// 0x1446c68e0 (bin0 helper #13, pedis: recursive call at 0x14464d715[22284], sized free 0x58 at 0x14464d722[22284])
 FNetVarDirtyNode::~FNetVarDirtyNode()
 {
 	for (const TPair<FNetVarId, FNetVarDirtyNode*>& Pair : Children)
@@ -380,32 +402,32 @@ FNetVarDirtyNode::~FNetVarDirtyNode()
 	}
 }
 
-// 0x144670e40 (bin0 helper #13; decomp scratchpad\bin0h13\j1.c:663). Element stride 40: id +0x00, node +0x18.
+// 0x144670e40[22284] (bin0 helper #13; decomp scratchpad\bin0h13\j1.c:663). Element stride 40: id +0x00, node +0x18.
 void FNetVarSubscriptionRegistry::NotifyDirtyTree(FNetVarDirtyNode* Node)
 {
 	for (const TPair<FNetVarId, FNetVarDirtyNode*>& Pair : Node->Children)
 	{
 		const FNetVarId Id = Pair.Key; // stack copy
-		NotifySubscriptions(Id);       // 0x1446684a0 (flag true: only object/array lists fire)
+		NotifySubscriptions(Id);       // 0x1446684a0[22284] (flag true: only object/array lists fire)
 		NotifyDirtyTree(Pair.Value);
 	}
 }
 
-// 0x144662fa0 (bin0 helper #13; decomp scratchpad\bin0h13\j1.c:1782)
+// 0x144662fa0[22284] (bin0 helper #13; decomp scratchpad\bin0h13\j1.c:1782)
 void FNetVarSubscriptionRegistry::FlushDirty()
 {
-	FNetVarDirtyNode Dirty(MoveTemp(DirtyRoot)); // map move 0x14364fa80 + byte +0xA0
-	DirtyRoot = FNetVarDirtyNode();               // move-assign from an empty node, its dtor 0x14464d550
-	DirtyNodes.Empty();                           // inlined TSet::Empty(0) (elements freed, MaxBits back to 128, hash size 1 + rehash 0x144673720)
-	NotifyDirtyTree(&Dirty);                      // 0x144670e40
+	FNetVarDirtyNode Dirty(MoveTemp(DirtyRoot)); // map move 0x143640900 + byte +0xA0
+	DirtyRoot = FNetVarDirtyNode();               // move-assign from an empty node, its dtor 0x1446c68e0
+	DirtyNodes.Empty();                           // inlined TSet::Empty(0) (elements freed, MaxBits back to 128, hash size 1 + rehash 0x1446ef370)
+	NotifyDirtyTree(&Dirty);                      // 0x144670e40[22284]
 	for (const TPair<FNetVarId, FNetVarDirtyNode*>& Pair : Dirty.Children)
 	{
-		delete Pair.Value; // 0x14464d550 + sized free 0x58 (null-checked)
+		delete Pair.Value; // 0x1446c68e0 + sized free 0x58 (null-checked)
 	}
-	Dirty.Children.Empty(); // inlined Empty(0) + hash rebuild; then the dtor 0x14464d550 on the empty node
+	Dirty.Children.Empty(); // inlined Empty(0) + hash rebuild; then the dtor 0x1446c68e0 on the empty node
 }
 
-// 0x1446713d0 (bin0 helper #14 proposal, applied by mc helper #39; decomp scratchpad\bin0h14\j1.c:971)
+// 0x1446eb330 (bin0 helper #14 proposal, applied by mc helper #39; decomp scratchpad\bin0h14\j1.c:971)
 void FNetVarSubscriptionRegistry::PurgeRemovedLists()
 {
 	for (const FNetVarId& Id : RemovedIds)
@@ -420,9 +442,9 @@ void FNetVarSubscriptionRegistry::PurgeRemovedLists()
 				{
 					FString Name = (*List)->Name; // copied and destroyed unused in shipping (a compiled-out log)
 				}
-				Subs.Lists.Remove(Id.Local.Index); // 0x144674ba0 (remove by element id; destroys the TUniquePtr list)
+				Subs.Lists.Remove(Id.Local.Index); // 0x1446efcc0 (remove by element id; destroys the TUniquePtr list)
 			}
 		}
 	}
-	RemovedIds.Empty(); // Num = 0, then 0x140fcd070(.., 0) when Max != 0
+	RemovedIds.Empty(); // Num = 0, then 0x140fdd280(.., 0) when Max != 0
 }

@@ -1,8 +1,9 @@
 // @reconstructed
-// NOTE: GetSubNumber / GetSubObject share the folded thunk 0x14467e720, which consumes Name and returns null in shipping.
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 5 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=same).
+// NOTE: GetSubNumber / GetSubObject share the folded thunk 0x1446fb6d0, which consumes Name and returns null in shipping.
 #include "UObjectNetVar.h"
 
-// native thunk 0x14467e590: the variable's detached node is moved into this object's node (FNetworkedObject add child 0x14463c400:
+// native thunk 0x1446fb540: the variable's detached node is moved into this object's node (FNetworkedObject add child 0x1446b6240:
 // Children.Add, ChildIndices.Add(Name, Index)).
 void UObjectNetVar::AddVariable(UNetVar* Variable)
 {

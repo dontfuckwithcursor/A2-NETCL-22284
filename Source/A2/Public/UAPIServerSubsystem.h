@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -29,24 +29,24 @@ public:
 	UPROPERTY()
 	TObjectPtr<UA2GameUserSettings> GameUserSettings; // 0x00C8
 
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x145430040
-	virtual void Deinitialize() override; // slot 89, 0x1454210b0
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x1454c5c30
+	virtual void Deinitialize() override; // slot 89, 0x1454b8f30
 
 private:
-	void StartServer(); // 0x145443aa0
+	void StartServer(); // 0x1454d87f0
 
 	// Route handlers (the shipping route lambdas forward [this] to these).
-	bool HandleStateRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete, bool bAllFrames); // 0x145444990
-	bool HandleLocalPlayerStateRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454257b0
-	bool HandlePlayersPresenceRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454384c0
-	bool HandleReplaysListRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x145431730
-	bool HandleReplaysDownloadRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454217e0
-	bool ServeFile(const FString& Root, const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x14543e4b0
-	static FString ReplayFrameToJson(const FReplayFrame& Frame); // 0x14548b420
+	bool HandleStateRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete, bool bAllFrames); // 0x1454d9550
+	bool HandleLocalPlayerStateRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454bd7c0
+	bool HandlePlayersPresenceRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454cc110
+	bool HandleReplaysListRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454c6ab0
+	bool HandleReplaysDownloadRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454ba300
+	bool ServeFile(const FString& Root, const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete); // 0x1454d2ef0
+	static FString ReplayFrameToJson(const FReplayFrame& Frame); // 0x145516d60
 
 	bool bInitialized = false; // shipping +0x38
-	FReplayFrame CurrentFrame;          // shipping +0x40 (FReplayFrame: ctor 0x145454e10, dtor 0x1452f4500)
-	TArray<FReplayFrame> AllFrames;      // shipping +0x90 (FReplayFrame elements, 0x50 bytes each; dtor 0x145308190)
+	FReplayFrame CurrentFrame;          // shipping +0x40 (FReplayFrame: ctor 0x1454e57f0, dtor 0x145333b40)
+	TArray<FReplayFrame> AllFrames;      // shipping +0x90 (FReplayFrame elements, 0x50 bytes each; dtor 0x1453560f0)
 	TArray<FHttpRouteHandle> RouteHandles; // shipping +0xA0
 	TSharedPtr<IHttpRouter> HttpRouter; // shipping +0xB0
 };

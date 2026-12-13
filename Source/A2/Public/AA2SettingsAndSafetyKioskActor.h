@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -10,26 +10,24 @@
 class AGameModeBase;
 class AController;
 class UStaticMeshComponent;
-class UWidgetComponent;
 
-// shipping size 0x340
+// shipping size 0x358
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2SettingsAndSafetyKioskActor : public AA2KioskActor
 {
 	GENERATED_BODY()
-
 public:
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Instanced, Category="A2")
-	TObjectPtr<UWidgetComponent> KeyboardWidgetComponent; // 0x02C8
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> StaticMeshComponent; // 0x02D0
+	TObjectPtr<UStaticMeshComponent> StaticMeshComponent; // 0x02F0
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	TMap<FName, EA2SettingsAndSafetyPlayerSortType> NameToPlayerSortTypes; // 0x02E8
+	TMap<FName, EA2SettingsAndSafetyPlayerSortType> NameToPlayerSortTypes; // 0x02F8
 
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void OnSettingsAndSafetyUpdated(const FA2SettingsAndSafety& NewSettingsAndSafety);
+	UFUNCTION()
+	void OnSettingsAndSafetyUpdatedIfWidgetShown(const FA2SettingsAndSafety& NewSettingsAndSafety); // thunk 0x14533c950
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetPlayerSortingType(const EA2SettingsAndSafetyPlayerSortType Type); // thunk 0x1453002c0
+	void SetPlayerSortingType(const EA2SettingsAndSafetyPlayerSortType Type); // thunk 0x14533cb70
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void UpdateCredits(const FString& Names);
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
@@ -41,14 +39,19 @@ public:
 	virtual void OnPlayerStartedInteracting() override;
 
 private:
-	/** 0x145404cb0: the other (remote) players with a name, sorted by PlayerSortType, handed to UpdatePlayerEntries. */
+	/** 0x145404cb0[22284]: the other (remote) players with a name, sorted by PlayerSortType, handed to UpdatePlayerEntries. */
 	void RefreshPlayerEntries();
-	/** 0x1453eec90 (name from its logs): ProjectContentDir/Temporary/credits.json -> one name per line -> UpdateCredits. */
+	/** 0x1453eec90[22284] (name from its logs): ProjectContentDir/Temporary/credits.json -> one name per line -> UpdateCredits. */
 	void LoadCredits();
-	/** 0x1453efd00: FGameModeEvents post-login / logout handler; a player with a name refreshes the entries. */
+	/** 0x1453efd00[22284]: FGameModeEvents post-login / logout handler; a player with a name refreshes the entries. */
 	void HandleGameModePlayerChanged(AGameModeBase* GameMode, AController* Controller);
 
 	FDelegateHandle SettingsDelegateHandleA; // shipping +0x2D8
 	FDelegateHandle SettingsDelegateHandleB; // shipping +0x2E0
 	EA2SettingsAndSafetyPlayerSortType PlayerSortType = EA2SettingsAndSafetyPlayerSortType::Alphabetic; // shipping +0x338
+public:
+	UFUNCTION()
+	void UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersionOfServerOnlySettingsAndSafety); // thunk 0x14533cdf0
+	UFUNCTION()
+	void UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries); // thunk 0x14533cf50
 };

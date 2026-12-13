@@ -1,0 +1,28 @@
+// Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "A2Types.h"
+#include "UObject/NoExportTypes.h"
+#include "URollbackGrabberRef.generated.h"
+
+class UA2RollbackPlayer;
+class UGrabbableComponent;
+
+// shipping size 0x40
+UCLASS(Blueprintable, BlueprintType)
+class A2_API URollbackGrabberRef : public UObject
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	TEnumAsByte<EPlayerHand> Hand; // 0x0028
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UA2RollbackPlayer> Player; // 0x0030
+
+	UFUNCTION(BlueprintPure, Category="A2")
+	UGrabbableComponent* GetCurrentGrabbable() const; // thunk 0x14533c170
+	UFUNCTION(BlueprintCallable, Category="A2")
+	bool IsGrabbing(); // thunk 0x14533c390
+};

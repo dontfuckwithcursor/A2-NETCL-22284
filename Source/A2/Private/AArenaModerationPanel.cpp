@@ -1,6 +1,16 @@
-// @reconstructed
-// NOTE: done: HandScannerOverlapped / HandScannerEndOverlapped (both thunks call the folded body 0x1453a27a0),
-// NOTE: UpdateVerifiedTicketHolders (0x1453cbd40). PlayLockSound is a BlueprintImplementableEvent.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453099a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453dfc60): owned function CHANGED since CL 22284 (0x1453890a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538f4e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453ea230): owned function CHANGED since CL 22284 (0x145393780); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453f7790): owned function CHANGED since CL 22284 (0x14539e750); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539f2e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541bbf0): owned function CHANGED since CL 22284 (0x1453c5090); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145421910): cited-game function CHANGED since CL 22284 (0x1453cbd40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145504380); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: HandScannerOverlapped / HandScannerEndOverlapped (both thunks call the folded body 0x1453fbef0),
+// NOTE: UpdateVerifiedTicketHolders (0x145421910). PlayLockSound is a BlueprintImplementableEvent.
 // NOTE: sub_143d79590 is read as APlayerState::GetPlayerName (pawn +0x2B8 = PlayerState). UWidgetComponent slot 342 (+0xAB0) is read as
 // NOTE: RequestRenderUpdate (uncertain).
 // NOTE: UpdateTicketHoldersList gets the PawnList member itself (raw-pointer view via ToRawPtrTArrayUnsafe + const_cast), as in shipping.
@@ -28,19 +38,19 @@ void AArenaModerationPanel::OnHandScannerOverlap(AActor* OtherActor)
 	}
 }
 
-// native thunk 0x14530a160, impl 0x1453a27a0
+// native thunk 0x145357700, impl 0x1453fbef0
 void AArenaModerationPanel::HandScannerEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	OnHandScannerOverlap(OtherActor);
 }
 
-// native thunk 0x14530a2c0, impl 0x1453a27a0
+// native thunk 0x145357860, impl 0x1453fbef0
 void AArenaModerationPanel::HandScannerOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	OnHandScannerOverlap(OtherActor);
 }
 
-// native thunk 0x14530ab70, impl 0x1453cbd40
+// native thunk 0x145358ce0, impl 0x145421910
 void AArenaModerationPanel::UpdateVerifiedTicketHolders(const TArray<TScriptInterface<ITicketHolder>>& VerifiedTicketHolders)
 {
 	if (VerifiedTicketHolders == LastVerifiedTicketHolders)
@@ -72,11 +82,11 @@ void AArenaModerationPanel::UpdateVerifiedTicketHolders(const TArray<TScriptInte
 	}
 }
 
-// 0x1453890a0 (+0x2A8 = 0.1f, +0x2AC = 1.0f, +0x2B0 = 1: the in-class defaults of Unknown2A8 / LoadingPercent / bPanelUnlocked)
+// 0x1453dfc60 (+0x2A8 = 0.1f, +0x2AC = 1.0f, +0x2B0 = 1: the in-class defaults of Unknown2A8 / LoadingPercent / bPanelUnlocked)
 AArenaModerationPanel::AArenaModerationPanel()
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("objectPrefabComponent")); // +0x2F0
-	SetRootComponent(ObjectPrefabComp);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
 	HandPrintIconMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HandPrintIconMesh")); // +0x308
 	HandPrintIconMesh->SetupAttachment(RootComponent);
 	ScoreboardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ScoreboardMesh")); // +0x310
@@ -93,9 +103,9 @@ AArenaModerationPanel::AArenaModerationPanel()
 	PrimaryActorTick.bStartWithTickEnabled = false;
 }
 
-// slot 114, 0x145393780: Super (GetWorld() evaluated and discarded); the moderation widget is cached from the widget component (+0x330),
+// slot 114, 0x1453ea230: Super (GetWorld() evaluated and discarded); the moderation widget is cached from the widget component (+0x330),
 // the module slot taken from the prefab's gamemode when one is loaded, the scanner overlap events bound (begin on the hand scanner,
-// end on the proximity collider), and the prefab's game-data bind / unbind notifications hooked (lambdas 0x148556d48 / 0x148556db0).
+// end on the proximity collider), and the prefab's game-data bind / unbind notifications hooked (lambdas 0x148556d48[22284] / 0x148556db0[22284]).
 void AArenaModerationPanel::BeginPlay()
 {
 	Super::BeginPlay();
@@ -111,7 +121,7 @@ void AArenaModerationPanel::BeginPlay()
 	HandScannerCollider->OnComponentBeginOverlap.AddDynamic(this, &AArenaModerationPanel::HandScannerOverlapped);  // +0x318
 	ProximityCollider->OnComponentEndOverlap.AddDynamic(this, &AArenaModerationPanel::HandScannerEndOverlapped);   // +0x320
 	BindGameDataHandle = ObjectPrefabComp->OnBindGameData.AddLambda([this]() { BindModuleState(); }); // +0x2A8
-	UnbindNetVarsHandle = ObjectPrefabComp->OnUnbindNetVars.AddLambda([this]() // +0x2C0, body 0x14539f2e0
+	UnbindNetVarsHandle = ObjectPrefabComp->OnUnbindNetVars.AddLambda([this]() // +0x2C0, body 0x14539f2e0[22284]
 	{
 		if (VerifiedTicketHoldersHandle.IsValid())
 		{
@@ -123,16 +133,16 @@ void AArenaModerationPanel::BeginPlay()
 	});
 }
 
-// 0x14538f4e0
+// 0x14538f4e0[22284]
 void AArenaModerationPanel::BindModuleState()
 {
 	ModuleSlot = ObjectPrefabComp->Gamemode->AttachedSlot;
 	UModuleState* ModuleState = ObjectPrefabComp->Gamemode->ModuleState.Get(); // weak +0x28C
-	VerifiedTicketHoldersHandle = ModuleState->OnVerifiedTicketHoldersChanged.AddLambda( // +0x730, lambda 0x148556ce0
+	VerifiedTicketHoldersHandle = ModuleState->OnVerifiedTicketHoldersChanged.AddLambda( // +0x730, lambda 0x148556ce0[22284]
 		[this](const TArray<TScriptInterface<ITicketHolder>>& Holders) { UpdateVerifiedTicketHolders(Holders); });
 }
 
-// slot 115, 0x14539e750: Super, then the two prefab notification bindings are removed.
+// slot 115, 0x1453f7790: Super, then the two prefab notification bindings are removed.
 void AArenaModerationPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -149,7 +159,7 @@ void AArenaModerationPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
-// slot 158, 0x1453c5090: the hand-scan unlock. While the saved pawn is in the proximity volume and looking at the loading bar
+// slot 158, 0x14541bbf0: the hand-scan unlock. While the saved pawn is in the proximity volume and looking at the loading bar
 // (IsPointNearCenterOfCamera, dot 0.65), a hand on the scanner drains LoadingPercent by 0.0085 per tick; at 0 the panel opens (bar and
 // hand print hidden, scoreboard / widget shown, pawn widget interaction on, lock sound, tick off). Otherwise the bar hides and refills by
 // 0.02; once full with no hand on the scanner the panel closes again.
@@ -160,7 +170,7 @@ void AArenaModerationPanel::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	const bool bLooking = SavedPawn->IsPointNearCenterOfCamera(LoadingBar->GetComponentLocation(), 0.65f); // +0x2F8, float 0x1494a45bc
+	const bool bLooking = SavedPawn->IsPointNearCenterOfCamera(LoadingBar->GetComponentLocation(), 0.65f); // +0x2F8, float 0x1494a45bc[22284]
 	const bool bOnScanner = HandScannerCollider->IsOverlappingActor(SavedPawn);
 	const bool bInProximity = ProximityCollider->IsOverlappingActor(SavedPawn);
 	if (bInProximity && bLooking)
@@ -188,12 +198,12 @@ void AArenaModerationPanel::Tick(float DeltaSeconds)
 			LoadingBar->SetHiddenInGame(true, true);
 			HandPrintIconMesh->SetHiddenInGame(true, true);  // +0x308
 			ScoreboardMesh->SetHiddenInGame(false, true);    // +0x310
-			WidgetComponent->SetVisibility(true, true);      // 0x1437f2740
+			WidgetComponent->SetVisibility(true, true);      // 0x1437e13f0
 			ModerationPanelWidget->SetVisibility(ESlateVisibility::Visible); // vtable +0x2C8
-			SavedPawn->SetWidgetInteractionEnabled(true);    // 0x145504380
+			SavedPawn->SetWidgetInteractionEnabled(true);    // 0x145504380[22284]
 			if (OldPercent != LoadingPercent)
 			{
-				PlayLockSound(); // 0x1453099a0
+				PlayLockSound(); // 0x1453099a0[22284]
 			}
 			bPanelUnlocked = true;
 			SetActorTickEnabled(false);
@@ -225,3 +235,5 @@ void AArenaModerationPanel::Tick(float DeltaSeconds)
 		SetActorTickEnabled(false);
 	}
 }
+
+

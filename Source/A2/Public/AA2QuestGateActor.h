@@ -11,7 +11,7 @@ class AActor;
 class UBoxComponent;
 class UPrimitiveComponent;
 
-// shipping size 0x2B8
+// shipping size 0x2C0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2QuestGateActor : public AActor
 {
@@ -19,16 +19,16 @@ class A2_API AA2QuestGateActor : public AActor
 
 public:
 	UPROPERTY(BlueprintAssignable)
-	FA2GateBoxBeginOverlapPawn OnGateBoxBeginOverlapPawn; // 0x0298
+	FA2GateBoxBeginOverlapPawn OnGateBoxBeginOverlapPawn; // 0x02A0
 	UPROPERTY(EditInstanceOnly, Category="A2")
-	bool bFireEventOnClientNotServer = false; // 0x02A8
+	bool bFireEventOnClientNotServer = false; // 0x02B0
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> GateBoxComponent; // 0x02B0
+	TObjectPtr<UBoxComponent> GateBoxComponent; // 0x02B8
 
 	UFUNCTION()
-	void OnGateBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1452f6000
+	void OnGateBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1453351e0
 
-	AA2QuestGateActor(); // 0x145453860
+	AA2QuestGateActor(); // 0x1454e4210
 
-	virtual void BeginPlay() override; // slot 114, 0x14545ae30
+	virtual void BeginPlay() override; // slot 114, 0x1454ecdd0
 };

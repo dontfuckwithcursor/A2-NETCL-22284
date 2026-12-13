@@ -1,9 +1,16 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x145362b57); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14556f750): cited-game function CHANGED since CL 22284 (0x1454af920); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454af954); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1454d7690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1454da0eb); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1454da11d); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1454da14f); re-reconstruct from the 31419 binary
 // NOTE: pawn helper #9: FSafeMoveUtil (A2Types.h), the game's copy of UMovementComponent's move helpers. All 5 vftable slots
-// NOTE:   (0x1484D6AA0) + SafeMoveUpdatedComponent 0x1454C1800 (+ FRotator overload 0x1454C19C0) + Init 0x1454C9350 are real, from pedis disasm
+// NOTE:   (0x148575b10) + SafeMoveUpdatedComponent 0x14557e1a0 (+ FRotator overload 0x14557e360) + Init 0x145585ba0 are real, from pedis disasm
 // NOTE:   (decomp scratchpad\pawn9\d1.c, decomp_verify 11/11). Differences from the engine copy, all binary-checked: no ConstrainDirectionToPlane
 // NOTE:   anywhere, no logs/stats, UpdatedPrimitive instead of UpdatedComponent, and OverlapTest re-copies bReturnMaterialOnMove after
-// NOTE:   InitSweepCollisionParams (0x1454BACC3). The three tunables are plain file statics (no cvar registration refs found).
+// NOTE:   InitSweepCollisionParams (0x1454BACC3[22284]). The three tunables are plain file statics (no cvar registration refs found).
 
 #include "A2Types.h"
 #include "CollisionQueryParams.h"
@@ -19,22 +26,22 @@ static_assert(STRUCT_OFFSET(FSafeMoveUtil, UpdatedPrimitive) == 0x10, "FSafeMove
 
 namespace SafeMoveUtilCVars
 {
-	// dword 0x149C5CE10 (.bss, only reader 0x1454C1905): engine MovementComponentCVars::MoveIgnoreFirstBlockingOverlap.
+	// dword 0x149d7c7ec (.bss, only reader 0x14557e2a5): engine MovementComponentCVars::MoveIgnoreFirstBlockingOverlap.
 	static int32 MoveIgnoreFirstBlockingOverlap = 0;
-	// float 0x1495DF950 = 0.125 (only reader 0x1454AF954): engine PenetrationPullbackDistance.
+	// float 0x1495DF950[22284] = 0.125 (only reader 0x1454AF954[22284]): engine PenetrationPullbackDistance.
 	static float PenetrationPullbackDistance = 0.125f;
-	// float 0x1495DF954 = 0.1 (only reader 0x1454C1046): engine PenetrationOverlapCheckInflation.
+	// float 0x1496fa28c = 0.1 (only reader 0x1454C1046[22284]): engine PenetrationOverlapCheckInflation.
 	static float PenetrationOverlapCheckInflation = 0.100f;
 }
 
-// shipping 0x1454C9350 (callers: AVRPawn ctor 0x1454DA0EB/0x1454DA11D/0x1454DA14F, 0x145362B57, 0x1453EE873, 0x1454D7690)
+// shipping 0x145585ba0 (callers: AVRPawn ctor 0x1454DA0EB[22284]/0x1454DA11D[22284]/0x1454DA14F[22284], 0x145362B57[22284], 0x1453EE873[22284], 0x1454D7690[22284])
 void FSafeMoveUtil::Init(EMoveComponentFlags InMoveComponentFlags, TObjectPtr<UPrimitiveComponent> InUpdatedPrimitive)
 {
 	MoveComponentFlags = InMoveComponentFlags;
 	UpdatedPrimitive = InUpdatedPrimitive;
 }
 
-// vftable slot 1, shipping 0x1454AF920
+// vftable slot 1, shipping 0x14556f750
 FVector FSafeMoveUtil::GetPenetrationAdjustment(const FHitResult& Hit) const
 {
 	if (!Hit.bStartPenetrating)
@@ -44,13 +51,13 @@ FVector FSafeMoveUtil::GetPenetrationAdjustment(const FHitResult& Hit) const
 
 	FVector Result;
 	const float PullBackDistance = FMath::Abs(SafeMoveUtilCVars::PenetrationPullbackDistance);
-	const float PenetrationDepth = (Hit.PenetrationDepth > 0.f ? Hit.PenetrationDepth : 0.125f); // 0.125 = float 0x147366DFC
+	const float PenetrationDepth = (Hit.PenetrationDepth > 0.f ? Hit.PenetrationDepth : 0.125f); // 0.125 = float 0x147366DFC[22284]
 
 	Result = Hit.Normal * (PenetrationDepth + PullBackDistance);
 	return Result;
 }
 
-// vftable slot 2, shipping 0x1454C0FC0
+// vftable slot 2, shipping 0x14557d840
 bool FSafeMoveUtil::ResolvePenetration(const FVector& ProposedAdjustment, const FHitResult& Hit, const FQuat& NewRotationQuat)
 {
 	const FVector Adjustment = ProposedAdjustment;
@@ -73,7 +80,7 @@ bool FSafeMoveUtil::ResolvePenetration(const FVector& ProposedAdjustment, const 
 		}
 		else
 		{
-			// Clear MOVECOMP_NeverIgnoreBlockingOverlaps (and 0xFFFFFFFB at 0x1454C112F) so the sweep can leave the object.
+			// Clear MOVECOMP_NeverIgnoreBlockingOverlaps (and 0xFFFFFFFB at 0x1454C112F[22284]) so the sweep can leave the object.
 			TGuardValue<EMoveComponentFlags> ScopedFlagRestore(MoveComponentFlags, EMoveComponentFlags(MoveComponentFlags & (~MOVECOMP_NeverIgnoreBlockingOverlaps)));
 
 			// Try sweeping as far as possible...
@@ -116,29 +123,29 @@ bool FSafeMoveUtil::ResolvePenetration(const FVector& ProposedAdjustment, const 
 	return false;
 }
 
-// vftable slot 3, shipping 0x1454BAC10
+// vftable slot 3, shipping 0x145579100
 bool FSafeMoveUtil::OverlapTest(const FVector& Location, const FQuat& RotationQuat, const ECollisionChannel CollisionChannel, const FCollisionShape& CollisionShape, const AActor* IgnoreActor) const
 {
-	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(MovementOverlapTest), false, IgnoreActor); // FName static 0x149C5D128, "MovementOverlapTest"
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(MovementOverlapTest), false, IgnoreActor); // FName static 0x149d7cc50, "MovementOverlapTest"
 	FCollisionResponseParams ResponseParam;
-	UpdatedPrimitive->InitSweepCollisionParams(QueryParams, ResponseParam); // no null check in shipping (0x1454BACAC)
+	UpdatedPrimitive->InitSweepCollisionParams(QueryParams, ResponseParam); // no null check in shipping (0x1454BACAC[22284])
 	QueryParams.bReturnPhysicalMaterial = UpdatedPrimitive->bReturnMaterialOnMove; // +0x25A mask 0x40 -> QueryParams +0x13
 	return UpdatedPrimitive->GetWorld()->OverlapBlockingTestByChannel(Location, RotationQuat, CollisionChannel, CollisionShape, QueryParams, ResponseParam);
 }
 
-// vftable slot 4, shipping 0x1454B5B40
+// vftable slot 4, shipping 0x1455720f0
 bool FSafeMoveUtil::MoveUpdatedComponent(const FVector& Delta, const FQuat& NewRotation, bool bSweep, FHitResult* OutHit, ETeleportType Teleport)
 {
 	if (UpdatedPrimitive)
 	{
-		const FVector NewDelta = Delta; // local copy at 0x1454B5B53; the engine's ConstrainDirectionToPlane is not called
+		const FVector NewDelta = Delta; // local copy at 0x145572103; the engine's ConstrainDirectionToPlane is not called
 		return UpdatedPrimitive->MoveComponent(NewDelta, NewRotation, bSweep, OutHit, MoveComponentFlags, Teleport); // vt +0x538 MoveComponentImpl
 	}
 
 	return false;
 }
 
-// shipping 0x1454C1800
+// shipping 0x14557e1a0
 bool FSafeMoveUtil::SafeMoveUpdatedComponent(const FVector& Delta, const FQuat& NewRotation, bool bSweep, FHitResult& OutHit, ETeleportType Teleport)
 {
 	if (UpdatedPrimitive == nullptr)
@@ -151,7 +158,7 @@ bool FSafeMoveUtil::SafeMoveUpdatedComponent(const FVector& Delta, const FQuat& 
 
 	// Scope for move flags
 	{
-		// Conditionally ignore blocking overlaps (0xC at 0x1454C18FA, cmovne on dword 0x149C5CE10)
+		// Conditionally ignore blocking overlaps (0xC at 0x14557e29a, cmovne on dword 0x149d7c7ec)
 		const EMoveComponentFlags IncludeBlockingOverlapsWithoutEvents = (MOVECOMP_NeverIgnoreBlockingOverlaps | MOVECOMP_DisableBlockingOverlapDispatch);
 		TGuardValue<EMoveComponentFlags> ScopedFlagRestore(MoveComponentFlags, SafeMoveUtilCVars::MoveIgnoreFirstBlockingOverlap ? MoveComponentFlags : (MoveComponentFlags | IncludeBlockingOverlapsWithoutEvents));
 		bMoveResult = MoveUpdatedComponent(Delta, NewRotation, bSweep, &OutHit, Teleport);
@@ -171,7 +178,7 @@ bool FSafeMoveUtil::SafeMoveUpdatedComponent(const FVector& Delta, const FQuat& 
 	return bMoveResult;
 }
 
-// shipping 0x1454C19C0 (FRotator::Quaternion 0x141099650, then 0x1454C1800)
+// shipping 0x14557e360 (FRotator::Quaternion 0x1410a9780, then 0x14557e1a0)
 bool FSafeMoveUtil::SafeMoveUpdatedComponent(const FVector& Delta, const FRotator& NewRotation, bool bSweep, FHitResult& OutHit, ETeleportType Teleport)
 {
 	return SafeMoveUpdatedComponent(Delta, NewRotation.Quaternion(), bSweep, OutHit, Teleport);

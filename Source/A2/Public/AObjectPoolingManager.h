@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -11,7 +11,7 @@
 class ADiscEntity;
 class UBoxComponent;
 
-// shipping size 0x2F0
+// shipping size 0x2F8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AObjectPoolingManager : public AActor
 {
@@ -19,20 +19,20 @@ class A2_API AObjectPoolingManager : public AActor
 
 public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<TObjectPtr<ADiscEntity>> ActiveTrainingBalls; // 0x0298
+	TArray<TObjectPtr<ADiscEntity>> ActiveTrainingBalls; // 0x02A0
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> OverlapBox; // 0x02B0
+	TObjectPtr<UBoxComponent> OverlapBox; // 0x02B8
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<TObjectPtr<ADiscEntity>> PooledTrainingBalls; // 0x02B8
+	TArray<TObjectPtr<ADiscEntity>> PooledTrainingBalls; // 0x02C0
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TSubclassOf<ADiscEntity> TrainingBallClass; // 0x02C8
+	TSubclassOf<ADiscEntity> TrainingBallClass; // 0x02D0
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="A2")
-	int32 TrainingBallsToPool = 0; // 0x02E8
+	int32 TrainingBallsToPool = 0; // 0x02F0
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PutTrainingBallBackInPool(ADiscEntity* TrainingBall); // thunk 0x145332230
+	void PutTrainingBallBackInPool(ADiscEntity* TrainingBall); // thunk 0x145385120
 	UFUNCTION(BlueprintCallable, Category="A2")
-	ADiscEntity* RequestTrainingBallAtLocation(const FVector& Location, const FRotator& Rotation); // thunk 0x145332680
+	ADiscEntity* RequestTrainingBallAtLocation(const FVector& Location, const FRotator& Rotation); // thunk 0x1453852e0
 
 	AObjectPoolingManager();
 

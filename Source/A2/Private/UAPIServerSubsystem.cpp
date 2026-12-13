@@ -1,9 +1,17 @@
-// @reconstructed
-// NOTE: Done: Initialize 0x145430040, Deinitialize 0x1454210b0, StartServer 0x145443aa0 (port parse, UI folder seed, 8 routes,
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453560f0): cited-game function CHANGED since CL 22284 (0x145308190); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454aacb0): cited-game function CHANGED since CL 22284 (0x145410fe0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454ab4f0): cited-game function CHANGED since CL 22284 (0x145411da0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454cc110): cited-game function CHANGED since CL 22284 (0x1454384c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454d87f0): cited-game function CHANGED since CL 22284 (0x145443aa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454e57f0): cited-game function CHANGED since CL 22284 (0x145454e10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454f6d70): cited-game function CHANGED since CL 22284 (0x145465700); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454f7550): cited-game function CHANGED since CL 22284 (0x145466080); re-reconstruct from the 31419 binary
+// NOTE: Done: Initialize 0x1454c5c30, Deinitialize 0x1454b8f30, StartServer 0x1454d87f0 (port parse, UI folder seed, 8 routes,
 // NOTE:   StartAllListeners), ctor defaults (bInitialized=false). Original file: A2\Source\A2\Private\Online\APIServerSubsystem.cpp.
-// NOTE: Route handlers (2026-12-07): /ui lambda 0x145410fe0, /cameras/docs lambda 0x145411da0 (both through ServeFile
-// NOTE:   0x14543e4b0), HandleStateRequest 0x145444990, /state/local_player 0x1454257b0, /debug/players/presence 0x1454384c0, /replays/list
-// NOTE:   0x145431730, /replays/download 0x1454217e0 are reconstructed. +0x40 CurrentFrame / +0x90 AllFrames are the state buffers.
+// NOTE: Route handlers (2026-12-07): /ui lambda 0x1454aacb0, /cameras/docs lambda 0x1454ab4f0 (both through ServeFile
+// NOTE:   0x1454d2ef0), HandleStateRequest 0x1454d9550, /state/local_player 0x1454bd7c0, /debug/players/presence 0x1454cc110, /replays/list
+// NOTE:   0x1454c6ab0, /replays/download 0x1454ba300 are reconstructed. +0x40 CurrentFrame / +0x90 AllFrames are the state buffers.
 // NOTE: GetApiPort is an inline from A2\Source\A2\Private\Online\OnlineConstants.h:65/76 in shipping (default port 5420).
 // NOTE: The IPlatformFile vtable +0x1E0 call is read as CopyDirectoryTree(Dest, Source, false) from its arguments (slot not verified).
 #include "UAPIServerSubsystem.h"
@@ -49,7 +57,7 @@ namespace
 	}
 }
 
-// slot 88, 0x145430040
+// slot 88, 0x1454c5c30
 void UAPIServerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
@@ -58,7 +66,7 @@ void UAPIServerSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	GameUserSettings = Cast<UA2GameUserSettings>(GEngine->GetGameUserSettings());
 }
 
-// slot 89, 0x1454210b0
+// slot 89, 0x1454b8f30
 void UAPIServerSubsystem::Deinitialize()
 {
 	FHttpServerModule& HttpServerModule = FHttpServerModule::Get();
@@ -76,7 +84,7 @@ void UAPIServerSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-// 0x145443aa0
+// 0x1454d87f0
 void UAPIServerSubsystem::StartServer()
 {
 	FHttpServerModule& HttpServerModule = FHttpServerModule::Get();
@@ -96,14 +104,14 @@ void UAPIServerSubsystem::StartServer()
 		const FHttpRouteHandle UIRoute = HttpRouter->BindRoute(FHttpPath(TEXT("/ui")), EHttpServerRequestVerbs::VERB_GET,
 			FHttpRequestHandler::CreateLambda([this, UIPath](const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 			{
-				// 0x145410fe0: the user's custom UI folder when SpectatorUseCustomUIDir (+0xC8 -> +0x158), else Content/UI/Spectator/HTML.
+				// 0x1454aacb0: the user's custom UI folder when SpectatorUseCustomUIDir (+0xC8 -> +0x158), else Content/UI/Spectator/HTML.
 				const FString Root = GameUserSettings->SpectatorUseCustomUIDir ? UIPath : FPaths::Combine(FPaths::ProjectContentDir(), TEXT("UI"), TEXT("Spectator"), TEXT("HTML"));
-				return ServeFile(Root, Request, OnComplete); // 0x14543e4b0
+				return ServeFile(Root, Request, OnComplete); // 0x1454d2ef0
 			}));
 		const FHttpRouteHandle CamerasDocsRoute = HttpRouter->BindRoute(FHttpPath(TEXT("/cameras/docs")), EHttpServerRequestVerbs::VERB_GET,
 			FHttpRequestHandler::CreateLambda([this](const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 			{
-				// 0x145411da0: Content/Scripts/Cameras/Documentation
+				// 0x1454ab4f0: Content/Scripts/Cameras/Documentation
 				return ServeFile(FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Scripts"), TEXT("Cameras"), TEXT("Documentation")), Request, OnComplete);
 			}));
 		const FHttpRouteHandle StateRoute = HttpRouter->BindRoute(FHttpPath(TEXT("/state")), EHttpServerRequestVerbs::VERB_GET,
@@ -150,14 +158,14 @@ void UAPIServerSubsystem::StartServer()
 	}
 }
 
-// 0x145444990
+// 0x1454d9550
 bool UAPIServerSubsystem::HandleStateRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete, bool bAllFrames)
 {
-	UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>(); // vtable +0x188, 0x145358580 (unchecked in shipping)
+	UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>(); // vtable +0x188, 0x1453d78b0 (unchecked in shipping)
 	FString Json;
 	if (bAllFrames)
 	{
-		ReplaySystem->GetAllFrames(AllFrames, true, true); // 0x145466080 into +0x90
+		ReplaySystem->GetAllFrames(AllFrames, true, true); // 0x1454f7550 into +0x90
 		Json = TEXT("{\"frames\":[");
 		for (int32 Index = 0; Index < AllFrames.Num(); ++Index)
 		{
@@ -171,23 +179,23 @@ bool UAPIServerSubsystem::HandleStateRequest(const FHttpServerRequest& Request, 
 	}
 	else
 	{
-		ReplaySystem->GetLiveFrame(CurrentFrame); // 0x145465700 into +0x40
+		ReplaySystem->GetLiveFrame(CurrentFrame); // 0x1454f6d70 into +0x40
 		Json = ReplayFrameToJson(CurrentFrame);
 	}
 	if (Json.Equals(TEXT(""), ESearchCase::CaseSensitive))
 	{
 		return false;
 	}
-	TUniquePtr<FHttpServerResponse> Response = FHttpServerResponse::Create(Json, TEXT("application/json")); // 0x1451919a0
+	TUniquePtr<FHttpServerResponse> Response = FHttpServerResponse::Create(Json, TEXT("application/json")); // 0x144a860f0
 	Response->Headers.Add(TEXT("Access-Control-Allow-Origin"), { TEXT("*") });
 	OnComplete(MoveTemp(Response));
 	return true;
 }
 
-// 0x1454257b0
+// 0x1454bd7c0
 bool UAPIServerSubsystem::HandleLocalPlayerStateRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 {
-	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController(); // 0x14403b600
+	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController(); // 0x144027dc0
 	if (PlayerController == nullptr)
 	{
 		return false;
@@ -197,7 +205,7 @@ bool UAPIServerSubsystem::HandleLocalPlayerStateRequest(const FHttpServerRequest
 	USceneComponent* Root = PlayerController->GetPawn()->GetRootComponent();
 	Data.position = Root ? Root->GetComponentLocation() : FVector::ZeroVector;
 	FString Json;
-	if (!FJsonObjectConverter::UStructToJsonObjectString(FLocalPlayerData::StaticStruct(), &Data, Json, 0, 0, 0, nullptr, true)) // 0x141fac1b0
+	if (!FJsonObjectConverter::UStructToJsonObjectString(FLocalPlayerData::StaticStruct(), &Data, Json, 0, 0, 0, nullptr, true)) // 0x141fad3b0
 	{
 		return false;
 	}
@@ -207,7 +215,7 @@ bool UAPIServerSubsystem::HandleLocalPlayerStateRequest(const FHttpServerRequest
 	return true;
 }
 
-// 0x1454384c0
+// 0x1454cc110
 bool UAPIServerSubsystem::HandlePlayersPresenceRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 {
 	UA2OnlineRosterSubsystem* Roster = GetWorld()->GetSubsystem<UA2OnlineRosterSubsystem>(); // world +0x838 collection, unchecked
@@ -222,11 +230,11 @@ bool UAPIServerSubsystem::HandlePlayersPresenceRequest(const FHttpServerRequest&
 	return true;
 }
 
-// 0x145431730
+// 0x1454c6ab0
 bool UAPIServerSubsystem::HandleReplaysListRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 {
 	FReplayListResponse Data;
-	Data.replays = UA2ReplaySystem::FindReplayFiles(); // 0x1454688a0
+	Data.replays = UA2ReplaySystem::FindReplayFiles(); // 0x1454f93d0
 	FString Json;
 	if (!FJsonObjectConverter::UStructToJsonObjectString(FReplayListResponse::StaticStruct(), &Data, Json, 0, 0, 0, nullptr, true))
 	{
@@ -236,31 +244,31 @@ bool UAPIServerSubsystem::HandleReplaysListRequest(const FHttpServerRequest& Req
 	return true;
 }
 
-// 0x1454217e0
+// 0x1454ba300
 bool UAPIServerSubsystem::HandleReplaysDownloadRequest(const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 {
 	const FString* FileName = Request.QueryParams.Find(TEXT("file_name")); // request +0x78
 	if (FileName == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Replay download request without a file_name parameter")); // record 0x148565b58
+		UE_LOG(LogTemp, Error, TEXT("Replay download request without a file_name parameter")); // record 0x14866faa8
 		OnComplete(FHttpServerResponse::Create(TEXT("No file name specified"), TEXT("text/plain")));
 		return true;
 	}
-	const FString Path = FPaths::Combine(UA2ReplaySystem::GetReplayDirectory(), *FileName); // 0x145468770
+	const FString Path = FPaths::Combine(UA2ReplaySystem::GetReplayDirectory(), *FileName); // 0x1454f9290
 	TArray<uint8> Data;
-	if (!FFileHelper::LoadFileToArray(Data, *Path, 0)) // 0x1430e7c10
+	if (!FFileHelper::LoadFileToArray(Data, *Path, 0)) // 0x1430e7c10[22284]
 	{
 		return false;
 	}
-	OnComplete(FHttpServerResponse::Create(MoveTemp(Data), TEXT("application/octet-stream"))); // 0x1451917a0
+	OnComplete(FHttpServerResponse::Create(MoveTemp(Data), TEXT("application/octet-stream"))); // 0x144a85ed0
 	return true;
 }
 
-// 0x14543e4b0: serves Root/<request path> ("/index.html" appended when the path has no extension), MIME type from the extension
+// 0x1454d2ef0: serves Root/<request path> ("/index.html" appended when the path has no extension), MIME type from the extension
 // (text/html when unknown), 404 with the path as message when the file cannot be read. Always handled.
 bool UAPIServerSubsystem::ServeFile(const FString& Root, const FHttpServerRequest& Request, const FHttpResultCallback& OnComplete)
 {
-	UE_LOG(LogTemp, Log, TEXT("API file request: %s"), *Request.RelativePath.GetPath()); // record 0x148565be0
+	UE_LOG(LogTemp, Log, TEXT("API file request: %s"), *Request.RelativePath.GetPath()); // record 0x14866fb30
 	FString Path = FPaths::Combine(Root, Request.RelativePath.GetPath());
 	if (FPaths::GetExtension(Request.RelativePath.GetPath(), false).Len() <= 0)
 	{
@@ -269,7 +277,7 @@ bool UAPIServerSubsystem::ServeFile(const FString& Root, const FHttpServerReques
 	TArray<uint8> Data;
 	if (FFileHelper::LoadFileToArray(Data, *Path, 0))
 	{
-		static const TMap<FString, FString> MimeTypes = // function-local static 0x149c5cbe0
+		static const TMap<FString, FString> MimeTypes = // function-local static 0x149d7c300
 		{
 			{ TEXT(".arc"), TEXT("application/octet-stream") }, { TEXT(".avi"), TEXT("video/x-msvideo") },
 			{ TEXT(".bin"), TEXT("application/octet-stream") }, { TEXT(".bmp"), TEXT("image/bmp") },
@@ -301,12 +309,12 @@ bool UAPIServerSubsystem::ServeFile(const FString& Root, const FHttpServerReques
 		OnComplete(FHttpServerResponse::Create(MoveTemp(Data), MimeType));
 		return true;
 	}
-	UE_LOG(LogTemp, Error, TEXT("API file not found: %s"), *Path); // record 0x148565c28
-	OnComplete(FHttpServerResponse::Error(EHttpServerResponseCodes::NotFound, TEXT("404"), Path)); // 0x145192100
+	UE_LOG(LogTemp, Error, TEXT("API file not found: %s"), *Path); // record 0x14866fb78
+	OnComplete(FHttpServerResponse::Error(EHttpServerResponseCodes::NotFound, TEXT("404"), Path)); // 0x144a86880
 	return true;
 }
 
-// 0x14548b420: FReplayFrame as pretty JSON (UStructToJsonObjectString), "{}" (with an error log) when conversion fails.
+// 0x145516d60: FReplayFrame as pretty JSON (UStructToJsonObjectString), "{}" (with an error log) when conversion fails.
 FString UAPIServerSubsystem::ReplayFrameToJson(const FReplayFrame& Frame)
 {
 	FString Json;
@@ -314,6 +322,6 @@ FString UAPIServerSubsystem::ReplayFrameToJson(const FReplayFrame& Frame)
 	{
 		return Json;
 	}
-	UE_LOG(LogTemp, Error, TEXT("Failed to convert a replay frame to JSON")); // record 0x14856bde8
+	UE_LOG(LogTemp, Error, TEXT("Failed to convert a replay frame to JSON")); // record 0x148679988
 	return FString(TEXT("{}"));
 }

@@ -1,17 +1,50 @@
-// @reconstructed
-// NOTE: Done: ctor (0x1453d75b0), BeginPlay (0x1453de630), EndPlay (0x1453e8320), EnableCharacterLODsNoManager (0x1453e7d40),
-// NOTE: the five console variables this TU owns (static initializers 0x140f080e0 / 0x140f082d0 / 0x140f083d0 / 0x140f085e0 / 0x140f08ae0),
-// NOTE: TickComponent (0x1453fa2b0) phases 1-5 (visibility, LOD selection, triangle budget, per-renderer LOD push) and
-// NOTE: UpdateBucketInstanceCounts (0x1453e1450).
-// NOTE: Done (IDA-verified): TickComponent phases 6-7 (per-instance writes + flush), SetInstanceCounts 0x1451ec180 in
-// NOTE: UpdateBucketInstanceCounts, CreateRenderBucket 0x1453e70f0 and EnsureActorForRendering 0x1453ed3f0. The bone palettes the
-// NOTE: instances point at are filled by the UA2AnimationSubsystem manager tick 0x145378380 (UA2AnimationSubsystem.cpp).
-// NOTE: Findings: 0x1453ea4e0(World) = Cast<UA2GameInstance>(World->GetGameInstance()) (view origin GI+0x410, frustum GI+0x210);
-// NOTE: 0x1453d2680 = out-of-line IsA<APlayerRenderer>; 0x1433196a0 = TSoftObjectPtr<AActor>::Get; 0x1453d2340 = the visible-list
-// NOTE: IntroSort (LOD descending, then distance descending); 0x145441230 = APlayerRenderer::SetCharacterSceneLODs.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145370bc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453ccb40): cited-game function CHANGED since CL 22284 (0x145378380); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d2680); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d72c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453da880); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453dbfd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e1450); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e70f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e7470); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145476da0): cited-game function CHANGED since CL 22284 (0x1453e7d40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f2ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f3260); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f3d00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f4120); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f48f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454888c0): owned function CHANGED since CL 22284 (0x1453fa2b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa555); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa570); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa59c); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa5a9); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa705); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa82b); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa838); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fa850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453faa20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453faaf3); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fb5d5); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fb5f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fb604); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145404200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454142b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454bae20): cited-game function CHANGED since CL 22284 (0x145421cb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145441230); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (0x145465d70), BeginPlay (0x14546d420), EndPlay (0x145477040), EnableCharacterLODsNoManager (0x145476da0),
+// NOTE: the five console variables this TU owns (static initializers 0x140f169a0 / 0x140f16b90 / 0x140f16c90 / 0x140f16ea0 / 0x140f173a0),
+// NOTE: TickComponent (0x1454888c0) phases 1-5 (visibility, LOD selection, triangle budget, per-renderer LOD push) and
+// NOTE: UpdateBucketInstanceCounts (0x1453e1450[22284]).
+// NOTE: Done (IDA-verified): TickComponent phases 6-7 (per-instance writes + flush), SetInstanceCounts 0x1451ec180[22284] in
+// NOTE: UpdateBucketInstanceCounts, CreateRenderBucket 0x1453e70f0[22284] and EnsureActorForRendering 0x14547c010. The bone palettes the
+// NOTE: instances point at are filled by the UA2AnimationSubsystem manager tick 0x1453ccb40 (UA2AnimationSubsystem.cpp).
+// NOTE: Findings: 0x14543fc30(World) = Cast<UA2GameInstance>(World->GetGameInstance()) (view origin GI+0x410, frustum GI+0x210);
+// NOTE: 0x1453d2680[22284] = out-of-line IsA<APlayerRenderer>; 0x143311300 = TSoftObjectPtr<AActor>::Get; 0x145462aa0 = the visible-list
+// NOTE: IntroSort (LOD descending, then distance descending); 0x145441230[22284] = APlayerRenderer::SetCharacterSceneLODs.
 // NOTE: In shipping the GetMinDesiredSkeletalMeshLODLevel result is discarded (LOD stays 0 for entries without distance thresholds).
-// NOTE: (mc helper #46) Done: RegisterCharacterNoManager 0x1453f3260, UnregisterCharacterNoManager 0x145404200, RegisterCharacter 0x1453f2ee0
-// NOTE:   (bucket match 0x1453da880), bucket +0x08 Mesh.
+// NOTE: (mc helper #46) Done: RegisterCharacterNoManager 0x1453f3260[22284], UnregisterCharacterNoManager 0x145404200[22284], RegisterCharacter 0x1453f2ee0[22284]
+// NOTE:   (bucket match 0x1453da880[22284]), bucket +0x08 Mesh.
 #include "UA2CharacterSceneManagerComponent.h"
 #include "UA2AnimationSubsystem.h"
 #include "UA2GameInstance.h"
@@ -47,14 +80,14 @@ static FAutoConsoleVariableRef CVarCharacterSceneAllowLODReductionToNonSkinned(
 	TEXT("Performance tweak. Allows LODs to be reduced to the non-skinned LOD when adjusting for budget."),
 	ECVF_Default);
 
-static bool GCharacterSceneEnableRendering = true; // shipping byte_1495DF4D8 (static init 0x140f082d0)
+static bool GCharacterSceneEnableRendering = true; // shipping byte_1495DF4D8 (static init 0x140f16b90)
 static FAutoConsoleVariableRef CVarCharacterSceneEnableRendering(
 	TEXT("a2.rendering.CharacterSceneEnableRendering"),
 	GCharacterSceneEnableRendering,
 	TEXT("Toggles character scene rendering."),
 	ECVF_Default);
 
-static bool GCharacterSceneFreezeRendering = false; // shipping byte_149C5C5EA (static init 0x140f083d0)
+static bool GCharacterSceneFreezeRendering = false; // shipping byte_149C5C5EA (static init 0x140f16c90)
 static FAutoConsoleVariableRef CVarCharacterSceneFreezeRendering(
 	TEXT("a2.rendering.CharacterSceneFreezeRendering"),
 	GCharacterSceneFreezeRendering,
@@ -86,7 +119,7 @@ namespace
 	};
 }
 
-// 0x1453f4120 (also inlined in TickComponent for the frame totals): per-frame reset of the counters; NumTriangles/NumVertices stay.
+// 0x1453f4120[22284] (also inlined in TickComponent for the frame totals): per-frame reset of the counters; NumTriangles/NumVertices stay.
 static void ResetLODStats(TArray<FCharacterSceneLODStats>& Stats)
 {
 	for (FCharacterSceneLODStats& Stat : Stats)
@@ -125,10 +158,173 @@ void UA2CharacterSceneManagerComponent::EndPlay(const EEndPlayReason::Type EndPl
 	RenderBuckets.Empty();
 }
 
-// 0x1453fa2b0
+// 0x1454888c0
 void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14372c3c0
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
+}
+
+// 0x1453e1450[22284]
+void UA2CharacterSceneManagerComponent::UpdateBucketInstanceCounts()
+{
+	for (FCharacterSceneRenderBucket* Bucket : RenderBuckets)
+	{
+		const int32 NumLODs = Bucket->LODStats.Num();
+		TArray<int32> InstanceCounts;
+		InstanceCounts.AddZeroed(NumLODs);
+		if (GCharacterSceneEnableRendering == true)
+		{
+			for (int32 LODIndex = 0; LODIndex < NumLODs; ++LODIndex)
+			{
+				InstanceCounts[LODIndex] = Bucket->LODStats[LODIndex].NumInstances;
+			}
+		}
+		Bucket->InstanceCountPerLOD.SetNumZeroed(0, EAllowShrinking::No);
+		Bucket->InstanceCountPerLOD.AddZeroed(NumLODs);
+		Bucket->Component->SetInstanceCounts(InstanceCounts); // 0x1451ec180[22284]
+	}
+}
+
+// native thunk 0x14530fdc0
+// impl 0x145476da0
+void UA2CharacterSceneManagerComponent::EnableCharacterLODsNoManager(const UObject* Context, bool bNewEnable)
+{
+	UWorld* World = Context->GetWorld();
+	if (!World)
+	{
+		return;
+	}
+	AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
+	if (GameState && GameState->CharacterSceneManagerComponent)
+	{
+		GInstancedSkinningForceLOD = bNewEnable ? -1 : 0;
+	}
+}
+
+// ---- (mc helper #46) Character registration (non-reflected API).
+
+static_assert(STRUCT_OFFSET(FCharacterSceneRenderBucket, Mesh) == 0x08, "FCharacterSceneRenderBucket layout (shipping +0x08, 0x1453da880[22284])");
+
+// shipping 0x145443080: file-static copy of the AVRPawn.cpp helper (A2 is non-unity, so each TU keeps its own copy).
+static bool IsLocalPlayerPawn(const APawn* Pawn)
+{
+	if (Pawn == nullptr)
+	{
+		return false;
+	}
+	if (Pawn->GetNetMode() == NM_Standalone)
+	{
+		return true;
+	}
+	if (Pawn->GetNetMode() == NM_Client && Pawn->GetLocalRole() == ROLE_AutonomousProxy)
+	{
+		return true;
+	}
+	return Pawn->IsLocallyControlled();
+}
+
+// 0x1453f3260[22284]
+void UA2CharacterSceneManagerComponent::RegisterCharacterNoManager(AActor* Actor, const TArray<float>& LODDistances)
+{
+	if (Actor != nullptr)
+	{
+		if (UWorld* World = Actor->GetWorld()) // AActor::GetWorld 0x1434fbf50
+		{
+			// World +0x160 IsA AAxGameState (0x1412e8140 / 0x14531c300), then +0x340.
+			AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
+			if (GameState && GameState->CharacterSceneManagerComponent)
+			{
+				GameState->CharacterSceneManagerComponent->RegisterCharacter(Actor, LODDistances); // tail call 0x1453f2ee0[22284]
+			}
+		}
+	}
+}
+
+// 0x145404200[22284]
+void UA2CharacterSceneManagerComponent::UnregisterCharacterNoManager(AActor* Actor)
+{
+	if (Actor != nullptr)
+	{
+		if (UWorld* World = Actor->GetWorld())
+		{
+			AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
+			if (GameState && GameState->CharacterSceneManagerComponent)
+			{
+				UA2CharacterSceneManagerComponent* Manager = GameState->CharacterSceneManagerComponent;
+				for (int32 Index = 0; Index < Manager->CharacterEntries.Num(); ++Index)
+				{
+					// A temporary TSoftObjectPtr<AActor>(Actor) is built per iteration (FSoftObjectPath 0x14136b990 + weak assign) and the
+					// soft paths are compared (0x141366860).
+					if (Manager->CharacterEntries[Index].Actor == TSoftObjectPtr<AActor>(Actor))
+					{
+						Manager->CharacterEntries.RemoveAtSwap(Index); // 0x1453f3d00[22284] (element dtor + move last) + shrink 0x141b05580
+						return;
+					}
+				}
+			}
+		}
+	}
+}
+
+// 0x1453f2ee0[22284]
+void UA2CharacterSceneManagerComponent::RegisterCharacter(AActor* Actor, const TArray<float>& LODDistances)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// 0x14547c010 (IDA-verified: same body as UA2GameObjectSceneManagerComponent::EnsureActorForRendering 0x14547c280 except the root name)
+void UA2CharacterSceneManagerComponent::EnsureActorForRendering()
+{
+	if (ActorForRendering != nullptr)
+	{
+		return;
+	}
+
+	const FName Tag(TEXT("CharacterLightingLocation"));
+	TArray<AActor*> TaggedActors;
+	UGameplayStatics::GetAllActorsOfClassWithTag(GetWorld(), AActor::StaticClass(), Tag, TaggedActors); // 0x14390a2e0
+	if (TaggedActors.Num() != 0)
+	{
+		ActorForRendering = TaggedActors[0];
+		return;
+	}
+
+	UE_LOG(LogTemp, Warning, TEXT("A2 WARNING: No actor with tag 'CharacterLightingLocation'. Defaulting to the character lighting location set in the A2 Game State blueprint."));
+	FActorSpawnParameters SpawnParams; // 0x144016810
+	SpawnParams.Owner = GetOwner();
+	const FTransform SpawnTransform(FRotator::ZeroRotator, ActorForRenderingLocation);
+	ActorForRendering = GetWorld()->SpawnActor(AActor::StaticClass(), &SpawnTransform, SpawnParams); // 0x143aaa9a0
+
+	USceneComponent* Root = NewObject<USceneComponent>(ActorForRendering, FName(TEXT("A2 Character Scene Component - Root"))); // 0x1437ae800
+	Root->RegisterComponent();                     // 0x143713e90
+	Root->SetWorldTransform(FTransform::Identity); // 0x1437e21e0
+	// Shipping also clears USceneComponent::bWantsOnUpdateTransform (+0x192 &= ~0x08, inline); protected in UE 5.4 (as in the twin).
+	Root->bNavigationRelevant = false;             // +0x92 &= ~0x20
+	Root->SetCanEverAffectNavigation(false);       // 0x143717ce0
+	ActorForRendering->SetRootComponent(Root);     // 0x143510cc0
+	ActorForRendering->SetActorTransform(SpawnTransform); // 0x14350db00
+}
+
+// 0x1453e70f0[22284] (IDA-verified). Mirrors UA2GameObjectSceneManagerComponent::CreateRenderer 0x1453e7470[22284]: the component is created on
+// ActorForRendering (+0xC8, the NewObject outer and the attach parent), not on GetOwner(). 0x143717ce0 = SetCanEverAffectNavigation,
+// vtable +0x730 = SetCollisionEnabled, +0x4B8 = AttachToComponent. Mesh vtable +0x3D8 = GetLODNum, +0x3A0 = GetResourceForRendering,
+// +0x3E8 = GetBounds. Per LOD the stats take section 0's NumTriangles (+0x08) and NumVertices (+0x48) of LODRenderData[i] (TIndirectArray).
+FCharacterSceneRenderBucket* UA2CharacterSceneManagerComponent::CreateRenderBucket(AActor* Renderer)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return nullptr;
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x1454888c0
+void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
 
 	// Phase 1
 	if (CharacterEntries.Num() == 0 || GCharacterSceneFreezeRendering == true)
@@ -136,7 +332,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		return;
 	}
 
-	// Phase 2: the game instance holds the view origin and frustum (0x1453ea4e0; no null check on the result in shipping).
+	// Phase 2: the game instance holds the view origin and frustum (0x14543fc30; no null check on the result in shipping).
 	UWorld* World = GetWorld();
 	UA2GameInstance* GameInstance = World ? Cast<UA2GameInstance>(World->GetGameInstance()) : nullptr;
 
@@ -148,11 +344,11 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 	}
 
 	TArray<FCharacterSceneLODStats> FrameTotals;
-	FrameTotals.AddZeroed(MaxLODs); // 0x1453dbfd0
+	FrameTotals.AddZeroed(MaxLODs); // 0x1453dbfd0[22284]
 	ResetLODStats(FrameTotals);
 
 	TArray<FCharacterSceneVisibleEntry> VisibleEntries;
-	VisibleEntries.Reserve(CharacterEntries.Num()); // 0x1453f4960
+	VisibleEntries.Reserve(CharacterEntries.Num()); // 0x145483a90
 
 	// Phase 3: LOD selection and visibility per entry.
 	const FVector ViewOrigin = GameInstance->ViewOrigin;
@@ -161,7 +357,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		FCharacterSceneEntry& Entry = CharacterEntries[EntryIndex];
 		Entry.bVisibleThisFrame = false;
 
-		APlayerRenderer* Renderer = Cast<APlayerRenderer>(Entry.Actor.Get()); // 0x1433196a0 + 0x1453d2680
+		APlayerRenderer* Renderer = Cast<APlayerRenderer>(Entry.Actor.Get()); // 0x143311300 + 0x1453d2680[22284]
 		if (!Renderer)
 		{
 			continue;
@@ -177,7 +373,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		{
 			for (int32 ThresholdIndex = Entry.LODDistanceSquaredThresholds.Num() - 1; ThresholdIndex >= 0; --ThresholdIndex)
 			{
-				if (DistanceSquared >= Entry.LODDistanceSquaredThresholds[ThresholdIndex]) // 0x1453fa570 comiss/jae
+				if (DistanceSquared >= Entry.LODDistanceSquaredThresholds[ThresholdIndex]) // 0x1453fa570[22284] comiss/jae
 				{
 					LOD = ThresholdIndex;
 					break;
@@ -186,7 +382,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		}
 		else
 		{
-			// Shipping discards the return value (0x1453fa555: eax is never read, LOD stays 0).
+			// Shipping discards the return value (0x1453fa555[22284]: eax is never read, LOD stays 0).
 			UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevel(Renderer, ActorLocation, Bucket->BoundsRadius);
 		}
 
@@ -196,7 +392,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		{
 			LOD = GInstancedSkinningForceLOD;
 		}
-		LOD = FMath::Max(FMath::Min(LOD, NumLODs - 1), 0); // min first, then max (0x1453fa59c..0x1453fa5a9)
+		LOD = FMath::Max(FMath::Min(LOD, NumLODs - 1), 0); // min first, then max (0x1453fa59c[22284]..0x1453fa5a9[22284])
 		Entry.DesiredLOD = LOD;
 
 		if (DistanceSquared > Entry.MaxDrawDistanceSquared)
@@ -214,7 +410,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		else
 		{
 			const float Radius = Bucket->BoundsRadius;
-			if (!GameInstance->ViewFrustum.IntersectSphere(ActorLocation, Radius)) // 0x14382e010
+			if (!GameInstance->ViewFrustum.IntersectSphere(ActorLocation, Radius)) // 0x14381d1c0
 			{
 				continue;
 			}
@@ -239,7 +435,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		VisibleEntries.Add({ EntryIndex, LOD, DistanceSquared });
 	}
 
-	// Phase 4: triangle budget. Predicate verified in the IntroSort 0x1453d2340 (selection loop: Pred(*Max, *Item) =
+	// Phase 4: triangle budget. Predicate verified in the IntroSort 0x145462aa0 (selection loop: Pred(*Max, *Item) =
 	// Max.LOD == Item.LOD ? Item.Dist < Max.Dist : Max.LOD > Item.LOD), i.e. LOD descending, then distance descending.
 	VisibleEntries.Sort([](const FCharacterSceneVisibleEntry& A, const FCharacterSceneVisibleEntry& B)
 	{
@@ -249,11 +445,11 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 	int32 TotalTriangles = 0;
 	for (const FCharacterSceneLODStats& Total : FrameTotals)
 	{
-		TotalTriangles += Total.DesiredTriangles; // +0x18 (0x1453fa705)
+		TotalTriangles += Total.DesiredTriangles; // +0x18 (0x1453fa705[22284])
 	}
 
 	TArray<FCharacterSceneVisibleEntry*> Candidates;
-	Candidates.Reserve(VisibleEntries.Num()); // 0x1453f48f0
+	Candidates.Reserve(VisibleEntries.Num()); // 0x1453f48f0[22284]
 	for (FCharacterSceneVisibleEntry& Visible : VisibleEntries)
 	{
 		const FCharacterSceneEntry& Entry = CharacterEntries[Visible.EntryIndex];
@@ -275,7 +471,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 			{
 				continue;
 			}
-			// Shipping leaves TickComponent entirely here (0x1453fa82b / 0x1453fa838 / 0x1453fa850 -> 0x1453fb604, cleanup + return).
+			// Shipping leaves TickComponent entirely here (0x1453fa82b[22284] / 0x1453fa838[22284] / 0x1453fa850[22284] -> 0x1453fb604[22284], cleanup + return).
 			if (!CharacterEntries.IsValidIndex(Candidate->EntryIndex))
 			{
 				return;
@@ -315,28 +511,28 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 	{
 		if (APlayerRenderer* Renderer = Cast<APlayerRenderer>(Entry.Actor.Get()))
 		{
-			Renderer->SetCharacterSceneLODs(Entry.NumLODs, Entry.DesiredLOD, Entry.VisibleLOD); // 0x145441230
+			Renderer->SetCharacterSceneLODs(Entry.NumLODs, Entry.DesiredLOD, Entry.VisibleLOD); // 0x145441230[22284]
 		}
 	}
 	if (!GCharacterSceneEnableRendering)
 	{
 		VisibleEntries.Empty();
 	}
-	UpdateBucketInstanceCounts(); // 0x1453e1450
+	UpdateBucketInstanceCounts(); // 0x1453e1450[22284]
 
-	// Phase 6: thread-safe static (guard dword_149C5C8A8, storage qword_1495DF4F8, 10 elements via 0x1411c9e20, atexit 0x1472c7c10).
+	// Phase 6: thread-safe static (guard dword_149C5C8A8, storage qword_1495DF4F8, 10 elements via 0x1411d9090, atexit 0x1472c7c10[22284]).
 	// FLinearColor(FColor) conversions (sRGBToLinearTable, alpha 255/255). No use of it is visible in the Hex-Rays output of this function.
 	[[maybe_unused]] static const TArray<FLinearColor> LODDebugColors = {
 		FLinearColor(FColor::Red), FLinearColor(FColor::Green), FLinearColor(FColor::Blue), FLinearColor(FColor::Yellow),
 		FLinearColor(FColor::Cyan), FLinearColor(FColor::Magenta), FLinearColor(FColor::Orange), FLinearColor(FColor::Purple),
 		FLinearColor(FColor::Turquoise), FLinearColor(FColor::Emerald) };
 
-	// Phase 6 (0x1453faa20..0x1453fb5d5): one instance record per visible character.
-	//   - GetInstance 0x1451ef570 (null when the component has no instance data yet).
-	//   - Transform = FTransform(FRotator(0, -90, 0)) * Renderer->GetActorTransform(): Pitch/Yaw from the 16-byte constant 0x14855e590, Roll
-	//     zeroed (xorps at 0x1453faaf3), unit scale; written as a transposed 3x4 (rows = matrix columns, translation in the 4th float).
-	//   - AnimationData = data pointer of the animation manager's InstanceAnimationData[Renderer->AnimationInstanceId] (0x145370bc0).
-	//   - Material block from the cosmetic loadout (IA2CosmeticInterface vtable +0x10), setters 0x1451f1460 / 14d0 / 14f0 / 1510 / 14b0 / 1530.
+	// Phase 6 (0x1453faa20[22284]..0x1453fb5d5[22284]): one instance record per visible character.
+	//   - GetInstance 0x1451ef570[22284] (null when the component has no instance data yet).
+	//   - Transform = FTransform(FRotator(0, -90, 0)) * Renderer->GetActorTransform(): Pitch/Yaw from the 16-byte constant 0x14855e590[22284], Roll
+	//     zeroed (xorps at 0x1453faaf3[22284]), unit scale; written as a transposed 3x4 (rows = matrix columns, translation in the 4th float).
+	//   - AnimationData = data pointer of the animation manager's InstanceAnimationData[Renderer->AnimationInstanceId] (0x145370bc0[22284]).
+	//   - Material block from the cosmetic loadout (IA2CosmeticInterface vtable +0x10), setters 0x1451f1460[22284] / 14d0 / 14f0 / 1510 / 14b0 / 1530.
 	for (const FCharacterSceneVisibleEntry& Visible : VisibleEntries)
 	{
 		FCharacterSceneEntry& Entry = CharacterEntries[Visible.EntryIndex];
@@ -371,7 +567,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		// Shipping indexes the manager with AnimationInstanceId unchecked; guarded here because the editor build range-checks TArray.
 		if (AnimSys != nullptr && Renderer->AnimationInstanceId != INDEX_NONE)
 		{
-			Instance->AnimationData = (uint64)AnimSys->GetInstanceAnimationData(Renderer->AnimationInstanceId)->GetData(); // 0x145370bc0
+			Instance->AnimationData = (uint64)AnimSys->GetInstanceAnimationData(Renderer->AnimationInstanceId)->GetData(); // 0x145370bc0[22284]
 		}
 
 		if (UA2CosmeticLoadout* Loadout = Renderer->GetCosmeticLoadout())
@@ -396,135 +592,32 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		++Bucket->InstanceCountPerLOD[LOD];
 	}
 
-	// Phase 7 (0x1453fb5f0): flush every bucket (0x1451edfb0).
+	// Phase 7 (0x1453fb5f0[22284]): flush every bucket (0x1451edfb0[22284]).
 	for (FCharacterSceneRenderBucket* Bucket : RenderBuckets)
 	{
 		Bucket->Component->FlushInstanceData();
 	}
 }
-
-// 0x1453e1450
-void UA2CharacterSceneManagerComponent::UpdateBucketInstanceCounts()
-{
-	for (FCharacterSceneRenderBucket* Bucket : RenderBuckets)
-	{
-		const int32 NumLODs = Bucket->LODStats.Num();
-		TArray<int32> InstanceCounts;
-		InstanceCounts.AddZeroed(NumLODs);
-		if (GCharacterSceneEnableRendering == true)
-		{
-			for (int32 LODIndex = 0; LODIndex < NumLODs; ++LODIndex)
-			{
-				InstanceCounts[LODIndex] = Bucket->LODStats[LODIndex].NumInstances;
-			}
-		}
-		Bucket->InstanceCountPerLOD.SetNumZeroed(0, EAllowShrinking::No);
-		Bucket->InstanceCountPerLOD.AddZeroed(NumLODs);
-		Bucket->Component->SetInstanceCounts(InstanceCounts); // 0x1451ec180
-	}
-}
-
-// native thunk 0x1452dea00
-// impl 0x1453e7d40
-void UA2CharacterSceneManagerComponent::EnableCharacterLODsNoManager(const UObject* Context, bool bNewEnable)
-{
-	UWorld* World = Context->GetWorld();
-	if (!World)
-	{
-		return;
-	}
-	AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
-	if (GameState && GameState->CharacterSceneManagerComponent)
-	{
-		GInstancedSkinningForceLOD = bNewEnable ? -1 : 0;
-	}
-}
-
-// ---- (mc helper #46) Character registration (non-reflected API).
-
-static_assert(STRUCT_OFFSET(FCharacterSceneRenderBucket, Mesh) == 0x08, "FCharacterSceneRenderBucket layout (shipping +0x08, 0x1453da880)");
-
-// shipping 0x1453ee890: file-static copy of the AVRPawn.cpp helper (A2 is non-unity, so each TU keeps its own copy).
-static bool IsLocalPlayerPawn(const APawn* Pawn)
-{
-	if (Pawn == nullptr)
-	{
-		return false;
-	}
-	if (Pawn->GetNetMode() == NM_Standalone)
-	{
-		return true;
-	}
-	if (Pawn->GetNetMode() == NM_Client && Pawn->GetLocalRole() == ROLE_AutonomousProxy)
-	{
-		return true;
-	}
-	return Pawn->IsLocallyControlled();
-}
-
-// 0x1453f3260
-void UA2CharacterSceneManagerComponent::RegisterCharacterNoManager(AActor* Actor, const TArray<float>& LODDistances)
-{
-	if (Actor != nullptr)
-	{
-		if (UWorld* World = Actor->GetWorld()) // AActor::GetWorld 0x143509ab0
-		{
-			// World +0x160 IsA AAxGameState (0x1412d0300 / 0x1452dfce0), then +0x340.
-			AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
-			if (GameState && GameState->CharacterSceneManagerComponent)
-			{
-				GameState->CharacterSceneManagerComponent->RegisterCharacter(Actor, LODDistances); // tail call 0x1453f2ee0
-			}
-		}
-	}
-}
-
-// 0x145404200
-void UA2CharacterSceneManagerComponent::UnregisterCharacterNoManager(AActor* Actor)
-{
-	if (Actor != nullptr)
-	{
-		if (UWorld* World = Actor->GetWorld())
-		{
-			AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
-			if (GameState && GameState->CharacterSceneManagerComponent)
-			{
-				UA2CharacterSceneManagerComponent* Manager = GameState->CharacterSceneManagerComponent;
-				for (int32 Index = 0; Index < Manager->CharacterEntries.Num(); ++Index)
-				{
-					// A temporary TSoftObjectPtr<AActor>(Actor) is built per iteration (FSoftObjectPath 0x1413547c0 + weak assign) and the
-					// soft paths are compared (0x14134f950).
-					if (Manager->CharacterEntries[Index].Actor == TSoftObjectPtr<AActor>(Actor))
-					{
-						Manager->CharacterEntries.RemoveAtSwap(Index); // 0x1453f3d00 (element dtor + move last) + shrink 0x141b06b00
-						return;
-					}
-				}
-			}
-		}
-	}
-}
-
-// 0x1453f2ee0
+// 0x1453f2ee0[22284]
 void UA2CharacterSceneManagerComponent::RegisterCharacter(AActor* Actor, const TArray<float>& LODDistances)
 {
 	if (!bEnableCharacterScene || Actor == nullptr) // +0xF0
 	{
 		return;
 	}
-	APlayerRenderer* Renderer = Cast<APlayerRenderer>(Actor); // inlined IsA, StaticClass 0x145332cf0
+	APlayerRenderer* Renderer = Cast<APlayerRenderer>(Actor); // inlined IsA, StaticClass 0x145386bb0
 	if (Renderer == nullptr || Renderer->entityRenderer == nullptr) // +0x2C0
 	{
 		return;
 	}
-	USkeletalMesh* Mesh = Cast<USkeletalMesh>(Renderer->CurrentSkinnedMesh); // +0x968, StaticClass 0x143e49b90
+	USkeletalMesh* Mesh = Cast<USkeletalMesh>(Renderer->CurrentSkinnedMesh); // +0x968, StaticClass 0x143e392a0
 	if (Mesh == nullptr)
 	{
 		return;
 	}
 
 	FCharacterSceneRenderBucket* Bucket = nullptr;
-	// Predicate 0x1453da880 (lambda, Mesh captured by reference): FString == (case-insensitive) of the two object names.
+	// Predicate 0x1453da880[22284] (lambda, Mesh captured by reference): FString == (case-insensitive) of the two object names.
 	if (FCharacterSceneRenderBucket** Found = RenderBuckets.FindByPredicate([&Mesh](const FCharacterSceneRenderBucket* Candidate)
 		{
 			return Candidate->Mesh->GetName() == Mesh->GetName();
@@ -534,7 +627,7 @@ void UA2CharacterSceneManagerComponent::RegisterCharacter(AActor* Actor, const T
 	}
 	else
 	{
-		Bucket = CreateRenderBucket(Renderer); // 0x1453e70f0
+		Bucket = CreateRenderBucket(Renderer); // 0x1453e70f0[22284]
 		RenderBuckets.Add(Bucket);             // +0xB8
 	}
 	if (Bucket == nullptr)
@@ -555,9 +648,9 @@ void UA2CharacterSceneManagerComponent::RegisterCharacter(AActor* Actor, const T
 	{
 		if (AActor* Owner = Entity->GetOwner()) // +0x98
 		{
-			if (AVRPawn* Pawn = Cast<AVRPawn>(Owner)) // StaticClass 0x1453480e0
+			if (AVRPawn* Pawn = Cast<AVRPawn>(Owner)) // StaticClass 0x1453a1040
 			{
-				Entry.bAlwaysVisible = IsLocalPlayerPawn(Pawn); // 0x1453ee890
+				Entry.bAlwaysVisible = IsLocalPlayerPawn(Pawn); // 0x145443080
 			}
 		}
 	}
@@ -567,69 +660,35 @@ void UA2CharacterSceneManagerComponent::RegisterCharacter(AActor* Actor, const T
 		Entry.LODDistanceSquaredThresholds.Add(Distance * Distance);
 	}
 
-	// Soft-path compare (0x14134f950); copy-construct into a new slot (0x1453d72c0) only when no entry has this actor.
+	// Soft-path compare (0x141366860); copy-construct into a new slot (0x1453d72c0[22284]) only when no entry has this actor.
 	if (CharacterEntries.IndexOfByPredicate([&Entry](const FCharacterSceneEntry& Existing) { return Existing.Actor == Entry.Actor; }) == INDEX_NONE)
 	{
 		CharacterEntries.Add(Entry); // +0xA8
 	}
 }
-
-// 0x1453ed3f0 (IDA-verified: same body as UA2GameObjectSceneManagerComponent::EnsureActorForRendering 0x1453ed770 except the root name)
-void UA2CharacterSceneManagerComponent::EnsureActorForRendering()
-{
-	if (ActorForRendering != nullptr)
-	{
-		return;
-	}
-
-	const FName Tag(TEXT("CharacterLightingLocation"));
-	TArray<AActor*> TaggedActors;
-	UGameplayStatics::GetAllActorsOfClassWithTag(GetWorld(), AActor::StaticClass(), Tag, TaggedActors); // 0x14391cfd0
-	if (TaggedActors.Num() != 0)
-	{
-		ActorForRendering = TaggedActors[0];
-		return;
-	}
-
-	UE_LOG(LogTemp, Warning, TEXT("A2 WARNING: No actor with tag 'CharacterLightingLocation'. Defaulting to the character lighting location set in the A2 Game State blueprint."));
-	FActorSpawnParameters SpawnParams; // 0x1440299f0
-	SpawnParams.Owner = GetOwner();
-	const FTransform SpawnTransform(FRotator::ZeroRotator, ActorForRenderingLocation);
-	ActorForRendering = GetWorld()->SpawnActor(AActor::StaticClass(), &SpawnTransform, SpawnParams); // 0x143abb120
-
-	USceneComponent* Root = NewObject<USceneComponent>(ActorForRendering, FName(TEXT("A2 Character Scene Component - Root"))); // 0x1437bfa20
-	Root->RegisterComponent();                     // 0x143723c40
-	Root->SetWorldTransform(FTransform::Identity); // 0x1437f3540
-	// Shipping also clears USceneComponent::bWantsOnUpdateTransform (+0x192 &= ~0x08, inline); protected in UE 5.4 (as in the twin).
-	Root->bNavigationRelevant = false;             // +0x92 &= ~0x20
-	Root->SetCanEverAffectNavigation(false);       // 0x1437279b0
-	ActorForRendering->SetRootComponent(Root);     // 0x14351e670
-	ActorForRendering->SetActorTransform(SpawnTransform); // 0x14351b8b0
-}
-
-// 0x1453e70f0 (IDA-verified). Mirrors UA2GameObjectSceneManagerComponent::CreateRenderer 0x1453e7470: the component is created on
-// ActorForRendering (+0xC8, the NewObject outer and the attach parent), not on GetOwner(). 0x1437279b0 = SetCanEverAffectNavigation,
+// 0x1453e70f0[22284] (IDA-verified). Mirrors UA2GameObjectSceneManagerComponent::CreateRenderer 0x1453e7470[22284]: the component is created on
+// ActorForRendering (+0xC8, the NewObject outer and the attach parent), not on GetOwner(). 0x143717ce0 = SetCanEverAffectNavigation,
 // vtable +0x730 = SetCollisionEnabled, +0x4B8 = AttachToComponent. Mesh vtable +0x3D8 = GetLODNum, +0x3A0 = GetResourceForRendering,
 // +0x3E8 = GetBounds. Per LOD the stats take section 0's NumTriangles (+0x08) and NumVertices (+0x48) of LODRenderData[i] (TIndirectArray).
 FCharacterSceneRenderBucket* UA2CharacterSceneManagerComponent::CreateRenderBucket(AActor* Renderer)
 {
-	EnsureActorForRendering(); // 0x1453ed3f0
+	EnsureActorForRendering(); // 0x14547c010
 
 	const FName ComponentName(*FString::Printf(TEXT("Instanced Skinning Mesh Component - %s"),
 		*MakeUniqueObjectName(this, UA2InstancedSkinningMeshComponent::StaticClass(), FName(NAME_Package)).ToString())); // EName 0xCF
 	UA2InstancedSkinningMeshComponent* Component = NewObject<UA2InstancedSkinningMeshComponent>(ActorForRendering, ComponentName);
-	Component->RegisterComponent();                     // 0x143723c40
-	Component->SetWorldTransform(FTransform::Identity); // 0x1437f3540
+	Component->RegisterComponent();                     // 0x143713e90
+	Component->SetWorldTransform(FTransform::Identity); // 0x1437e21e0
 	// Shipping also clears USceneComponent::bWantsOnUpdateTransform (+0x192 &= ~0x08, inline); protected in UE 5.4 (as in the twin).
 	Component->bNavigationRelevant = false;             // +0x92 &= ~0x20
-	Component->SetCanEverAffectNavigation(false);       // 0x1437279b0
+	Component->SetCanEverAffectNavigation(false);       // 0x143717ce0
 	Component->SetGenerateOverlapEvents(false);
 	Component->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730
 	Component->AttachToComponent(ActorForRendering->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); // vtable +0x4B8
 
 	// Renderer +0x968 is read directly (the only caller passes an APlayerRenderer); Cast<USkeletalMesh> twice in shipping.
 	USkeletalMesh* Mesh = Cast<USkeletalMesh>(static_cast<APlayerRenderer*>(Renderer)->CurrentSkinnedMesh);
-	Component->SetMesh(Mesh); // 0x1451eff70
+	Component->SetMesh(Mesh); // 0x1451eff70[22284]
 
 	FCharacterSceneRenderBucket* Bucket = new FCharacterSceneRenderBucket(); // Malloc(0x70); BoundsRadius = 1.0f, arrays zeroed
 	Bucket->Component = Component;
@@ -647,3 +706,4 @@ FCharacterSceneRenderBucket* UA2CharacterSceneManagerComponent::CreateRenderBuck
 	Bucket->BoundsRadius = (float)Bucket->Bounds.SphereRadius;
 	return Bucket;
 }
+#endif // CL 22284 reference (stubbed)

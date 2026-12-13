@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -64,30 +64,30 @@ public:
 	float offscreenTransitionParam = 0.f; // 0x0164
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void AddWidgetsToLocalPlayer(); // thunk 0x14532be10
+	void AddWidgetsToLocalPlayer(); // thunk 0x14537eed0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RemoveOffscreenWidget(); // thunk 0x14532ce10
+	void RemoveOffscreenWidget(); // thunk 0x145380080
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RemoveOnscreenWidget(); // thunk 0x14532ce30
+	void RemoveOnscreenWidget(); // thunk 0x1453800a0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RemoveWidgetsFromLocalPlayer(); // thunk 0x14532ce50
+	void RemoveWidgetsFromLocalPlayer(); // thunk 0x1453800c0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetupOffscreenWidget(); // thunk 0x14532d450
+	void SetupOffscreenWidget(); // thunk 0x145380360
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetupOnscreenWidget(); // thunk 0x14532d470
+	void SetupOnscreenWidget(); // thunk 0x145380380
 
 
 	UHUDIndicatorComponent();
-	virtual void BeginPlay() override;                                       // 0x1453de9f0
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x1453e8610
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x1453fc8d0
-	virtual void OnComponentDestroyed(bool bDestroyingHierarchy) override;   // 0x1453f02e0
+	virtual void BeginPlay() override;                                       // 0x14546e0e0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x145477430
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x14548b6f0
+	virtual void OnComponentDestroyed(bool bDestroyingHierarchy) override;   // 0x14547de60
 
 protected:
 	bool bOnscreenIndicatorShown = false;  // shipping +0x168, cleared by RemoveOnscreenWidget
 	bool bOffscreenIndicatorShown = false; // shipping +0x169, cleared by RemoveOffscreenWidget
 
-	// 0x145404550: removes this from AAxGameState::HUDIndicatorManagerComponent->Components (registered in BeginPlay).
+	// 0x145492940: removes this from AAxGameState::HUDIndicatorManagerComponent->Components (registered in BeginPlay).
 	// Returns true when the manager was reachable (the callers ignore it).
 	bool UnregisterFromHUDIndicatorManager();
 };

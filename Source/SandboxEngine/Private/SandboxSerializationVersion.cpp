@@ -4,7 +4,7 @@
 
 namespace
 {
-	// 0x140ea3a60 entries (32 bytes: key, FPackageFileVersion +4, FEngineVersionBase +16)
+	// 0x140ea3a60[22284] entries (32 bytes: key, FPackageFileVersion +4, FEngineVersionBase +16)
 	struct FSandboxBlobVersion
 	{
 		FPackageFileVersion PackageVersion;
@@ -30,7 +30,7 @@ void SandboxApplySerializationVersion(FArchive& Ar, uint8 Version)
 	const FSandboxBlobVersion* Found = BlobVersions().Find(Version);
 	if (Found == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Unknown serialization version %d"), (int32)Version); // log record 0x14a0b02f8
+		UE_LOG(LogTemp, Error, TEXT("Unknown serialization version %d"), (int32)Version); // log record 0x14a0b02f8[22284]
 		return;
 	}
 	Ar.SetUEVer(Found->PackageVersion);         // vtable +0x108

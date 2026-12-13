@@ -1,6 +1,7 @@
-// @reconstructed
-// NOTE: The regenerated virtuals show only GatherActorListsForConnection (slot 92, 0x14536f440) overridden. NotifyAdd/Remove/Renamed are
-// NOTE: the parent's bodies, so they forward to Super. The ctor (0x1452f3de0) only default-inits the non-reflected
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453c5f70): owned function CHANGED since CL 22284 (0x14536f440); re-reconstruct from the 31419 binary
+// NOTE: The regenerated virtuals show only GatherActorListsForConnection (slot 92, 0x1453c5f70) overridden. NotifyAdd/Remove/Renamed are
+// NOTE: the parent's bodies, so they forward to Super. The ctor (0x1453334c0) only default-inits the non-reflected
 // NOTE: TArray<FName, TInlineAllocator<64>> AlwaysRelevantStreamingLevelsNeedingReplication at +0x140 (member initializer).
 // NOTE: Gather (mc #37): after Super, Cast<UA2ReplicationGraph>(GetOuter()) (+0x20); walks the name array backwards, finds each name in
 // NOTE:   the graph's AlwaysRelevantStreamingLevelActors (+0x5B8); missing -> RemoveAtSwap; non-empty list -> if every actor is
@@ -30,7 +31,7 @@ bool UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::NotifyActorRenamed(co
 	return Super::NotifyActorRenamed(Actor, bWarnIfNotFound);
 }
 
-// 0x14536f440
+// 0x1453c5f70
 void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::GatherActorListsForConnection(const FConnectionGatherActorListParameters& Params)
 {
 	Super::GatherActorListsForConnection(Params);
@@ -75,13 +76,13 @@ void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::GatherActorListsForCo
 	}
 }
 
-// 0x1453743a0
+// 0x1453ca300
 void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityAdd(FName LevelName, UWorld* StreamingWorld)
 {
 	AlwaysRelevantStreamingLevelsNeedingReplication.Add(LevelName);
 }
 
-// 0x145374400 (removes every occurrence, order kept)
+// 0x1453ca360 (removes every occurrence, order kept)
 void UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityRemove(FName LevelName)
 {
 	AlwaysRelevantStreamingLevelsNeedingReplication.Remove(LevelName);

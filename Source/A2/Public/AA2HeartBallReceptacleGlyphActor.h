@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -8,12 +8,12 @@
 #include "AA2HeartBallReceptacleGlyphActor.generated.h"
 
 
-// shipping size 0x358
+// shipping size 0x360
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2HeartBallReceptacleGlyphActor : public AA2HeartBallReceptacleActor
 {
 	GENERATED_BODY()
 
 public:
-	AA2HeartBallReceptacleGlyphActor(const FObjectInitializer& ObjectInitializer); // 0x1454533a0
+	AA2HeartBallReceptacleGlyphActor(const FObjectInitializer& ObjectInitializer); // 0x1454e3cd0
 };

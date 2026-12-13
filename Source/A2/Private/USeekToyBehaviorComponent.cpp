@@ -1,7 +1,11 @@
-// @reconstructed
-// NOTE: Done: ctor 0x1453d8ae0, BeginPlay 0x1453e0c50, TickComponent 0x145400650, BeginLiftoff (inline in thunk 0x14533d620),
-// NOTE:   BeginMoving 0x1453dc4f0, BeginResting 0x1453e1780, DeactivateBehavior (inline in thunk 0x14533d950).
-// NOTE: FindNextMoveLocation 0x1453e9860 traces the six axis directions (random order, random rotation); BeginMoving faces the
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1454338f0): cited-game function CHANGED since CL 22284 (0x1453dc4f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145437de0): cited-game function CHANGED since CL 22284 (0x1453e1780); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14543eec0): cited-game function CHANGED since CL 22284 (0x1453e9860); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145459020): owned function CHANGED since CL 22284 (0x145400650); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor 0x14542fb20, BeginPlay 0x145437610, TickComponent 0x145459020, BeginLiftoff (inline in thunk 0x145396eb0),
+// NOTE:   BeginMoving 0x1454338f0, BeginResting 0x145437de0, DeactivateBehavior (inline in thunk 0x1453971e0).
+// NOTE: FindNextMoveLocation 0x14543eec0 traces the six axis directions (random order, random rotation); BeginMoving faces the
 // NOTE:   owner along the move; the Tick move uses UPropMovementComponent vtable +1504 (slot 188, MoveInterpolationTarget).
 #include "USeekToyBehaviorComponent.h"
 #include "UPropMovementComponent.h"
@@ -10,7 +14,7 @@
 #include "GameFramework/Actor.h"
 #include "Components/SceneComponent.h"
 
-// ctor 0x1453d8ae0 (default ctor via FObjectInitializer::Get)
+// ctor 0x14542fb20 (default ctor via FObjectInitializer::Get)
 USeekToyBehaviorComponent::USeekToyBehaviorComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -30,7 +34,7 @@ USeekToyBehaviorComponent::USeekToyBehaviorComponent()
 	movement = nullptr;
 }
 
-// slot 118, 0x1453e0c50
+// slot 118, 0x145437610
 void USeekToyBehaviorComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -42,7 +46,7 @@ void USeekToyBehaviorComponent::BeginPlay()
 	}
 }
 
-// slot 121, 0x145400650
+// slot 121, 0x145459020
 void USeekToyBehaviorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -86,11 +90,11 @@ void USeekToyBehaviorComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 		const FVector NewLocation = (nextMoveLocation - lastLocation) * Eased + lastLocation;
 		const USceneComponent* Root = GetOwner()->GetRootComponent();
 		const FRotator NewRotation = Root ? Root->GetComponentRotation() : FRotator::ZeroRotator;
-		movement->MoveInterpolationTarget(NewLocation, NewRotation); // UPropMovementComponent vtable +0x5E0 (0x145400650)
+		movement->MoveInterpolationTarget(NewLocation, NewRotation); // UPropMovementComponent vtable +0x5E0 (0x145459020)
 	}
 }
 
-// native thunk 0x14533d620 (inline)
+// native thunk 0x145396eb0 (inline)
 void USeekToyBehaviorComponent::BeginLiftoff()
 {
 	stateTimer = liftoffDuration;
@@ -102,7 +106,7 @@ void USeekToyBehaviorComponent::BeginLiftoff()
 	}
 }
 
-// native thunk 0x14533d640, impl 0x1453dc4f0
+// native thunk 0x145396ed0, impl 0x1454338f0
 void USeekToyBehaviorComponent::BeginMoving(const FVector& destination)
 {
 	BehaviorState = 3;
@@ -120,11 +124,11 @@ void USeekToyBehaviorComponent::BeginMoving(const FVector& destination)
 			movement->Velocity = Delta * (1.0 / Distance) * movingSpeed;
 			movement->AngularVelocity = FVector::ZeroVector;
 		}
-		GetOwner()->SetActorRotation(Delta.Rotation()); // FVector::Rotation 0x1410a23a0, AActor::SetActorRotation 0x14351b7f0
+		GetOwner()->SetActorRotation(Delta.Rotation()); // FVector::Rotation 0x1410b2650, AActor::SetActorRotation 0x14350da40
 	}
 }
 
-// native thunk 0x14533d6d0, impl 0x1453e1780
+// native thunk 0x145396f60, impl 0x145437de0
 void USeekToyBehaviorComponent::BeginResting()
 {
 	BehaviorState = 2;
@@ -154,7 +158,7 @@ void USeekToyBehaviorComponent::BeginResting()
 	}
 }
 
-// native thunk 0x14533d950 (inline)
+// native thunk 0x1453971e0 (inline)
 void USeekToyBehaviorComponent::DeactivateBehavior()
 {
 	BehaviorState = 0;
@@ -166,16 +170,16 @@ void USeekToyBehaviorComponent::DeactivateBehavior()
 	}
 }
 
-// native thunk 0x14533d990, impl 0x1453e9860
+// native thunk 0x145397220, impl 0x14543eec0
 bool USeekToyBehaviorComponent::FindNextMoveLocation(FVector& result)
 {
-	// 0x1453e9860
+	// 0x14543eec0
 	AActor* Owner = GetOwner();
 	if (Owner == nullptr || GetWorld() == nullptr)
 	{
 		return false;
 	}
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(SeekToyMove), false, Owner); // 0x145767600
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(SeekToyMove), false, Owner); // 0x145802e30
 	const FVector Start = Owner->GetActorLocation();
 	const float RandomScale = 360.f / 32767.f; // 0.010986663
 	const FRotator Spin((float)(FMath::Rand() & 0x7FFF) * RandomScale, (float)(FMath::Rand() & 0x7FFF) * RandomScale, (float)(FMath::Rand() & 0x7FFF) * RandomScale);
@@ -188,7 +192,7 @@ bool USeekToyBehaviorComponent::FindNextMoveLocation(FVector& result)
 		Directions.RemoveAtSwap(Pick);
 		const FVector End = Start + Direction * (maxMoveLocationDistance + minWallDistance); // +0x104 / +0x108
 		FHitResult Hit;
-		GetWorld()->LineTraceSingleByChannel(Hit, Start, End, surfaceTraceChannel, Params); // +0x10C, 0x14577e2d0
+		GetWorld()->LineTraceSingleByChannel(Hit, Start, End, surfaceTraceChannel, Params); // +0x10C, 0x14577e2d0[22284]
 		float Upper = maxMoveLocationDistance;
 		if (Hit.bBlockingHit)
 		{

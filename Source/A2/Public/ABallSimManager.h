@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -14,13 +14,13 @@ class AVRPawn;
 class UPrimitiveComponent;
 class UPropMovementComponent;
 
-/** shipping byte 0x149c5c888: set while a recording ball sim ticks a prop's movement (SimulateFrame). */
+/** shipping byte 0x149d7bd9c: set while a recording ball sim ticks a prop's movement (SimulateFrame). */
 extern A2_API bool GBallSimRecording;
 class UCurveFloat;
 class UOfflineBallSimSubsystem;
 class USceneComponent;
 
-// shipping size 0x488
+// shipping size 0x498
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API ABallSimManager : public AActor, public IImGuiDebuggable
 {
@@ -40,23 +40,23 @@ public:
 	bool bOwnerAssigned = false;   // shipping +0x2E8 (Tick: set once a client has made the local pawn this actor's owner)
 	uint8 Pad_02E9[0x7] = {};
 	UPROPERTY()
-	TObjectPtr<UOfflineBallSimSubsystem> OfflineBallSimSubsystem; // 0x02F0
+	TObjectPtr<UOfflineBallSimSubsystem> OfflineBallSimSubsystem; // 0x0300
 	int32 Unknown2F8 = -1;         // shipping +0x2F8
 	uint8 Pad_02FC[0x4] = {};
 	/** shipping +0x300: running simulations keyed by SimIndex (248-byte pairs; the offline sim uses UOfflineBallSimSubsystem::OfflineSimIndex). */
 	TMap<int32, FBallSimulation> Simulations;
 	UPROPERTY(Replicated)
-	TArray<FBallSimulationOutline> SimulationsOutline; // 0x0350
+	TArray<FBallSimulationOutline> SimulationsOutline; // 0x0310
 	UPROPERTY(ReplicatedUsing=OnRep_Stats)
-	FBallSimManagerStats Stats; // 0x0360
+	FBallSimManagerStats Stats; // 0x0320
 	uint8 Pad_036C[0xC] = {};
 	UPROPERTY(EditDefaultsOnly, Instanced, Category="A2")
-	TObjectPtr<USceneComponent> Root; // 0x0378
+	TObjectPtr<USceneComponent> Root; // 0x0338
 	UPROPERTY()
-	TObjectPtr<UCurveFloat> PropHitHandSpeedRestitutionCurve; // 0x0380
+	TObjectPtr<UCurveFloat> PropHitHandSpeedRestitutionCurve; // 0x0340
 	uint8 Pad_0388[0x8] = {};
 	UPROPERTY()
-	TObjectPtr<UBallSimReplayManager> ReplayManager; // 0x0390
+	TObjectPtr<UBallSimReplayManager> ReplayManager; // 0x0350
 
 	ABallSimManager();
 
@@ -73,9 +73,9 @@ public:
 	TMap<int32, FBallSimReplayFrame> VerificationFrames;
 	bool bVerifyingReplay = false; // shipping +0x410 (PostSimulationTick steps sim 999 while set; cleared on a mismatch)
 	bool bVerificationDiffLogged = false; // shipping +0x411
-	bool bSendSimResults = false;  // shipping +0x412 (Tick: when set, each sim's last state is sent to its players, 0x14534a7f0)
+	bool bSendSimResults = false;  // shipping +0x412 (Tick: when set, each sim's last state is sent to its players, 0x14534a7f0[22284])
 	uint8 Pad_0413[0x5] = {};
-	// shipping +0x418..+0x470: pointers into the A2 config block (ctor 0x145454120)
+	// shipping +0x418..+0x470: pointers into the A2 config block (ctor 0x1454e4b40)
 	const bool* CfgRollbackClientVerification = nullptr;          // +0x418
 	const bool* CfgRollbackClientRecord = nullptr;                // +0x420
 	const bool* CfgDoRollbackCombineVel = nullptr;                // +0x428
@@ -93,59 +93,59 @@ public:
 	int32 LocalSimIndex = -1;      // shipping +0x480 (SimIndex of the client sim the local player is in, -1 when none)
 	uint8 Pad_0484[0x4] = {};
 
-	/** shipping 0x1454689b0: the simulation for SimIndex, or null. */
+	/** shipping 0x1454689b0[22284]: the simulation for SimIndex, or null. */
 	FBallSimulation* FindSimulation(int32 SimIndex);
-	/** shipping 0x14545ccb0: creates (or rebuilds) simulation SimIndex for the given players and ball. */
+	/** shipping 0x14545ccb0[22284]: creates (or rebuilds) simulation SimIndex for the given players and ball. */
 	void CreateOrUpdateSimulation(int32 SimIndex, int32 Version, const TArray<uint8>& InPlayerIndexes, ATicketManager* TicketMan, UPrimitiveComponent* Ball, uint8 LocalPlayerIndex);
-	/** shipping 0x1454619f0: gives the sim's balls back to normal physics and removes the simulation. */
+	/** shipping 0x1454619f0[22284]: gives the sim's balls back to normal physics and removes the simulation. */
 	void RemoveSimulation(int32 SimIndex);
-	/** shipping 0x145459e90: shifts the sim clock by OffsetDelta seconds, re-deriving the frame when the shift exceeds half a second. */
+	/** shipping 0x145459e90[22284]: shifts the sim clock by OffsetDelta seconds, re-deriving the frame when the shift exceeds half a second. */
 	void OffsetSimulationTime(int32 SimIndex, double OffsetDelta);
 
-	/** shipping 0x1454599b0: queues a player's (quantized) input, sorted by frame; inputs more than 100 frames off are dropped.
+	/** shipping 0x1454599b0[22284]: queues a player's (quantized) input, sorted by frame; inputs more than 100 frames off are dropped.
 	 *  bOutAlreadyHadInput is set when a real (not missed) input for that frame was already queued. */
 	bool AddPlayerInput(int32 SimIndex, uint8 PlayerIndex, FBallSimPlayerInputs Input, bool bOverwrite, bool& bOutAlreadyHadInput);
-	/** shipping 0x145477a90: keeps State as the sim's pending server state unless a newer one is already pending. */
+	/** shipping 0x145477a90[22284]: keeps State as the sim's pending server state unless a newer one is already pending. */
 	void SetPendingServerState(int32 SimIndex, const FBallSimState& State);
-	/** shipping 0x145465650 */
+	/** shipping 0x145465650[22284] */
 	int32 GetSimulationFrame(int32 SimIndex) const;
 
-	/** shipping 0x1452f5600: smallest-three quaternion packing (2-bit index, three 10-bit components in +-0.707). */
+	/** shipping 0x145327f80: smallest-three quaternion packing (2-bit index, three 10-bit components in +-0.707). */
 	static uint32 CompressQuat(const FQuat& Quat);
-	/** shipping 0x145472f50: rounds each component to a multiple of 1 / 2^Bits. */
+	/** shipping 0x1455019f0: rounds each component to a multiple of 1 / 2^Bits. */
 	static void QuantizeBallSimVectorBits(FVector& Vector, int32 Bits);
 
 protected:
-	/** shipping 0x145464630: one sub-step: locally controlled players generate input (AVRPawn 0x1454e8da0), then the frame is simulated. */
+	/** shipping 0x145464630[22284]: one sub-step: locally controlled players generate input (AVRPawn 0x1454e8da0[22284]), then the frame is simulated. */
 	void StepSimulation(int32 SimIndex, bool bLastSubStep);
-	/** shipping 0x14547f7a0: advances simulation SimIndex by one frame (bNoAdvance re-simulates the current frame without new inputs or a
+	/** shipping 0x14547f7a0[22284]: advances simulation SimIndex by one frame (bNoAdvance re-simulates the current frame without new inputs or a
 	 *  recorded state; bReplaying skips the renderer easing). */
 	void SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double DeltaTime, bool bReplaying, bool bNoAdvance);
-	/** shipping 0x145475160 (see ABallSimManagerSimulate.cpp). */
+	/** shipping 0x145475160[22284] (see ABallSimManagerSimulate.cpp). */
 	void SolveContact(FBallSimContactState& Contact, FBallSimOfflineContactState& Offline, const FBallSimContactState& PreviousContact,
 		const FVector& PlayerVelocity, float DeltaTime, UPropMovementComponent* Prop, UPrimitiveComponent* Ball, ADiscEntity* Disc, double SimTime,
 		FVector& OutPlayerPush, FVector& OutPlayerPushback, FVector& OutRelativeVelocity, FVector& OutBallVelocity, bool bCombineVelocity, bool bPushback,
 		float PushbackPercentage, bool bControlHandling, bool bPaddleHandling);
-	/** shipping 0x145466880: the player's input for Frame, or an extrapolation of the newest one (bOutMissing). */
+	/** shipping 0x145466880[22284]: the player's input for Frame, or an extrapolation of the newest one (bOutMissing). */
 	FBallSimPlayerInputs GetInputForFrame(int32 SimIndex, uint8 PlayerIndex, int32 Frame, bool& bOutMissing);
-	/** shipping 0x145459830: ball-hit pushback on a pawn (speed capped at max(current speed, MaxSpeed)). */
+	/** shipping 0x145459830[22284]: ball-hit pushback on a pawn (speed capped at max(current speed, MaxSpeed)). */
 	void ApplyBallPushback(AVRPawn* Pawn, const FVector& Impulse, float MaxSpeed);
-	/** shipping 0x14548fc40 (ABallSimManagerSimulate.cpp). */
+	/** shipping 0x14548fc40[22284] (ABallSimManagerSimulate.cpp). */
 	bool ApplyServerState(int32 SimIndex, const FBallSimState& ServerState);
-	/** shipping 0x145468a50 */
+	/** shipping 0x145468a50[22284] */
 	FBallSimState GetStateForFrame(int32 SimIndex, int32 Frame);
-	/** shipping 0x14547f050 */
+	/** shipping 0x14547f050[22284] */
 	bool RestoreState(int32 SimIndex, int32 Frame, const FBallSimState& State, bool bTruncate);
-	/** shipping 0x14547f4d0 */
+	/** shipping 0x14547f4d0[22284] */
 	void RewindAndResimulate(int32 SimIndex, int32 Frame, const FBallSimState& State);
-	/** shipping 0x145489c20: per-tick work after all sims have stepped. */
+	/** shipping 0x145489c20[22284]: per-tick work after all sims have stepped. */
 	void PostSimulationTick(float DeltaSeconds);
 
-	// shipping 0x14545bd80: bound to a looping timer in BeginPlay on listen servers. (ABallSimManagerSimulate.cpp)
+	// shipping 0x14545bd80[22284]: bound to a looping timer in BeginPlay on listen servers. (ABallSimManagerSimulate.cpp)
 	void OnListenServerTimer();
-	/** shipping 0x14545e3b0 */
+	/** shipping 0x14545e3b0[22284] */
 	bool IsServerSimulationValid(const ATicketManager* TicketMan, const TArray<UPrimitiveComponent*>& Balls) const;
 
 	UFUNCTION()
-	void OnRep_Stats(); // thunk 0x1452e3e80
+	void OnRep_Stats(); // thunk 0x14531db40
 };

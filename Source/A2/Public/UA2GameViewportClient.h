@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -22,6 +22,6 @@ public:
 	// Non-reflected members (shipping +0x3F0..+0x438): a secondary interface vtable at +0x3F0 (the engine base), then +0x408 TArray
 	// (12 zeroed entries), +0x418 TArray (+8 zeroed entries), +0x428 heap block of 12 bytes. NOTE: those three have no identified user in
 	// this class and are not modelled.
-	// +0x430: set by the "a2.ui.EnablePerfHUD" command (lambda 0x1454fb710). Name INFERRED.
+	// +0x430: set by the "a2.ui.EnablePerfHUD" command (lambda 0x1454fb710[22284]). Name INFERRED.
 	bool bPerfHUDEnabled = false;
 };

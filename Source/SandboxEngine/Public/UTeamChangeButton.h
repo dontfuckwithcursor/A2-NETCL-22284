@@ -17,5 +17,5 @@ class SANDBOXENGINE_API UTeamChangeButton : public UActorComponent
 public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void TeamChange(AActor* OtherActor, int32 teamIndex); // thunk 0x1446adab0
+	void TeamChange(AActor* OtherActor, int32 teamIndex); // thunk 0x144735bd0
 };

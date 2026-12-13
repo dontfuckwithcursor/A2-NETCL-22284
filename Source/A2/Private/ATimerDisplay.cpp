@@ -4,7 +4,7 @@
 #include "Components/StaticMeshComponent.h"
 
 
-// 0x14538a300
+// 0x14542e990
 ATimerDisplay::ATimerDisplay()
 {
 	PrimaryActorTick.bCanEverTick = true; // +0x3A |= 2
@@ -18,7 +18,7 @@ ATimerDisplay::ATimerDisplay()
 	gameTimeComponent->SetupAttachment(RootComponent);
 }
 
-// slot 158, 0x1453c8040: Super (GetWorld() evaluated and discarded); with both texts and the game time component: the game clock text
+// slot 158, 0x145458600: Super (GetWorld() evaluated and discarded); with both texts and the game time component: the game clock text
 // is refreshed when the clock value changed (storedGameTime +0x2C0), and the countdown text shows the countdown seconds ("%02d") while
 // a countdown runs, hidden otherwise.
 void ATimerDisplay::Tick(float DeltaSeconds)
@@ -29,16 +29,16 @@ void ATimerDisplay::Tick(float DeltaSeconds)
 	{
 		return;
 	}
-	const float ClockMs = (float)gameTimeComponent->GetGameClockMs(); // 0x1453a11d0
+	const float ClockMs = (float)gameTimeComponent->GetGameClockMs(); // 0x1453fb200
 	if (ClockMs != storedGameTime)
 	{
 		storedGameTime = ClockMs;
-		gameTimeText->SetText(gameTimeComponent->GetGameTime()); // 0x14382e450
+		gameTimeText->SetText(gameTimeComponent->GetGameTime()); // 0x14381d5f0
 	}
 	if (gameTimeComponent->IsCountdownRunning())
 	{
-		countdownTimeText->SetVisibility(true, false); // 0x1437f2740
-		const double Seconds = FMath::Fmod(gameTimeComponent->GetCountdownClockMs() * 0.001, 60.0); // 0x1453a1160 inlined
+		countdownTimeText->SetVisibility(true, false); // 0x1437e13f0
+		const double Seconds = FMath::Fmod(gameTimeComponent->GetCountdownClockMs() * 0.001, 60.0); // 0x1453a1160[22284] inlined
 		countdownTimeText->SetText(FText::FromString(FString::Printf(TEXT("%02d"), (int32)Seconds)));
 	}
 	else

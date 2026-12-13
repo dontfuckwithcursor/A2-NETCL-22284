@@ -24,21 +24,21 @@ public:
 	bool bDebug = false; // 0x00AD
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	float GetAlpha() const; // thunk 0x14530f100
+	float GetAlpha() const; // thunk 0x1453575b0
 	UFUNCTION(BlueprintPure, Category="A2")
-	float GetPlaybackPos() const; // thunk 0x14530f200
+	float GetPlaybackPos() const; // thunk 0x145357600
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PlayBw(); // thunk 0x14530f830
+	void PlayBw(); // thunk 0x145358990
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PlayFw(); // thunk 0x14530f850
+	void PlayFw(); // thunk 0x1453589b0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void TickManual(float DeltaTime); // thunk 0x1453104c0
+	void TickManual(float DeltaTime); // thunk 0x145358af0
 
-	// ctor 0x1453d7e30 (FObjectInitializer::Get() form = default ctor)
+	// ctor 0x145466590 (FObjectInitializer::Get() form = default ctor)
 	UASimpleTimelineComponent();
 
-	virtual void BeginPlay() override; // slot 118, 0x1453de870
-	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453fc450
+	virtual void BeginPlay() override; // slot 118, 0x14546e000
+	virtual void TickComponent(float DeltaTime, enum ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14548b5a0
 
 	// Non-reflected members (shipping offsets).
 	uint8 Pad_00AE[2]; // shipping +0xAE

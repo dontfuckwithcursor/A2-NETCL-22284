@@ -1,7 +1,8 @@
 // @reconstructed
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 9 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=offsets).
 // NOTE: Done: OnVolumeBeginOverlap / OnVolumeEndOverlap (both UFUNCTIONs).
-// NOTE: The enter/leave helpers are UA2HeartCoreComponent::EnterExclusionVolume (0x1454b12a0) / LeaveExclusionVolume (0x1454a6b60).
-// NOTE: Findings: IsLocalPlayerPawn (0x1453ee890) is a file-static copy of the AVRPawn.cpp helper.
+// NOTE: The enter/leave helpers are UA2HeartCoreComponent::EnterExclusionVolume (0x145570f60) / LeaveExclusionVolume (0x145568e90).
+// NOTE: Findings: IsLocalPlayerPawn (0x145443080) is a file-static copy of the AVRPawn.cpp helper.
 #include "AHeartBallExclusionVolume.h"
 #include "Components/BoxComponent.h"
 #include "AVRPawn.h"
@@ -9,7 +10,7 @@
 #include "UA2HeartCoreComponent.h"
 #include "UBallSpawnerComponent.h"
 
-// shipping 0x1453ee890 (shared helper; same body as the AVRPawn.cpp file-static)
+// shipping 0x145443080 (shared helper; same body as the AVRPawn.cpp file-static)
 static bool IsLocalPlayerPawn(const APawn* Pawn)
 {
 	if (Pawn == nullptr)
@@ -27,13 +28,13 @@ static bool IsLocalPlayerPawn(const APawn* Pawn)
 	return Pawn->IsLocallyControlled();
 }
 
-// native thunk 0x14532cc70
+// native thunk 0x14537fd20
 void AHeartBallExclusionVolume::OnVolumeBeginOverlap(AActor* ThisActor, AActor* OtherActor)
 {
 	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
 	if (IsLocalPlayerPawn(Pawn) && Pawn->HeartCoreComponent)
 	{
-		Pawn->HeartCoreComponent->EnterExclusionVolume(); // 0x1454b12a0
+		Pawn->HeartCoreComponent->EnterExclusionVolume(); // 0x145570f60
 		return;
 	}
 
@@ -53,17 +54,17 @@ void AHeartBallExclusionVolume::OnVolumeBeginOverlap(AActor* ThisActor, AActor* 
 	}
 }
 
-// native thunk 0x14532cd40
+// native thunk 0x14537fdf0
 void AHeartBallExclusionVolume::OnVolumeEndOverlap(AActor* ThisActor, AActor* OtherActor)
 {
 	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
 	if (IsLocalPlayerPawn(Pawn) && Pawn->HeartCoreComponent)
 	{
-		Pawn->HeartCoreComponent->LeaveExclusionVolume(); // 0x1454a6b60
+		Pawn->HeartCoreComponent->LeaveExclusionVolume(); // 0x145568e90
 	}
 }
 
-// 0x1453d6eb0
+// 0x14542ddc0
 AHeartBallExclusionVolume::AHeartBallExclusionVolume()
 {
 	PrimaryActorTick.bCanEverTick = false; // +0x3A &= ~6
@@ -73,7 +74,7 @@ AHeartBallExclusionVolume::AHeartBallExclusionVolume()
 	defaultVolume->SetupAttachment(RootComponent);
 }
 
-// slot 114, 0x1453ddf20: Super, then the actor overlap events are bound (OnActorBeginOverlap / OnActorEndOverlap).
+// slot 114, 0x1454365a0: Super, then the actor overlap events are bound (OnActorBeginOverlap / OnActorEndOverlap).
 void AHeartBallExclusionVolume::BeginPlay()
 {
 	Super::BeginPlay();

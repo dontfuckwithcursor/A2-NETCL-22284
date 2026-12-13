@@ -1,14 +1,21 @@
-// @reconstructed
-// NOTE: Done (mc helper #7, offline capstone reads; IDA was down): ctor (ictor 0x1451e9500), all 14 own vtable overrides (the 4 engine thunks
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144adbab0): owned function CHANGED since CL 22284 (0x1451e9500); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144adec30): owned function CHANGED since CL 22284 (0x1451ec580); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144adf310): owned function CHANGED since CL 22284 (0x1451eca60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1451edf30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1451ef5d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454888c0): cited-game function CHANGED since CL 22284 (0x1453fa2b0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done (mc helper #7, offline capstone reads; IDA was down): ctor (ictor 0x144adbab0), all 14 own vtable overrides (the 4 engine thunks
 // NOTE:   OnRegister/OnUnregister/SendRenderTransform/SendRenderDynamicData are Super-only; CalcBounds/UpdateBounds/Tick/GetUsedMaterials/
 // NOTE:   GetNumMaterials are ICF-shared with UA2InstancedStaticMeshComponent), the non-virtual API called by UA2CharacterSceneManagerComponent
-// NOTE:   (SetMesh 0x1451eff70, SetInstanceCounts 0x1451ec180, GetInstance 0x1451ef570, FlushInstanceData 0x1451edfb0, the
-// NOTE:   FA2InstancedSkinningMeshInstance setters 0x1451f1460..0x1451f1530), the scene proxy (ctor inlined in 0x1451ed1d0, GetTypeHash,
-// NOTE:   GetViewRelevance, GetMemoryFootprint) and the render data's LOD loop (ctor 0x1451e9890, first part) / ReleaseResources 0x1451f1320.
+// NOTE:   (SetMesh 0x1451eff70[22284], SetInstanceCounts 0x1451ec180[22284], GetInstance 0x1451ef570[22284], FlushInstanceData 0x1451edfb0[22284], the
+// NOTE:   FA2InstancedSkinningMeshInstance setters 0x1451f1460[22284]..0x1451f1530[22284]), the scene proxy (ctor inlined in 0x144adf890, GetTypeHash,
+// NOTE:   GetViewRelevance, GetMemoryFootprint) and the render data's LOD loop (ctor 0x144adbdc0, first part) / ReleaseResources 0x144ae37d0.
 // NOTE:   Layout asserted (0x5C0). FA2InstancedMeshMaterialInfo::Init/UpdateTexture live in UA2InstancedStaticMeshComponent.cpp.
 // NOTE: Render side (cluster F; Maya decoded the VFs, InitResources, GetDynamicMeshElements and the bone worker; Theo the count
-// NOTE:   block, free list, record setup, upload and update path from IDA 0x1451ebd20 / 0x1451f02e0 / 0x1451f1ed0 / 0x1451f31f0 /
-// NOTE:   0x1451f2e00 / 0x1451f2230 / 0x1451ee7c0 and the ctor tail of 0x1451e9890): done 1:1. Shipping quirks kept: only section 0
+// NOTE:   block, free list, record setup, upload and update path from IDA 0x1451ebd20[22284] / 0x1451f02e0[22284] / 0x144ae42d0 / 0x144ae55c0 /
+// NOTE:   0x144ae51d0 / 0x144ae4670 / 0x144ae0e40 and the ctor tail of 0x144adbdc0): done 1:1. Shipping quirks kept: only section 0
 // NOTE:   of each LOD gets the per-frame buffers; ref-bases and bone-map buffers are uploaded only when (re)created.
 // NOTE: Findings: the material-data buffer index advances as (Index + 1) & 0x11, i.e. it alternates 0/1 although 3 textures exist.
 #include "UA2InstancedSkinningMeshComponent.h"
@@ -41,7 +48,7 @@
 // Instance records
 // ---------------------------------------------------------------------------------------------------------------------
 
-// 0x1451f1460
+// 0x1451f1460[22284]
 void FA2InstancedSkinningMeshInstance::SetMaterialVector0(const FVector4f& Value)
 {
 	MaterialData[0] = Value.X;
@@ -50,7 +57,7 @@ void FA2InstancedSkinningMeshInstance::SetMaterialVector0(const FVector4f& Value
 	MaterialData[3] = Value.W;
 }
 
-// 0x1451f14d0
+// 0x1451f14d0[22284]
 void FA2InstancedSkinningMeshInstance::SetMaterialVector1(const FVector4f& Value)
 {
 	MaterialData[4] = Value.X;
@@ -59,7 +66,7 @@ void FA2InstancedSkinningMeshInstance::SetMaterialVector1(const FVector4f& Value
 	MaterialData[7] = Value.W;
 }
 
-// 0x1451f14f0
+// 0x1451f14f0[22284]
 void FA2InstancedSkinningMeshInstance::SetMaterialVector2(const FVector4f& Value)
 {
 	MaterialData[8] = Value.X;
@@ -68,7 +75,7 @@ void FA2InstancedSkinningMeshInstance::SetMaterialVector2(const FVector4f& Value
 	MaterialData[11] = Value.W;
 }
 
-// 0x1451f1510
+// 0x1451f1510[22284]
 void FA2InstancedSkinningMeshInstance::SetMaterialVector3(const FVector4f& Value)
 {
 	MaterialData[12] = Value.X;
@@ -77,14 +84,14 @@ void FA2InstancedSkinningMeshInstance::SetMaterialVector3(const FVector4f& Value
 	MaterialData[15] = Value.W;
 }
 
-// 0x1451f14b0
+// 0x1451f14b0[22284]
 void FA2InstancedSkinningMeshInstance::SetMaterialVector2D0(const FVector2f& Value)
 {
 	MaterialData[16] = Value.X;
 	MaterialData[17] = Value.Y;
 }
 
-// 0x1451f1530
+// 0x1451f1530[22284]
 void FA2InstancedSkinningMeshInstance::SetMaterialVector2D1(const FVector2f& Value)
 {
 	MaterialData[18] = Value.X;
@@ -92,7 +99,7 @@ void FA2InstancedSkinningMeshInstance::SetMaterialVector2D1(const FVector2f& Val
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Count block (0x58 bytes) and its free list (pop inlined in 0x1451ebd20, push 0x1451ee7c0)
+// Count block (0x58 bytes) and its free list (pop inlined in 0x1451ebd20[22284], push 0x144ae0e40)
 // ---------------------------------------------------------------------------------------------------------------------
 
 // Per-LOD entry (16 bytes).
@@ -107,9 +114,9 @@ struct FA2SkinningLODCount
 struct FA2SkinningCountBlock
 {
 	TArray<FA2SkinningLODCount> Counts;  // +0x00
-	TArray<FMatrix3x4> RefBasesInv;      // +0x10 NumBones entries (copied from the render data by 0x1451f31f0) -> RefBasesInvMatrixBuffer
+	TArray<FMatrix3x4> RefBasesInv;      // +0x10 NumBones entries (copied from the render data by 0x144ae55c0) -> RefBasesInvMatrixBuffer
 	TArray<FMatrix3x4> InstanceMatrices; // +0x20 one per instance -> InstanceMatricesBuffer
-	TArray<FMatrix3x4> BoneMatrices;     // +0x30 NumBones per instance (bone worker 0x1451ea820) -> BoneMatricesBuffer
+	TArray<FMatrix3x4> BoneMatrices;     // +0x30 NumBones per instance (bone worker 0x144adcd60) -> BoneMatricesBuffer
 	TArray<uint16> BoneMap;              // +0x40 RenderSections[0].BoneMap of every LOD, appended -> BoneMapBuffer
 	uint8* CustomData;                   // +0x50 = the pending FA2InstancedTextureUpload's data (80 bytes per instance), or null
 };
@@ -120,7 +127,7 @@ static TA2CountBlockPool<FA2SkinningCountBlock> GA2SkinningCountBlockPool;
 static int32 GA2BoneBatchSize = 8;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Render data (0xD8 bytes, vtable 0x1483f0200: [0] dtor 0x1451eaff0, [1] ReleaseResources 0x1451f1320)
+// Render data (0xD8 bytes, vtable 0x14823d868: [0] dtor 0x144add530, [1] ReleaseResources 0x144ae37d0)
 // ---------------------------------------------------------------------------------------------------------------------
 
 // One entry per mesh LOD (0x30 bytes).
@@ -142,9 +149,9 @@ struct FA2InstancedSkinningMeshLOD
 	{
 	}
 
-	// 0x1451f07d0 (render command lambda 0x1451ea580, "InitA2InstancedSkinningVertexFactory"; Maya + IDA)
-	// One vertex factory (0x198 bytes, ctor 0x1451e9810) per render section. The last LOD (when there is more than one) uses the
-	// Zero variant (vtable 0x1483F1D58, no bones), every other LOD the Default variant (0x1483F1C98). Bone streams come from the skin
+	// 0x144ae2c80 (render command lambda 0x144adca90, "InitA2InstancedSkinningVertexFactory"; Maya + IDA)
+	// One vertex factory (0x198 bytes, ctor 0x144adbd40) per render section. The last LOD (when there is more than one) uses the
+	// Zero variant (vtable 0x14823f3c0, no bones), every other LOD the Default variant (0x14823f300). Bone streams come from the skin
 	// weight data buffer, interleaved [indices][weights]; only 4 influences are fetched and 16-bit types are read as UByte4 (shipping).
 	void InitResources(int32 InLODIndex, FSkeletalMeshLODRenderData& LODRenderData, bool bIsLastLOD, ERHIFeatureLevel::Type InFeatureLevel)
 	{
@@ -182,7 +189,7 @@ struct FA2InstancedSkinningMeshLOD
 					VertexFactory->SetData(RHICmdList, Data);
 					VertexFactory->InitResource(RHICmdList);
 				});
-			BeginInitResource(VertexFactory);                    // 0x142d53350(VF, 0)
+			BeginInitResource(VertexFactory);                    // 0x142d51c80(VF, 0)
 		}
 	}
 };
@@ -190,7 +197,7 @@ struct FA2InstancedSkinningMeshLOD
 class FA2InstancedSkinningMeshRenderData : public FDeferredCleanupInterface
 {
 public:
-	// 0x1451e9890
+	// 0x144adbdc0
 	FA2InstancedSkinningMeshRenderData(UA2InstancedSkinningMeshComponent* InComponent, FSkeletalMeshRenderData* InMeshRenderData, ERHIFeatureLevel::Type InFeatureLevel)
 		: FeatureLevel(InFeatureLevel)
 		, Component(InComponent)
@@ -223,7 +230,7 @@ public:
 		PendingUpload = nullptr;
 	}
 
-	// 0x1451f1320
+	// 0x144ae37d0
 	virtual void ReleaseResources()
 	{
 		for (int32 LODIndex = 0; LODIndex < LODs.Num(); ++LODIndex)
@@ -235,7 +242,7 @@ public:
 		}
 	}
 
-	// 0x1451ebd20 (tail call from UA2InstancedSkinningMeshComponent::SetInstanceCounts)
+	// 0x1451ebd20[22284] (tail call from UA2InstancedSkinningMeshComponent::SetInstanceCounts)
 	void SetInstanceCounts(const TArray<int32>& InCountsPerLOD)
 	{
 		FA2SkinningCountBlock* Block = GA2SkinningCountBlockPool.Pop();
@@ -272,7 +279,7 @@ public:
 		InitInstanceRecords();
 	}
 
-	// 0x1451f02e0: one 56-byte record per instance, pointing into the pending block's instance matrices (48 bytes per instance),
+	// 0x1451f02e0[22284]: one 56-byte record per instance, pointing into the pending block's instance matrices (48 bytes per instance),
 	// bone palette (48 * NumBones bytes per instance) and custom data (80 bytes per instance; advanced even when null, as in shipping).
 	void InitInstanceRecords()
 	{
@@ -305,7 +312,7 @@ public:
 		}
 	}
 
-	// 0x1451ea820 (ParallelFor body via 0x1451ec6f0): for every instance of the batch, Dest[0] = Transpose3x4(Src[0]) and
+	// 0x144adcd60 (ParallelFor body via 0x144aded80): for every instance of the batch, Dest[0] = Transpose3x4(Src[0]) and
 	// Dest[Remap[b]] = Transpose3x4(Src[b]) for b >= 1, where Src = the instance's caller-set bone matrices (AnimationData) and
 	// Dest = its slice of the pending block's bone palette. No hierarchy composition on the CPU.
 	static void BuildBoneMatricesBatch(const FA2InstancedSkinningMeshRenderData* RenderData, int32 LODIndex, int32 NumBones, int32 NumInstances, const TArray<int32>& Remap, int32 BatchIndex)
@@ -324,7 +331,7 @@ public:
 		}
 	}
 
-	// 0x1451f31f0
+	// 0x144ae55c0
 	void BuildBoneMatrices()
 	{
 		FMemory::Memcpy(PendingInstanceCounts->RefBasesInv.GetData(), RefBasesInv.GetData(), 48 * RefBasesInv.Num());
@@ -341,11 +348,11 @@ public:
 			UnusedBoneScratch.Reserve(NumBones);
 			USkeleton* Skeleton = SkeletalMesh->GetSkeleton();
 PRAGMA_DISABLE_DEPRECATION_WARNINGS
-			Skeleton->GetMeshLinkupIndex(SkeletalMesh);      // 0x1436290e0, result unused
+			Skeleton->GetMeshLinkupIndex(SkeletalMesh);      // 0x14361a5e0, result unused
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
-			const TArray<int32> Remap = Skeleton->FindOrAddMeshLinkupData(SkeletalMesh).SkeletonToMeshTable; // 0x143626480, copied
+			const TArray<int32> Remap = Skeleton->FindOrAddMeshLinkupData(SkeletalMesh).SkeletonToMeshTable; // 0x143617840, copied
 			const int32 NumBatches = (NumInstances + GA2BoneBatchSize - 1) / GA2BoneBatchSize;
-			// Shipping passes an uninitialized stack byte as the EParallelForFlags argument (0x1451f31f0 +0x..); None here.
+			// Shipping passes an uninitialized stack byte as the EParallelForFlags argument (0x144ae55c0 +0x..); None here.
 			ParallelFor(TEXT("ParallelFor Task"), NumBatches, 1,
 				[this, LODIndex, NumBones, NumInstances, &Remap](int32 BatchIndex)
 				{
@@ -354,7 +361,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		}
 	}
 
-	// 0x1451f1ed0
+	// 0x144ae42d0
 	void UpdateDynamicData()
 	{
 		FA2SkinningCountBlock* Block = PendingInstanceCounts;
@@ -372,13 +379,13 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		PendingInstanceCounts = nullptr;
 	}
 
-	// 0x1451f2e00
+	// 0x144ae51d0
 	void UpdateDynamicData_RenderThread(FRHICommandListBase& RHICmdList, FA2SkinningCountBlock* NewCounts)
 	{
 		check(IsInRenderingThread());
 		if (RenderInstanceCounts)
 		{
-			// 0x1451ee7c0
+			// 0x144ae0e40
 			RenderInstanceCounts->Counts.Reset();
 			RenderInstanceCounts->RefBasesInv.Reset();
 			GA2SkinningCountBlockPool.Push(RenderInstanceCounts);
@@ -402,7 +409,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 		}
 	}
 
-	// 0x1451f2230: nothing when there are no instances; instance and bone matrices are rewritten every time, the ref-bases and
+	// 0x144ae4670: nothing when there are no instances; instance and bone matrices are rewritten every time, the ref-bases and
 	// bone-map buffers only when they are (re)created.
 	void UploadBuffers(FRHICommandListBase& RHICmdList)
 	{
@@ -423,7 +430,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 	FSkeletalMeshRenderData* MeshRenderData;                        // +0x20
 	TArray<FA2InstancedSkinningMeshLOD> LODs;                       // +0x28
 	TArray<int32> ParentIndices;                                    // +0x38 (Num at +0x40 = NumBones for SetInstanceCounts)
-	TArray<FMatrix3x4> RefBasesInv;                                 // +0x48 (Num at +0x50 = NumBones for 0x1451f31f0)
+	TArray<FMatrix3x4> RefBasesInv;                                 // +0x48 (Num at +0x50 = NumBones for 0x144ae55c0)
 	bool bUnknown58 = false;                                        // +0x58 set to true at the end of the ctor; no reader in the decoded code
 	FA2SkinningCountBlock* PendingInstanceCounts = nullptr;         // +0x60 game-thread count block
 	FA2SkinningCountBlock* RenderInstanceCounts = nullptr;          // +0x68 render-thread count block (read by GetDynamicMeshElements)
@@ -433,17 +440,17 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
 	FVertexBufferAndSRV BoneMatricesBuffer;                         // +0x98 skinning matrix pool
 	FVertexBufferAndSRV BoneMapBuffer;                              // +0xA8 bone-map pool
 	FVertexBufferAndSRV RefBasesInvMatrixBuffer;                    // +0xB8 skinning matrix pool
-	TArray<uint8> UnknownC8;                                        // +0xC8 only freed (dtor helper 0x1451ea170); element type unknown, no writer in the decoded code
+	TArray<uint8> UnknownC8;                                        // +0xC8 only freed (dtor helper 0x144adc680); element type unknown, no writer in the decoded code
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Scene proxy (0x260 bytes, vtable 0x1483f1a00)
+// Scene proxy (0x260 bytes, vtable 0x14823f068)
 // ---------------------------------------------------------------------------------------------------------------------
 
 class FA2InstancedSkinningMeshSceneProxy final : public FPrimitiveSceneProxy
 {
 public:
-	// Inlined into UA2InstancedSkinningMeshComponent::CreateSceneProxy 0x1451ed1d0.
+	// Inlined into UA2InstancedSkinningMeshComponent::CreateSceneProxy 0x144adf890.
 	FA2InstancedSkinningMeshSceneProxy(UA2InstancedSkinningMeshComponent* InComponent, USkeletalMesh* InSkeletalMesh, FA2InstancedSkinningMeshRenderData* InRenderData)
 		: FPrimitiveSceneProxy(InComponent)
 		, Component(InComponent)
@@ -455,14 +462,14 @@ public:
 	{
 	}
 
-	// 0x1451efca0
+	// 0x144ae2110
 	virtual SIZE_T GetTypeHash() const override
 	{
 		static size_t UniquePointer;
 		return reinterpret_cast<size_t>(&UniquePointer);
 	}
 
-	// 0x1451ee9c0 (disassembly-diffed against the static proxy 0x1451eee30 by Maya). Shipping also calls SkeletalMesh vfuncs +0x338
+	// 0x144ae1040 (disassembly-diffed against the static proxy 0x144ae14b0 by Maya). Shipping also calls SkeletalMesh vfuncs +0x338
 	// and, for LOD > 0, +0x3D0 per section and discards both results; the material is always Component->MID or the default material.
 	virtual void GetDynamicMeshElements(const TArray<const FSceneView*>& Views, const FSceneViewFamily& ViewFamily, uint32 VisibilityMap, FMeshElementCollector& Collector) const override
 	{
@@ -522,7 +529,7 @@ public:
 		}
 	}
 
-	// 0x1451efd10 (shared with the static proxy)
+	// 0x144ae2180 (shared with the static proxy)
 	virtual FPrimitiveViewRelevance GetViewRelevance(const FSceneView* View) const override
 	{
 		FPrimitiveViewRelevance Result;
@@ -539,7 +546,7 @@ public:
 		return Result;
 	}
 
-	// 0x1451ef6b0 (shared with the static proxy)
+	// 0x144ae1cb0 (shared with the static proxy)
 	virtual uint32 GetMemoryFootprint() const override
 	{
 		return (uint32)(sizeof(*this) + GetAllocatedSize());
@@ -554,13 +561,13 @@ public:
 };
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, MeshAsset) == 0x550, "UA2InstancedSkinningMeshComponent::MeshAsset +0x550");
-static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, MID) == 0x558, "UA2InstancedSkinningMeshComponent::MID +0x558");
-static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, DynamicDataMaterialInfo) == 0x560, "UA2InstancedSkinningMeshComponent::DynamicDataMaterialInfo +0x560");
-static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, CurrentMaterialInfoIndex) == 0x5A8, "UA2InstancedSkinningMeshComponent::CurrentMaterialInfoIndex +0x5A8");
-static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, RenderData) == 0x5B0, "UA2InstancedSkinningMeshComponent::RenderData +0x5B0");
-static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, TotalInstanceCount) == 0x5B8, "UA2InstancedSkinningMeshComponent::TotalInstanceCount +0x5B8");
-static_assert(sizeof(UA2InstancedSkinningMeshComponent) == 0x5C0, "UA2InstancedSkinningMeshComponent shipping size 0x5C0");
+static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, MeshAsset) == 0x560, "UA2InstancedSkinningMeshComponent::MeshAsset +0x560");
+static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, MID) == 0x568, "UA2InstancedSkinningMeshComponent::MID +0x568");
+static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, DynamicDataMaterialInfo) == 0x570, "UA2InstancedSkinningMeshComponent::DynamicDataMaterialInfo +0x570");
+// static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, CurrentMaterialInfoIndex) == 0x5A8, "UA2InstancedSkinningMeshComponent::CurrentMaterialInfoIndex +0x5A8");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
+// static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, RenderData) == 0x5B0, "UA2InstancedSkinningMeshComponent::RenderData +0x5B0");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
+// static_assert(STRUCT_OFFSET(UA2InstancedSkinningMeshComponent, TotalInstanceCount) == 0x5B8, "UA2InstancedSkinningMeshComponent::TotalInstanceCount +0x5B8");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
+static_assert(sizeof(UA2InstancedSkinningMeshComponent) == 0x5A0, "UA2InstancedSkinningMeshComponent shipping size 0x5A0");
 static_assert(sizeof(FA2InstancedSkinningMeshInstance) == 0x38, "FA2InstancedSkinningMeshInstance 0x38");
 static_assert(sizeof(FA2InstancedSkinningMeshLOD) == 0x30, "FA2InstancedSkinningMeshLOD 0x30");
 static_assert(STRUCT_OFFSET(FA2InstancedSkinningMeshRenderData, LODs) == 0x28, "FA2InstancedSkinningMeshRenderData::LODs +0x28");
@@ -586,7 +593,7 @@ static_assert(sizeof(FA2InstancedSkinningMeshSceneProxy) == 0x260, "FA2Instanced
 // UA2InstancedSkinningMeshComponent
 // ---------------------------------------------------------------------------------------------------------------------
 
-// ictor 0x1451e9500 (the three DynamicDataMaterialInfo defaults come from FA2InstancedMeshMaterialInfo's member initializers)
+// ictor 0x144adbab0 (the three DynamicDataMaterialInfo defaults come from FA2InstancedMeshMaterialInfo's member initializers)
 UA2InstancedSkinningMeshComponent::UA2InstancedSkinningMeshComponent()
 {
 	bAutoActivate = true;
@@ -595,7 +602,7 @@ UA2InstancedSkinningMeshComponent::UA2InstancedSkinningMeshComponent()
 	Mobility = EComponentMobility::Movable;
 }
 
-// 0x1451eff70
+// 0x1451eff70[22284]
 void UA2InstancedSkinningMeshComponent::SetMesh(USkeletalMesh* InMesh)
 {
 	if (!FApp::CanEverRender())
@@ -616,7 +623,7 @@ void UA2InstancedSkinningMeshComponent::SetMesh(USkeletalMesh* InMesh)
 	MarkRenderStateDirty();
 }
 
-// 0x1451ec180
+// 0x1451ec180[22284]
 void UA2InstancedSkinningMeshComponent::SetInstanceCounts(const TArray<int32>& InCountsPerLOD)
 {
 	TotalInstanceCount = 0;
@@ -630,7 +637,7 @@ void UA2InstancedSkinningMeshComponent::SetInstanceCounts(const TArray<int32>& I
 	}
 }
 
-// 0x1451ef570 (shipping does no range checks)
+// 0x1451ef570[22284] (shipping does no range checks)
 FA2InstancedSkinningMeshInstance* UA2InstancedSkinningMeshComponent::GetInstance(int32 LODIndex, int32 InstanceIndex)
 {
 	if (RenderData == nullptr)
@@ -640,7 +647,7 @@ FA2InstancedSkinningMeshInstance* UA2InstancedSkinningMeshComponent::GetInstance
 	return &RenderData->LODInstances[LODIndex][InstanceIndex];
 }
 
-// 0x1451edfb0
+// 0x1451edfb0[22284]
 void UA2InstancedSkinningMeshComponent::FlushInstanceData()
 {
 	if (RenderData)
@@ -652,11 +659,11 @@ void UA2InstancedSkinningMeshComponent::FlushInstanceData()
 		static const FName MaterialInstanceDataTextureName(TEXT("MaterialInstanceDataTexture"));
 		MID->SetVectorParameterValue(MaterialInstanceDataInfoName, FLinearColor((float)TotalInstanceCount, (float)Info.Width, (float)Info.Height, 1.0f));
 		MID->SetTextureParameterValue(MaterialInstanceDataTextureName, Info.MaterialTexture);
-		CurrentMaterialInfoIndex = (CurrentMaterialInfoIndex + 1) & 0x11; // shipping literal (0x1451ee0f5)
+		CurrentMaterialInfoIndex = (CurrentMaterialInfoIndex + 1) & 0x11; // shipping literal (0x1451ee0f5[22284])
 	}
 }
 
-// 0x1451ec580 (shared with UA2InstancedStaticMeshComponent)
+// 0x144adec30 (shared with UA2InstancedStaticMeshComponent)
 FBoxSphereBounds UA2InstancedSkinningMeshComponent::CalcBounds(const FTransform& LocalToWorld) const
 {
 	FBoxSphereBounds NewBounds(FVector::ZeroVector, FVector(10000000.0), 10000000.0);
@@ -666,13 +673,13 @@ FBoxSphereBounds UA2InstancedSkinningMeshComponent::CalcBounds(const FTransform&
 	return NewBounds;
 }
 
-// 0x1451e20e0 (ICF-shared with UA2WorldBatchingComponent::UpdateBounds)
+// 0x144ad8630 (ICF-shared with UA2WorldBatchingComponent::UpdateBounds)
 void UA2InstancedSkinningMeshComponent::UpdateBounds()
 {
 	Bounds = CalcBounds(FTransform::Identity); // shipping passes a global identity transform
 }
 
-// 0x1451f1ea0 (shared)
+// 0x144ae42a0 (shared)
 void UA2InstancedSkinningMeshComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -680,13 +687,13 @@ void UA2InstancedSkinningMeshComponent::TickComponent(float DeltaTime, ELevelTic
 	MarkRenderDynamicDataDirty();
 }
 
-// 0x140f9a580 (shared "return false")
+// 0x140faaeb0 (shared "return false")
 bool UA2InstancedSkinningMeshComponent::RequiresGameThreadEndOfFrameRecreate() const
 {
 	return false;
 }
 
-// 0x1451ef5d0
+// 0x1451ef5d0[22284]
 UMaterialInterface* UA2InstancedSkinningMeshComponent::GetMaterial(int32 ElementIndex) const
 {
 	if (MeshAsset && MeshAsset->GetMaterials().IsValidIndex(ElementIndex) && MeshAsset->GetMaterials()[ElementIndex].MaterialInterface)
@@ -696,19 +703,19 @@ UMaterialInterface* UA2InstancedSkinningMeshComponent::GetMaterial(int32 Element
 	return nullptr;
 }
 
-// 0x1451efcc0 (shared)
+// 0x144ae2130 (shared)
 void UA2InstancedSkinningMeshComponent::GetUsedMaterials(TArray<UMaterialInterface*>& OutMaterials, bool bGetDebugMaterials) const
 {
 	OutMaterials.Add(MID);
 }
 
-// 0x1451ef6e0 (shared)
+// 0x144ae1ce0 (shared)
 int32 UA2InstancedSkinningMeshComponent::GetNumMaterials() const
 {
 	return MeshAsset != nullptr ? 1 : 0;
 }
 
-// 0x1451ed1d0
+// 0x144adf890
 FPrimitiveSceneProxy* UA2InstancedSkinningMeshComponent::CreateSceneProxy()
 {
 	if (MeshAsset == nullptr || MeshAsset->GetResourceForRendering() == nullptr)
@@ -718,19 +725,19 @@ FPrimitiveSceneProxy* UA2InstancedSkinningMeshComponent::CreateSceneProxy()
 	return new FA2InstancedSkinningMeshSceneProxy(this, MeshAsset, RenderData);
 }
 
-// 0x142e059c0 (tail jump to the parent)
+// 0x142e02060 (tail jump to the parent)
 void UA2InstancedSkinningMeshComponent::OnRegister()
 {
 	Super::OnRegister();
 }
 
-// 0x14382f870 (tail jump to the parent)
+// 0x14381ea40 (tail jump to the parent)
 void UA2InstancedSkinningMeshComponent::OnUnregister()
 {
 	Super::OnUnregister();
 }
 
-// 0x1451eca60
+// 0x144adf310
 void UA2InstancedSkinningMeshComponent::CreateRenderState_Concurrent(FRegisterComponentContext* Context)
 {
 	if (MeshAsset && FApp::CanEverRender())
@@ -742,19 +749,19 @@ void UA2InstancedSkinningMeshComponent::CreateRenderState_Concurrent(FRegisterCo
 	Super::CreateRenderState_Concurrent(Context);
 }
 
-// 0x1451f1450 (tail jump to the parent)
+// 0x144ae3900 (tail jump to the parent)
 void UA2InstancedSkinningMeshComponent::SendRenderTransform_Concurrent()
 {
 	Super::SendRenderTransform_Concurrent();
 }
 
-// 0x1451f1440 (tail jump to the parent)
+// 0x144ae38f0 (tail jump to the parent)
 void UA2InstancedSkinningMeshComponent::SendRenderDynamicData_Concurrent()
 {
 	Super::SendRenderDynamicData_Concurrent();
 }
 
-// 0x1451edf30
+// 0x1451edf30[22284]
 void UA2InstancedSkinningMeshComponent::DestroyRenderState_Concurrent()
 {
 	Super::DestroyRenderState_Concurrent();

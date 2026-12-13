@@ -1,4 +1,36 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d01f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d3200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d3420); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d3850); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145466c50): owned function CHANGED since CL 22284 (0x1453d8500); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14546f130): owned function CHANGED since CL 22284 (0x1453df6a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145470570): cited-game function CHANGED since CL 22284 (0x1453e3460); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145470a90): cited-game function CHANGED since CL 22284 (0x1453e3800); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454710d0): cited-game function CHANGED since CL 22284 (0x1453e3cb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145473820): cited-game function CHANGED since CL 22284 (0x1453e5fa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454774c0): owned function CHANGED since CL 22284 (0x1453e86b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453e8710); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e8ad0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e8b00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e8b40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145478950): cited-game function CHANGED since CL 22284 (0x1453ea680); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145478af0): cited-game function CHANGED since CL 22284 (0x1453ea830); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547a410): cited-game function CHANGED since CL 22284 (0x1453eb7f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547d810): cited-game function CHANGED since CL 22284 (0x1453efda0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547de90): owned function CHANGED since CL 22284 (0x1453f0310); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145483250): cited-game function CHANGED since CL 22284 (0x1453f43a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454845b0): cited-game function CHANGED since CL 22284 (0x1453f5200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f57e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f5950); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145485480): cited-game function CHANGED since CL 22284 (0x1453f65f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14548c660): owned function CHANGED since CL 22284 (0x1453fd770); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14548ff10): cited-game function CHANGED since CL 22284 (0x145401800); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145403fc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547ad70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547b700); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548d5c0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: UPropMovementComponent is a game fork of UProjectileMovementComponent (same virtual order, with throttling removed and
 // NOTE: rolling/sliding/Magnus/drag physics added). Shipping vtable: 181 SetVelocityInLocalSpace, 182 SetVelocityInWorldSpace,
 // NOTE: 183 CheckStillInWorld, 184 ComputeRollingFrictionVelocity, 185 ComputeVelocity, 186 ShouldUseSubStepping,
@@ -7,11 +39,11 @@
 // NOTE: 196 ComputeHomingAcceleration, 197 TickInterpolation.
 // NOTE: done: ctor, all 9 UFUNCTIONs, PostLoad, Activate, Deactivate, InitializeComponent, OnComponentDestroyed, GetGravityZ,
 // NOTE: GetMaxSpeed, UpdateTickRegistration, HandleImpact, slots 181-189, 190, 194-196.
-// NOTE: done since: BeginPlay 0x1453df6a0 (config overrides + the 19 config.ballSettings NetVars subscriptions), TickComponent 0x1453fd770, EndPlay,
-// NOTE: HandleDeflection 0x1453ebc80, HandleSliding 0x1453ec680, ComputeBounceResult 0x1453e3cb0 (all four BounceModes),
-// NOTE: TickInterpolation 0x145401800, GetGravityAcceleration 0x1453ea680, the rolling retrace 0x1454ad510. Earlier passes ran
+// NOTE: done since: BeginPlay 0x14546f130 (config overrides + the 19 config.ballSettings NetVars subscriptions), TickComponent 0x14548c660, EndPlay,
+// NOTE: HandleDeflection 0x14547abb0, HandleSliding 0x14547b280, ComputeBounceResult 0x1454710d0 (all four BounceModes),
+// NOTE: TickInterpolation 0x14548ff10, GetGravityAcceleration 0x145478950, the rolling retrace 0x14556cc20. Earlier passes ran
 // NOTE: without IDA; engine callees are now checked against the binary.
-// NOTE: Log category global 0x149c5c860 = LogProjectileMovement (shipping source: GeneralComponents/PropMovementComponent.cpp).
+// NOTE: Log category global 0x149d7bd38 = LogProjectileMovement (shipping source: GeneralComponents/PropMovementComponent.cpp).
 #include "UPropMovementComponent.h"
 #include "A2NetVarUtils.h"
 #include "UA2LODComponent.h"
@@ -21,7 +53,7 @@
 #include "UBallSpawnerComponent.h"
 #include "UPropMovementManagerComponent.h"
 #include "UOfflineBallSimSubsystem.h"
-#include "UA2Config.h"
+// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "A2ConfigSchema.h"
 #include "Engine/GameInstance.h"
 #include "Components/PrimitiveComponent.h"
@@ -36,12 +68,12 @@ DEFINE_LOG_CATEGORY_STATIC(LogProjectileMovement, Log, All);
 
 /** byte_149C5C888: when set, the first two sub-steps' move deltas and hits are kept in DebugMoveDelta / DebugHit (writer not identified). */
 static bool GPropMovementDebugCapture = false;
-/** UProjectileMovementComponent::MIN_TICK_TIME (1e-6, the 0.000001 compares of 0x1453fd770). */
+/** UProjectileMovementComponent::MIN_TICK_TIME (1e-6, the 0.000001 compares of 0x14548c660). */
 static constexpr float MIN_TICK_TIME = 1e-6f;
 /** dword_1495DF4EC (100): units per metre; the restitution curve of ComputeBounceResult is sampled at the impact speed in m/s. */
 static constexpr double PropUnitsPerMeter = 100.0;
 
-// ctor 0x1453d8500 (parent built with FObjectInitializer::Get() -> default ctor)
+// ctor 0x145466c50 (parent built with FObjectInitializer::Get() -> default ctor)
 UPropMovementComponent::UPropMovementComponent()
 {
 	bShouldUpdate = true;
@@ -123,25 +155,25 @@ UPropMovementComponent::UPropMovementComponent()
 	RollingNormalAlignmentDotThreshold = 0.9848f;
 }
 
-// slot 20, thunk to 0x1437a2230
+// slot 20, thunk to 0x143791f60
 void UPropMovementComponent::PostLoad()
 {
-	// 0x1437a2230 = UMovementComponent::PostLoad (plane-constraint fix-up + UpdatedPrimitive cast), reached through the tail call.
+	// 0x143791f60 = UMovementComponent::PostLoad (plane-constraint fix-up + UpdatedPrimitive cast), reached through the tail call.
 	Super::PostLoad();
 }
 
-// slot 88 0x1453dbad0
+// slot 88 0x14546acc0
 void UPropMovementComponent::Activate(bool bReset)
 {
 	if (bReset || ShouldActivate())
 	{
-		// 0x143727420 = SetActiveFlag. Unlike the engine, SetComponentTickEnabled is not called.
+		// 0x143717750 = SetActiveFlag. Unlike the engine, SetComponentTickEnabled is not called.
 		SetActiveFlag(true);
 		OnComponentActivated.Broadcast(this, bReset);
 	}
 }
 
-// slot 89 0x1453e7890
+// slot 89 0x1454764c0
 void UPropMovementComponent::Deactivate()
 {
 	if (!ShouldActivate())
@@ -155,7 +187,7 @@ void UPropMovementComponent::Deactivate()
 	}
 }
 
-// slot 116 0x1453ee5c0 (same as UProjectileMovementComponent::InitializeComponent, plus safe-move setup)
+// slot 116 0x14547c870 (same as UProjectileMovementComponent::InitializeComponent, plus safe-move setup)
 void UPropMovementComponent::InitializeComponent()
 {
 	Super::InitializeComponent();
@@ -193,35 +225,27 @@ void UPropMovementComponent::InitializeComponent()
 		}
 	}
 
-	// 0x1454c9350: FSafeMoveUtil init(int at +0x08 = 0, UpdatedPrimitive at +0x10 = UpdatedPrimitive)
+	// 0x145585ba0: FSafeMoveUtil init(int at +0x08 = 0, UpdatedPrimitive at +0x10 = UpdatedPrimitive)
 	safeMoveUtil.UpdatedPrimitive = UpdatedPrimitive;
 }
 
-// Config overrides of BeginPlay 0x1453df6a0: a member takes its config value only when the key's override flag is set
+// Config overrides of BeginPlay 0x14546f130: a member takes its config value only when the key's override flag is set
 // (block + Offset + 0x560; the value is at block + Offset + 1).
-template<typename T>
-static void ApplyPropConfigOverride(const UObject* Context, T& Member, const FA2ConfigKey& Key)
+template<typename T> static void ApplyPropConfigOverride(const UObject* Context, T& Member, const FA2ConfigKey& Key)
 {
-	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
-	if (Block->OverrideFlags[Key.Offset] != 0)
-	{
-		Member = *reinterpret_cast<const T*>(Block->Values + Key.Offset);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 // Byte-enum members stored as float config values: rounded half up ((int)(v + v + 0.5) >> 1).
 static void ApplyPropConfigOverrideRounded(const UObject* Context, uint8& Member, const FA2ConfigKey& Key)
 {
-	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
-	if (Block->OverrideFlags[Key.Offset] != 0)
-	{
-		const float Value = *reinterpret_cast<const float*>(Block->Values + Key.Offset);
-		Member = (uint8)((int32)(Value + Value + 0.5f) >> 1);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// Config bindings of BeginPlay 0x1453df6a0 (config.ballSettings.<Key>, FNames 0x149C545F0 / 0x149C54A38 / the key global): a value
-// subscription whose callback writes the member directly. 0x1453d3420 = float member (functor 0x14855e3b8, invoker 0x1453e8b00),
-// 0x1453d3850 = bool member (0x14855e488 / 0x1453e8b40), 0x1453d3200 = byte enum member with a count (0x14855e420 / 0x1453e8ad0: the value
+// Config bindings of BeginPlay 0x14546f130 (config.ballSettings.<Key>, FNames 0x149d70ad8 / 0x149C54A38[22284] / the key global): a value
+// subscription whose callback writes the member directly. 0x1453d3420[22284] = float member (functor 0x14855e3b8[22284], invoker 0x1453e8b00[22284]),
+// 0x1453d3850[22284] = bool member (0x14855e488[22284] / 0x1453e8b40[22284]), 0x1453d3200[22284] = byte enum member with a count (0x14855e420[22284] / 0x1453e8ad0[22284]: the value
 // rounded half up is stored only when 0 <= v < Count). The callbacks do not run at bind time.
 static FNetVarSubscriptionHandle BindBallSettingFloat(UObject* Listener, float* Member, const TCHAR* Key)
 {
@@ -246,117 +270,23 @@ static FNetVarSubscriptionHandle BindBallSettingEnum(UObject* Listener, uint8* M
 		});
 }
 
-// slot 118 0x1453df6a0
+// slot 118 0x14546f130
 void UPropMovementComponent::BeginPlay()
 {
-	Super::BeginPlay(); // 0x143709DD0
-	// registration: with bRegisterWithManager, subsystem-ticked props join the game state's PropMovementManagerComponent; otherwise they
-	// join the offline ball simulation (UOfflineBallSimSubsystem, World +0x1D8). Either way the component stops ticking itself.
-	if (bRegisterWithManager) // +0x121
-	{
-		if (bTickWithSubsystem) // +0x120
-		{
-			AAxGameState* GameState = (GetOwner() != nullptr && GetOwner()->GetWorld() != nullptr) ? Cast<AAxGameState>(GetOwner()->GetWorld()->GetGameState()) : nullptr;
-			if (GameState != nullptr && GameState->PropMovementManagerComponent != nullptr) // +0x350
-			{
-				GameState->PropMovementManagerComponent->PropMovementComponents.Add(this); // +0xA8
-			}
-			SetComponentTickEnabled(false); // vtable +0x3D8
-		}
-	}
-	else
-	{
-		UGameInstance* GameInstance = GetWorld() != nullptr ? GetWorld()->GetGameInstance() : nullptr;
-		UOfflineBallSimSubsystem* OfflineSim = GameInstance != nullptr ? GameInstance->GetSubsystem<UOfflineBallSimSubsystem>() : nullptr; // 0x1453D01F0
-		if (bTickWithSubsystem && OfflineSim != nullptr)
-		{
-			OfflineSim->Props.Add(this); // 0x14547B700 (Props +0x48)
-			OfflineSim->RefreshOfflineSimulation(); // 0x14547ad70
-			SetComponentTickEnabled(false);
-		}
-	}
-
-	// shipping stores acos(clamp(degrees * pi / 180, -1, 1)) here (not a cosine of the angle)
-	RollingNormalAlignmentDotThreshold = FMath::Acos(FMath::Clamp(RollingNormalAlignmentThresholdDegrees * 0.017453292f, -1.0f, 1.0f)); // +0x594
-
-	// 19 config-bound members: the initial override (if flagged) is applied, then a config.ballSettings value subscription keeps the member in
-	// sync with later config changes (handles at +0x270, stride 0x20; see BindBallSetting* above).
-	ApplyPropConfigOverride(this, RollingBounceSpeedThreshold, A2ConfigKeys::rollingBounceSpeedThreshold);
-	BallSettingsSubscriptions[0] = BindBallSettingFloat(this, &RollingBounceSpeedThreshold, TEXT("rollingBounceSpeedThreshold"));
-	ApplyPropConfigOverride(this, Restitution, A2ConfigKeys::restitution);
-	BallSettingsSubscriptions[1] = BindBallSettingFloat(this, &Restitution, TEXT("restitution"));
-	uint8 BounceModeValue = BounceMode;
-	ApplyPropConfigOverrideRounded(this, BounceModeValue, A2ConfigKeys::bounceMode);
-	BounceMode = (EPropBouncePhysicsMode)BounceModeValue;
-	BallSettingsSubscriptions[2] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&BounceMode), 4, TEXT("bounceMode")); // +0x13C
-	uint8 MassModeValue = MassDistribution;
-	ApplyPropConfigOverrideRounded(this, MassModeValue, A2ConfigKeys::massDistribution);
-	MassDistribution = (EPropMassMode)MassModeValue;
-	BallSettingsSubscriptions[3] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&MassDistribution), 2, TEXT("massDistribution")); // +0x13D
-	ApplyPropConfigOverride(this, bFrictionAffectsBounceDirection, A2ConfigKeys::frictionAffectsBounceDirection);
-	BallSettingsSubscriptions[4] = BindBallSettingBool(this, &bFrictionAffectsBounceDirection, TEXT("frictionAffectsBounceDirection"));
-	ApplyPropConfigOverride(this, FrictionBounceScale, A2ConfigKeys::frictionBounceScale);
-	BallSettingsSubscriptions[5] = BindBallSettingFloat(this, &FrictionBounceScale, TEXT("frictionBounceScale"));
-	ApplyPropConfigOverride(this, SpinBounceFrictionScale, A2ConfigKeys::spinBounceFrictionScale);
-	BallSettingsSubscriptions[6] = BindBallSettingFloat(this, &SpinBounceFrictionScale, TEXT("spinBounceFrictionScale"));
-	ApplyPropConfigOverride(this, CrossSpinCurveStrength, A2ConfigKeys::crossSpinCurveStrength);
-	BallSettingsSubscriptions[7] = BindBallSettingFloat(this, &CrossSpinCurveStrength, TEXT("crossSpinCurveStrength"));
-	ApplyPropConfigOverride(this, CrossSpinAngularDecayFactor, A2ConfigKeys::crossSpinAngularDecayFactor);
-	BallSettingsSubscriptions[8] = BindBallSettingFloat(this, &CrossSpinAngularDecayFactor, TEXT("crossSpinAngularDecayFactor"));
-	ApplyPropConfigOverride(this, bUseSurfacePhysicsMaterials, A2ConfigKeys::useSurfacePhysicsMaterials);
-	BallSettingsSubscriptions[9] = BindBallSettingBool(this, &bUseSurfacePhysicsMaterials, TEXT("useSurfacePhysicsMaterials"));
-	ApplyPropConfigOverride(this, RollingFriction, A2ConfigKeys::rollingFriction);
-	BallSettingsSubscriptions[10] = BindBallSettingFloat(this, &RollingFriction, TEXT("rollingFriction"));
-	ApplyPropConfigOverride(this, KineticFriction, A2ConfigKeys::kineticFriction);
-	BallSettingsSubscriptions[11] = BindBallSettingFloat(this, &KineticFriction, TEXT("kineticFriction"));
-	ApplyPropConfigOverride(this, StaticFriction, A2ConfigKeys::staticFriction);
-	BallSettingsSubscriptions[12] = BindBallSettingFloat(this, &StaticFriction, TEXT("staticFriction"));
-	ApplyPropConfigOverride(this, AngularDamping, A2ConfigKeys::angularDamping);
-	BallSettingsSubscriptions[13] = BindBallSettingFloat(this, &AngularDamping, TEXT("angularDamping"));
-	ApplyPropConfigOverride(this, AngularDampingWhenStopped, A2ConfigKeys::angularDampingWhenStopped);
-	BallSettingsSubscriptions[14] = BindBallSettingFloat(this, &AngularDampingWhenStopped, TEXT("angularDampingWhenStopped"));
-	ApplyPropConfigOverride(this, RollingGravityMultiplier, A2ConfigKeys::rollingGravityMultiplier);
-	BallSettingsSubscriptions[15] = BindBallSettingFloat(this, &RollingGravityMultiplier, TEXT("rollingGravityMultiplier"));
-	ApplyPropConfigOverride(this, EffectiveMass, A2ConfigKeys::effectiveMass);
-	BallSettingsSubscriptions[16] = BindBallSettingFloat(this, &EffectiveMass, TEXT("effectiveMass"));
-	ApplyPropConfigOverride(this, bApplyMagnusEffect, A2ConfigKeys::applyMagnusEffect);
-	BallSettingsSubscriptions[17] = BindBallSettingBool(this, &bApplyMagnusEffect, TEXT("applyMagnusEffect"));
-	ApplyPropConfigOverride(this, MagnusEffectFactor, A2ConfigKeys::magnusEffectFactor);
-	BallSettingsSubscriptions[18] = BindBallSettingFloat(this, &MagnusEffectFactor, TEXT("magnusEffectFactor"));
-
-	MomentOfInertia = EffectiveMass * (MassDistribution == 1 ? 0.66666669f : 0.40000001f) * (EffectiveRadius * EffectiveRadius); // +0x148
-
-	LODComponent = Cast<UA2LODComponent>(GetOwner()->FindComponentByClass(UA2LODComponent::StaticClass())); // vtable +0x6F0
-	if (LODComponent != nullptr)
-	{
-		LODComponent->RegisterChild(this); // 0x1454BEBE0 (IA2LODChild at +0x110)
-	}
-	GetGravityComponent(); // gravityComponent (+0x4D8) cached when still null (inline 0x1453ea790)
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::BeginPlay(); // 0x1436f9ba0
 }
 
-// slot 119 0x1453e86b0
+// slot 119 0x1454774c0
 void UPropMovementComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	UGameInstance* GameInstance = GetWorld() != nullptr ? GetWorld()->GetGameInstance() : nullptr;
-	if (UOfflineBallSimSubsystem* OfflineSim = GameInstance != nullptr ? GameInstance->GetSubsystem<UOfflineBallSimSubsystem>() : nullptr) // 0x1453D01F0
-	{
-		OfflineSim->Props.Remove(this); // 0x14548D5C0 (every matching weak pointer)
-	}
-	if (LODComponent)
-	{
-		LODComponent->UnregisterChild(this); // 0x1454d1c80 (0x1453e8710, IA2LODChild this+0x110; mc helper #23)
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::EndPlay(EndPlayReason);
-	if (EndPlayReason != EEndPlayReason::Quit)
-	{
-		for (const FNetVarSubscriptionHandle& Subscription : BallSettingsSubscriptions) // +0x270, stride 0x20
-		{
-			A2UnsubscribeNetVar(this, Subscription); // 0x145404b90 (copy)
-		}
-	}
 }
 
-// slot 121 0x1453fd770. UProjectileMovementComponent::TickComponent fork. Before the simulation: CCD follows the LOD distance (on beyond
+// slot 121 0x14548c660. UProjectileMovementComponent::TickComponent fork. Before the simulation: CCD follows the LOD distance (on beyond
 // 500 units while simulating), the updated component's location is remembered (+0x530), a pending world velocity (+0x548) is applied
 // through SetVelocityInWorldSpace, interpolation ticks, and the force accumulated since the last tick (+0x6B0) becomes PendingForce.
 // Each sub-step: time step, spin-integrated rotation (or velocity-facing), swept move, surface-material friction, the BounceMode
@@ -371,7 +301,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 		{
 			if (bCCDEnabled)
 			{
-				UpdatedPrimitive->BodyInstance.SetUseCCD(false); // 0x143CACDF0 (+ the +0x192 bit 3 copy)
+				UpdatedPrimitive->BodyInstance.SetUseCCD(false); // 0x143c9e540 (+ the +0x192 bit 3 copy)
 				bCCDEnabled = false;
 			}
 		}
@@ -398,7 +328,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 		DebugHit[1] = FHitResult(1.0f);
 	}
 
-	FScopedMovementUpdate ScopedUpdate(UpdatedComponent, EScopedUpdate::DeferredUpdates); // 0x14388D6E0
+	FScopedMovementUpdate ScopedUpdate(UpdatedComponent, EScopedUpdate::DeferredUpdates); // 0x14387c1f0
 	if (PendingWorldVelocity.Size() > 0.0) // +0x548
 	{
 		VelocitySetTime = 0.f; // +0x26C
@@ -420,7 +350,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 	{
 		return;
 	}
-	UMovementComponent::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x1437AD140
+	UMovementComponent::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14379cce0
 	if (!IsValid(UpdatedComponent) || !bSimulationEnabled)
 	{
 		return;
@@ -440,7 +370,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 	int32 NumBounces = 0;          // v362
 	int32 Iterations = 0;          // v53
 	float RemainingTime = DeltaTime;
-	FHitResult Hit(1.f);           // v413 (0x1436E1F70)
+	FHitResult Hit(1.f);           // v413 (0x1436E1F70[22284])
 	while (bSimulationEnabled)
 	{
 		if (!bShouldUpdate || RemainingTime < MIN_TICK_TIME || Iterations >= MaxSimulationIterations || !IsValid(ActorOwner)
@@ -510,18 +440,18 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 		{
 			FRotator Vertical = NewRotation.Rotator();
 			Vertical.Pitch = 0.0;
-			Vertical.Yaw = FRotator::NormalizeAxis(Vertical.Yaw); // 0x14109F700 (+-360 wrap)
+			Vertical.Yaw = FRotator::NormalizeAxis(Vertical.Yaw); // 0x14109F700[22284] (+-360 wrap)
 			Vertical.Roll = 0.0;
 			NewRotation = Vertical.Quaternion();
 		}
 		else if (!bSimpleRolling || Iterations == 1 || bSlerpRotationOnHit)
 		{
-			const FVector HalfSpin = AngularVelocity * (double)TimeTick * 0.5; // xmmword 0x1493C7310 = (0.5, 0.5)
+			const FVector HalfSpin = AngularVelocity * (double)TimeTick * 0.5; // xmmword 0x1493C7310[22284] = (0.5, 0.5)
 			NewRotation = FQuat(HalfSpin.X, HalfSpin.Y, HalfSpin.Z, 0.0).Exp() * NewRotation;
 		}
 		NewRotation = NewRotation.GetNormalized();
 
-		safeMoveUtil.SafeMoveUpdatedComponent(MoveDelta, NewRotation, bSweepCollision, Hit); // 0x1454C1800
+		safeMoveUtil.SafeMoveUpdatedComponent(MoveDelta, NewRotation, bSweepCollision, Hit); // 0x14557e1a0
 		if (GPropMovementDebugCapture && DebugStep <= 2)
 		{
 			DebugHit[DebugStep - 1] = Hit;
@@ -538,7 +468,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 		if (bUseSurfacePhysicsMaterials && Hit.PhysMaterial.IsValid())
 		{
 			const UPhysicalMaterial* Material = Hit.PhysMaterial.Get();
-			const float SurfaceRolling = SurfaceRollingFriction(Material->SurfaceType); // 0x1453EB530
+			const float SurfaceRolling = SurfaceRollingFriction(Material->SurfaceType); // 0x145479f60
 			switch (Material->FrictionCombineMode)
 			{
 			case EFrictionCombineMode::Average:
@@ -579,7 +509,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 		{
 			if (bSlerpRotationOnHit) // +0x259
 			{
-				// UKismetMathLibrary::Quat_Slerp(start, target, Hit.Time), normalised twice, then SetWorldRotation (0x1437F32E0)
+				// UKismetMathLibrary::Quat_Slerp(start, target, Hit.Time), normalised twice, then SetWorldRotation (0x1437e1f80)
 				const FQuat HitRotation = FQuat::Slerp(StartRotation, NewRotation, Hit.Time).GetNormalized().GetNormalized();
 				UpdatedComponent->SetWorldRotation(HitRotation);
 			}
@@ -601,7 +531,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 			else
 			{
 				++NumBounces;
-				const FHitResult HitBeforeDeflection = Hit; // 0x1434EFDA0
+				const FHitResult HitBeforeDeflection = Hit; // 0x1434e20c0
 				HandleDeflection(Hit, OldVelocity, NumBounces, SubTickTimeRemaining); // slot 191
 				if (Hit.Time >= 1.f && bIsSliding)
 				{
@@ -640,7 +570,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 					TArray<AActor*> ActorsToIgnore;
 					ActorsToIgnore.Add(GetOwner());
 					bIsRolling = UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), Start, End, ObjectTypes, true, ActorsToIgnore,
-						EDrawDebugTrace::None, GroundHit, true, FLinearColor::Red, FLinearColor::Green, 5.0f); // 0x143A24CF0
+						EDrawDebugTrace::None, GroundHit, true, FLinearColor::Red, FLinearColor::Green, 5.0f); // 0x143a139a0
 				}
 				else
 				{
@@ -648,7 +578,7 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 				}
 				if (!bIsRolling)
 				{
-					OnRollingEnd.Broadcast(Hit, OldVelocity); // 0x1453E1940 (+0x5E0)
+					OnRollingEnd.Broadcast(Hit, OldVelocity); // 0x145470050 (+0x5E0)
 				}
 			}
 			if (Velocity == OldVelocity && !bSimpleRolling)
@@ -660,17 +590,17 @@ void UPropMovementComponent::TickComponent(float DeltaTime, enum ELevelTick Tick
 	UpdateComponentVelocity(); // vtable +0x500
 }
 
-// 0x1453EA830 (inlined helper): the gravity strength the frictional model uses as the normal acceleration.
+// 0x145478af0 (inlined helper): the gravity strength the frictional model uses as the normal acceleration.
 float UPropMovementComponent::GetGravityStrength() const
 {
 	if (IsValid(gravityComponent))
 	{
-		return gravityComponent->GetGravityScale(); // 0x143507C80
+		return gravityComponent->GetGravityScale(); // 0x1434fa130
 	}
 	return GetGravityZ(); // vtable +0x4A8
 }
 
-// 0x1453EB530: rolling friction per physical surface type (default 0.025).
+// 0x145479f60: rolling friction per physical surface type (default 0.025).
 float UPropMovementComponent::SurfaceRollingFriction(uint8 SurfaceType)
 {
 	switch (SurfaceType)
@@ -686,7 +616,7 @@ float UPropMovementComponent::SurfaceRollingFriction(uint8 SurfaceType)
 	}
 }
 
-// The inline BounceMode block of 0x1453fd770 run while sliding or rolling: rebuilds the angular velocity from the surface contact.
+// The inline BounceMode block of 0x14548c660 run while sliding or rolling: rebuilds the angular velocity from the surface contact.
 //  0: rolling -> spin = normalize(N x V) * |V| / R; sliding only -> spin keeps its axis with rate |V| / R.
 //  1: rolling -> spin = normalize(N x V) * |V - (V.N)(1,1,1)| / R (shipping subtracts the scalar from every component).
 //  2: frictional contact with MomentOfInertia = R^2 * m * (2/3 hollow | 2/5 solid): kinetic / static friction (static below 10 units/s
@@ -727,7 +657,7 @@ void UPropMovementComponent::UpdateSurfaceSpin(float TimeTick, float Kinetic, fl
 		const FVector SpinTangent = AngularVelocity - N * (AngularVelocity | N);
 		FVector Slip = Tangent - (SpinTangent ^ N) * (double)Radius;
 		FVector SpinSlip = SpinTangent - RollAxisRaw * (1.0 / Radius);
-		const float GravityStrength = GetGravityStrength();     // 0x1453EA830
+		const float GravityStrength = GetGravityStrength();     // 0x145478af0
 		const float NormalForce = GravityStrength * EffectiveMass;
 		const double SlipSpeed = Slip.Size();
 		float Mu = SlipSpeed < 10.0 ? Static : Kinetic;
@@ -736,7 +666,7 @@ void UPropMovementComponent::UpdateSurfaceSpin(float TimeTick, float Kinetic, fl
 		{
 			Slip = Slip.GetSafeNormal(1e-8);
 			const float Deceleration = Mu * GravityStrength;
-			const FVector Gravity = GetGravityAcceleration(); // 0x1453EA680
+			const FVector Gravity = GetGravityAcceleration(); // 0x145478950
 			Velocity -= Slip * (double)Deceleration * TimeTick - Gravity * TimeTick;
 			SpinSlip = SpinSlip.GetSafeNormal(1e-8);
 			const float Torque = FrictionForce * Radius;
@@ -769,7 +699,7 @@ void UPropMovementComponent::UpdateSurfaceSpin(float TimeTick, float Kinetic, fl
 	}
 }
 
-// slot 141 0x1453f0310
+// slot 141 0x14547de90
 void UPropMovementComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
 {
 	Super::OnComponentDestroyed(bDestroyingHierarchy);
@@ -783,14 +713,14 @@ void UPropMovementComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
 				AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
 				if (GameState && GameState->PropMovementManagerComponent)
 				{
-					GameState->PropMovementManagerComponent->PropMovementComponents.Remove(this); // 0x1454043A0 (every match, +0xA8)
+					GameState->PropMovementManagerComponent->PropMovementComponents.Remove(this); // 0x145492790 (every match, +0xA8)
 				}
 			}
 		}
 	}
 }
 
-// slot 149 0x1453ea890
+// slot 149 0x145478b40
 float UPropMovementComponent::GetGravityZ() const
 {
 	if (bGravityEnabled && GravityScale != 0.f && GlobalGravityScale != 0.f)
@@ -800,7 +730,7 @@ float UPropMovementComponent::GetGravityZ() const
 	return 0.f;
 }
 
-// slot 158 0x145405790
+// slot 158 0x1454938f0
 void UPropMovementComponent::UpdateTickRegistration()
 {
 	if (!bTickWithSubsystem && bAutoUpdateTickRegistration && !bSuspendTickRegistration)
@@ -816,7 +746,7 @@ void UPropMovementComponent::UpdateTickRegistration()
 	}
 }
 
-// slot 159 0x1453ec160
+// slot 159 0x14547b060
 void UPropMovementComponent::HandleImpact(const FHitResult& Hit, float TimeSlice, const FVector& MoveDelta)
 {
 	++bounces;
@@ -833,19 +763,19 @@ void UPropMovementComponent::HandleImpact(const FHitResult& Hit, float TimeSlice
 	Velocity = LimitVelocity(Velocity);
 }
 
-// thunk 0x145405820
+// thunk 0x1454941c0
 bool UPropMovementComponent::IsGravityEnabled() const
 {
 	return bGravityEnabled;
 }
 
-// thunk 0x145405850
+// thunk 0x1454941f0
 bool UPropMovementComponent::IsInterpolationComplete() const
 {
 	return bInterpolationComplete || !bInterpMovement;
 }
 
-// thunk 0x1437b3fb0, impl 0x14379e0f0
+// thunk 0x1437a3930, impl 0x14378de50
 FVector UPropMovementComponent::LimitVelocity(const FVector& NewVelocity) const
 {
 	FVector Result = NewVelocity;
@@ -857,7 +787,7 @@ FVector UPropMovementComponent::LimitVelocity(const FVector& NewVelocity) const
 	return ConstrainDirectionToPlane(Result);
 }
 
-// thunk 0x145405890 -> slot 188, impl 0x1453efda0
+// thunk 0x145494250 -> slot 188, impl 0x14547d810
 void UPropMovementComponent::MoveInterpolationTarget(const FVector& NewLocation, const FRotator& NewRotation)
 {
 	if (!UpdatedComponent)
@@ -912,7 +842,7 @@ void UPropMovementComponent::MoveInterpolationTarget(const FVector& NewLocation,
 	UpdatedComponent->SetRelativeLocationAndRotation(NewLocation, NewRotation);
 }
 
-// thunk 0x145405980 -> slot 189, impl 0x1453f43a0
+// thunk 0x145494450 -> slot 189, impl 0x145483250
 void UPropMovementComponent::ResetInterpolation()
 {
 	if (USceneComponent* InterpComponent = GetInterpolatedComponent())
@@ -925,13 +855,13 @@ void UPropMovementComponent::ResetInterpolation()
 	bInterpolationComplete = true;
 }
 
-// thunk 0x1454059a0
+// thunk 0x145494500
 void UPropMovementComponent::SetGravityEnabled(uint8 enable)
 {
 	bGravityEnabled = enable & 1;
 }
 
-// thunk 0x145405a30 -> slot 187, impl 0x1453f5200
+// thunk 0x145494590 -> slot 187, impl 0x1454845b0
 void UPropMovementComponent::SetInterpolatedComponent(USceneComponent* Component)
 {
 	if (Component == GetInterpolatedComponent())
@@ -956,7 +886,7 @@ void UPropMovementComponent::SetInterpolatedComponent(USceneComponent* Component
 	}
 }
 
-// thunk 0x1437b98e0 -> slot 181, impl 0x1437a9cb0
+// thunk 0x1437a9190 -> slot 181, impl 0x143799850
 void UPropMovementComponent::SetVelocityInLocalSpace(const FVector& NewVelocity)
 {
 	if (UpdatedComponent)
@@ -965,7 +895,7 @@ void UPropMovementComponent::SetVelocityInLocalSpace(const FVector& NewVelocity)
 	}
 }
 
-// thunk 0x145405ac0 -> slot 182, impl 0x1453f5960
+// thunk 0x145494620 -> slot 182, impl 0x145485000
 void UPropMovementComponent::SetVelocityInWorldSpace(const FVector& NewVelocity)
 {
 	if (UpdatedComponent)
@@ -974,7 +904,7 @@ void UPropMovementComponent::SetVelocityInWorldSpace(const FVector& NewVelocity)
 	}
 }
 
-// slot 183 0x1453e3460
+// slot 183 0x145470570
 bool UPropMovementComponent::CheckStillInWorld()
 {
 	if (!UpdatedComponent)
@@ -1033,7 +963,7 @@ bool UPropMovementComponent::CheckStillInWorld()
 	return true;
 }
 
-// slot 184 0x1453dc030 (name from behavior: removes tangential velocity by a Coulomb-style friction amount while rolling)
+// slot 184 0x14546ba90 (name from behavior: removes tangential velocity by a Coulomb-style friction amount while rolling)
 FVector UPropMovementComponent::ComputeRollingFrictionVelocity(const FVector& InVelocity, const FVector& Normal, float FrictionCoefficient, float DeltaTime) const
 {
 	if (!bIsRolling)
@@ -1061,7 +991,7 @@ FVector UPropMovementComponent::ComputeRollingFrictionVelocity(const FVector& In
 	return Result;
 }
 
-// slot 185 0x1453e6270
+// slot 185 0x145473a30
 FVector UPropMovementComponent::ComputeVelocity(FVector InitialVelocity, float DeltaTime) const
 {
 	// v = v0 + a*t
@@ -1070,7 +1000,7 @@ FVector UPropMovementComponent::ComputeVelocity(FVector InitialVelocity, float D
 	return LimitVelocity(NewVelocity);
 }
 
-// slot 186 0x1453f65f0
+// slot 186 0x145485480
 bool UPropMovementComponent::ShouldUseSubStepping() const
 {
 	if (bForceSubStepping)
@@ -1081,7 +1011,7 @@ bool UPropMovementComponent::ShouldUseSubStepping() const
 	float GravityZ;
 	if (IsValid(gravityComponent))
 	{
-		// 0x143507c80 = UA2GravityComponent::GetGravityScale (impl of the GetGravityScale/LuauGetStrength thunks).
+		// 0x1434fa130 = UA2GravityComponent::GetGravityScale (impl of the GetGravityScale/LuauGetStrength thunks).
 		GravityZ = gravityComponent->GetGravityScale() * GravityScale * GlobalGravityScale;
 	}
 	else
@@ -1091,7 +1021,7 @@ bool UPropMovementComponent::ShouldUseSubStepping() const
 	return GravityZ != 0.f || (bIsHomingProjectile && HomingTargetComponent.IsValid());
 }
 
-// 0x1454ad510: copy of Hit; when it is a real hit (Time < 1) a WorldStatic line trace from Location toward the impact point, Distance
+// 0x14556cc20: copy of Hit; when it is a real hit (Time < 1) a WorldStatic line trace from Location toward the impact point, Distance
 // long, ignoring Owner, replaces the copy's Normal and ImpactNormal (bTraceComplex, bIgnoreSelf, no debug draw).
 static FHitResult RetraceRollingSurface(UWorld* World, AActor* Owner, const FHitResult& Hit, const FVector& Location, float Distance)
 {
@@ -1105,7 +1035,7 @@ static FHitResult RetraceRollingSurface(UWorld* World, AActor* Owner, const FHit
 		FHitResult Trace(1.f);
 		const FVector Direction = (Hit.ImpactPoint - Location).GetSafeNormal(1e-8);
 		if (UKismetSystemLibrary::LineTraceSingleForObjects(World, Location, Location + Direction * (double)Distance, ObjectTypes, true, ActorsToIgnore,
-			EDrawDebugTrace::None, Trace, true, FLinearColor::Red, FLinearColor::Green, 5.0f)) // 0x143A24CF0
+			EDrawDebugTrace::None, Trace, true, FLinearColor::Red, FLinearColor::Green, 5.0f)) // 0x143a139a0
 		{
 			Result.Normal = Trace.Normal;
 			Result.ImpactNormal = Trace.ImpactNormal;
@@ -1114,7 +1044,7 @@ static FHitResult RetraceRollingSurface(UWorld* World, AActor* Owner, const FHit
 	return Result;
 }
 
-// slot 190 0x1453eb7f0
+// slot 190 0x14547a410
 UPropMovementComponent::EHandleBlockingHitResult UPropMovementComponent::HandleBlockingHit(const FHitResult& InHit, float TimeTick, const FVector& MoveDelta, float& SubTickTimeRemaining)
 {
 	// Shipping edits the hit result in place.
@@ -1140,7 +1070,7 @@ UPropMovementComponent::EHandleBlockingHitResult UPropMovementComponent::HandleB
 	{
 		UpdatedPrimitive->SetWorldLocation(UpdatedPrimitive->GetComponentLocation() + PreviousRollingNormal * 0.025f);
 		const FVector Location = UpdatedComponent->GetComponentLocation();
-		const FHitResult Retraced = RetraceRollingSurface(GetWorld(), GetOwner(), Hit, Location, 100.f); // 0x1454ad510
+		const FHitResult Retraced = RetraceRollingSurface(GetWorld(), GetOwner(), Hit, Location, 100.f); // 0x14556cc20
 		if (Retraced.Normal.Size() > 0.0)
 		{
 			Hit.Normal = Retraced.Normal;
@@ -1165,7 +1095,7 @@ UPropMovementComponent::EHandleBlockingHitResult UPropMovementComponent::HandleB
 	return EHandleBlockingHitResult::Deflect;
 }
 
-// slot 191 0x1453ebc80
+// slot 191 0x14547abb0
 bool UPropMovementComponent::HandleDeflection(FHitResult& Hit, const FVector& OldVelocity, const uint32 NumBounces, float& SubTickTimeRemaining)
 {
 	// UProjectileMovementComponent::HandleDeflection fork: bIsSliding is decided by ComputeBounceResult, not recomputed here, and there is
@@ -1194,7 +1124,7 @@ bool UPropMovementComponent::HandleDeflection(FHitResult& Hit, const FVector& Ol
 	return SubTickTimeRemaining <= 1e-4f || HandleSliding(Hit, SubTickTimeRemaining); // slot 192
 }
 
-// slot 192 0x1453ec680
+// slot 192 0x14547b280
 bool UPropMovementComponent::HandleSliding(FHitResult& Hit, float& SubTickTimeRemaining)
 {
 	// UProjectileMovementComponent::HandleSliding fork. Slides for the remaining sub-tick (rotation integrated over the swept fraction
@@ -1279,10 +1209,10 @@ bool UPropMovementComponent::HandleSliding(FHitResult& Hit, float& SubTickTimeRe
 	return true;
 }
 
-// slot 193 0x1453e3cb0
+// slot 193 0x1454710d0
 FVector UPropMovementComponent::ComputeBounceResult(const FHitResult& Hit, float TimeSlice, const FVector& MoveDelta)
 {
-	// 0x1453e3cb0. Splits the velocity at the hit into the reflected normal part (restitution, optionally scaled by
+	// 0x1454710d0. Splits the velocity at the hit into the reflected normal part (restitution, optionally scaled by
 	// RestitutionFactorSpeedCurve at the impact speed in m/s) and the tangential part, decides rolling / sliding, then (spheres only)
 	// applies the BounceMode spin model to the tangential part and AngularVelocity:
 	//  0: spin = roll axis * |Vt| / r; the bounce friction scales Vt (FrictionBounceScale, optionally by the impact angle).
@@ -1343,7 +1273,7 @@ FVector UPropMovementComponent::ComputeBounceResult(const FHitResult& Hit, float
 		}
 	}
 	const double SpeedFactor = RestitutionFactorSpeedCurve != nullptr
-		? RestitutionFactorSpeedCurve->GetFloatValue((float)(-(Dot / PropUnitsPerMeter))) : 1.0; // 0x1438C54B0
+		? RestitutionFactorSpeedCurve->GetFloatValue((float)(-(Dot / PropUnitsPerMeter))) : 1.0; // 0x1438b23b0
 	FVector NormalOut = (N * -Dot) * ((double)FMath::Max(BounceRestitution, 0.f) * SpeedFactor);
 	const double ContactRadiusSquared = (Hit.ImpactPoint - Hit.Location).SizeSquared(); // v228
 	const double ContactRadius = FMath::Sqrt(ContactRadiusSquared);                       // v45
@@ -1493,7 +1423,7 @@ FVector UPropMovementComponent::ComputeBounceResult(const FHitResult& Hit, float
 	{
 		if (bIsRolling)
 		{
-			OnRollingBegin.Broadcast(Hit, OriginalVelocity); // +0x5D0 (0x1453E1940)
+			OnRollingBegin.Broadcast(Hit, OriginalVelocity); // +0x5D0 (0x145470050)
 		}
 		else
 		{
@@ -1503,7 +1433,7 @@ FVector UPropMovementComponent::ComputeBounceResult(const FHitResult& Hit, float
 	return Result;
 }
 
-// slot 194 0x1453e60e0
+// slot 194 0x145473960
 FVector UPropMovementComponent::ComputeMoveDelta(const FVector& InVelocity, float DeltaTime) const
 {
 	// Velocity Verlet integration (http://en.wikipedia.org/wiki/Verlet_integration#Velocity_Verlet)
@@ -1514,7 +1444,7 @@ FVector UPropMovementComponent::ComputeMoveDelta(const FVector& InVelocity, floa
 	return Delta;
 }
 
-// slot 195 0x1453e3800
+// slot 195 0x145470a90
 FVector UPropMovementComponent::ComputeAcceleration(const FVector& InVelocity, float DeltaTime) const
 {
 	FVector Acceleration = GetGravityAcceleration();
@@ -1557,17 +1487,17 @@ FVector UPropMovementComponent::ComputeAcceleration(const FVector& InVelocity, f
 	return Acceleration;
 }
 
-// slot 196 0x1453e5fa0
+// slot 196 0x145473820
 FVector UPropMovementComponent::ComputeHomingAcceleration(const FVector& InVelocity, float DeltaTime) const
 {
 	FVector HomingAcceleration = ((HomingTargetComponent->GetComponentLocation() - UpdatedComponent->GetComponentLocation()).GetSafeNormal() * HomingAccelerationMagnitude);
 	return HomingAcceleration;
 }
 
-// slot 197 0x145401800
+// slot 197 0x14548ff10
 void UPropMovementComponent::TickInterpolation(float DeltaTime)
 {
-	// 0x145401800 = UProjectileMovementComponent::TickInterpolation (same control flow and tolerances in shipping).
+	// 0x14548ff10 = UProjectileMovementComponent::TickInterpolation (same control flow and tolerances in shipping).
 	if (!bInterpolationComplete)
 	{
 		if (USceneComponent* InterpComponent = GetInterpolatedComponent()) // +0x668
@@ -1604,7 +1534,7 @@ void UPropMovementComponent::TickInterpolation(float DeltaTime)
 				}
 				else
 				{
-					InterpComponent->SetRelativeLocation(NewRelTranslation); // shipping passes the cached relative rotation (0x1437EF950)
+					InterpComponent->SetRelativeLocation(NewRelTranslation); // shipping passes the cached relative rotation (0x1437de610)
 				}
 			}
 		}
@@ -1620,7 +1550,7 @@ void UPropMovementComponent::TickInterpolation(float DeltaTime)
 	}
 }
 
-// 0x1453ea680
+// 0x145478950
 FVector UPropMovementComponent::GetGravityAcceleration() const
 {
 	if (IsValid(gravityComponent))
@@ -1634,13 +1564,13 @@ FVector UPropMovementComponent::GetGravityAcceleration() const
 	return FVector(0.f, 0.f, GetGravityZ());
 }
 
-// 0x1453ea790 (mc helper #30, approved by Theo). Lazy cache of gravityComponent (+0x4D8): looked up on the owner only while it is null,
+// 0x145478a50 (mc helper #30, approved by Theo). Lazy cache of gravityComponent (+0x4D8): looked up on the owner only while it is null,
 // stored only when found (a miss returns nullptr without writing).
 UA2GravityComponent* UPropMovementComponent::GetGravityComponent()
 {
 	if (gravityComponent == nullptr)
 	{
-		if (UA2GravityComponent* Found = Cast<UA2GravityComponent>(GetOwner()->FindComponentByClass(UA2GravityComponent::StaticClass()))) // 0x143505790
+		if (UA2GravityComponent* Found = Cast<UA2GravityComponent>(GetOwner()->FindComponentByClass(UA2GravityComponent::StaticClass()))) // 0x1434f7b60
 		{
 			gravityComponent = Found;
 			return Found;
@@ -1650,7 +1580,7 @@ UA2GravityComponent* UPropMovementComponent::GetGravityComponent()
 	return gravityComponent;
 }
 
-// shipping 0x1453f57e0
+// shipping 0x1453f57e0[22284]
 void UPropMovementComponent::AddQueuedVelocity(const FVector& DeltaVelocity)
 {
 	if (UpdatedComponent == nullptr) // +0xA8
@@ -1672,7 +1602,7 @@ void UPropMovementComponent::AddQueuedVelocity(const FVector& DeltaVelocity)
 
 namespace
 {
-	// shipping 0x1453f2850: rounds each component to Decimals decimal places (round half up).
+	// shipping 0x145480cb0: rounds each component to Decimals decimal places (round half up).
 	void A2QuantizeDecimals(FVector& Vector, int32 Decimals)
 	{
 		const double Scale = (double)(int32)FMath::Pow(10.0, (double)Decimals);
@@ -1688,10 +1618,10 @@ namespace
 	}
 }
 
-// shipping 0x145403fc0
+// shipping 0x145403fc0[22284]
 void UPropMovementComponent::BallSimSafeMove(FHitResult& OutHit, const FVector& Delta, bool bSweep)
 {
-	safeMoveUtil.SafeMoveUpdatedComponent(Delta, UpdatedComponent->GetComponentQuat(), bSweep, OutHit); // +0x6C8, 0x1454c1800
+	safeMoveUtil.SafeMoveUpdatedComponent(Delta, UpdatedComponent->GetComponentQuat(), bSweep, OutHit); // +0x6C8, 0x14557e1a0
 	OutHit.Time = A2QuantizeHundredths(OutHit.Time);
 	OutHit.Distance = A2QuantizeHundredths(OutHit.Distance);
 	A2QuantizeDecimals(OutHit.Location, 2);
@@ -1699,3 +1629,137 @@ void UPropMovementComponent::BallSimSafeMove(FHitResult& OutHit, const FVector& 
 	A2QuantizeDecimals(OutHit.ImpactNormal, 2);
 	A2QuantizeDecimals(OutHit.Normal, 2);
 }
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// Config overrides of BeginPlay 0x14546f130: a member takes its config value only when the key's override flag is set
+// (block + Offset + 0x560; the value is at block + Offset + 1).
+template<typename T>
+static void ApplyPropConfigOverride(const UObject* Context, T& Member, const FA2ConfigKey& Key)
+{
+	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
+	if (Block->OverrideFlags[Key.Offset] != 0)
+	{
+		Member = *reinterpret_cast<const T*>(Block->Values + Key.Offset);
+	}
+}
+// Byte-enum members stored as float config values: rounded half up ((int)(v + v + 0.5) >> 1).
+static void ApplyPropConfigOverrideRounded(const UObject* Context, uint8& Member, const FA2ConfigKey& Key)
+{
+	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
+	if (Block->OverrideFlags[Key.Offset] != 0)
+	{
+		const float Value = *reinterpret_cast<const float*>(Block->Values + Key.Offset);
+		Member = (uint8)((int32)(Value + Value + 0.5f) >> 1);
+	}
+}
+
+// slot 118 0x14546f130
+void UPropMovementComponent::BeginPlay()
+{
+	Super::BeginPlay(); // 0x1436f9ba0
+	// registration: with bRegisterWithManager, subsystem-ticked props join the game state's PropMovementManagerComponent; otherwise they
+	// join the offline ball simulation (UOfflineBallSimSubsystem, World +0x1D8). Either way the component stops ticking itself.
+	if (bRegisterWithManager) // +0x121
+	{
+		if (bTickWithSubsystem) // +0x120
+		{
+			AAxGameState* GameState = (GetOwner() != nullptr && GetOwner()->GetWorld() != nullptr) ? Cast<AAxGameState>(GetOwner()->GetWorld()->GetGameState()) : nullptr;
+			if (GameState != nullptr && GameState->PropMovementManagerComponent != nullptr) // +0x350
+			{
+				GameState->PropMovementManagerComponent->PropMovementComponents.Add(this); // +0xA8
+			}
+			SetComponentTickEnabled(false); // vtable +0x3D8
+		}
+	}
+	else
+	{
+		UGameInstance* GameInstance = GetWorld() != nullptr ? GetWorld()->GetGameInstance() : nullptr;
+		UOfflineBallSimSubsystem* OfflineSim = GameInstance != nullptr ? GameInstance->GetSubsystem<UOfflineBallSimSubsystem>() : nullptr; // 0x1453D01F0[22284]
+		if (bTickWithSubsystem && OfflineSim != nullptr)
+		{
+			OfflineSim->Props.Add(this); // 0x14547B700[22284] (Props +0x48)
+			OfflineSim->RefreshOfflineSimulation(); // 0x14547ad70[22284]
+			SetComponentTickEnabled(false);
+		}
+	}
+
+	// shipping stores acos(clamp(degrees * pi / 180, -1, 1)) here (not a cosine of the angle)
+	RollingNormalAlignmentDotThreshold = FMath::Acos(FMath::Clamp(RollingNormalAlignmentThresholdDegrees * 0.017453292f, -1.0f, 1.0f)); // +0x594
+
+	// 19 config-bound members: the initial override (if flagged) is applied, then a config.ballSettings value subscription keeps the member in
+	// sync with later config changes (handles at +0x270, stride 0x20; see BindBallSetting* above).
+	ApplyPropConfigOverride(this, RollingBounceSpeedThreshold, A2ConfigKeys::rollingBounceSpeedThreshold);
+	BallSettingsSubscriptions[0] = BindBallSettingFloat(this, &RollingBounceSpeedThreshold, TEXT("rollingBounceSpeedThreshold"));
+	ApplyPropConfigOverride(this, Restitution, A2ConfigKeys::restitution);
+	BallSettingsSubscriptions[1] = BindBallSettingFloat(this, &Restitution, TEXT("restitution"));
+	uint8 BounceModeValue = BounceMode;
+	ApplyPropConfigOverrideRounded(this, BounceModeValue, A2ConfigKeys::bounceMode);
+	BounceMode = (EPropBouncePhysicsMode)BounceModeValue;
+	BallSettingsSubscriptions[2] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&BounceMode), 4, TEXT("bounceMode")); // +0x13C
+	uint8 MassModeValue = MassDistribution;
+	ApplyPropConfigOverrideRounded(this, MassModeValue, A2ConfigKeys::massDistribution);
+	MassDistribution = (EPropMassMode)MassModeValue;
+	BallSettingsSubscriptions[3] = BindBallSettingEnum(this, reinterpret_cast<uint8*>(&MassDistribution), 2, TEXT("massDistribution")); // +0x13D
+	ApplyPropConfigOverride(this, bFrictionAffectsBounceDirection, A2ConfigKeys::frictionAffectsBounceDirection);
+	BallSettingsSubscriptions[4] = BindBallSettingBool(this, &bFrictionAffectsBounceDirection, TEXT("frictionAffectsBounceDirection"));
+	ApplyPropConfigOverride(this, FrictionBounceScale, A2ConfigKeys::frictionBounceScale);
+	BallSettingsSubscriptions[5] = BindBallSettingFloat(this, &FrictionBounceScale, TEXT("frictionBounceScale"));
+	ApplyPropConfigOverride(this, SpinBounceFrictionScale, A2ConfigKeys::spinBounceFrictionScale);
+	BallSettingsSubscriptions[6] = BindBallSettingFloat(this, &SpinBounceFrictionScale, TEXT("spinBounceFrictionScale"));
+	ApplyPropConfigOverride(this, CrossSpinCurveStrength, A2ConfigKeys::crossSpinCurveStrength);
+	BallSettingsSubscriptions[7] = BindBallSettingFloat(this, &CrossSpinCurveStrength, TEXT("crossSpinCurveStrength"));
+	ApplyPropConfigOverride(this, CrossSpinAngularDecayFactor, A2ConfigKeys::crossSpinAngularDecayFactor);
+	BallSettingsSubscriptions[8] = BindBallSettingFloat(this, &CrossSpinAngularDecayFactor, TEXT("crossSpinAngularDecayFactor"));
+	ApplyPropConfigOverride(this, bUseSurfacePhysicsMaterials, A2ConfigKeys::useSurfacePhysicsMaterials);
+	BallSettingsSubscriptions[9] = BindBallSettingBool(this, &bUseSurfacePhysicsMaterials, TEXT("useSurfacePhysicsMaterials"));
+	ApplyPropConfigOverride(this, RollingFriction, A2ConfigKeys::rollingFriction);
+	BallSettingsSubscriptions[10] = BindBallSettingFloat(this, &RollingFriction, TEXT("rollingFriction"));
+	ApplyPropConfigOverride(this, KineticFriction, A2ConfigKeys::kineticFriction);
+	BallSettingsSubscriptions[11] = BindBallSettingFloat(this, &KineticFriction, TEXT("kineticFriction"));
+	ApplyPropConfigOverride(this, StaticFriction, A2ConfigKeys::staticFriction);
+	BallSettingsSubscriptions[12] = BindBallSettingFloat(this, &StaticFriction, TEXT("staticFriction"));
+	ApplyPropConfigOverride(this, AngularDamping, A2ConfigKeys::angularDamping);
+	BallSettingsSubscriptions[13] = BindBallSettingFloat(this, &AngularDamping, TEXT("angularDamping"));
+	ApplyPropConfigOverride(this, AngularDampingWhenStopped, A2ConfigKeys::angularDampingWhenStopped);
+	BallSettingsSubscriptions[14] = BindBallSettingFloat(this, &AngularDampingWhenStopped, TEXT("angularDampingWhenStopped"));
+	ApplyPropConfigOverride(this, RollingGravityMultiplier, A2ConfigKeys::rollingGravityMultiplier);
+	BallSettingsSubscriptions[15] = BindBallSettingFloat(this, &RollingGravityMultiplier, TEXT("rollingGravityMultiplier"));
+	ApplyPropConfigOverride(this, EffectiveMass, A2ConfigKeys::effectiveMass);
+	BallSettingsSubscriptions[16] = BindBallSettingFloat(this, &EffectiveMass, TEXT("effectiveMass"));
+	ApplyPropConfigOverride(this, bApplyMagnusEffect, A2ConfigKeys::applyMagnusEffect);
+	BallSettingsSubscriptions[17] = BindBallSettingBool(this, &bApplyMagnusEffect, TEXT("applyMagnusEffect"));
+	ApplyPropConfigOverride(this, MagnusEffectFactor, A2ConfigKeys::magnusEffectFactor);
+	BallSettingsSubscriptions[18] = BindBallSettingFloat(this, &MagnusEffectFactor, TEXT("magnusEffectFactor"));
+
+	MomentOfInertia = EffectiveMass * (MassDistribution == 1 ? 0.66666669f : 0.40000001f) * (EffectiveRadius * EffectiveRadius); // +0x148
+
+	LODComponent = Cast<UA2LODComponent>(GetOwner()->FindComponentByClass(UA2LODComponent::StaticClass())); // vtable +0x6F0
+	if (LODComponent != nullptr)
+	{
+		LODComponent->RegisterChild(this); // 0x14557ab50 (IA2LODChild at +0x110)
+	}
+	GetGravityComponent(); // gravityComponent (+0x4D8) cached when still null (inline 0x145478a50)
+}
+// slot 119 0x1454774c0
+void UPropMovementComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	UGameInstance* GameInstance = GetWorld() != nullptr ? GetWorld()->GetGameInstance() : nullptr;
+	if (UOfflineBallSimSubsystem* OfflineSim = GameInstance != nullptr ? GameInstance->GetSubsystem<UOfflineBallSimSubsystem>() : nullptr) // 0x1453D01F0[22284]
+	{
+		OfflineSim->Props.Remove(this); // 0x14548D5C0[22284] (every matching weak pointer)
+	}
+	if (LODComponent)
+	{
+		LODComponent->UnregisterChild(this); // 0x145594e70 (0x1453e8710[22284], IA2LODChild this+0x110; mc helper #23)
+	}
+	Super::EndPlay(EndPlayReason);
+	if (EndPlayReason != EEndPlayReason::Quit)
+	{
+		for (const FNetVarSubscriptionHandle& Subscription : BallSettingsSubscriptions) // +0x270, stride 0x20
+		{
+			A2UnsubscribeNetVar(this, Subscription); // 0x14545b3b0 (copy)
+		}
+	}
+}
+#endif // CL 22284 reference (stubbed)

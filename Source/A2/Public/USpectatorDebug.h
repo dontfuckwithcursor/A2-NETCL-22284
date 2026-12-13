@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -27,11 +28,11 @@ public:
 	float ReplayBallScaleMultiplier = 0.f; // 0x0034
 
 	UFUNCTION()
-	void SetBallScaleMultiplier(const float BallScale); // thunk 0x145343560
+	void SetBallScaleMultiplier(const float BallScale); // thunk 0x1453980d0
 	UFUNCTION()
-	void SetGoalExplosions(bool bEnabled); // thunk 0x1453437b0
+	void SetGoalExplosions(bool bEnabled); // thunk 0x145398320
 	UFUNCTION()
-	void SetPlaceBallHereEnabled(const bool bEnabled); // thunk 0x145343f80
+	void SetPlaceBallHereEnabled(const bool bEnabled); // thunk 0x145398a10
 	UFUNCTION()
-	void SetSpinners(bool bEnabled); // thunk 0x1453440c0
+	void SetSpinners(bool bEnabled); // thunk 0x145398aa0
 };

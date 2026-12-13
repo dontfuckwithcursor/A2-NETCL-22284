@@ -1,10 +1,15 @@
-// @reconstructed
-// NOTE: Done: ctor (0x1453d89e0), BeginPlay (0x1453e0940), TickComponent (0x145400580), UpdatePriorityProps (0x145405000, bin1 #5).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145316780); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145316800); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145467150): owned function CHANGED since CL 22284 (0x1453d89e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14546f8c0): owned function CHANGED since CL 22284 (0x1453e0940); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145493320): cited-game function CHANGED since CL 22284 (0x145405000); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (0x145467150), BeginPlay (0x14546f8c0), TickComponent (0x14548f470), UpdatePriorityProps (0x145493320, bin1 #5).
 // NOTE: Findings: prop owners are ADiscEntity (+0x4F0 physicsSync, +0x149 bForceLODSimOff, +0x4C8 MovementComponent);
-// NOTE:   0x145316780 / 0x145316800 = ADiscEntity::ResetMainBodyColor / SetMainBodyColor UHT callers (IDA names Event::dConfigs /
-// NOTE:   UDataTableComponent::GetIndex_145316800 are folded/wrong); 0x14382e010 = FConvexVolume::IntersectSphere on UA2GameInstance::ViewFrustum.
-// NOTE: Candidate sort 0x144cd5b70 verified from its partition loop: ascending DistanceSquared (closest first).
-// NOTE: Uncertain: the ctor's 0x143729730(this, 0) writes byte +0x40 (taken as SetTickGroup(TG_PrePhysics)); the BeginPlay
+// NOTE:   0x145316780[22284] / 0x145316800[22284] = ADiscEntity::ResetMainBodyColor / SetMainBodyColor UHT callers (IDA names Event::dConfigs /
+// NOTE:   UDataTableComponent::GetIndex_145316800 are folded/wrong); 0x14381d1c0 = FConvexVolume::IntersectSphere on UA2GameInstance::ViewFrustum.
+// NOTE: Candidate sort 0x1450836b0 verified from its partition loop: ascending DistanceSquared (closest first).
+// NOTE: Uncertain: the ctor's 0x143719a40(this, 0) writes byte +0x40 (taken as SetTickGroup(TG_PrePhysics)); the BeginPlay
 // NOTE:   timer rate is taken as PropPriorityUpdateDelay (looping); the per-prop "+0x92 bit 3" test is taken as IsRegistered().
 #include "UPropMovementManagerComponent.h"
 #include "UPropMovementComponent.h"
@@ -17,7 +22,7 @@
 #include "Engine/World.h"
 #include "TimerManager.h"
 
-// shipping 0x1453d89e0
+// shipping 0x145467150
 UPropMovementManagerComponent::UPropMovementManagerComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -32,7 +37,7 @@ UPropMovementManagerComponent::UPropMovementManagerComponent()
 	ActivePriorityPropsColor = FLinearColor(1.0f, 0.0f, 1.0f, 1.0f);
 }
 
-// shipping 0x1453e0940
+// shipping 0x14546f8c0
 void UPropMovementManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -48,7 +53,7 @@ void UPropMovementManagerComponent::BeginPlay()
 	}
 }
 
-// shipping 0x145400580
+// shipping 0x14548f470
 void UPropMovementManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -69,7 +74,7 @@ void UPropMovementManagerComponent::TickComponent(float DeltaTime, ELevelTick Ti
 	}
 }
 
-// native thunk 0x145336290, impl 0x145405000
+// native thunk 0x14538ed80, impl 0x145493320
 void UPropMovementManagerComponent::UpdatePriorityProps()
 {
 	if (LocalPawn == nullptr)
@@ -123,14 +128,14 @@ void UPropMovementManagerComponent::UpdatePriorityProps()
 				Disc->physicsSync->bForceLODSimOff = true;
 				if (bVisualizePriorityProps)
 				{
-					Disc->ResetMainBodyColor(); // UHT caller 0x145316780
+					Disc->ResetMainBodyColor(); // UHT caller 0x145316780[22284]
 				}
 			}
 		}
 	}
 	PriorityProps.Reset(PriorityPropsMaxCount);
 
-	// 0x144cd5b70 = Algo::IntroSort over the 16-byte candidates. Partition at 0x144cd5c59/0x144cd5c6e: `comiss [Min+8], [Pivot+8]; jbe`
+	// 0x1450836b0 = Algo::IntroSort over the 16-byte candidates. Partition at 0x145083799/0x1450837ae: `comiss [Min+8], [Pivot+8]; jbe`
 	// and `comiss [Pivot+8], [Max+8]; jbe`, i.e. Predicate(A, B) = A.DistanceSquared (+0x8, float) < B.DistanceSquared: ascending.
 	PriorityCandidates.Sort([](const FPriorityCandidate& A, const FPriorityCandidate& B) { return A.DistanceSquared < B.DistanceSquared; });
 
@@ -143,7 +148,7 @@ void UPropMovementManagerComponent::UpdatePriorityProps()
 		{
 			break;
 		}
-		// 0x14382e010 = FConvexVolume::IntersectSphere (radius 0) on the game instance's cached view frustum (shipping: no null check).
+		// 0x14381d1c0 = FConvexVolume::IntersectSphere (radius 0) on the game instance's cached view frustum (shipping: no null check).
 		if (GameInstance->ViewFrustum.IntersectSphere(Candidate.Actor->GetActorLocation(), 0.f))
 		{
 			ADiscEntity* Disc = static_cast<ADiscEntity*>(Candidate.Actor);
@@ -151,7 +156,7 @@ void UPropMovementManagerComponent::UpdatePriorityProps()
 			PriorityProps.Add(Disc->MovementComponent);
 			if (bVisualizePriorityProps)
 			{
-				Disc->SetMainBodyColor(ActivePriorityPropsColor); // UHT caller 0x145316800
+				Disc->SetMainBodyColor(ActivePriorityPropsColor); // UHT caller 0x145316800[22284]
 			}
 			++NumPromoted;
 		}

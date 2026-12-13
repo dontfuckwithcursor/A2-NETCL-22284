@@ -8,7 +8,7 @@
 
 class UActorComponent;
 
-// shipping size 0x2C0
+// shipping size 0x2D8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API ALevelEditorPositionGizmo : public ALevelEditorGizmoParent
 {
@@ -16,5 +16,5 @@ class A2_API ALevelEditorPositionGizmo : public ALevelEditorGizmoParent
 
 public:
 	UPROPERTY(BlueprintReadOnly, Instanced, Category="A2")
-	TObjectPtr<UActorComponent> PositionWidget; // 0x02B8
+	TObjectPtr<UActorComponent> PositionWidget; // 0x02D0
 };

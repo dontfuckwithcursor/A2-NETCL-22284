@@ -1,8 +1,18 @@
-// @reconstructed
-// NOTE: Done: ctor (0x1453d6850), BeginPlay (0x1453dd750), all 7 UFUNCTIONs.
-// NOTE: Findings: 0x1453e7990 = AGolfHole::DeactivateHole; 0x1453f0eb0 = AGolfHole::OnPlayerCountChanged;
-// NOTE: 0x1453f41d0 = AGolfTee::ResetBallToTee; AGolfHole::DecrementPlayerCount/IncrementPlayerCount are inlined in
-// NOTE: ReceiveTeeActivated; ReceiveBallInCup (0x1453f2910) has the same body as ActivateNextHole (0x1453dbb20).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145323cd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145431cf0): cited-game function CHANGED since CL 22284 (0x1453dbb20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454363f0): owned function CHANGED since CL 22284 (0x1453dd750); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14543ca40): cited-game function CHANGED since CL 22284 (0x1453e7990); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f0eb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14544b8e0): cited-game function CHANGED since CL 22284 (0x1453f2910); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14544bbd0): cited-game function CHANGED since CL 22284 (0x1453f2c20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14544d170): cited-game function CHANGED since CL 22284 (0x1453f4160); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14544d1b0): cited-game function CHANGED since CL 22284 (0x1453f41d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f66a0); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (0x14542d7c0), BeginPlay (0x1454363f0), all 7 UFUNCTIONs.
+// NOTE: Findings: 0x14543ca40 = AGolfHole::DeactivateHole; 0x1453f0eb0[22284] = AGolfHole::OnPlayerCountChanged;
+// NOTE: 0x14544d1b0 = AGolfTee::ResetBallToTee; AGolfHole::DecrementPlayerCount/IncrementPlayerCount are inlined in
+// NOTE: ReceiveTeeActivated; ReceiveBallInCup (0x14544b8e0) has the same body as ActivateNextHole (0x145431cf0).
 #include "AGolfCourse.h"
 #include "AGolfHole.h"
 #include "AGolfTee.h"
@@ -15,31 +25,14 @@ AGolfCourse::AGolfCourse()
 	PrimaryActorTick.bCanEverTick = false;
 	CurrentHoleIndex = -1;
 }
-
 void AGolfCourse::BeginPlay()
 {
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::BeginPlay();
-	for (AGolfHole* Hole : GolfHoles)
-	{
-		if (!Hole->StartingTee)
-		{
-			continue;
-		}
-		TeeToHole.Add(Hole->StartingTee, Hole);
-		Hole->StartingTee->OnTeeActivated.AddDynamic(this, &AGolfCourse::ReceiveTeeActivated);
-		for (AGolfCup* Cup : Hole->EndingCups)
-		{
-			Cup->OutlineMesh->SetHiddenInGame(true, true);
-		}
-		for (AGolfCup* Cup : Hole->EndingCups)
-		{
-			Cup->OnBallInCup.AddDynamic(this, &AGolfCourse::ReceiveBallInCup);
-		}
-	}
 }
-
-// native thunk 0x1453224d0
-// impl 0x1453dbb20
+// native thunk 0x14537a050
+// impl 0x145431cf0
 void AGolfCourse::ActivateNextHole(int32 LastScore)
 {
 	if (GolfHoles.IsValidIndex(CurrentHoleIndex))
@@ -64,22 +57,22 @@ void AGolfCourse::ActivateNextHole(int32 LastScore)
 	}
 }
 
-// native thunk 0x1453232d0
-// impl 0x1453f2910 (same body as ActivateNextHole)
+// native thunk 0x14537b3c0
+// impl 0x14544b8e0 (same body as ActivateNextHole)
 void AGolfCourse::ReceiveBallInCup(AGolfCup* Cup, int32 Score)
 {
 	ActivateNextHole(Score);
 }
 
-// native thunk 0x1453233a0
-// impl 0x1453f2bf0
+// native thunk 0x14537b490
+// impl 0x14544bbc0
 void AGolfCourse::ReceiveHeartBallDestroyed(AVRPawn* OwningPawn)
 {
 	ClientMode = GOLF_Inactive;
 }
 
-// native thunk 0x145323430
-// impl 0x1453f2c20
+// native thunk 0x14537b520
+// impl 0x14544bbd0
 void AGolfCourse::ReceiveTeeActivated(AGolfTee* Tee)
 {
 	ClientMode = GOLF_Playing;
@@ -131,8 +124,8 @@ void AGolfCourse::ReceiveTeeActivated(AGolfTee* Tee)
 	CurrentHoleIndex = NewHoleIndex;
 }
 
-// native thunk 0x1453235c0
-// impl 0x1453f4160
+// native thunk 0x14537b5b0
+// impl 0x14544d170
 void AGolfCourse::ResetBallToTee(int32 HoleIndex)
 {
 	if (GolfHoles.IsValidIndex(HoleIndex))
@@ -142,8 +135,8 @@ void AGolfCourse::ResetBallToTee(int32 HoleIndex)
 	}
 }
 
-// native thunk 0x145323cd0
-// impl 0x1453f66a0
+// native thunk 0x14531db40
+// impl 0x1453f66a0[22284]
 void AGolfCourse::ShowAllCups()
 {
 	for (AGolfHole* Hole : GolfHoles)
@@ -156,8 +149,8 @@ void AGolfCourse::ShowAllCups()
 	}
 }
 
-// native thunk 0x145323cf0
-// impl 0x1453f6750
+// native thunk 0x14537bc10
+// impl 0x145453020
 void AGolfCourse::ShowAllTees()
 {
 	for (AGolfHole* Hole : GolfHoles)
@@ -168,3 +161,29 @@ void AGolfCourse::ShowAllTees()
 		}
 	}
 }
+
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+void AGolfCourse::BeginPlay()
+{
+	Super::BeginPlay();
+	for (AGolfHole* Hole : GolfHoles)
+	{
+		if (!Hole->StartingTee)
+		{
+			continue;
+		}
+		TeeToHole.Add(Hole->StartingTee, Hole);
+		Hole->StartingTee->OnTeeActivated.AddDynamic(this, &AGolfCourse::ReceiveTeeActivated);
+		for (AGolfCup* Cup : Hole->EndingCups)
+		{
+			Cup->OutlineMesh->SetHiddenInGame(true, true);
+		}
+		for (AGolfCup* Cup : Hole->EndingCups)
+		{
+			Cup->OnBallInCup.AddDynamic(this, &AGolfCourse::ReceiveBallInCup);
+		}
+	}
+}
+#endif // CL 22284 reference (stubbed)

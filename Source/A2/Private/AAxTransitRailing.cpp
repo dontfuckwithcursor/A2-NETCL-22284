@@ -1,11 +1,12 @@
-// @reconstructed
-// NOTE: done: ctor 0x145495cc0, BeginPlay 0x1454a0610, Tick 0x1454cc5b0, OnRep_TransitHandles (empty in shipping), GetLifetimeReplicatedProps.
-// NOTE: the root component's name is the TU-static FName global 0x149c5cef0 = "TransitHandleGrabbableComponent" (shared with the
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145590430): owned function CHANGED since CL 22284 (0x1454cc5b0); re-reconstruct from the 31419 binary
+// NOTE: done: ctor 0x14555d240, BeginPlay 0x145563560, Tick 0x145590430, OnRep_TransitHandles (empty in shipping), GetLifetimeReplicatedProps.
+// NOTE: the root component's name is the TU-static FName global 0x149d7c8d0 = "TransitHandleGrabbableComponent" (shared with the
 // NOTE:   AAxTransitHandle ctor in the same unity TU).
 // NOTE: net-mode checks: the binary tests InternalGetNetMode()==Standalone (handle spawning) and ==Client||==Standalone (ISM).
 // NOTE:   AActor::IsNetMode(NM_DedicatedServer) is compile-time false in the client build, so the server branch is written as
 // NOTE:   IsNetMode(NM_DedicatedServer) || IsNetMode(NM_Standalone) (the dedicated half is not visible in this binary).
-// NOTE: findings: 0x149543bb0 = FAttachmentTransformRules::KeepWorldTransform; ISM +0x6A0 = NumCustomDataFloats.
+// NOTE: findings: 0x149653b00 = FAttachmentTransformRules::KeepWorldTransform; ISM +0x6A0 = NumCustomDataFloats.
 #include "AAxTransitRailing.h"
 #include "AAxTransitHandle.h"
 #include "Components/BoxComponent.h"
@@ -16,10 +17,10 @@
 
 namespace
 {
-	const FName TransitRootComponentName(TEXT("TransitRailingRootComponent")); // global 0x149c5cf00 NAME_TransitRailingRootComponent (static init 0x140f0b700)
+	const FName TransitRootComponentName(TEXT("TransitRailingRootComponent")); // global 0x149d7c8e0 NAME_TransitRailingRootComponent (static init 0x140f0b700[22284])
 }
 
-// ctor 0x145495cc0
+// ctor 0x14555d240
 AAxTransitRailing::AAxTransitRailing(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -31,14 +32,14 @@ AAxTransitRailing::AAxTransitRailing(const FObjectInitializer& ObjectInitializer
 	bReplicates = true;
 }
 
-// vtable slot 62, shipping 0x1454aef20
+// vtable slot 62, shipping 0x14556e870
 void AAxTransitRailing::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(AAxTransitRailing, TransitHandles);
 }
 
-// slot 114, 0x1454a0610
+// slot 114, 0x145563560
 void AAxTransitRailing::BeginPlay()
 {
 	Super::BeginPlay();
@@ -88,7 +89,7 @@ void AAxTransitRailing::BeginPlay()
 	}
 }
 
-// slot 158, 0x1454cc5b0
+// slot 158, 0x145590430
 void AAxTransitRailing::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -112,7 +113,7 @@ void AAxTransitRailing::Tick(float DeltaSeconds)
 	}
 }
 
-// native thunk 0x1452e3e80 (body is empty in shipping)
+// native thunk 0x14531db40 (body is empty in shipping)
 void AAxTransitRailing::OnRep_TransitHandles()
 {
 }

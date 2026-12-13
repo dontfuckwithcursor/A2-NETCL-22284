@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -19,7 +20,7 @@ class A2_API UEventComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
-	UEventComponent(); // ctor 0x14538b440
+	UEventComponent(); // ctor 0x1453e3020
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEventCompleteWithInt, int32, IntegerArg);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FEventCompleteWithDisc, ADiscEntity*, Disc);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FServerEventData, const FLuaRef&, Arg);
@@ -41,23 +42,23 @@ public:
 	UPROPERTY()
 	TObjectPtr<UActorReplicationBridge> ReplicationBridge; // 0x04B0
 
-	// slot 199, 0x145392290: Super, then the four net event listeners of this prefab
+	// slot 199, 0x145392290[22284]: Super, then the four net event listeners of this prefab
 	virtual void LuauSlot199_BindGameData() override;
-	virtual void BeginPlay() override; // slot 118, 0x1453956a0
+	virtual void BeginPlay() override; // slot 118, 0x1453ecb30
 	void SendLuaData(const FLuaRef& Ref, const TCHAR* Suffix);
-	void HandleServerData(TArray<uint8> Data);    // 0x1453b0bc0 (server listener)
-	void HandleMulticastData(TArray<uint8> Data); // 0x1453b0630
-	void HandleServerEvent(int32 IntegerArg);     // 0x1453b0d70 (server listener)
-	void HandleMulticast(uint64 Handle);          // 0x1453a9130
+	void HandleServerData(TArray<uint8> Data);    // 0x1453b0bc0[22284] (server listener)
+	void HandleMulticastData(TArray<uint8> Data); // 0x1453b0630[22284]
+	void HandleServerEvent(int32 IntegerArg);     // 0x1453b0d70[22284] (server listener)
+	void HandleMulticast(uint64 Handle);          // 0x1453a9130[22284]
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void EventCompleteWithDiscArgument(ADiscEntity* Disc); // thunk 0x14531e080
+	void EventCompleteWithDiscArgument(ADiscEntity* Disc); // thunk 0x145371610
 	UFUNCTION(BlueprintCallable, Category="A2")
-	FVector GetLocalPosition(); // thunk 0x14531e4f0
+	FVector GetLocalPosition(); // thunk 0x145371770
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void TriggerEventWithData(const FLuaRef& Ref); // thunk 0x14531fbf0
+	void TriggerEventWithData(const FLuaRef& Ref); // thunk 0x1453726a0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void TriggerEventWithInt(int32 IntegerArg); // thunk 0x14531fd00
+	void TriggerEventWithInt(int32 IntegerArg); // thunk 0x1453727b0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void TriggerMulticastEventWithData(const FLuaRef& Ref); // thunk 0x14531fd90
+	void TriggerMulticastEventWithData(const FLuaRef& Ref); // thunk 0x145372840
 };

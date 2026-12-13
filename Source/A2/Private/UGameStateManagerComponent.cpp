@@ -1,17 +1,38 @@
-// @reconstructed (mc helper #8 + #38 + #44; slot 202 and BindLuauClasses completed)
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bd840): cited-game function CHANGED since CL 22284 (0x144643f30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446f1700): cited-game function CHANGED since CL 22284 (0x144675a60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14467c440); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144745a90): cited-game function CHANGED since CL 22284 (0x1446bdcc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477d6c0): cited-game function CHANGED since CL 22284 (0x1446cb640); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e7ca0): cited-game function CHANGED since CL 22284 (0x1446cd5e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447236c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145322030); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145381ec0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145383720); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145385960); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145432a10): cited-game function CHANGED since CL 22284 (0x145391040); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145392520); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145438300): cited-game function CHANGED since CL 22284 (0x145396550); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145432b30): owned function CHANGED since CL 22284 (0x1453982d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4460); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145444ac0): owned function CHANGED since CL 22284 (0x1453a7290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453aa9e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14545c230): cited-game function CHANGED since CL 22284 (0x1453cb6d0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: (mc helper #44) blocker (P) resolved: slot 199 and BallHitEvent_Server now build the event name from the prefab node's Idx
-// NOTE:   (FNetworkedObjectPrefab, SandboxEngine NetworkedObjectPrefab.h: GetPrefabNode(RootRef.Id)->GetData() 0x1447236c0, data +0x10).
-// NOTE: Done: BallHitEvent_Multicast (0x145391030), SkipGameStateTimer (0x1453c1a10), CallBallHitsStartTrigger (inlined in thunk 0x145322890),
-// NOTE:   ctor 0x14538b5a0 (default form: ictor 0x1453217a0 -> ULuauBehavior() 0x1446c0250; ComponentName "gameStateManager"), OnRegister (slot 102,
-// NOTE:   0x1436a56e0 = Super thunk, ICF-shared), BeginPlay (slot 118, 0x145395300 = jmp ULuauBehavior::BeginPlay 0x1446cc040), EndPlay (slot 119,
-// NOTE:   0x14539ee20 = jmp ULuauBehavior::EndPlay 0x142f74ce0), layout asserts (own members relative to the base; absolute shipping offsets when the
-// NOTE:   base is 0x450). (mc helper #38) slot 195 0x1453aa9e0, slot 200 0x1453982d0 (UNetEventsManager::RemoveObjectListeners 0x14467c440),
-// NOTE:   slot 203 0x1453a7290, UpdateGameState 0x1453cb6d0 (NetVarSetNumber 0x144643f30).
-// NOTE: (mc helper #44) slot 199 0x145392520 and BallHitEvent_Server 0x145391040 are real (AddListener<int32> 0x145381ec0 /
-// NOTE:   SendEvent<int32> 0x145383720 on <prefab Idx> + suffix).
+// NOTE:   (FNetworkedObjectPrefab, SandboxEngine NetworkedObjectPrefab.h: GetPrefabNode(RootRef.Id)->GetData() 0x1447236c0[22284], data +0x10).
+// NOTE: Done: BallHitEvent_Multicast (0x145432a00), SkipGameStateTimer (0x145453ec0), CallBallHitsStartTrigger (inlined in thunk 0x145375230),
+// NOTE:   ctor 0x14542f910 (default form: ictor 0x145374320 -> ULuauBehavior() 0x144748860; ComponentName "gameStateManager"), OnRegister (slot 102,
+// NOTE:   0x143696790 = Super thunk, ICF-shared), BeginPlay (slot 118, 0x1453ec3e0 = jmp ULuauBehavior::BeginPlay 0x144752a70), EndPlay (slot 119,
+// NOTE:   0x1453f7f40 = jmp ULuauBehavior::EndPlay 0x142f70c10), layout asserts (own members relative to the base; absolute shipping offsets when the
+// NOTE:   base is 0x450). (mc helper #38) slot 195 0x1453aa9e0[22284], slot 200 0x145432b30 (UNetEventsManager::RemoveObjectListeners 0x14467c440[22284]),
+// NOTE:   slot 203 0x145444ac0, UpdateGameState 0x14545c230 (NetVarSetNumber 0x1446bd840).
+// NOTE: (mc helper #44) slot 199 0x145392520[22284] and BallHitEvent_Server 0x145432a10 are real (AddListener<int32> 0x145381ec0[22284] /
+// NOTE:   SendEvent<int32> 0x145383720[22284] on <prefab Idx> + suffix).
 // NOTE: Findings: CurrentState's shipping default is -1 (ctor), not 0. +0x4C8 is a non-reflected qword zeroed by the ctor (use unknown).
-// NOTE:   0x145322030 = FDelegateGameStateChanged wrapper (byte currentState, byte StateNames); 0x143457ed0 = int-param dynamic multicast
-// NOTE:   wrapper (ICF-shared); 0x14134dc20 = ProcessMulticastDelegate.
+// NOTE:   0x145322030[22284] = FDelegateGameStateChanged wrapper (byte currentState, byte StateNames); 0x14344a570 = int-param dynamic multicast
+// NOTE:   wrapper (ICF-shared); 0x141364a70 = ProcessMulticastDelegate.
 #include "UGameStateManagerComponent.h"
 #include "A2LuauClasses.h"
 #include "NetVarRef.h"
@@ -28,7 +49,6 @@ static FORCEINLINE FNetworkedVariable* GameStateLeafNode(const TOptional<FNetVar
 	const FNetVarId& Id = Ref.GetValue().Id;
 	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
 }
-
 // Own members laid out after ULuauBehavior + the ILuauPlugin vptr (shipping: ULuauBehavior 0x450, vptr +0x450, SkipGameState +0x458).
 // ULuauBehavior's model is not shipping-sized yet, so the own layout is asserted relative to the base, and the absolute shipping offsets
 // are asserted whenever the base has its shipping size.
@@ -51,74 +71,66 @@ A2_GSM_REL(Unknown4C8, 0x4C8)
 static_assert(sizeof(UGameStateManagerComponent) - sizeof(ULuauBehavior) == 0x4D0 - 0x450, "UGameStateManagerComponent shipping size 0x4D0");
 static_assert(sizeof(ULuauBehavior) != 0x450 || sizeof(UGameStateManagerComponent) == 0x4D0, "UGameStateManagerComponent shipping size 0x4D0");
 #endif
-
-// 0x14538b5a0 (ictor 0x1453217a0 passes only the object: default-ctor form; Super is ULuauBehavior() 0x1446c0250)
+// 0x14542f910 (ictor 0x145374320 passes only the object: default-ctor form; Super is ULuauBehavior() 0x144748860)
 UGameStateManagerComponent::UGameStateManagerComponent()
 {
 	// Member init in shipping: delegates +0x458..+0x4B0 and bClientGotScoreboards / GameStateManager / +0x4C8 zeroed, CurrentState = -1.
 	CurrentState = -1; // the UPROPERTY's in-class initializer (0) is generated; shipping's member init stores -1
-	ComponentName = FString("gameStateManager"); // +0x360: ANSI ctor 0x140fbd9e0 (string 0x148556758), move-assigned (old buffer freed 0x1410153a0)
+	ComponentName = FString("gameStateManager"); // +0x360: ANSI ctor 0x140fcdf50 (string 0x148556758[22284]), move-assigned (old buffer freed 0x141025c90)
 }
-
-// slot 102, 0x1436a56e0 (jmp USceneComponent::OnRegister 0x1437e6b70; ICF-shared with e.g. UCameraComponent / UGameTimeComponent)
+// slot 102, 0x143696790 (jmp USceneComponent::OnRegister 0x1437d5690; ICF-shared with e.g. UCameraComponent / UGameTimeComponent)
 void UGameStateManagerComponent::OnRegister()
 {
 	Super::OnRegister();
 }
-
-// slot 118, 0x145395300 (jmp ULuauBehavior::BeginPlay 0x1446cc040; ICF-shared)
+// slot 118, 0x1453ec3e0 (jmp ULuauBehavior::BeginPlay 0x144752a70; ICF-shared)
 void UGameStateManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();
 }
-
-// slot 119, 0x14539ee20 (jmp ULuauBehavior::EndPlay 0x142f74ce0; ICF-shared)
+// slot 119, 0x1453f7f40 (jmp ULuauBehavior::EndPlay 0x142f70c10; ICF-shared)
 void UGameStateManagerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
 }
-
-// slot 195, 0x1453aa9e0 (base: empty). The leaf is read without an IsSet check (cvttss2si on the number node's +0x38).
+// slot 195, 0x1453aa9e0[22284] (base: empty). The leaf is read without an IsSet check (cvttss2si on the number node's +0x38).
 void UGameStateManagerComponent::LuauSlot195_OnGameDataChanged()
 {
-	TOptional<FNetVarRef> StateRef = GameDataRef.FindLeaf(FName("currentState"), false); // 0x14463fe20
+	TOptional<FNetVarRef> StateRef = GameDataRef.FindLeaf(FName("currentState"), false); // 0x1446b9ff0
 	const int32 NewState = (int32)static_cast<FNetworkedNumber*>(GameStateLeafNode(StateRef))->Value;
-	StateRef.Reset(); // 0x144675a60 if set
+	StateRef.Reset(); // 0x1446f1700 if set
 	if (!bClientGotScoreboards)
 	{
-		GetScoreboards.Broadcast(); // 0x143232340
+		GetScoreboards.Broadcast(); // 0x14322ca20
 	}
 	if (NewState != CurrentState)
 	{
 		CurrentState = NewState;
-		OnGameStateChanged.Broadcast((uint8)NewState, (EStateNames)0); // 0x145322030
+		OnGameStateChanged.Broadcast((uint8)NewState, (EStateNames)0); // 0x145322030[22284]
 	}
 }
-
-// slot 199, 0x145392520
+// slot 199, 0x145392520[22284]
 void UGameStateManagerComponent::LuauSlot199_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x1446cb640
-	GetArenaWalls.Broadcast();          // 0x143232340
-	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x1446b2e20
+	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	GetArenaWalls.Broadcast();          // 0x14322ca20
+	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	const FString EventSuffix = FString("_GameStateManager_BallHitEvent_Server");
-	// <prefab Idx> (GetData 0x1447236c0, data +0x10) + suffix (operator+ 0x140fc2c10), passed by value to AddListener<int32> 0x145381ec0.
+	// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0), passed by value to AddListener<int32> 0x145381ec0[22284].
 	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::BallHitEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix);
 }
-
-// slot 200, 0x1453982d0. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
+// slot 200, 0x145432b30. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
 void UGameStateManagerComponent::LuauSlot200_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1446cd5e0
+	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	UWorld* World = GetWorld();
-	if (World == nullptr || World->GetNetMode() != NM_Client) // UWorld::InternalGetNetMode 0x144040990, cmp 3
+	if (World == nullptr || World->GetNetMode() != NM_Client) // UWorld::InternalGetNetMode 0x14402cf90, cmp 3
 	{
-		NetEventsManager->RemoveObjectListeners(this); // 0x14467c440 (tail call)
+		NetEventsManager->RemoveObjectListeners(this); // 0x14467c440[22284] (tail call)
 	}
 }
-
-// slot 202, 0x1453a4460 (no Super call): only "currentState", from "default__currentState" (child lookup 0x1446bdcc0)
+// slot 202, 0x1453a4460[22284] (no Super call): only "currentState", from "default__currentState" (child lookup 0x144745a90)
 void UGameStateManagerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	const int32* DefaultIndex = Defaults->ChildIndices.Find(FName("default__currentState"));
@@ -130,56 +142,67 @@ void UGameStateManagerComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Def
 	FNetworkedNumber* Node = new FNetworkedNumber(FName("currentState"), static_cast<const FNetworkedNumber*>(Default)->Value); // Malloc 0x48
 	NetVarTrackNumberAllocation(Node);
 	const int32 Index = Properties->Children.Add(FNetVarNodePtr(Node));
-	Properties->ChildIndices.Add(Node->Name, Index); // 0x141031ca0
+	Properties->ChildIndices.Add(Node->Name, Index); // 0x141042150
 }
-
-// slot 203, 0x1453a7290 (no Super call).
+// slot 203, 0x145444ac0 (no Super call).
 void UGameStateManagerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 {
-	// Malloc 0x48: 0x14464c150 type 3, vtable 0x148021310, +0x38 = 0.0f, +0x3C = 0.
+	// Malloc 0x48: 0x1446c56f0 type 3, vtable 0x1480dfe50, +0x38 = 0.0f, +0x3C = 0.
 	FNetworkedNumber* Node = new FNetworkedNumber(FName("default__currentState"), 0.0f);
-	NetVarTrackNumberAllocation(Node); // 0x144647db0
+	NetVarTrackNumberAllocation(Node); // 0x1446c1980
 	const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node)); // +0x88
-	Defaults->ChildIndices.Add(Node->Name, Index);                    // +0x38, 0x141031ca0
+	Defaults->ChildIndices.Add(Node->Name, Index);                    // +0x38, 0x141042150
 }
-
-// native thunk 0x145322560, impl 0x145391030
+// native thunk 0x145374f90, impl 0x145432a00
 void UGameStateManagerComponent::BallHitEvent_Multicast(int32 I)
 {
-	BallHitEvent.Broadcast(I); // 0x143457ed0
+	BallHitEvent.Broadcast(I); // 0x14344a570
 }
 
-// native thunk 0x1453225f0, impl 0x145391040
+// native thunk 0x145375020, impl 0x145432a10
 void UGameStateManagerComponent::BallHitEvent_Server(int32 I)
 {
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	const FString EventSuffix = FString("_GameStateManager_BallHitEvent_Server"); // FString_Ansi
-	// <prefab Idx> (GetData 0x1447236c0, data +0x10) + suffix (operator+ 0x140fc2c10); SendEvent<int32> 0x145383720.
+	// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0); SendEvent<int32> 0x145383720[22284].
 	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix, I);
 }
 
-// native thunk 0x145322710, impl 0x145396550
+// native thunk 0x1453750b0, impl 0x145438300
 void UGameStateManagerComponent::BindLuauClasses(ULuauVM* luauVM)
 {
-	// _G.gameStateManager with "getGameStateManager" returning this (closure 0x145385960 over a registry ref to the component)
+	// _G.gameStateManager with "getGameStateManager" returning this (closure 0x145385960[22284] over a registry ref to the component)
 	A2LuauClasses::ClassWithInstanceGetter(luauVM, "gameStateManager", "getGameStateManager", UGameStateManagerComponent::StaticClass());
 }
 
-// native thunk 0x145322890 (impl inlined in the thunk)
+// native thunk 0x145375230 (impl inlined in the thunk)
 void UGameStateManagerComponent::CallBallHitsStartTrigger()
 {
-	ForceBallHitStartTrigger.Broadcast(); // 0x143232340
+	ForceBallHitStartTrigger.Broadcast(); // 0x14322ca20
 }
 
-// native thunk 0x145323d50, impl 0x1453c1a10
+// native thunk 0x145376780
+void UGameStateManagerComponent::ScraprunEvent_Multicast(int32 I)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x145376810
+void UGameStateManagerComponent::ScraprunEvent_Server(int32 I)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x145376dc0, impl 0x145453ec0
 void UGameStateManagerComponent::SkipGameStateTimer()
 {
-	SkipGameState.Broadcast(); // 0x143232340
+	SkipGameState.Broadcast(); // 0x14322ca20
 }
 
-// native thunk 0x145323f60, impl 0x1453cb6d0
+// native thunk 0x145376fd0, impl 0x14545c230
 void UGameStateManagerComponent::UpdateGameState(uint8 NewState)
 {
 	// The temporary optional is destroyed right after the set (no IsSet check in shipping).
-	NetVarSetNumber(GameDataRef.FindLeaf(FName("currentState"), false).GetValue(), (float)NewState); // 0x14463fe20 + 0x144643f30
+	NetVarSetNumber(GameDataRef.FindLeaf(FName("currentState"), false).GetValue(), (float)NewState); // 0x1446b9ff0 + 0x1446bd840
 }
+

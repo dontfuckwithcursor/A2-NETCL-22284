@@ -18,9 +18,9 @@ class NETVARS_API UObjectNetVar : public UNetVar
 public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void AddVariable(UNetVar* Variable); // thunk 0x14467e590
+	void AddVariable(UNetVar* Variable); // thunk 0x1446fb540
 	UFUNCTION(BlueprintPure, Category="A2")
-	UNumberNetVar* GetSubNumber(FName Name); // thunk 0x14467e720
+	UNumberNetVar* GetSubNumber(FName Name); // thunk 0x1446fb6d0
 	UFUNCTION(BlueprintPure, Category="A2")
-	UObjectNetVar* GetSubObject(FName Name); // thunk 0x14467e720
+	UObjectNetVar* GetSubObject(FName Name); // thunk 0x1446fb6d0
 };

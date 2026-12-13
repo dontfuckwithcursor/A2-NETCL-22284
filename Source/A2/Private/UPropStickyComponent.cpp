@@ -1,10 +1,12 @@
-// @reconstructed
-// NOTE: complete (bin0 helper #2, 2026-12-05): MoveSafely 0x145433910, ReceiveCollision 0x14543a760, ReceiveRelease 0x14543b020, StopMotion 0x145444d20.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145480d70): cited-game function CHANGED since CL 22284 (0x14543a760); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454815e0): cited-game function CHANGED since CL 22284 (0x14543b020); re-reconstruct from the 31419 binary
+// NOTE: complete (bin0 helper #2, 2026-12-05): MoveSafely 0x14547dd50, ReceiveCollision 0x145480d70, ReceiveRelease 0x1454815e0, StopMotion 0x145486740.
 // NOTE: No ctor body / virtual overrides in shipping. Identified: AActor slot 222 FindComponentByClass, UPrimitiveComponent slots 225/227
 // NOTE: (SetPhysicsLinearVelocity / SetPhysicsAngularVelocityInRadians), UPropMovementComponent slot 188 MoveInterpolationTarget,
-// NOTE: 0x14351A8C0 SetActorLocation, 0x14351B7F0 SetActorRotation, 0x14109D330 FRotator::RotateVector, 0x143707600 FCollisionQueryParams::AddIgnoredActor,
-// NOTE: 0x14371E2D0 UWorld::LineTraceSingleByChannel, 0x14108AAB0 FQuat::FindBetween. Globals verified with pedis (ZeroVector 0x1494bc2e0,
-// NOTE: ZeroRotator 0x1494bc3f8, FCollisionResponseParams::DefaultResponseParam 0x149a006b8).
+// NOTE: 0x14350cb10 SetActorLocation, 0x14350da40 SetActorRotation, 0x1410ad310 FRotator::RotateVector, 0x1436f73b0 FCollisionQueryParams::AddIgnoredActor,
+// NOTE: 0x14370e4e0 UWorld::LineTraceSingleByChannel, 0x14109a870 FQuat::FindBetween. Globals verified with pedis (ZeroVector 0x1495cc2e0,
+// NOTE: ZeroRotator 0x1495cc3f8, FCollisionResponseParams::DefaultResponseParam 0x149b1ace8).
 // NOTE: The "stop" blocks inside ReceiveCollision/ReceiveRelease are inlined copies of StopMotion that also clear bGravityEnabled
 // NOTE: (ReceiveRelease sets it first); written out explicitly to match.
 #include "UPropStickyComponent.h"
@@ -14,7 +16,7 @@
 #include "Engine/World.h"
 #include "CollisionQueryParams.h"
 
-// native thunk 0x145339810, impl 0x145433910
+// native thunk 0x14538e280, impl 0x14547dd50
 void UPropStickyComponent::MoveSafely(AActor* actor, UPropMovementComponent* movement, const FVector& position, const FRotator& rotation)
 {
 	if (movement)
@@ -26,7 +28,7 @@ void UPropStickyComponent::MoveSafely(AActor* actor, UPropMovementComponent* mov
 	actor->SetActorRotation(rotation);
 }
 
-// native thunk 0x145339e80, impl 0x14543a760
+// native thunk 0x14538e480, impl 0x145480d70
 void UPropStickyComponent::ReceiveCollision()
 {
 	if (!stickOnCollision)
@@ -101,7 +103,7 @@ void UPropStickyComponent::ReceiveCollision()
 	}
 }
 
-// native thunk 0x145339ec0, impl 0x14543b020
+// native thunk 0x14538e500, impl 0x1454815e0
 void UPropStickyComponent::ReceiveRelease()
 {
 	AActor* Owner = GetOwner();
@@ -158,7 +160,7 @@ void UPropStickyComponent::ReceiveRelease()
 	}
 }
 
-// native thunk 0x14533a970, impl 0x145444d20
+// native thunk 0x14538ec90, impl 0x145486740
 void UPropStickyComponent::StopMotion(AActor* actor, UPropMovementComponent* movement)
 {
 	if (movement)
@@ -174,7 +176,7 @@ void UPropStickyComponent::StopMotion(AActor* actor, UPropMovementComponent* mov
 	}
 }
 
-// ctor 0x14540e160 (shipping; USceneComponent() first)
+// ctor 0x1454672c0 (shipping; USceneComponent() first)
 UPropStickyComponent::UPropStickyComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= ~2

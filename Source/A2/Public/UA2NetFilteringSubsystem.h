@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -20,15 +20,15 @@ public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	virtual void Deinitialize() override;
 
-	// 0x145449020: per player pawn, Iris connection filter of the pawn: when bNetFilteringEnabled, the connections of every other player whose
+	// 0x145449020[22284]: per player pawn, Iris connection filter of the pawn: when bNetFilteringEnabled, the connections of every other player whose
 	// arena slot (AVRPawn::GameModeSlot->SlotID) differs are disallowed; otherwise the filter is cleared. Name INFERRED.
 	void RefreshFilters();
-	// 0x145436d70: AVRPawn::OnAnyPlayerEnteredArena / OnAnyPlayerLeftArena handler: RefreshFilters() while filtering is enabled.
+	// 0x1454cade0: AVRPawn::OnAnyPlayerEnteredArena / OnAnyPlayerLeftArena handler: RefreshFilters() while filtering is enabled.
 	void HandleArenaSlotChanged(AVRPawn* Pawn, const FString& SlotID);
-	// 0x145436390: the NetVars system was created: bind HandleNetVarSystemReady to its ready delegate (+0x48).
+	// 0x1454ca790: the NetVars system was created: bind HandleNetVarSystemReady to its ready delegate (+0x48).
 	void HandleNetVarSystemCreated();
-	// 0x1454363d0: config.networkingSettings.enableNetFiltering read and subscribed.
+	// 0x1454ca7d0: config.networkingSettings.enableNetFiltering read and subscribed.
 	void HandleNetVarSystemReady();
 
-	bool bNetFilteringEnabled = true; // +0x30 (non-reflected; config enableNetFiltering; ctor 0x1452ec520 stores 1)
+	bool bNetFilteringEnabled = true; // +0x30 (non-reflected; config enableNetFiltering; ctor 0x145321070 stores 1)
 };

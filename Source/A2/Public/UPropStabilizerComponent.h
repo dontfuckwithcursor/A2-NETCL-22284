@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -24,9 +25,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float velocityAlignmentFactor = 0.f; // 0x00E0
 
-	UPropStabilizerComponent(); // 0x14540e0d0
-	virtual void BeginPlay() override;                                                                                     // slot 118, 0x145419080
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454463e0
+	UPropStabilizerComponent(); // 0x145467230
+	virtual void BeginPlay() override;                                                                                     // slot 118, 0x14546fb00
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14548f540
 
 	// Non-reflected members (shipping offsets), cached by BeginPlay.
 	TObjectPtr<class UPrimitiveComponent> Primitive = nullptr;     // +0xE8

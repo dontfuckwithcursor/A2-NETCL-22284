@@ -1,16 +1,121 @@
+// @wip (CL 31419 delta)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446401d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bdc30): cited-game function CHANGED since CL 22284 (0x1446443b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446488b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14464b870); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144652bb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446716c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446eb670): cited-game function CHANGED since CL 22284 (0x144671850); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446ebe30): cited-game function CHANGED since CL 22284 (0x1446720f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446f1700): cited-game function CHANGED since CL 22284 (0x144675a60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446f9fa0): cited-game function CHANGED since CL 22284 (0x14467d010); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14469acd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469cac0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469dea0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469def0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469df40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144723870): owned function CHANGED since CL 22284 (0x14469e250); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ae570); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b3480); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b6200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b6440); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b6680); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b68c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b6b00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b7e80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b80c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b8300); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b8540); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b8780); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b8a10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b9240); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b9570); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b9720); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447429a0): cited-game function CHANGED since CL 22284 (0x1446b98a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144742bb0): cited-game function CHANGED since CL 22284 (0x1446b9ab0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144742e60): cited-game function CHANGED since CL 22284 (0x1446b9d60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446bd990); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446be100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446be1b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c2950); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c2a30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c40e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c4180); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c4210); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c42d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c43c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c4470); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd020); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd030); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd040); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd060); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd180); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd1f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd250); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cd2c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cf310); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d2ec0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d3240); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14475e530): cited-game function CHANGED since CL 22284 (0x1446dc050); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14475e6e0): cited-game function CHANGED since CL 22284 (0x1446dc200); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14475e890): cited-game function CHANGED since CL 22284 (0x1446dc3b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446dc560); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14475ebc0): cited-game function CHANGED since CL 22284 (0x1446dc6e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144760720): cited-game function CHANGED since CL 22284 (0x1446de280); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447608a0): cited-game function CHANGED since CL 22284 (0x1446de4e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446df7d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e89b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eccd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ecdc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eceb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ed030); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ed110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ed210); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ed300); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ed490); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee270); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee2e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee806); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446efd70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f0050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f6c80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477e340): cited-game function CHANGED since CL 22284 (0x1446faf80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477e3c0): cited-game function CHANGED since CL 22284 (0x1446fbcc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fbd10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fc000); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477ea90): cited-game function CHANGED since CL 22284 (0x1446fc2f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477ebe0): cited-game function CHANGED since CL 22284 (0x1446fc430); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477ed30): cited-game function CHANGED since CL 22284 (0x1446fc570); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477ee80): cited-game function CHANGED since CL 22284 (0x1446fc6b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477efd0): cited-game function CHANGED since CL 22284 (0x1446fc7f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477f120): cited-game function CHANGED since CL 22284 (0x1446fc930); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477f270): cited-game function CHANGED since CL 22284 (0x1446fca70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477f3c0): cited-game function CHANGED since CL 22284 (0x1446fcbb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ff700); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447acd50): cited-game function CHANGED since CL 22284 (0x1447192c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b9660): cited-game function CHANGED since CL 22284 (0x14471f060); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144728cb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472c610); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538dfd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538eac0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539eb80); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: (mc helper #45) the @reconstructed marker was removed earlier; the NOTEs below list what is reconstructed.
-// NOTE: (mc helper #45) done: RefreshTeamSizes 0x1446F6C80 except the MaxTeamSizes map snapshot; native members +0x80, +0x250..+0x28F,
+// NOTE: (mc helper #45) done: RefreshTeamSizes 0x1446F6C80[22284] except the MaxTeamSizes map snapshot; native members +0x80, +0x250..+0x28F,
 // NOTE:   +0x6A0, +0x6D0, +0x6E8, +0x700 declared with asserts.
 // NOTE: done: all 12 Subscribe* functions, OnVariablesReady, SetupDefaultVariables, the GetRoundsWon/GetScore lookup logic.
 // NOTE: finding: subscriber storage is non-reflected (TArray/TMap of dynamic delegates at +0x2A0..+0x5FF, see header).
 // NOTE: finding: team scores / rounds are float values keyed by FName(FString::FromInt(Team)) and returned truncated to int.
 // NOTE: no ctor/virtual dump exists for this class.
-// NOTE: (mc helper #56) RefreshTeamSizes complete (MaxTeamSizes snapshot through TNetVarMapView<float>::GetValues 0x1446DF7D0).
-// NOTE: (mc helper #59) InitNetVars 0x1446E89B0 (RootRef + child refs, watchers + Bind, net event listeners), handlers 0x1446EE200 /
-// NOTE:   0x1446EE270 / 0x1446CF310 / 0x1446F0050. InitNetVars now also has the config-override subscriptions (RebuildConfig 0x1446FF700),
-// NOTE:   the Variables binding + server-initialized step, the IsGameRunning subscription (0x1446C4470) and the eight gamemode event listeners.
+// NOTE: (mc helper #56) RefreshTeamSizes complete (MaxTeamSizes snapshot through TNetVarMapView<float>::GetValues 0x1446DF7D0[22284]).
+// NOTE: (mc helper #59) InitNetVars 0x1446E89B0[22284] (RootRef + child refs, watchers + Bind, net event listeners), handlers 0x1446EE200[22284] /
+// NOTE:   0x1446EE270[22284] / 0x1446CF310[22284] / 0x1446F0050[22284]. InitNetVars now also has the config-override subscriptions (RebuildConfig 0x1446FF700[22284]),
+// NOTE:   the Variables binding + server-initialized step, the IsGameRunning subscription (0x1446C4470[22284]) and the eight gamemode event listeners.
 // NOTE: done (2026-12-07): Get{Bool,Float,String}Variable, GetIsGameRunning, GetRoundsWon/GetScore (ReadTeamValues), the config getters
-// NOTE:   (ModuleStateConfigVariable.h), NotifyRoundsWonChanged 0x1446EFD70.
+// NOTE:   (ModuleStateConfigVariable.h), NotifyRoundsWonChanged 0x1446EFD70[22284].
 #include "UModuleState.h"
 #include "UBoolNetVar.h"
 #include "UNumberNetVar.h"
@@ -25,9 +130,9 @@
 #include "UObject/Package.h"
 #include "ModuleStateConfigVariable.h"
 
-// Shared body of GetGamemode{Bool,Float,String}Variable (impls 0x1446dc050 / 0x1446dc200 / 0x1446dc3b0, same shape):
-// Leaf = VariablesRef (+0xA0).FindLeaf(VariableName) (0x14463FE20); when it exists and its linked node (pool select of Leaf.Id) has the
-// expected type id, a new TNetVar in the transient package (0x1412CF6A0; NewObject 0x144643000 / ...) is bound to a copy of the leaf
+// Shared body of GetGamemode{Bool,Float,String}Variable (impls 0x14475e530 / 0x14475e6e0 / 0x14475e890, same shape):
+// Leaf = VariablesRef (+0xA0).FindLeaf(VariableName) (0x1446b9ff0); when it exists and its linked node (pool select of Leaf.Id) has the
+// expected type id, a new TNetVar in the transient package (0x1412e75f0; NewObject 0x1446bc0f0 / ...) is bound to a copy of the leaf
 // (UNetVar::Ref +0x28, bIsSet +0x70) and its +0x88 word is set to this module state; FoundVariable reports whether that happened.
 template<typename TNetVar>
 static TNetVar* MakeGamemodeVariable(UModuleState* ModuleState, FName VariableName, uint8 ExpectedType, bool& FoundVariable)
@@ -51,29 +156,36 @@ static TNetVar* MakeGamemodeVariable(UModuleState* ModuleState, FName VariableNa
 	return nullptr;
 }
 
-// native thunk 0x14469e9b0
-// impl 0x1446dc050
+// native thunk 0x144724030
+// impl 0x14475e530
 UBoolNetVar* UModuleState::GetGamemodeBoolVariable(FName VariableName, bool& FoundVariable)
 {
-	return MakeGamemodeVariable<UBoolNetVar>(this, VariableName, GNetVarTypeId_Bool, FoundVariable); // type byte 0x14957CD60
+	return MakeGamemodeVariable<UBoolNetVar>(this, VariableName, GNetVarTypeId_Bool, FoundVariable); // type byte 0x14968def0
 }
 
-// native thunk 0x14469ea90
-// impl 0x1446dc200
+// native thunk 0x144724110
+// impl 0x14475e6e0
 UNumberNetVar* UModuleState::GetGamemodeFloatVariable(FName VariableName, bool& FoundVariable)
 {
-	return MakeGamemodeVariable<UNumberNetVar>(this, VariableName, GNetVarTypeId_Number, FoundVariable); // 0x14957CD61
+	return MakeGamemodeVariable<UNumberNetVar>(this, VariableName, GNetVarTypeId_Number, FoundVariable); // 0x14968def1
 }
 
-// native thunk 0x14469eb70
-// impl 0x1446dc3b0
+// native thunk 0x1447241f0
+// impl 0x14475e890
 UStringNetVar* UModuleState::GetGamemodeStringVariable(FName VariableName, bool& FoundVariable)
 {
-	return MakeGamemodeVariable<UStringNetVar>(this, VariableName, GNetVarTypeId_String, FoundVariable); // 0x14957CD62
+	return MakeGamemodeVariable<UStringNetVar>(this, VariableName, GNetVarTypeId_String, FoundVariable); // 0x14968def2
 }
 
-// native thunk 0x14469ec50
-// impl 0x1446dc6e0: false while GameRunningRef (+0x608) has no holder (+0x640); otherwise the bool (+0x38) of its LINKED node (pool select
+// native thunk 0x1447242d0
+bool UModuleState::GetIsFanfareActive()
+{
+	// TODO: reconstruct from IDA
+	return bool();
+}
+
+// native thunk 0x144724300
+// impl 0x14475ebc0: false while GameRunningRef (+0x608) has no holder (+0x640); otherwise the bool (+0x38) of its LINKED node (pool select
 // of Id +0x628, store data +0x630). Unlike NetVarGetBool, a pending replacement is not consulted.
 bool UModuleState::GetIsGameRunning()
 {
@@ -86,14 +198,14 @@ bool UModuleState::GetIsGameRunning()
 	return static_cast<const FNetworkedBool*>(Records.GetData()[GameRunningRef.Id.Local.Index]->Node)->Value;
 }
 
-// Team-value snapshot of a number-map watcher (Scores +0x240 / Rounds +0x248), inlined in GetRoundsWon 0x1446de280 / GetScore 0x1446de4e0
+// Team-value snapshot of a number-map watcher (Scores +0x240 / Rounds +0x248), inlined in GetRoundsWon 0x144760720 / GetScore 0x1447608a0
 // and UModuleStateLuaAPI::SetTeam{RoundsWon,Score}:
-//   0x1446B3480: the map's linked record (pool 1) has queued changes = HasPendingReplacement(Index) (0x144668320), or it is a State record
+//   0x1446B3480[22284]: the map's linked record (pool 1) has queued changes = HasPendingReplacement(Index) (0x1446e3c30), or it is a State record
 //                (IsObject vslot 2 and vslot 3 both true);
-//   no changes -> TNetVarMapView<float>::GetValues 0x1446DF7D0;
-//   changes    -> 0x1446DC560 takes the effective node (for a State record the store builds a merged copy, 0x144667D50: linked children
+//   no changes -> TNetVarMapView<float>::GetValues 0x1446DF7D0[22284];
+//   changes    -> 0x1446DC560[22284] takes the effective node (for a State record the store builds a merged copy, 0x1446e3670: linked children
 //                 minus the queued removals, each replaced by its queued replacement when it has one, plus the queued adds) and
-//                 0x1446DF8C0 reads its (child name -> number value) pairs.
+//                 0x144761f50 reads its (child name -> number value) pairs.
 // The merged copy is only read here, so this walks the same records directly instead of cloning nodes.
 TMap<FName, float> UModuleState::ReadTeamValues(TNetVarMapWatcher<float>* Watcher)
 {
@@ -144,153 +256,159 @@ TMap<FName, float> UModuleState::ReadTeamValues(TNetVarMapWatcher<float>* Watche
 	return Values;
 }
 
-// native thunk 0x14469edb0
-// impl 0x1446de280: the "Rounds" snapshot (+0x248), then FindOrAdd(FName(FString::FromInt(Team))) truncated to int.
+// native thunk 0x144724460
+// impl 0x144760720: the "Rounds" snapshot (+0x248), then FindOrAdd(FName(FString::FromInt(Team))) truncated to int.
 int32 UModuleState::GetRoundsWon(int32 Team)
 {
 	TMap<FName, float> TeamValues = ReadTeamValues(RoundsWatcher.Get());
 	return (int32)TeamValues.FindOrAdd(FName(*FString::FromInt(Team)));
 }
 
-// native thunk 0x14469ee50
-// impl 0x1446de4e0: same on the "Scores" watcher (+0x240).
+// native thunk 0x144724500
+// impl 0x1447608a0: same on the "Scores" watcher (+0x240).
 int32 UModuleState::GetScore(int32 Team)
 {
 	TMap<FName, float> TeamValues = ReadTeamValues(ScoresWatcher.Get());
 	return (int32)TeamValues.FindOrAdd(FName(*FString::FromInt(Team)));
 }
 
-// native thunk 0x14469efb0
-// impl 0x1446f17d0
+// native thunk 0x1447245a0
+void UModuleState::GetTeamColorsArray(TArray<FTeamColor>& ReturnedColors)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x144724710
+// impl 0x144772d70
 void UModuleState::OnVariablesReady(FSetupVariables Callback)
 {
 	OnVariablesReadyCallback = Callback;
 }
 
-// native thunk 0x14469f070
-// impl 0x1446fa630
+// native thunk 0x1447247d0
+// impl 0x14477da40
 void UModuleState::SetupDefaultVariables(FSetupVariables Callback)
 {
 	SetupDefaultVariablesCallback = Callback;
 }
 
-// native thunk 0x14469f110
-// impl 0x1446fc2f0
+// native thunk 0x144724870
+// impl 0x14477ea90
 void UModuleState::SubscribeGeneralEventMulticastBool(FName EventName, FGeneralEventBool EventDelegate)
 {
 	MulticastBoolEventSubscribers.FindOrAdd(EventName).Add(EventDelegate);
 }
 
-// native thunk 0x14469f200
-// impl 0x1446fc430
+// native thunk 0x144724960
+// impl 0x14477ebe0
 void UModuleState::SubscribeGeneralEventMulticastNumber(FName EventName, FGeneralEventNumber ScoreChangedDelegate)
 {
 	MulticastNumberEventSubscribers.FindOrAdd(EventName).Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f2f0
-// impl 0x1446fc570
+// native thunk 0x144724a50
+// impl 0x14477ed30
 void UModuleState::SubscribeGeneralEventMulticastString(FName EventName, FGeneralEventString ScoreChangedDelegate)
 {
 	MulticastStringEventSubscribers.FindOrAdd(EventName).Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f3e0
-// impl 0x1446fc6b0
+// native thunk 0x144724b40
+// impl 0x14477ee80
 void UModuleState::SubscribeGeneralEventMulticastVoid(FName EventName, FGeneralEventVoid ScoreChangedDelegate)
 {
 	MulticastVoidEventSubscribers.FindOrAdd(EventName).Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f4d0
-// impl 0x1446fc7f0
+// native thunk 0x144724c30
+// impl 0x14477efd0
 void UModuleState::SubscribeGeneralEventServerBool(FName EventName, FGeneralEventBool EventDelegate)
 {
 	ServerBoolEventSubscribers.FindOrAdd(EventName).Add(EventDelegate);
 }
 
-// native thunk 0x14469f5c0
-// impl 0x1446fc930
+// native thunk 0x144724d20
+// impl 0x14477f120
 void UModuleState::SubscribeGeneralEventServerNumber(FName EventName, FGeneralEventNumber ScoreChangedDelegate)
 {
 	ServerNumberEventSubscribers.FindOrAdd(EventName).Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f6b0
-// impl 0x1446fca70
+// native thunk 0x144724e10
+// impl 0x14477f270
 void UModuleState::SubscribeGeneralEventServerString(FName EventName, FGeneralEventString ScoreChangedDelegate)
 {
 	ServerStringEventSubscribers.FindOrAdd(EventName).Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f7a0
-// impl 0x1446fcbb0
+// native thunk 0x144724f00
+// impl 0x14477f3c0
 void UModuleState::SubscribeGeneralEventServerVoid(FName EventName, FGeneralEventVoid ScoreChangedDelegate)
 {
 	ServerVoidEventSubscribers.FindOrAdd(EventName).Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f890
-// impl 0x1446fccf0
+// native thunk 0x144724ff0
+// impl 0x14477f510
 void UModuleState::SubscribeRoundsWonChanged(FRoundsWonChangedDelegate RoundsWonChangedDelegate)
 {
 	RoundsWonChangedSubscribers.Add(RoundsWonChangedDelegate);
 }
 
-// native thunk 0x14469f930
-// impl 0x1446fcd60
+// native thunk 0x144725090
+// impl 0x14477f580
 void UModuleState::SubscribeScoreChanged(FScoreChangedDelegate ScoreChangedDelegate)
 {
 	ScoreChangedSubscribers.Add(ScoreChangedDelegate);
 }
 
-// native thunk 0x14469f9d0
-// impl 0x1446fcdd0
+// native thunk 0x144725130
+// impl 0x14477f5f0
 void UModuleState::SubscribeTeamRoundsWonChanged(int32 TeamID, FTeamRoundsWonChangedDelegate TeamRoundsWonChangedDelegate)
 {
 	TeamRoundsWonChangedSubscribers.FindOrAdd(TeamID).Add(TeamRoundsWonChangedDelegate);
 }
 
-// native thunk 0x14469fab0
-// impl 0x1446fce50
+// native thunk 0x144725210
+// impl 0x14477f670
 void UModuleState::SubscribeTeamScoreChanged(int32 TeamID, FTeamScoreChangedDelegate TeamScoreChangedDelegate)
 {
 	TeamScoreChangedSubscribers.FindOrAdd(TeamID).Add(TeamScoreChangedDelegate);
 }
 
-// 0x1446B9D60 (ModuleStateExternalLuaAPI.cpp:18 instance of the config template, see ModuleStateConfigVariable.h)
+// 0x144742e60 (ModuleStateExternalLuaAPI.cpp:18 instance of the config template, see ModuleStateConfigVariable.h)
 bool UModuleState::GetBoolConfigVariable(FString VariableName)
 {
 	return ModuleStateConfig::GetConfigVariable<bool>(this, VariableName);
 }
 
-// 0x1446B98A0
+// 0x1447429a0
 float UModuleState::GetNumberConfigVariable(FString VariableName)
 {
 	return ModuleStateConfig::GetConfigVariable<float>(this, VariableName);
 }
 
-// 0x1446B9AB0
+// 0x144742bb0
 FString UModuleState::GetStringConfigVariable(FString VariableName)
 {
 	return ModuleStateConfig::GetConfigVariable<FString>(this, VariableName);
 }
 
-// (mc helper #45) 0x1446F6C80. Name INFERRED. Callers: the "TeamSizes" table handlers 0x1446C40E0 / 0x1446C4180 / 0x1446C4210
-// (registered in 0x1446E89B0), 0x1446CF310, and ATicketManager's ModuleState-ready lambda 0x1447192c0 (when TeamSizesWatcher is set).
+// (mc helper #45) 0x1446F6C80[22284]. Name INFERRED. Callers: the "TeamSizes" table handlers 0x1446C40E0[22284] / 0x1446C4180[22284] / 0x1446C4210[22284]
+// (registered in 0x1446E89B0[22284]), 0x1446CF310[22284], and ATicketManager's ModuleState-ready lambda 0x1447acd50 (when TeamSizesWatcher is set).
 void UModuleState::RefreshTeamSizes()
 {
 	if (ConfigRef.Holder == nullptr) // +0x120
 	{
 		return;
 	}
-	TOptional<FNetVarRef> Settings = ConfigRef.FindChild(FName("TicketManagerSettings")); // 0x1446401D0
+	TOptional<FNetVarRef> Settings = ConfigRef.FindChild(FName("TicketManagerSettings")); // 0x1446401D0[22284]
 	if (Settings.IsSet())
 	{
 		TOptional<FNetVarRef> MaxSizesRef = Settings.GetValue().FindChild(FName("MaxTeamSizes"));
 		if (MaxSizesRef.IsSet())
 		{
-			// (mc helper #56) number map view (FNetVarRef() 0x14469A700, empty map), Ref moved in (0x1446C2950), snapshot 0x1446DF7D0.
+			// (mc helper #56) number map view (FNetVarRef() 0x14471f050, empty map), Ref moved in (0x1446C2950[22284]), snapshot 0x1446DF7D0[22284].
 			TNetVarMapView<float> View;
 			View.Ref = MoveTemp(MaxSizesRef.GetValue());
 			TMap<FName, float> Values = View.GetValues();
@@ -300,7 +418,7 @@ void UModuleState::RefreshTeamSizes()
 				const int32 Index = FCString::Atoi(*Pair.Key.ToString()); // wtoi
 				if (Index >= MaxTeamSizes.Num())
 				{
-					MaxTeamSizes.SetNumZeroed(Index + 1, EAllowShrinking::No); // 0x141302910
+					MaxTeamSizes.SetNumZeroed(Index + 1, EAllowShrinking::No); // 0x14131a440
 				}
 				MaxTeamSizes[Index] = (int32)Pair.Value;
 			}
@@ -327,7 +445,7 @@ void UModuleState::RefreshTeamSizes()
 				{
 					NetEvents = EventWorld->GetSubsystem<UNetEventsManager>();
 				}
-				NetEvents->SendEvent(SlotID.ToString() + FString("_ModuleState_InitialPlayerEntered"), SlotID.ToString()); // <FString> 0x1446BD990
+				NetEvents->SendEvent(SlotID.ToString() + FString("_ModuleState_InitialPlayerEntered"), SlotID.ToString()); // <FString> 0x1446BD990[22284]
 				bModuleEmpty = false;
 			}
 		}
@@ -350,7 +468,7 @@ void UModuleState::RefreshTeamSizes()
 static bool GModuleStateSkipConfigInit = false;
 
 
-// The two-value server listener the InitNetVars listeners 0x1446B80C0 / 0x1446B8300 / 0x1446B8540 build (UNetEventsManager has the
+// The two-value server listener the InitNetVars listeners 0x1446B80C0[22284] / 0x1446B8300[22284] / 0x1446B8540[22284] build (UNetEventsManager has the
 // typed-listener form only as AddListener<T1, T2>): the same bookkeeping as that template (the event created on first use, the
 // heap delegate recorded in ObjectListeners), added to TypedServerListeners (+0x28) so it runs on the authority only.
 template<typename TValue>
@@ -371,8 +489,8 @@ static void AddServerListener2(UNetEventsManager* Manager, UModuleState* Object,
 	Manager->ObjectListeners.FindOrAdd(Object).Add(TPair<FNetEvent*, FNetEventDelegateBase*>(Event, Listener));
 	Event->TypedServerListeners.Add(Listener);
 }
-// (mc helper #59) 0x1446E89B0. Name INFERRED. Only caller: ULoadedGameMode's load step 0x1446EE2E0 (0x1446ee806), after
-// ModuleState.Get() (ULoadedGameMode +0x28C), with FNetVarRef(RootRef.FindChild("moduleState").GetValue()) (copy 0x1446488B0, no IsSet test).
+// (mc helper #59) 0x1446E89B0[22284]. Name INFERRED. Only caller: ULoadedGameMode's load step 0x1446EE2E0[22284] (0x1446ee806[22284]), after
+// ModuleState.Get() (ULoadedGameMode +0x28C), with FNetVarRef(RootRef.FindChild("moduleState").GetValue()) (copy 0x1446488B0[22284], no IsSet test).
 // The module state's children; shipping reads them unchecked (its levels always carry them). Older levels can miss some, which leaves the ref empty.
 static FNetVarRef ModuleStateChild(const FNetVarRef& Root, const TCHAR* Name)
 {
@@ -396,8 +514,8 @@ static FNetVarRef ModuleStateLeaf(const FNetVarRef& Root, const TCHAR* Name)
 
 void UModuleState::InitNetVars(FNetVarRef Root)
 {
-	RootRef = MoveTemp(Root); // 0x1446C2A30 (Root stays registered; released at the end)
-	// FindChild 0x1446401D0 + assign 0x1446C2A30, no IsSet test; each optional is destroyed right after
+	RootRef = MoveTemp(Root); // 0x1446C2A30[22284] (Root stays registered; released at the end)
+	// FindChild 0x1446401D0[22284] + assign 0x1446C2A30[22284], no IsSet test; each optional is destroyed right after
 	VariablesRef = ModuleStateChild(RootRef, TEXT("SubVariables"));
 	ConfigRef = ModuleStateChild(RootRef, TEXT("Config"));
 	DefaultConfigRef = ModuleStateChild(RootRef, TEXT("DefaultConfig"));
@@ -406,16 +524,16 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 
 	UNetEventsManager* NetEvents = UWorld::GetSubsystem<UNetEventsManager>(GetWorld()); // GetWorld vslot 49
 	InitialPlayerEnteredListener = NetEvents->AddListener<FString>(this, &UModuleState::HandleInitialPlayerEnteredEvent,
-		SlotID.ToString() + FString("_ModuleState_InitialPlayerEntered")); // 0x1446B6B00, +0x6D8
+		SlotID.ToString() + FString("_ModuleState_InitialPlayerEntered")); // 0x1446B6B00[22284], +0x6D8
 	LastPlayerLeftListener = NetEvents->AddListener<FString>(this, &UModuleState::HandleLastPlayerLeftEvent,
 		SlotID.ToString() + FString("_ModuleState_LastPlayerLeft")); // +0x6E0
 
 	if (!GModuleStateSkipConfigInit) // byte_149C09AC8
 	{
-		// 0x1446B9720(&Handle, &Ref, this, &Lambda) on DefaultConfigRef (+0x130), BasicConfigOverridesRef (+0x178) and
-		// DashboardConfigOverridesRef (+0x1C0), handles discarded: a lambda TDelegate<void()> [this] (functor vtable 0x14804F1F8, Execute
-		// 0x1446D2EC0) in an FNetVarSubscription (0x14464B870) registered on the ref's node with this as listener (0x144652BB0). The lambda
-		// rebuilds the config (RebuildConfig 0x1446FF700) only where DefaultConfigRef's holder is the server (U_Interface_NetVarSystem +0x38).
+		// 0x1446B9720[22284](&Handle, &Ref, this, &Lambda) on DefaultConfigRef (+0x130), BasicConfigOverridesRef (+0x178) and
+		// DashboardConfigOverridesRef (+0x1C0), handles discarded: a lambda TDelegate<void()> [this] (functor vtable 0x14804F1F8[22284], Execute
+		// 0x1446D2EC0[22284]) in an FNetVarSubscription (0x14464B870[22284]) registered on the ref's node with this as listener (0x144652BB0[22284]). The lambda
+		// rebuilds the config (RebuildConfig 0x1446FF700[22284]) only where DefaultConfigRef's holder is the server (U_Interface_NetVarSystem +0x38).
 		for (FNetVarRef* OverrideRef : { &DefaultConfigRef, &BasicConfigOverridesRef, &DashboardConfigOverridesRef })
 		{
 			if (OverrideRef->Holder == nullptr)
@@ -433,69 +551,69 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 			OverrideRef->Holder->SubscriptionManager->Context->SubscriptionRegistry->Register(this, OverrideRef->Id,
 				new FNetVarSubscription(MoveTemp(Delegate), true, true));
 		}
-		ConfigRef.Holder->SubscriptionManager->Subscribe(ConfigRef, this, &UModuleState::HandleConfigChanged); // 0x1446B9240, handle discarded
-		RefreshTeamSizes();                  // 0x1446F6C80
-		OnMulticastConfigChanged.Broadcast(); // 0x143232340
+		ConfigRef.Holder->SubscriptionManager->Subscribe(ConfigRef, this, &UModuleState::HandleConfigChanged); // 0x1446B9240[22284], handle discarded
+		RefreshTeamSizes();                  // 0x1446F6C80[22284]
+		OnMulticastConfigChanged.Broadcast(); // 0x14322ca20
 		if (LuaAPI != nullptr)
 		{
 			LuaAPI->OnConfigChanged.Broadcast(); // LuaAPI +0x30
 		}
 	}
 
-	UObjectNetVar* Variables = NewObject<UObjectNetVar>(this); // 0x14463A780 StaticClass, 0x141385620
+	UObjectNetVar* Variables = NewObject<UObjectNetVar>(this); // 0x1446b47b0 StaticClass, 0x14139b9f0
 	// Variables +0x88 = this, Variables +0x28 (TOptional<FNetVarRef>, bIsSet +0x70) = a copy of VariablesRef.
 	Variables->BindRef(VariablesRef);
 	UObject* VariablesOwner = this;
 	FMemory::Memcpy(Variables->Unknown88, &VariablesOwner, sizeof(VariablesOwner)); // UNetVar +0x88
-	// Only once the authority's NetVars are initialized (UNetVarsManager::Get(GetWorld()) 0x144664960, bServerInitialized +0x50; friend
-	// access, deviation D-CODE-2): the default-variables callback (+0x5E0, 0x1446D3240) fills Variables, then the manager commits
-	// (0x144671850(Manager, copy of VariablesRef, false) -> netVarSystem (+0x58)->Commit 0x1446716C0, which ignores both arguments).
+	// Only once the authority's NetVars are initialized (UNetVarsManager::Get(GetWorld()) 0x1446e0de0, bServerInitialized +0x50; friend
+	// access, deviation D-CODE-2): the default-variables callback (+0x5E0, 0x1446D3240[22284]) fills Variables, then the manager commits
+	// (0x1446eb670(Manager, copy of VariablesRef, false) -> netVarSystem (+0x58)->Commit 0x1446716C0[22284], which ignores both arguments).
 	if (UNetVarsManager* NetVarsManager = UNetVarsManager::Get(GetWorld()); NetVarsManager->bServerInitialized)
 	{
 		SetupDefaultVariablesCallback.ExecuteIfBound(Variables);
 		UNetVarsManager::Get(GetWorld())->netVarSystem->Commit();
 	}
-	OnVariablesReadyCallback.ExecuteIfBound(Variables); // inlined IsBound (name, weak object, FindFunction), then 0x14469DEF0
+	OnVariablesReadyCallback.ExecuteIfBound(Variables); // inlined IsBound (name, weak object, FindFunction), then 0x14469DEF0[22284]
 
-	// The four map watchers: Malloc 0xF0 + ctor 0x1446BE1B0 on a copy (0x1446488B0) of the child (FindChild, no IsSet test); the previous
-	// watcher is deleted (0x14469C9F0 / 0x14469CAC0); then Bind 0x1446FBD10 / 0x1446FC000 with [this] functors (functor vtable 0x14733D608).
+	// The four map watchers: Malloc 0xF0 + ctor 0x1446BE1B0[22284] on a copy (0x1446488B0[22284]) of the child (FindChild, no IsSet test); the previous
+	// watcher is deleted (0x144721a10 / 0x14469CAC0[22284]); then Bind 0x1446FBD10[22284] / 0x1446FC000[22284] with [this] functors (functor vtable 0x1473e9738).
 	{
 		ScoresWatcher = TUniquePtr<TNetVarMapWatcher<float>>(new TNetVarMapWatcher<float>(ModuleStateChild(RootRef, TEXT("Scores"))));
-		auto OnScore = [this](const FName& Key, const float& Value) // 0x1446CD180
+		auto OnScore = [this](const FName& Key, const float& Value) // 0x1446CD180[22284]
 		{
 			const int32 Score = (int32)Value;
 			NotifyScoreChanged(FCString::Atoi(*Key.ToString()), Score); // wtoi
 		};
-		ScoresWatcher->Bind(OnScore, [this](const FName& Key) // 0x1446CD1F0
+		ScoresWatcher->Bind(OnScore, [this](const FName& Key) // 0x1446CD1F0[22284]
 		{
 			NotifyScoreChanged(FCString::Atoi(*Key.ToString()), 0);
 		}, OnScore);
 	}
 	{
 		RoundsWatcher = TUniquePtr<TNetVarMapWatcher<float>>(new TNetVarMapWatcher<float>(ModuleStateChild(RootRef, TEXT("Rounds"))));
-		auto OnRounds = [this](const FName& Key, const float& Value) // 0x1446CD250
+		auto OnRounds = [this](const FName& Key, const float& Value) // 0x1446CD250[22284]
 		{
 			const int32 Rounds = (int32)Value;
 			NotifyRoundsWonChanged(FCString::Atoi(*Key.ToString()), Rounds);
 		};
-		RoundsWatcher->Bind(OnRounds, [this](const FName& Key) // 0x1446CD2C0
+		RoundsWatcher->Bind(OnRounds, [this](const FName& Key) // 0x1446CD2C0[22284]
 		{
 			NotifyRoundsWonChanged(FCString::Atoi(*Key.ToString()), 0);
 		}, OnRounds);
 	}
 	{
 		TeamSizesWatcher = TUniquePtr<TNetVarMapWatcher<float>>(new TNetVarMapWatcher<float>(ModuleStateChild(RootRef, TEXT("TeamSizes"))));
-		auto OnTeamSize = [this](const FName& Key, const float& Value) // 0x1446CD020 -> 0x1446C40E0
+		auto OnTeamSize = [this](const FName& Key, const float& Value) // 0x1446CD020[22284] -> 0x1446C40E0[22284]
 		{
 			const int32 Index = FCString::Atoi(*Key.ToString()); // wtoi
 			if (Index >= TeamSizes.Num()) // +0x260
 			{
-				TeamSizes.SetNumZeroed(Index + 1, EAllowShrinking::No); // 0x141302910
+				TeamSizes.SetNumZeroed(Index + 1, EAllowShrinking::No); // 0x14131a440
 			}
 			TeamSizes[Index] = (int32)Value;
 			RefreshTeamSizes();
 		};
-		TeamSizesWatcher->Bind(OnTeamSize, [this](const FName& Key) // 0x1446CD030 -> 0x1446C4180
+		TeamSizesWatcher->Bind(OnTeamSize, [this](const FName& Key) // 0x1446CD030[22284] -> 0x1446C4180[22284]
 		{
 			const int32 Index = FCString::Atoi(*Key.ToString());
 			if (Index >= TeamSizes.Num())
@@ -508,17 +626,17 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 	}
 	TeamDisplayStringsWatcher = TUniquePtr<TNetVarMapWatcher<FString>>(
 		new TNetVarMapWatcher<FString>(ModuleStateChild(RootRef, TEXT("TeamDisplayStrings"))));
-	TeamDisplayStringsWatcher->Bind([this](const FName& Key, const FString& Value) // 0x1446CD040 -> 0x1446C4210
+	TeamDisplayStringsWatcher->Bind([this](const FName& Key, const FString& Value) // 0x1446CD040[22284] -> 0x1446C4210[22284]
 	{
 		const int32 Index = FCString::Atoi(*Key.ToString());
 		if (Index >= TeamDisplayStringValues.Num()) // +0x270
 		{
-			TeamDisplayStringValues.SetNum(Index + 1, EAllowShrinking::No); // 0x141302990
+			TeamDisplayStringValues.SetNum(Index + 1, EAllowShrinking::No); // 0x14131a4c0
 		}
 		TeamDisplayStringValues[Index] = Value;
-		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues); // +0x760, 0x140FDA410
+		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues); // +0x760, 0x140feb510
 		RefreshTeamSizes();
-	}, [this](const FName& Key) // 0x1446CD050 -> 0x1446C42D0
+	}, [this](const FName& Key) // 0x1446CD050[22284] -> 0x1446C42D0[22284]
 	{
 		const int32 Index = FCString::Atoi(*Key.ToString());
 		if (Index >= TeamDisplayStringValues.Num())
@@ -527,7 +645,7 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 		}
 		TeamDisplayStringValues[Index] = FString(""); // ANSI "" temp, move-assigned
 		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues);
-	}, [this](const FName& Key, const FString& Value) // 0x1446CD060 -> 0x1446C43C0
+	}, [this](const FName& Key, const FString& Value) // 0x1446CD060[22284] -> 0x1446C43C0[22284]
 	{
 		const int32 Index = FCString::Atoi(*Key.ToString());
 		if (Index >= TeamDisplayStringValues.Num())
@@ -538,9 +656,9 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 		OnTeamDisplayStringsChanged.Broadcast(TeamDisplayStringValues);
 	});
 
-	GameRunningRef = ModuleStateLeaf(RootRef, TEXT("IsGameRunning")); // 0x14463FE20, assign inlined, no IsSet test
-	// 0x1446B9570(&Handle, &GameRunningRef, this, &Lambda, bSkipInitial = false): the handler first runs with the node's current value
-	// (+0x38), then a bool value subscription (0x1446BE100, listener this) runs it on every change. Handle discarded.
+	GameRunningRef = ModuleStateLeaf(RootRef, TEXT("IsGameRunning")); // 0x1446b9ff0, assign inlined, no IsSet test
+	// 0x1446B9570[22284](&Handle, &GameRunningRef, this, &Lambda, bSkipInitial = false): the handler first runs with the node's current value
+	// (+0x38), then a bool value subscription (0x1446BE100[22284], listener this) runs it on every change. Handle discarded.
 	if (GameRunningRef.Holder != nullptr) // guard: shipping levels always carry "IsGameRunning"
 	{
 		HandleGameRunningChanged(GetIsGameRunning());
@@ -550,8 +668,8 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 
 	// The gamemode event listeners on the same UNetEventsManager, for FString::Printf(L"GamemodeEvent_%s_<Kind>", *SlotID.ToString())
 	// (the payloads UModuleStateLuaAPI::BroadcastEvent* send: the event name, then the value). Server-only listeners first
-	// (0x1446B7E80 / 0x1446B80C0 / 0x1446B8300 / 0x1446B8540 -> TypedServerListeners), then the ones run everywhere (0x1446B6200 /
-	// 0x1446B6440 / 0x1446B6680 / 0x1446B68C0 -> TypedListeners).
+	// (0x1446B7E80[22284] / 0x1446B80C0[22284] / 0x1446B8300[22284] / 0x1446B8540[22284] -> TypedServerListeners), then the ones run everywhere (0x1446B6200[22284] /
+	// 0x1446B6440[22284] / 0x1446B6680[22284] / 0x1446B68C0[22284] -> TypedListeners).
 	const FString Slot = SlotID.ToString();
 	NetEvents->AddServerListener<FName>(this, &UModuleState::HandleServerVoidEvent, FString::Printf(TEXT("GamemodeEvent_%s_Void"), *Slot));
 	AddServerListener2<float>(NetEvents, this, &UModuleState::HandleServerNumberEvent, FString::Printf(TEXT("GamemodeEvent_%s_Number"), *Slot));
@@ -561,10 +679,10 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 	NetEvents->AddListener<FName, float>(this, &UModuleState::HandleMulticastNumberEvent, FString::Printf(TEXT("GamemodeEvent_%s_Number"), *Slot));
 	NetEvents->AddListener<FName, FString>(this, &UModuleState::HandleMulticastStringEvent, FString::Printf(TEXT("GamemodeEvent_%s_String"), *Slot));
 	NetEvents->AddListener<FName, bool>(this, &UModuleState::HandleMulticastBoolEvent, FString::Printf(TEXT("GamemodeEvent_%s_Bool"), *Slot));
-	// Root (by value) is released here (0x144675A60).
+	// Root (by value) is released here (0x1446f1700).
 }
 
-// 0x1446FF700
+// 0x1446FF700[22284]
 void UModuleState::RebuildConfig()
 {
 	auto LinkedNodeOf = [](const FNetVarRef& Ref)
@@ -574,19 +692,19 @@ void UModuleState::RebuildConfig()
 	};
 	FNetVarStoreData* ConfigData = ConfigRef.Id.StoreData; // +0x110
 	const uint16 ConfigIndex = ConfigRef.Id.Local.Index;   // +0x10A
-	ConfigData->ReplaceNode(NetVarCloneNode(LinkedNodeOf(DefaultConfigRef)), ConfigIndex, true, TSet<FName>());          // 0x1446AE570 clone
+	ConfigData->ReplaceNode(NetVarCloneNode(LinkedNodeOf(DefaultConfigRef)), ConfigIndex, true, TSet<FName>());          // 0x1446AE570[22284] clone
 	ConfigData->ReplaceNode(NetVarCloneNode(LinkedNodeOf(BasicConfigOverridesRef)), ConfigIndex, false, TSet<FName>());
 	ConfigData->ReplaceNode(NetVarCloneNode(LinkedNodeOf(DashboardConfigOverridesRef)), ConfigIndex, false, TSet<FName>());
-	UNetVarsManager::Get(GetWorld())->netVarSystem->CommitRef(FNetVarRef(ConfigRef)); // GetWorld vslot 49, 0x144664960, manager +0x58
+	UNetVarsManager::Get(GetWorld())->netVarSystem->CommitRef(FNetVarRef(ConfigRef)); // GetWorld vslot 49, 0x1446e0de0, manager +0x58
 }
 
-// 0x1446C4470
+// 0x1446C4470[22284]
 void UModuleState::HandleGameRunningChanged(bool bRunning)
 {
 	if (bRunning)
 	{
-		OnGameStarted.Broadcast();       // +0x680 (0x143232340)
-		OnGameStartedNative.Broadcast(); // +0x650 (0x140FDA4B0)
+		OnGameStarted.Broadcast();       // +0x680 (0x14322ca20)
+		OnGameStartedNative.Broadcast(); // +0x650 (0x140feb5b0)
 		bGameStarted = true;             // +0x600
 	}
 	else if (bGameStarted)
@@ -596,7 +714,7 @@ void UModuleState::HandleGameRunningChanged(bool bRunning)
 	}
 }
 
-// The handlers' shared body: Subscribers[EventName], each delegate copied and run with the value (0x143232350 / 0x1446FDD20 / ...).
+// The handlers' shared body: Subscribers[EventName], each delegate copied and run with the value (0x14322ca30 / 0x1447d8540 / ...).
 // Shipping runs them without a bound check; ExecuteIfBound keeps a stale subscriber from asserting in the editor.
 template<typename TDelegateType, typename... TArgs>
 static void RunGeneralEventSubscribers(TMap<FName, TArray<TDelegateType>>& Subscribers, FName EventName, const TArgs&... Args)
@@ -620,30 +738,30 @@ void UModuleState::HandleMulticastNumberEvent(FName EventName, float Value) { Ru
 void UModuleState::HandleMulticastStringEvent(FName EventName, FString Value) { RunGeneralEventSubscribers(MulticastStringEventSubscribers, EventName, Value); } // +0x540
 void UModuleState::HandleMulticastBoolEvent(FName EventName, bool Value) { RunGeneralEventSubscribers(MulticastBoolEventSubscribers, EventName, Value); }  // +0x590
 
-// (mc helper #59) 0x1446EE200
+// (mc helper #59) 0x1446EE200[22284]
 void UModuleState::HandleInitialPlayerEnteredEvent(FString Payload)
 {
-	InitialPlayerEntered.Broadcast(SlotID.ToString()); // +0x220, 0x14469DDD0
+	InitialPlayerEntered.Broadcast(SlotID.ToString()); // +0x220, 0x1447232d0
 }
 
-// (mc helper #59) 0x1446EE270
+// (mc helper #59) 0x1446EE270[22284]
 void UModuleState::HandleLastPlayerLeftEvent(FString Payload)
 {
 	LastPlayerLeft.Broadcast(SlotID.ToString()); // +0x230
 }
 
-// (mc helper #59) 0x1446CF310
+// (mc helper #59) 0x1446CF310[22284]
 void UModuleState::HandleConfigChanged()
 {
 	RefreshTeamSizes();
-	OnMulticastConfigChanged.Broadcast(); // +0x80, 0x143232340
+	OnMulticastConfigChanged.Broadcast(); // +0x80, 0x14322ca20
 	if (LuaAPI != nullptr)                // +0x90
 	{
 		LuaAPI->OnConfigChanged.Broadcast(); // LuaAPI +0x30
 	}
 }
 
-// (mc helper #59) 0x1446F0050
+// (mc helper #59) 0x1446F0050[22284]
 void UModuleState::NotifyScoreChanged(int32 Team, int32 Score)
 {
 	if (TArray<FTeamScoreChangedDelegate>* TeamSubscribers = TeamScoreChangedSubscribers.Find(Team)) // +0x2B0
@@ -651,17 +769,17 @@ void UModuleState::NotifyScoreChanged(int32 Team, int32 Score)
 		for (const FTeamScoreChangedDelegate& Subscriber : *TeamSubscribers)
 		{
 			FTeamScoreChangedDelegate Delegate = Subscriber; // 16-byte copy
-			Delegate.Execute(Score);                         // 0x14469DF40 (no bound check)
+			Delegate.Execute(Score);                         // 0x14469DF40[22284] (no bound check)
 		}
 	}
 	for (const FScoreChangedDelegate& Subscriber : ScoreChangedSubscribers) // +0x2A0
 	{
 		FScoreChangedDelegate Delegate = Subscriber;
-		Delegate.Execute(Team, Score); // 0x14469DEA0
+		Delegate.Execute(Team, Score); // 0x14469DEA0[22284]
 	}
 }
 
-// (mc helper #59) 0x1446EFD70
+// (mc helper #59) 0x1446EFD70[22284]
 void UModuleState::NotifyRoundsWonChanged(int32 Team, int32 Rounds)
 {
 	if (TArray<FTeamRoundsWonChangedDelegate>* TeamSubscribers = TeamRoundsWonChangedSubscribers.Find(Team)) // +0x310
@@ -669,35 +787,35 @@ void UModuleState::NotifyRoundsWonChanged(int32 Team, int32 Rounds)
 		for (const FTeamRoundsWonChangedDelegate& Subscriber : *TeamSubscribers)
 		{
 			FTeamRoundsWonChangedDelegate Delegate = Subscriber; // 16-byte copy
-			Delegate.Execute(Rounds);                            // 0x14469DF40 (no bound check)
+			Delegate.Execute(Rounds);                            // 0x14469DF40[22284] (no bound check)
 		}
 	}
 	for (const FRoundsWonChangedDelegate& Subscriber : RoundsWonChangedSubscribers) // +0x300
 	{
 		FRoundsWonChangedDelegate Delegate = Subscriber;
-		Delegate.Execute(Team, Rounds); // 0x14469DEA0
+		Delegate.Execute(Team, Rounds); // 0x14469DEA0[22284]
 	}
 	OnRoundsWonChangedNative.Broadcast(Team, Rounds); // +0x778, inlined Broadcast
 }
 
-// (mc helper #1, X_UModuleStateRefs) native refs: 0x14463FE20 / 0x1446443B0 callers
+// (mc helper #1, X_UModuleStateRefs) native refs: 0x1446b9ff0 / 0x1446bdc30 callers
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(UModuleState, VariablesRef) == 0xA0 && STRUCT_OFFSET(UModuleState, ConfigRef) == 0xE8
+// static_assert(STRUCT_OFFSET(UModuleState, VariablesRef) == 0xA0 && STRUCT_OFFSET(UModuleState, ConfigRef) == 0xE8  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 	&& STRUCT_OFFSET(UModuleState, SlotID) == 0x208 && STRUCT_OFFSET(UModuleState, GameRunningRef) == 0x608
-	&& STRUCT_OFFSET(UModuleState, OnGameStarted) == 0x680, "UModuleState native refs (0x14463FE20 / 0x1446443B0 callers)");
+	&& STRUCT_OFFSET(UModuleState, OnGameStarted) == 0x680, "UModuleState native refs (0x1446b9ff0 / 0x1446bdc30 callers)");
 // (mc helper #45) ATicketManager cluster members
-static_assert(STRUCT_OFFSET(UModuleState, DefaultConfigRef) == 0x130 && STRUCT_OFFSET(UModuleState, BasicConfigOverridesRef) == 0x178
+// static_assert(STRUCT_OFFSET(UModuleState, DefaultConfigRef) == 0x130 && STRUCT_OFFSET(UModuleState, BasicConfigOverridesRef) == 0x178  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 	&& STRUCT_OFFSET(UModuleState, DashboardConfigOverridesRef) == 0x1C0 && STRUCT_OFFSET(UModuleState, InitialPlayerEnteredListener) == 0x6D8
-	&& STRUCT_OFFSET(UModuleState, LastPlayerLeftListener) == 0x6E0, "UModuleState InitNetVars members (0x1446E89B0; mc helper #59)");
-static_assert(STRUCT_OFFSET(UModuleState, RootRef) == 0x28 && STRUCT_OFFSET(UModuleState, ScoresWatcher) == 0x240
+	&& STRUCT_OFFSET(UModuleState, LastPlayerLeftListener) == 0x6E0, "UModuleState InitNetVars members (0x1446E89B0[22284]; mc helper #59)");
+// static_assert(STRUCT_OFFSET(UModuleState, RootRef) == 0x28 && STRUCT_OFFSET(UModuleState, ScoresWatcher) == 0x240  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 	&& STRUCT_OFFSET(UModuleState, RoundsWatcher) == 0x248 && STRUCT_OFFSET(UModuleState, TeamDisplayStringsWatcher) == 0x258,
-	"UModuleState root ref and map watchers (0x1446E89B0; mc helper #56)");
-static_assert(STRUCT_OFFSET(UModuleState, OnMulticastConfigChanged) == 0x80 && STRUCT_OFFSET(UModuleState, TeamSizesWatcher) == 0x250
+	"UModuleState root ref and map watchers (0x1446E89B0[22284]; mc helper #56)");
+// static_assert(STRUCT_OFFSET(UModuleState, OnMulticastConfigChanged) == 0x80 && STRUCT_OFFSET(UModuleState, TeamSizesWatcher) == 0x250  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 	&& STRUCT_OFFSET(UModuleState, TeamSizes) == 0x260 && STRUCT_OFFSET(UModuleState, MaxTeamSizes) == 0x280
 	&& STRUCT_OFFSET(UModuleState, OnTeamSizesUpdated) == 0x6A0 && STRUCT_OFFSET(UModuleState, bModuleEmpty) == 0x6D0
 	&& STRUCT_OFFSET(UModuleState, OnTicketManagerSpawned) == 0x6E8 && STRUCT_OFFSET(UModuleState, OnTicketManagerRemoved) == 0x700
 	&& STRUCT_OFFSET(UModuleState, OnTeamSizesChangedNative) == 0x718 && sizeof(UModuleState) == 0x790,
-	"UModuleState ATicketManager members (0x1446F6C80 / 0x1447192c0 / 0x14471f060)");
-// (mc #55) ATeamDisplay lambda 0x14538eac0 / EndPlay 0x14539eb80
-static_assert(STRUCT_OFFSET(UModuleState, OnTeamDisplayStringsChanged) == 0x760, "UModuleState +0x760 (ATeamDisplay 0x14538eac0)");
+	"UModuleState ATicketManager members (0x1446F6C80[22284] / 0x1447acd50 / 0x1447b9660)");
+// (mc #55) ATeamDisplay lambda 0x14538eac0[22284] / EndPlay 0x14539eb80[22284]
+// static_assert(STRUCT_OFFSET(UModuleState, OnTeamDisplayStringsChanged) == 0x760, "UModuleState +0x760 (ATeamDisplay 0x14538eac0[22284])");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 #endif

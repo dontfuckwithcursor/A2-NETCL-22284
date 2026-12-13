@@ -61,38 +61,38 @@ public:
 	TObjectPtr<USoundBase> TeamChangeSound; // 0x0528
 
 	UFUNCTION()
-	static void BindLuauClasses(ULuauVM* LuauVM); // thunk 0x14534da40
+	static void BindLuauClasses(ULuauVM* LuauVM); // thunk 0x1453a74e0
 	UFUNCTION()
-	int32 GetTeamSize(); // thunk 0x145350d60
+	int32 GetTeamSize(); // thunk 0x1453aa060
 	UFUNCTION()
-	void HandleFiringClearerOverlapOnServer(int32 PlayerIndex); // thunk 0x145351090
+	void HandleFiringClearerOverlapOnServer(int32 PlayerIndex) const; // thunk 0x1453aa2d0
 	UFUNCTION()
-	void HandleFiringSwitcherOverlapOnServer(int32 PlayerIndex); // thunk 0x145351120
+	void HandleFiringSwitcherOverlapOnServer(int32 PlayerIndex) const; // thunk 0x1453aa360
 	UFUNCTION()
-	void OnTeamSizesChanged(int32 TeamName, int32 InTeamSize, int32 MaxSize); // thunk 0x1453529d0
+	void OnTeamSizesChanged(int32 TeamName, int32 InTeamSize, int32 MaxSize); // thunk 0x1453abe30
 	UFUNCTION()
-	void OnTicketManagerRemoved(); // thunk 0x145352ae0
+	void OnTicketManagerRemoved(); // thunk 0x1453abf40
 	UFUNCTION()
-	void OnTicketManagerSpawned(ATicketManager* Manager); // thunk 0x145352b00
+	void OnTicketManagerSpawned(ATicketManager* Manager); // thunk 0x1453abf60
 	UFUNCTION()
-	void PopulateVRPawnTeamChangerArray(); // thunk 0x145352bb0
+	void PopulateVRPawnTeamChangerArray(); // thunk 0x1453ac490
 	UFUNCTION()
-	void RemoveSelfFromVRPawnTeamChangersArray(); // thunk 0x145352ed0
+	void RemoveSelfFromVRPawnTeamChangersArray(); // thunk 0x1453ac980
 	UFUNCTION()
-	void UpdateClientsideComponents(); // thunk 0x1453562b0
+	void UpdateClientsideComponents(); // thunk 0x1453b08f0
 	UFUNCTION()
-	void UpdateColor(const TArray<FTeamColor>& TeamColors); // thunk 0x1453562d0
+	void UpdateColor(const TArray<FTeamColor>& TeamColors); // thunk 0x1453b0910
 
 	UTeamChangeComponent();
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	// slot 199 0x145392b40: Super, the two "_TeamChangeActor_*Overlap_OnServer" listeners on the actor, the module state ticket-manager
+	// slot 199 0x14544b3f0: Super, the two "_TeamChangeActor_*Overlap_OnServer" listeners on the actor, the module state ticket-manager
 	// hooks (handles +0x4B0 / +0x4B8) and the actor's gamemode begun / stopped bindings.
-	virtual void LuauSlot195_OnGameDataChanged() override;                                     // slot 195, 0x1453adea0
-	virtual void LuauSlot198_OnPrefabEvent() override;                                        // slot 198, 0x1453b3fa0
+	virtual void LuauSlot195_OnGameDataChanged() override;                                     // slot 195, 0x1453adea0[22284]
+	virtual void LuauSlot198_OnPrefabEvent() override;                                        // slot 198, 0x1453b3fa0[22284]
 	virtual void LuauSlot199_BindGameData() override;
-	virtual void LuauSlot200_UnbindNetVars() override;                                        // slot 200, 0x145398540
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a5830
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;              // slot 203, 0x1453a8220
+	virtual void LuauSlot200_UnbindNetVars() override;                                        // slot 200, 0x145432d40
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a5830[22284]
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;              // slot 203, 0x145444ba0
 	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x4B0
 	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x4B8
 

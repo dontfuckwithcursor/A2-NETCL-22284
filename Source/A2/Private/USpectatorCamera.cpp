@@ -1,9 +1,22 @@
-// @reconstructed
-// NOTE: Done: all 16 UFUNCTIONs (name-tag pair through UNameTagSubsystem +0x40 / +0x50), BeginPlay 0x14545b960, EndPlay 0x145461f50.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14533db05); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145485030): cited-game function CHANGED since CL 22284 (0x1453f60f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14544f3e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145526260): owned function CHANGED since CL 22284 (0x14545b960); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454621b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552c570): cited-game function CHANGED since CL 22284 (0x145464080); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14546414d); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14546432c); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552ce90): cited-game function CHANGED since CL 22284 (0x145464d90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552f060): cited-game function CHANGED since CL 22284 (0x145468cc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554d110): cited-game function CHANGED since CL 22284 (0x145483150); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145553700): owned function CHANGED since CL 22284 (0x145489260); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554d090): cited-game function CHANGED since CL 22284 (0x1454c4fc0); re-reconstruct from the 31419 binary
+// NOTE: Done: all 16 UFUNCTIONs (name-tag pair through UNameTagSubsystem +0x40 / +0x50), BeginPlay 0x145526260, EndPlay 0x14552ba30.
 // NOTE: Non-reflected members (header; layout padded + asserted by nfix #1): 7 multicast delegates +0xE8..+0x178 (ctor; first 3 unnamed), FollowerCount +0x1AC, TOptional follow transition
 // NOTE:   +0x1C0 (IsSet +0x230), CurrentFieldOfView +0x290, ManagerPawn +0x190 (no writer in this class; set from outside).
-// NOTE: TickComponent 0x145489260 (transition blend 0x1454ad320 + spring smoothing 0x1454855d0) done. The ctor 0x145456350 is the member-initializer default.
-// NOTE: GetNearClippingPlane / SetNearClippingPlane read/write the engine global at 0x1494BCAE4 (= GNearClippingPlane).
+// NOTE: TickComponent 0x145553700 (transition blend 0x14552db00 + spring smoothing 0x1455515d0) done. The ctor 0x145520c30 is the member-initializer default.
+// NOTE: GetNearClippingPlane / SetNearClippingPlane read/write the engine global at 0x1495ccae4 (= GNearClippingPlane).
 #include "USpectatorCamera.h"
 #include "AModuleSlot.h"
 #include "ASpectatorCameraManagerPawn.h"
@@ -19,16 +32,16 @@
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/GameStateBase.h"
 
-// 0x14545b960
+// 0x145526260
 void USpectatorCamera::BeginPlay()
 {
-	Super::BeginPlay(); // 0x143709dd0
-	if (AGameStateBase* GameState = UGameplayStatics::GetGameState(this)) // 0x14391e1e0 (world +0x160)
+	Super::BeginPlay(); // 0x1436f9ba0
+	if (AGameStateBase* GameState = UGameplayStatics::GetGameState(this)) // 0x14391e1e0[22284] (world +0x160)
 	{
 		AddTickPrerequisiteActor(GameState); // vtable +0x470
 	}
-	// Three lambdas capturing this re-apply the hide-nearest-head setting to the manager pawn (functors 0x14856E168 / 0x14856E1D0,
-	// bodies 0x14544f3e0 / 0x1454621b0): +0xE8 (with the transition by value), OnFollowerAdded (+0x130), OnStoppedFollowing (+0x178).
+	// Three lambdas capturing this re-apply the hide-nearest-head setting to the manager pawn (functors 0x14856E168[22284] / 0x14856E1D0[22284],
+	// bodies 0x14544f3e0[22284] / 0x1454621b0[22284]): +0xE8 (with the transition by value), OnFollowerAdded (+0x130), OnStoppedFollowing (+0x178).
 	UnknownDelegate_0E8.AddLambda([this](FFollowTransition)
 	{
 		SetHideNearestHead(HideNearestHead);
@@ -43,7 +56,7 @@ void USpectatorCamera::BeginPlay()
 	});
 }
 
-// 0x145461f50: every delegate is cleared (0x14113a9b0), then Super.
+// 0x14552ba30: every delegate is cleared (0x14113a9b0[22284]), then Super.
 void USpectatorCamera::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	UnknownDelegate_0E8.Clear();
@@ -53,12 +66,12 @@ void USpectatorCamera::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	OnFollowerRemoved.Clear();
 	OnStartedFollowing.Clear();
 	OnStoppedFollowing.Clear();
-	Super::EndPlay(EndPlayReason); // 0x143715a90
+	Super::EndPlay(EndPlayReason); // 0x143705b30
 }
 
 namespace
 {
-	// 0x1454ad320 (t, P1x, 1 - P2x): cubic Bezier ease (control points (0,0) (P1x,0) (P2x,1) (1,1)); the curve parameter for x = t is
+	// 0x14552db00 (t, P1x, 1 - P2x): cubic Bezier ease (control points (0,0) (P1x,0) (P2x,1) (1,1)); the curve parameter for x = t is
 	// found by bisection to 1e-4, then the y of that parameter is returned.
 	float SpectatorTransitionEase(float T, float P1X, float OneMinusP2X)
 	{
@@ -97,10 +110,10 @@ namespace
 	}
 }
 
-// 0x145489260
+// 0x145553700
 void USpectatorCamera::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14372c3c0
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
 	AActor* Owner = GetOwner(); // +0x98
 
 	if (Transition.IsSet()) // +0x230
@@ -112,10 +125,10 @@ void USpectatorCamera::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 			const float Alpha = SpectatorTransitionEase(T, Blend.RotationBlendTime, Blend.FieldOfViewBlendTime);
 			const FVector To = OwnerRootLocation(followedCamera);
 			const FVector From = OwnerRootLocation(Blend.FromCamera);
-			Owner->SetActorLocation((To - From) * Alpha + From, false, nullptr, ETeleportType::None); // 0x14351a8c0
+			Owner->SetActorLocation((To - From) * Alpha + From, false, nullptr, ETeleportType::None); // 0x14350cb10
 			const USceneComponent* FollowedRoot = followedCamera->GetOwner()->GetRootComponent();
 			const FQuat ToRotation = FollowedRoot ? FollowedRoot->GetComponentQuat() : FQuat::Identity;
-			Owner->SetActorRotation(FQuat::Slerp(Blend.StartRotation, ToRotation, Alpha).GetNormalized(), ETeleportType::None); // 0x14351b7a0
+			Owner->SetActorRotation(FQuat::Slerp(Blend.StartRotation, ToRotation, Alpha).GetNormalized(), ETeleportType::None); // 0x14350d9f0
 			CurrentFieldOfView = (followedCamera->fieldOfView - Blend.StartFieldOfView) * Alpha + Blend.StartFieldOfView; // +0x290
 			return;
 		}
@@ -127,14 +140,14 @@ void USpectatorCamera::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 		cameraPosition = OwnerRootLocation(followedCamera); // +0xA8
 		Owner->SetActorLocation(cameraPosition, false, nullptr, ETeleportType::None);
 		cameraRotation = OwnerRootRotation(followedCamera).Quaternion(); // +0xC0
-		Owner->SetActorRotation(OwnerRootRotation(followedCamera), ETeleportType::None); // 0x14351b7f0
+		Owner->SetActorRotation(OwnerRootRotation(followedCamera), ETeleportType::None); // 0x14350da40
 		fieldOfView = followedCamera->CurrentFieldOfView; // +0xE0 <- followed +0x290
 		CurrentFieldOfView = followedCamera->CurrentFieldOfView;
 		return;
 	}
 
 	// Free camera: critically damped springs from the owner's transform / the current FOV toward cameraPosition / cameraRotation /
-	// fieldOfView (0x1454855d0).
+	// fieldOfView (0x1455515d0).
 	const FVector CurrentPosition = OwnerRootLocation(this);
 	const FQuat CurrentRotation = OwnerRootRotation(this).Quaternion();
 	if (cameraRotation.X == 0.0 && cameraRotation.Y == 0.0 && cameraRotation.Z == 0.0 && cameraRotation.W == 0.0)
@@ -189,29 +202,29 @@ void USpectatorCamera::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	}
 }
 
-// native thunk 0x14533ff40, impl 0x145490680
+// native thunk 0x145398c20, impl 0x145556ae0
 bool USpectatorCamera::_LuauGetShowNameTags()
 {
-	return GetWorld()->GetSubsystem<UNameTagSubsystem>()->bUnknown50; // 0x1454081f0, bool +0x50 (0x141c4f2f0)
+	return GetWorld()->GetSubsystem<UNameTagSubsystem>()->bUnknown50; // 0x145498130, bool +0x50 (0x141c4c5f0)
 }
 
-// native thunk 0x14533ff70, impl 0x1454906b0
+// native thunk 0x145398c50, impl 0x145556b10
 void USpectatorCamera::_LuauSetShowNameTags(bool Visible)
 {
-	// 0x1453f60f0: when the value changes, every registered tag (+0x40 array, 16-byte entries) gets SetVisibility 0x1437f2740(Visible);
+	// 0x145485030: when the value changes, every registered tag (+0x40 array, 16-byte entries) gets SetVisibility 0x1437e13f0(Visible);
 	// the flag +0x50 is stored in every case.
 	UNameTagSubsystem* NameTags = GetWorld()->GetSubsystem<UNameTagSubsystem>();
 	if (Visible != NameTags->bUnknown50)
 	{
 		for (const FA2ParkedNameTag& Tag : NameTags->ParkedNameTags)
 		{
-			Tag.NameTag->SetVisibility(Visible); // 0x1437f2740 (bPropagateToChildren = false)
+			Tag.NameTag->SetVisibility(Visible); // 0x1437e13f0 (bPropagateToChildren = false)
 		}
 	}
 	NameTags->bUnknown50 = Visible;
 }
 
-// native thunk 0x14533d7d0, impl 0x14545e0b0
+// native thunk 0x145397060, impl 0x145526ed0
 FRayHit USpectatorCamera::CastRay(const FVector& Start, const FVector& End) const
 {
 	FRayHit Result;
@@ -223,7 +236,7 @@ FRayHit USpectatorCamera::CastRay(const FVector& Start, const FVector& End) cons
 	return Result;
 }
 
-// native thunk 0x14533d900, impl 0x14545e1f0
+// native thunk 0x145397190, impl 0x145527010
 FRayHit USpectatorCamera::CastRayFromMouse() const
 {
 	FRayHit Result;
@@ -240,7 +253,7 @@ FRayHit USpectatorCamera::CastRayFromMouse() const
 	return Result;
 }
 
-// native thunk 0x14533da30, impl 0x145464080
+// native thunk 0x1453972c0, impl 0x14552c570
 void USpectatorCamera::FollowCamera(const USpectatorCamera* camera)
 {
 	USpectatorCamera* Target = const_cast<USpectatorCamera*>(camera);
@@ -287,7 +300,7 @@ void USpectatorCamera::FollowCamera(const USpectatorCamera* camera)
 	}
 }
 
-// native thunk 0x14533dac0, impl 0x145464d90
+// native thunk 0x145397350, impl 0x14552ce90
 AModuleSlot* USpectatorCamera::GetClosestGamemodeSlot()
 {
 	TArray<AModuleSlot*> Slots;
@@ -314,45 +327,45 @@ AModuleSlot* USpectatorCamera::GetClosestGamemodeSlot()
 	return Closest;
 }
 
-// native thunk 0x14533daf0 (inline)
+// native thunk 0x145397380 (inline)
 float USpectatorCamera::GetCurrentFieldOfView() const
 {
 	return CurrentFieldOfView;
 }
 
-// native thunk 0x14533db10 (inline)
+// native thunk 0x1453973a0 (inline)
 float USpectatorCamera::GetNearClippingPlane()
 {
 	return GNearClippingPlane;
 }
 
-// native thunk 0x14533dbb0, impl 0x145468c50
+// native thunk 0x145397440, impl 0x14552f000
 FVector USpectatorCamera::GetSmoothedPosition()
 {
 	USceneComponent* Root = GetOwner()->GetRootComponent();
 	return Root ? Root->GetComponentLocation() : FVector::ZeroVector;
 }
 
-// native thunk 0x14533dbf0, impl 0x145468cc0
+// native thunk 0x145397480, impl 0x14552f060
 FQuat USpectatorCamera::GetSmoothedRotation()
 {
 	USceneComponent* Root = GetOwner()->GetRootComponent();
 	return (Root ? Root->GetComponentRotation() : FRotator::ZeroRotator).Quaternion();
 }
 
-// native thunk 0x14533e120 (inline)
+// native thunk 0x1453979f0 (inline)
 bool USpectatorCamera::IsFollowed() const
 {
 	return FollowerCount > 0;
 }
 
-// native thunk 0x14533e150, impl 0x143ee67c0
+// native thunk 0x145397a20, impl 0x143ed5a40
 bool USpectatorCamera::IsTransitioning() const
 {
 	return Transition.IsSet();
 }
 
-// native thunk 0x14533e180, impl 0x14546dd70
+// native thunk 0x145397a50, impl 0x145535ee0
 void USpectatorCamera::LookAt(const FVector& Target, const FVector& UpVector)
 {
 	const FVector Forward = (Target - cameraPosition).GetSafeNormal();
@@ -361,29 +374,29 @@ void USpectatorCamera::LookAt(const FVector& Target, const FVector& UpVector)
 	cameraRotation = FMatrix(Forward, Right, Up, FVector::ZeroVector).ToQuat();
 }
 
-// native thunk 0x14533e270, impl 0x14546e060
+// native thunk 0x145397b40, impl 0x1455361d0
 void USpectatorCamera::LookAtBasic(const FVector& Target)
 {
 	cameraRotation = FRotationMatrix::MakeFromX(Target - cameraPosition).Rotator().Quaternion();
 }
 
-// native thunk 0x14533f220, impl 0x145483150
+// native thunk 0x1453984f0, impl 0x14554d110
 void USpectatorCamera::SetHideNearestHead(bool Value)
 {
 	if (followedCamera == nullptr && (isCameraActive || FollowerCount > 0))
 	{
-		ManagerPawn->SetHideNearestHead(Value); // impl 0x1454C4FC0
+		ManagerPawn->SetHideNearestHead(Value); // impl 0x14554d090
 	}
 	HideNearestHead = Value;
 }
 
-// native thunk 0x14533fc70, impl 0x145483540
+// native thunk 0x145398990, impl 0x14554dac0
 void USpectatorCamera::SetNearClippingPlane(float Value)
 {
 	GNearClippingPlane = Value;
 }
 
-// ctor 0x145456350 (shipping; UActorComponent() first)
+// ctor 0x145520c30 (shipping; UActorComponent() first)
 USpectatorCamera::USpectatorCamera()
 {
 	PrimaryComponentTick.bCanEverTick = true;        // byte +0x42 |= 2

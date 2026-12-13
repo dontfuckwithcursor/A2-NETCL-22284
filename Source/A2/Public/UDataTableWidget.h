@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -12,7 +12,7 @@ class UDataTableEntry;
 class UDataTableGrid;
 class UWidgetTree;
 
-// Native (non-reflected) recursive grid node used by UDataTableWidget at +0x3B0 (0x148 bytes; init 0x145314260, dtor 0x145314a80).
+// Native (non-reflected) recursive grid node used by UDataTableWidget at +0x3B0 (0x148 bytes; init 0x145367920, dtor 0x145367f60).
 struct FDataTableGridNode
 {
 	int32 Type = 0;                              // +0x000: 0 = cell grid, 1 = nested nodes (Children), other = single cell
@@ -28,8 +28,8 @@ struct FDataTableGridNode
 
 	FDataTableGridNode() { Layout.DefaultColumnFill = 1.0f; }
 
-	bool IsValidCell(int32 Row, int32 Col) const;                 // 0x1453a3640
-	UDataTableEntry* const* FindCell(int32 Row, int32 Col) const; // 0x1453a0a20
+	bool IsValidCell(int32 Row, int32 Col) const;                 // 0x1454433c0
+	UDataTableEntry* const* FindCell(int32 Row, int32 Col) const; // 0x14543fbe0
 };
 
 // Element of UDataTableWidget's cell rows at +0x558 (16 bytes).
@@ -46,7 +46,7 @@ class A2_API UDataTableWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	UDataTableWidget(const FObjectInitializer& ObjectInitializer); // 0x145314510
+	UDataTableWidget(const FObjectInitializer& ObjectInitializer); // 0x145367ca0
 
 	UPROPERTY(EditDefaultsOnly, Category="A2")
 	TSubclassOf<UDataTableEntry> TableClass; // 0x02E0
@@ -58,25 +58,25 @@ public:
 	FLayoutSettings CurrentSettings; // 0x0338
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ApplyCellStyleRange(const FCellStyle& Style, int32 StartRow, int32 StartCol, int32 EndRow, int32 EndCol); // thunk 0x145316f90
+	void ApplyCellStyleRange(const FCellStyle& Style, int32 StartRow, int32 StartCol, int32 EndRow, int32 EndCol); // thunk 0x1453699a0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ApplyCellStyles(const FCellStyles& Style); // thunk 0x145317200
+	void ApplyCellStyles(const FCellStyles& Style); // thunk 0x145369c10
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ApplyTextJustification(ETextJustify::Type Justification); // thunk 0x145317340
+	void ApplyTextJustification(ETextJustify::Type Justification); // thunk 0x145369d50
 	UFUNCTION(BlueprintCallable, Category="A2")
-	bool IsValidIndex(int32 Row, int32 Col); // thunk 0x145317e80
+	bool IsValidIndex(int32 Row, int32 Col); // thunk 0x14536a680
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetCellText(const FString& Text, int32 Row, int32 Col); // thunk 0x145318970
+	void SetCellText(const FString& Text, int32 Row, int32 Col); // thunk 0x14536b050
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetLayout(const FLayoutSettings& NewSettings); // thunk 0x145319740
+	void SetLayout(const FLayoutSettings& NewSettings); // thunk 0x14536bc60
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void Setup(); // thunk 0x14531a5f0
+	void Setup(); // thunk 0x14536c770
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void Test(); // thunk 0x14531a610
+	void Test(); // thunk 0x14536c7b0
 
 private:
 	FDataTableGridNode GridNode;                // +0x3B0
-	TArray<uint8> UnknownArrays_0x4F8[6];       // +0x4F8..+0x557 (ctor 0x145315a00; not read)
+	TArray<uint8> UnknownArrays_0x4F8[6];       // +0x4F8..+0x557 (ctor 0x1453686f0; not read)
 	TArray<TArray<FDataTableCellRow>> CellRows; // +0x558
 	TArray<uint8> UnknownArrays_0x568[2];       // +0x568, +0x578
 };

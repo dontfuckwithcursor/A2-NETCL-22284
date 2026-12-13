@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // NOTE: bin1b: added ctor, BeginPlay/TickComponent overrides and the non-reflected members.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
@@ -19,10 +19,10 @@ class A2_API UPropMovementManagerComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	UPropMovementManagerComponent(); // shipping 0x1453d89e0
+	UPropMovementManagerComponent(); // shipping 0x145467150
 
-	virtual void BeginPlay() override; // 0x1453e0940
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x145400580
+	virtual void BeginPlay() override; // 0x14546f8c0
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x14548f470
 
 	UPROPERTY()
 	TArray<TObjectPtr<UPropMovementComponent>> PropMovementComponents; // 0x00A8
@@ -44,7 +44,7 @@ public:
 	TObjectPtr<APawn> LocalPawn; // 0x0110
 
 	UFUNCTION()
-	void UpdatePriorityProps(); // thunk 0x145336290
+	void UpdatePriorityProps(); // thunk 0x14538ed80
 
 	// Non-reflected (shipping offsets; names are guesses)
 	struct FPriorityCandidate { AActor* Actor = nullptr; float DistanceSquared = 0.f; };

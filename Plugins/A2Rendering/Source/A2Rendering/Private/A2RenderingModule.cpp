@@ -1,12 +1,12 @@
 // @reconstructed
 // NOTE: mc helper #33 verify sweep. Done: the module class and StartupModule (the only non-default slot).
-// NOTE:   Registrant init 0x140eecf30 builds FLazyName(L"A2Rendering") and calls its own registrant ctor 0x1451d0d30, whose
-// NOTE:   InitializeModule 0x1451ddba0 news an 8-byte object with vtable 0x1483e6ec8: slot 1 StartupModule = 0x1451ce490,
-// NOTE:   every other slot = the IModuleInterface defaults (dtor 0x140fc04e0, empty 0x140f9a450, true 0x140b9c1f0,
-// NOTE:   IsGameModule false 0x140f9a580), so ShutdownModule is not overridden. Class name inferred (UE convention).
-// NOTE:   StartupModule: IPluginManager::Get() 0x14118ee50, FindPlugin(TEXT("A2Rendering")) (vt +0x68), GetBaseDir()
-// NOTE:   (vt +0x20), FPaths::Combine(BaseDir, TEXT("Shaders")) (0x141101310), then AddShaderSourceDirectoryMapping(
-// NOTE:   TEXT("/Plugins/A2Rendering"), ShaderDir). In shipping that call lands on the folded empty body 0x140f9a450, because
+// NOTE:   Registrant init 0x140eba7c0 builds FLazyName(L"A2Rendering") and calls its own registrant ctor 0x144ac5b30, whose
+// NOTE:   InitializeModule 0x144ad3cf0 news an 8-byte object with vtable 0x148238900: slot 1 StartupModule = 0x144ac3e10,
+// NOTE:   every other slot = the IModuleInterface defaults (dtor 0x140fd09e0, empty 0x140faad80, true 0x140b9c1f0,
+// NOTE:   IsGameModule false 0x140faaeb0), so ShutdownModule is not overridden. Class name inferred (UE convention).
+// NOTE:   StartupModule: IPluginManager::Get() 0x14119ea60, FindPlugin(TEXT("A2Rendering")) (vt +0x68), GetBaseDir()
+// NOTE:   (vt +0x20), FPaths::Combine(BaseDir, TEXT("Shaders")) (0x141111840), then AddShaderSourceDirectoryMapping(
+// NOTE:   TEXT("/Plugins/A2Rendering"), ShaderDir). In shipping that call lands on the folded empty body 0x140faad80, because
 // NOTE:   AddShaderSourceDirectoryMapping returns at once when FPlatformProperties::RequiresCookedData() (ShaderCore.cpp).
 // NOTE:   No null check on the FindPlugin result (shipping derefs it directly).
 // NOTE:   Needs "Projects" (IPluginManager) in the A2Rendering module dependencies (extra_module_deps.json, Theo).

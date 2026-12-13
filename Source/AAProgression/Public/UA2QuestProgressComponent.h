@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -16,7 +17,7 @@ class AAPROGRESSION_API UA2QuestProgressComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	UA2QuestProgressComponent(); // ctor 0x144684f40
+	UA2QuestProgressComponent(); // ctor 0x1447031a0
 	UPROPERTY(BlueprintAssignable)
 	FA2OnLocalQuestUpdated OnLocalQuestUpdated; // 0x00A8
 	UPROPERTY(EditAnywhere, Category="A2")
@@ -27,15 +28,15 @@ public:
 	FGuid QuestID; // 0x00C4
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	uint8 GetProgressOnLocalClient() const; // thunk 0x1446950b0
+	uint8 GetProgressOnLocalClient() const; // thunk 0x144718600
 	UFUNCTION(BlueprintPure, Category="A2")
-	uint8 GetProgressOnServerForPawn(APawn* Pawn) const; // thunk 0x1446951d0
+	uint8 GetProgressOnServerForPawn(APawn* Pawn) const; // thunk 0x144718630
 	UFUNCTION()
-	void OnQuestProgressionUpdated(const FAAPlayerQuestInstance& QuestProgression); // thunk 0x144695c30
+	void OnQuestProgressionUpdated(const FAAPlayerQuestInstance& QuestProgression); // thunk 0x144719120
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetProgressFromLocalClient(APawn* Pawn, const uint8 Progress) const; // thunk 0x144696540
+	void SetProgressFromLocalClient(APawn* Pawn, const uint8 Progress) const; // thunk 0x144719d70
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetProgressFromServer(APawn* Pawn, const uint8 Progress) const; // thunk 0x144696760
+	void SetProgressFromServer(APawn* Pawn, const uint8 Progress) const; // thunk 0x144719e40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetQuestID(const FGuid& Guid); // thunk 0x144696980
+	void SetQuestID(const FGuid& Guid); // thunk 0x144719f10
 };

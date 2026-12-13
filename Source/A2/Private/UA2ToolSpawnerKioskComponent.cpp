@@ -1,11 +1,14 @@
-// @reconstructed
-// NOTE: Done: ctor (0x145497f00), Activate/Deactivate/BeginPlay/EndPlay, all 5 UFUNCTIONs: ReturnTool (0x1454c1590),
-// NOTE:   Server_SpawnTool_Implementation (slot 322, 0x1454c1de0), Server_ToolTaken_Implementation (slot 323, 0x1454c2220),
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145303620); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557f190): cited-game function CHANGED since CL 22284 (0x1454c1de0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557f5d0): cited-game function CHANGED since CL 22284 (0x1454c2220); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (0x14555f220), Activate/Deactivate/BeginPlay/EndPlay, all 5 UFUNCTIONs: ReturnTool (0x14557de30),
+// NOTE:   Server_SpawnTool_Implementation (slot 322, 0x14557f190), Server_ToolTaken_Implementation (slot 323, 0x14557f5d0),
 // NOTE:   SpawnTool, ToolDestroyed. Logs are LogTemp Warning, as in shipping (A2ToolSpawnerKioskComponent.cpp:90/110/170/192).
 // NOTE: ReturnTool reads AA2ToolBase::bHasHoldingPawn (+0x2FA).
 // NOTE: Findings: Server_SpawnTool builds an FActorSpawnParameters (Owner = GetOwner()) but never uses it: the actual spawn is
-// NOTE:   delegated to Blueprint via SpawnToolViaBlueprint (0x145309790 = its Broadcast). 0x14351ac10 = SetActorLocationAndRotation,
-// NOTE:   0x14351a6b0 = SetActorEnableCollision.
+// NOTE:   delegated to Blueprint via SpawnToolViaBlueprint (0x14534bf80 = its Broadcast). 0x14350ce60 = SetActorLocationAndRotation,
+// NOTE:   0x14350c900 = SetActorEnableCollision.
 #include "UA2ToolSpawnerKioskComponent.h"
 #include "AA2ToolBase.h"
 #include "Components/PrimitiveComponent.h"
@@ -19,8 +22,7 @@ namespace
 		return Component->GetOwner()->GetLocalRole() == ROLE_Authority ? TEXT("Server") : TEXT("Client");
 	}
 }
-
-// shipping 0x145497f00
+// shipping 0x14555f220
 UA2ToolSpawnerKioskComponent::UA2ToolSpawnerKioskComponent()
 {
 	bUseAttachParentBound = true;
@@ -31,8 +33,7 @@ UA2ToolSpawnerKioskComponent::UA2ToolSpawnerKioskComponent()
 	SpawnReplacementDelay = 4.0f;
 	StoredToolsMax = 2;
 }
-
-// slot 88, shipping 0x14549d200
+// slot 88, shipping 0x145561580
 void UA2ToolSpawnerKioskComponent::Activate(bool bReset)
 {
 	Super::Activate(bReset);
@@ -42,8 +43,7 @@ void UA2ToolSpawnerKioskComponent::Activate(bool bReset)
 		Server_SpawnTool();
 	}
 }
-
-// slot 89, shipping 0x1454a6af0
+// slot 89, shipping 0x145568e30
 void UA2ToolSpawnerKioskComponent::Deactivate()
 {
 	Super::Deactivate();
@@ -55,15 +55,13 @@ void UA2ToolSpawnerKioskComponent::Deactivate()
 		}
 	}
 }
-
-// slot 118, shipping 0x1454a21b0
+// slot 118, shipping 0x145564930
 void UA2ToolSpawnerKioskComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	Activate(false);
 }
-
-// slot 119, shipping 0x1454aa240
+// slot 119, shipping 0x14556ae00
 void UA2ToolSpawnerKioskComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -76,8 +74,7 @@ void UA2ToolSpawnerKioskComponent::EndPlay(const EEndPlayReason::Type EndPlayRea
 	}
 	GetOwner()->GetWorldTimerManager().ClearAllTimersForObject(this);
 }
-
-// native thunk 0x14530a960, impl 0x1454c1590
+// native thunk 0x14534da90, impl 0x14557de30
 void UA2ToolSpawnerKioskComponent::ReturnTool(AA2ToolBase* Tool)
 {
 	if (Tool == nullptr || Tool == CurrentTool)
@@ -116,7 +113,8 @@ void UA2ToolSpawnerKioskComponent::ReturnTool(AA2ToolBase* Tool)
 	UE_LOG(LogTemp, Warning, TEXT("%s: Stored tool actor"), NetRoleString(this));
 }
 
-// slot 322, shipping 0x1454c1de0
+// native thunk 0x14534db40
+// slot 322, shipping 0x14557f190
 void UA2ToolSpawnerKioskComponent::Server_SpawnTool_Implementation()
 {
 	if (CurrentTool != nullptr)
@@ -153,7 +151,7 @@ void UA2ToolSpawnerKioskComponent::Server_SpawnTool_Implementation()
 	}
 }
 
-// slot 323, shipping 0x1454c2220
+// slot 323, shipping 0x14557f5d0
 void UA2ToolSpawnerKioskComponent::Server_ToolTaken_Implementation(AA2ToolBase* Tool)
 {
 	if (Tool != CurrentTool)
@@ -170,14 +168,14 @@ void UA2ToolSpawnerKioskComponent::Server_ToolTaken_Implementation(AA2ToolBase* 
 	UE_LOG(LogTemp, Warning, TEXT("%s: Tool taken"), NetRoleString(this));
 }
 
-// native thunk 0x14530aaa0
+// native thunk 0x14534e020
 void UA2ToolSpawnerKioskComponent::SpawnTool()
 {
 	SpawnToolTimerHandle.Invalidate();
 	Server_SpawnTool();
 }
 
-// native thunk 0x14530aae0
+// native thunk 0x14534e510
 void UA2ToolSpawnerKioskComponent::ToolDestroyed(AA2ToolBase* Tool)
 {
 	StoredTools.RemoveSingle(Tool);
@@ -188,3 +186,4 @@ void UA2ToolSpawnerKioskComponent::ToolDestroyed(AA2ToolBase* Tool)
 		Server_SpawnTool();
 	}
 }
+

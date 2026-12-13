@@ -1,6 +1,8 @@
-// @reconstructed
-// NOTE: FLuaRef runtime (Luau registry references). Construct 0x1445c7530, copy (inlined, e.g. 0x144624e6b), move (0x144608010),
-// NOTE:   Copy 0x1445c7610, Destruct 0x1445eba50, Release 0x14460a1d0. Every counted lua_ref is ++GLuaRefCount and every counted
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445c7530); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14466f380): cited-game function CHANGED since CL 22284 (0x144608010); re-reconstruct from the 31419 binary
+// NOTE: FLuaRef runtime (Luau registry references). Construct 0x1445c7530[22284], copy (inlined, e.g. 0x144624e6b[22284]), move (0x14466f380),
+// NOTE:   Copy 0x1446277d0, Destruct 0x14464ebc0, Release 0x144673180. Every counted lua_ref is ++GLuaRefCount and every counted
 // NOTE:   lua_unref is --GLuaRefCount; releases are skipped while L is in GClosedLuaStates. Shipping's discarded lua_gettop calls
 // NOTE:   (no side effects) are omitted. FLuaCallable/FLuaTable add nothing.
 #include "LuauTypes.h"
@@ -19,7 +21,7 @@ static_assert(sizeof(FLuaCallable) == 0x20, "FLuaCallable shipping size is 0x20"
 static_assert(sizeof(FLuaTable) == 0x20, "FLuaTable shipping size is 0x20");
 #endif
 
-// 0x1445c7530
+// 0x1445c7530[22284]
 FLuaRef::FLuaRef()
 	: TypeContainer(nullptr)
 {
@@ -33,9 +35,9 @@ FLuaRef::FLuaRef(const FLuaRef& Other)
 {
 	if (L != nullptr)
 	{
-		lua_rawgeti(L, LUA_REGISTRYINDEX, Ref); // 0x146e3f9f0
+		lua_rawgeti(L, LUA_REGISTRYINDEX, Ref); // 0x146ec4100
 		++GLuaRefCount;
-		Ref = lua_ref(L, -1); // 0x146e3feb0
+		Ref = lua_ref(L, -1); // 0x146ec5210
 		lua_settop(L, -2);
 	}
 }
@@ -53,7 +55,7 @@ FLuaRef::FLuaRef(FLuaRef&& Other)
 	}
 }
 
-// inlined in 0x1445c7610
+// inlined in 0x1446277d0
 FLuaRef& FLuaRef::operator=(const FLuaRef& Other)
 {
 	if (this != &Other && Other.L != nullptr)
@@ -69,7 +71,7 @@ FLuaRef& FLuaRef::operator=(const FLuaRef& Other)
 	return *this;
 }
 
-// 0x1445eba50
+// 0x14464ebc0
 FLuaRef::~FLuaRef()
 {
 	if (L == nullptr || Ref == -1)
@@ -80,12 +82,12 @@ FLuaRef::~FLuaRef()
 	{
 		return;
 	}
-	lua_unref(L, Ref); // 0x146e40d50
+	lua_unref(L, Ref); // 0x146ec8010
 	--GLuaRefCount;
 	Ref = -1;
 }
 
-// 0x14460a1d0
+// 0x144673180
 void FLuaRef::Release()
 {
 	if (Ref != -1 && L != nullptr && !GClosedLuaStates.Contains(L))

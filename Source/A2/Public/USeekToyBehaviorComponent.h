@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -52,15 +52,15 @@ public:
 	TObjectPtr<UPropMovementComponent> movement; // 0x0110
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BeginLiftoff(); // thunk 0x14533d620
+	void BeginLiftoff(); // thunk 0x145396eb0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BeginMoving(const FVector& destination); // thunk 0x14533d640
+	void BeginMoving(const FVector& destination); // thunk 0x145396ed0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BeginResting(); // thunk 0x14533d6d0
+	void BeginResting(); // thunk 0x145396f60
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void DeactivateBehavior(); // thunk 0x14533d950
+	void DeactivateBehavior(); // thunk 0x1453971e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	bool FindNextMoveLocation(FVector& result); // thunk 0x14533d990
+	bool FindNextMoveLocation(FVector& result); // thunk 0x145397220
 
 	USeekToyBehaviorComponent();
 	virtual void BeginPlay() override;

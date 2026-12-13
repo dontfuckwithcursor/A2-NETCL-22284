@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,13 +18,13 @@ class LUAU_API ULuauClock : public UObject
 public:
 
 	UFUNCTION()
-	static int32 CreateTimer(UWorld* World, float BetweenTime, const FLuaCallable& Callable); // thunk 0x144624d50
+	static int32 CreateTimer(UWorld* World, float BetweenTime, const FLuaCallable& Callable); // thunk 0x144696d90
 	UFUNCTION()
-	static float GetTime(UWorld* World); // thunk 0x144624f90
+	static float GetTime(UWorld* World); // thunk 0x144696fc0
 	UFUNCTION()
-	static float Timeout(UWorld* World, float seconds); // thunk 0x1446254c0
+	static float Timeout(UWorld* World, float seconds); // thunk 0x1446974f0
 
-	// 0x144620890 (called by ULuauVM::Tick): counts the world's timers and timeouts down, fires the timers and resolves the timeouts.
+	// 0x144620890[22284] (called by ULuauVM::Tick): counts the world's timers and timeouts down, fires the timers and resolves the timeouts.
 	static void ProcessTimers(UWorld* World, float DeltaTime);
 	// Drops every timer and timeout of World (ULuauVM::Deinitialize).
 	static void ClearWorld(UWorld* World);

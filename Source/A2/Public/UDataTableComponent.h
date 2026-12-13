@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -20,8 +20,8 @@ struct FDataTableCellValue
 class UWidgetComponent;
 struct ImDrawListSplitter;
 
-// Non-reflected state of UDataTableComponent's ImGui table editor (slot 206, 0x1453b58a0). Shipping offsets in the component; the ctor
-// 0x14538ae70 sets the 0.5f / true defaults noted below.
+// Non-reflected state of UDataTableComponent's ImGui table editor (slot 206, 0x1453b58a0[22284]). Shipping offsets in the component; the ctor
+// 0x1453e2ab0 sets the 0.5f / true defaults noted below.
 struct FDataTableEditorState
 {
 	FVector2f WidgetSize = FVector2f(2000.f, 2000.f);       // +0x4E8 the table widget's absolute size (reset to 2000x2000 each frame)
@@ -59,7 +59,7 @@ class A2_API UDataTableComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
-	UDataTableComponent(); // ctor 0x14538ae70
+	UDataTableComponent(); // ctor 0x1453e2ab0
 	UPROPERTY()
 	TArray<FStyleOverRange> Test3; // 0x0648
 	UPROPERTY()
@@ -74,31 +74,31 @@ public:
 	TObjectPtr<UWidgetComponent> WidgetComponent; // 0x06E0
 
 	UFUNCTION()
-	void BeginDataTransaction(); // thunk 0x1453173c0
+	void BeginDataTransaction(); // thunk 0x145363cc0
 	UFUNCTION()
-	void ClearCellBackgroundColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145317520
+	void ClearCellBackgroundColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145363f80
 	UFUNCTION()
-	void ClearCellTextColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145317670
+	void ClearCellTextColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x1453640d0
 	UFUNCTION()
-	void EndDataTransaction(); // thunk 0x1453178b0
+	void EndDataTransaction(); // thunk 0x145364220
 	UFUNCTION()
-	int32 GetIndex(const FString& Test); // thunk 0x145317ca0
+	int32 GetIndex(const FString& Test); // thunk 0x145364430
 	UFUNCTION(BlueprintPure, Category="A2")
-	UDataTableWidget* GetTest(); // thunk 0x143a4dc10
+	UDataTableWidget* GetTest(); // thunk 0x143a3d900
 	UFUNCTION()
-	void SetCellBackgroundColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145318650
+	void SetCellBackgroundColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145364b60
 	UFUNCTION()
-	void SetCellText(const FString& Text, int32 Row, int32 Col); // thunk 0x1453187b0
+	void SetCellText(const FString& Text, int32 Row, int32 Col); // thunk 0x145364cc0
 	UFUNCTION()
-	void SetCellTextColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145318af0
+	void SetCellTextColor(const FLinearColor& Text, int32 Row, int32 Col); // thunk 0x145364e80
 	UFUNCTION()
-	void SetColumnGaps(const TArray<FLayoutGap>& ColumnGaps); // thunk 0x145319030
+	void SetColumnGaps(const TArray<FLayoutGap>& ColumnGaps); // thunk 0x145364fe0
 	UFUNCTION()
-	void SetLayoutStyle(const FLayoutSettings& Settings); // thunk 0x145319a10
+	void SetLayoutStyle(const FLayoutSettings& Settings); // thunk 0x1453651b0
 	UFUNCTION()
-	void SetRowGaps(const TArray<FLayoutGap>& RowGaps); // thunk 0x145319d90
+	void SetRowGaps(const TArray<FLayoutGap>& RowGaps); // thunk 0x145365510
 	UFUNCTION()
-	void SetSharedStyles(const TArray<FStyleOverRange>& Styles); // thunk 0x14531a340
+	void SetSharedStyles(const TArray<FStyleOverRange>& Styles); // thunk 0x145365600
 
 	// Non-reflected (shipping offsets)
 	TArray<TArray<FDataTableCellValue>> CommittedCells; // shipping +0x450
@@ -109,37 +109,37 @@ public:
 	// Non-reflected state of the ImGui table editor (slot 206, see FDataTableEditorState)
 	FDataTableEditorState Editor;
 
-	// slot 206, 0x1453b58a0: the copyFrom / copyId controls and the "Table Editor" window.
+	// slot 206, 0x1453b58a0[22284]: the copyFrom / copyId controls and the "Table Editor" window.
 	virtual void LuauSlot206_DrawImGuiDebug() override;
 
 protected:
 	// helpers of slot 206 (names INFERRED)
 	void EditorResetFromTable();                          // inlined "Edit Table" / "Setup": working copies from Layout / SharedStyles
 	void EditorApply();                                   // inlined "Update": apply to the widget + write the four blobs
-	void EditorDrawAxis(bool bRows);                      // 0x14539afa0 (this, rect, bRows)
-	void EditorDrawPreview();                             // 0x1453b4ac0
-	void WriteBytesTo(const FNetVarRef& Root, const TCHAR* Field, const TArray<uint8>& Bytes); // 0x145313c30 on any root
+	void EditorDrawAxis(bool bRows);                      // 0x14539afa0[22284] (this, rect, bRows)
+	void EditorDrawPreview();                             // 0x14540ebc0
+	void WriteBytesTo(const FNetVarRef& Root, const TCHAR* Field, const TArray<uint8>& Bytes); // 0x144799a10 on any root
 
 protected:
-	// shipping 0x1453162f0: wraps negative indices and grows PendingCells so [Row][Col] exists.
+	// shipping 0x145363080: wraps negative indices and grows PendingCells so [Row][Col] exists.
 	FDataTableCellValue& GetOrAddPendingCell(int32& Row, int32& Col);
 
 public:
-	// slot 199 0x145391570: widget Setup, the three byte fields of gameData (layoutSettings / sharedStyles / tableData) subscribed and
+	// slot 199 0x145391570[22284]: widget Setup, the three byte fields of gameData (layoutSettings / sharedStyles / tableData) subscribed and
 	// applied, the serverData copyFrom / copyId mirror registry, the widget cull distance, a redraw.
 	virtual void LuauSlot199_BindGameData() override;
-	virtual bool LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData) override; // slot 192, 0x1453a8f90
-	virtual void LuauSlot197_BindServerData() override;                                                 // slot 197, 0x1453c0f40
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;                        // slot 203, 0x1453a6990 (no Super call)
+	virtual bool LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData) override; // slot 192, 0x145401ab0
+	virtual void LuauSlot197_BindServerData() override;                                                 // slot 197, 0x1453c0f40[22284]
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;                        // slot 203, 0x1453a6990[22284] (no Super call)
 	// Slots 209..211 are new virtuals of this class (the vtable's last three entries): the byte-blob appliers.
-	virtual void ApplyLayoutBytes(const TArray<uint8>& Bytes); // slot 209, 0x1453afac0
-	virtual void ApplyStylesBytes(const TArray<uint8>& Bytes); // slot 210, 0x1453b0d80
-	virtual void ApplyTableBytes(const TArray<uint8>& Bytes);  // slot 211, 0x1453b1320
-	void OnLayoutBytes();  // 0x145390200 (jmp vtable slot 209)
-	void OnStylesBytes();  // 0x14539020c (jmp vtable slot 210)
-	void OnTableBytes();   // 0x145390218 (jmp vtable slot 211)
-	UDataTableWidget* GetTableWidget() const; // 0x1453a1290
+	virtual void ApplyLayoutBytes(const TArray<uint8>& Bytes); // slot 209, 0x1453afac0[22284]
+	virtual void ApplyStylesBytes(const TArray<uint8>& Bytes); // slot 210, 0x145406340
+	virtual void ApplyTableBytes(const TArray<uint8>& Bytes);  // slot 211, 0x1454084e0
+	void OnLayoutBytes();  // 0x145390200[22284] (jmp vtable slot 209)
+	void OnStylesBytes();  // 0x14539020c[22284] (jmp vtable slot 210)
+	void OnTableBytes();   // 0x145390218[22284] (jmp vtable slot 211)
+	UDataTableWidget* GetTableWidget() const; // 0x1453a1290[22284]
 	void ApplyToWidget(UDataTableWidget* Widget) const; // layout, shared styles, then every committed cell
-	void WriteBytes(const TCHAR* Field, const TArray<uint8>& Bytes); // 0x145313c30 on the gameData leaf
+	void WriteBytes(const TCHAR* Field, const TArray<uint8>& Bytes); // 0x144799a10 on the gameData leaf
 	TArray<uint8> ReadBytes(const TCHAR* Field) const;
 };

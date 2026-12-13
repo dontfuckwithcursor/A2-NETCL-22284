@@ -1,4 +1,4 @@
-// @reconstructed A2 fork reconstruction: ctor declared (shipping 0x145754FB0)
+// @reconstructed A2 fork reconstruction: ctor declared (shipping 0x1457ecd60)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -7,24 +7,27 @@
 #include "StandinActorTypes.h"
 #include "AStandInMeshActor.generated.h"
 
+class AActor;
 class UStaticMeshComponent;
 
-// shipping size 0x2A0
+// shipping size 0x2B0
 UCLASS(Blueprintable, BlueprintType, Config=Engine, NotPlaceable)
 class STANDINACTOR_API AStandInMeshActor : public AActor
 {
 	GENERATED_BODY()
 
 public:
-	// A2 fork reconstruction: shipping ctor 0x145754FB0 creates the default subobject that cooked levels use as archetype.
+	// A2 fork reconstruction: shipping ctor 0x1457ecd60 creates the default subobject that cooked levels use as archetype.
 	AStandInMeshActor(const FObjectInitializer& ObjectInitializer);
 
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> StaticMeshComponent; // 0x0298
+	TObjectPtr<UStaticMeshComponent> StaticMeshComponent; // 0x02A0
+	UPROPERTY(VisibleAnywhere, Category="A2")
+	TObjectPtr<AActor> AxPremergedMeshActor; // 0x02A8
 
 	// stand-in: skip the real class's native (non-property) export data
 	virtual void Serialize(FArchive& Ar) override;
 
-	// slot 197, 0x145755230: the components box; with bNonColliding the static mesh local bounds are centered on it and merged in
+	// slot 197, 0x1457edba0: the components box; with bNonColliding the static mesh local bounds are centered on it and merged in
 	virtual FBox GetComponentsBoundingBox(bool bNonColliding = false, bool bIncludeFromChildActors = false) const override;
 };

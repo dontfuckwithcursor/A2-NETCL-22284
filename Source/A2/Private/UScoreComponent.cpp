@@ -1,7 +1,23 @@
-// @reconstructed
-// NOTE: done: BlueTest, RedTest, Increment/DecrementScoreBlue/Red (empty in shipping), GetTeamPoints, IncrementScoresTest (impl 0x1453a32d0, which only
-// NOTE: destroys its argument), SetTeamPoints (adds Points), plus the control flow of IncrementScore (0x1453a2df0) and ResetScore (0x1453bab20).
-// NOTE: ULuauBehavior slots 195 / 200 / 202 reconstructed from the vtable (0x1453ac370 / 0x1453984b0 / 0x1453a4980).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e7ca0): cited-game function CHANGED since CL 22284 (0x1446cd5e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144711ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145397000): owned function CHANGED since CL 22284 (0x14533d770); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145397c30): owned function CHANGED since CL 22284 (0x14533e360); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540df20): owned function CHANGED since CL 22284 (0x145391110); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453eec80): cited-game function CHANGED since CL 22284 (0x145397550); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453efdc0): owned function CHANGED since CL 22284 (0x1453984b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a12f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fcfc0): cited-game function CHANGED since CL 22284 (0x1453a2df0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4980); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453ac370); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454149b0): cited-game function CHANGED since CL 22284 (0x1453bab20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453cc1f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453cce20); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: BlueTest, RedTest, Increment/DecrementScoreBlue/Red (empty in shipping), GetTeamPoints, IncrementScoresTest (impl 0x1453fd3e0, which only
+// NOTE: destroys its argument), SetTeamPoints (adds Points), plus the control flow of IncrementScore (0x1453fcfc0) and ResetScore (0x1454149b0).
+// NOTE: ULuauBehavior slots 195 / 200 / 202 reconstructed from the vtable (0x1453ac370[22284] / 0x1453efdc0 / 0x1453a4980[22284]).
 #include "UScoreComponent.h"
 #include "A2LuauClasses.h"
 #include "NetVarRef.h"
@@ -15,7 +31,7 @@ static FNetworkedVariable* ScoreLeafNode(const TOptional<FNetVarRef>& Ref)
 	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
 }
 
-// Game-data vector write (GameDataRef +0x288 -> leaf lookup 0x144711ee0 -> vector setter). An unbound ref / missing field is skipped,
+// Game-data vector write (GameDataRef +0x288 -> leaf lookup 0x144711ee0[22284] -> vector setter). An unbound ref / missing field is skipped,
 // like ULuauBehavior::SetGameDataNumber.
 static void ScoreSetGameDataVector(UScoreComponent* Score, FName Field, const FVector& Value)
 {
@@ -30,11 +46,11 @@ static void ScoreSetGameDataVector(UScoreComponent* Score, FName Field, const FV
 	}
 }
 
-// native thunk 0x14533d6f0
+// native thunk 0x145396f80
 void UScoreComponent::BindLuauClasses(ULuauVM* LuauVM)
 {
-	// impl 0x145397550: class "Score" on _G, property "teamCount" (member +0x5A8, getter 0x1453cc1f0 / setter 0x1453cce20), function
-	// "GetTeamPoints" (0x1453a12f0; the UFUNCTION, already reachable through reflection)
+	// impl 0x1453eec80: class "Score" on _G, property "teamCount" (member +0x5A8, getter 0x1453cc1f0[22284] / setter 0x1453cce20[22284]), function
+	// "GetTeamPoints" (0x1453a12f0[22284]; the UFUNCTION, already reachable through reflection)
 	if (lua_State* L = A2LuauClasses::StateOf(LuauVM))
 	{
 		LuauBinding::EnsureGlobalClassTable(L, "Score");
@@ -42,35 +58,35 @@ void UScoreComponent::BindLuauClasses(ULuauVM* LuauVM)
 	A2LuauClasses::IntProperty("teamCount", &UScoreComponent::TeamCount);
 }
 
-// native thunk 0x14533d770
+// native thunk 0x145397000
 void UScoreComponent::BlueTest()
 {
 	TeamPoints[0] += FMath::RandRange(1, 3);
 }
 
-// native thunk 0x1452e3e80 (empty body)
+// native thunk 0x14531db40 (empty body)
 void UScoreComponent::DecrementScoreBlue()
 {
 }
 
-// native thunk 0x1452e3e80 (empty body)
+// native thunk 0x14531db40 (empty body)
 void UScoreComponent::DecrementScoreRed()
 {
 }
 
-// native thunk 0x14533dc30
-int32 UScoreComponent::GetTeamPoints(int32 TeamIndex)
+// native thunk 0x1453974c0
+int32 UScoreComponent::GetTeamPoints(const int32 TeamIndex)
 {
 	return TeamPoints[TeamIndex];
 }
 
-// native thunk 0x14533dd70
+// native thunk 0x1453976d0
 void UScoreComponent::IncrementScore(const FGoalInfo& GoalInfo)
 {
 	AActor* Owner = GetOwner();
 	if (Owner && Owner->GetLocalRole() == ROLE_Authority)
 	{
-		// game-data writes (0x1453a2df0: every lookup goes through GameDataRef +0x288, not the serverData bag), in shipping order
+		// game-data writes (0x1453fcfc0: every lookup goes through GameDataRef +0x288, not the serverData bag), in shipping order
 		SetGameDataString(FName("lastPlayerScored"), GoalInfo.PlayerScored);
 		SetGameDataNumber(FName("lastPlayerScoredID"), (float)GoalInfo.PlayerScoredID);
 		ScoreSetGameDataVector(this, FName("lastGoalLocation"), GoalInfo.GoalPosition);
@@ -88,47 +104,47 @@ void UScoreComponent::IncrementScore(const FGoalInfo& GoalInfo)
 	}
 }
 
-// native thunk 0x1452e3e80 (empty body)
+// native thunk 0x14531db40 (empty body)
 void UScoreComponent::IncrementScoreBlue()
 {
 }
 
-// native thunk 0x1452e3e80 (empty body)
+// native thunk 0x14531db40 (empty body)
 void UScoreComponent::IncrementScoreRed()
 {
 }
 
-// native thunk 0x14533df10, impl 0x1453a32d0 (does nothing with the goals)
+// native thunk 0x145397870, impl 0x1453fd3e0 (does nothing with the goals)
 void UScoreComponent::IncrementScoresTest(const TArray<FGoalInfo>& GoalInfo)
 {
 }
 
-// native thunk 0x14533e360
+// native thunk 0x145397c30
 void UScoreComponent::RedTest()
 {
 	TeamPoints[1] += FMath::RandRange(1, 3);
 }
 
-// native thunk 0x14533e4c0
+// native thunk 0x145397d70
 void UScoreComponent::ResetScore()
 {
 	for (int32 i = 0; i < TeamPoints.Num(); ++i)
 	{
 		TeamPoints[i] = 0;
 	}
-	// 0x1453bab20
+	// 0x1454149b0
 	SetGameDataNumber(FName("blueScore"), 0.f);
 	SetGameDataNumber(FName("magentaScore"), 0.f);
 	SetGameDataNumber(FName("points"), 0.f);
 }
 
-// native thunk 0x14533fda0
-void UScoreComponent::SetTeamPoints(int32 TeamIndex, int32 Points)
+// native thunk 0x145398b30
+void UScoreComponent::SetTeamPoints(const int32 TeamIndex, const int32 Points)
 {
 	TeamPoints[TeamIndex] += Points;
 }
 
-// ctor 0x14538c310: TeamCount = 2 and TeamPoints filled with TeamCount entries of -1 (slot 195 indexes [0] and [1] unchecked, so they must
+// ctor 0x1453e3f90: TeamCount = 2 and TeamPoints filled with TeamCount entries of -1 (slot 195 indexes [0] and [1] unchecked, so they must
 // exist before game data binds), the behaviour's ComponentName (+0x360) = "score" (Luau component lookup), +0x430 cleared.
 UScoreComponent::UScoreComponent()
 {
@@ -140,20 +156,20 @@ UScoreComponent::UScoreComponent()
 	ComponentName = TEXT("score"); // +0x360
 }
 
-// slot 195, 0x1453ac370 (no Super call). Every game-data field is read first (each leaf optional released after its read), then the
+// slot 195, 0x1453ac370[22284] (no Super call). Every game-data field is read first (each leaf optional released after its read), then the
 // cached members are updated in shipping order; record holders are pushed back into game data, and the score / record delegates fire.
 void UScoreComponent::LuauSlot195_OnGameDataChanged()
 {
 	auto ReadNumber = [this](const char* Field)
 	{
-		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x14463fe20
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x1446b9ff0
 		const float Value = static_cast<FNetworkedNumber*>(ScoreLeafNode(Ref))->Value;
 		Ref.Reset();
 		return Value;
 	};
 	auto ReadVector = [this](const char* Field)
 	{
-		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // 0x144711ee0 (same lookup)
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // 0x144711ee0[22284] (same lookup)
 		const FVector Value = static_cast<FNetworkedVector3*>(ScoreLeafNode(Ref))->Value;
 		Ref.Reset();
 		return Value;
@@ -320,7 +336,7 @@ void UScoreComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 200, 0x1453984b0: TeamPoints is emptied and refilled with TeamCount entries of -1, then the base unbind (0x1446cd5e0).
+// slot 200, 0x1453efdc0: TeamPoints is emptied and refilled with TeamCount entries of -1, then the base unbind (0x1453e7ca0).
 void UScoreComponent::LuauSlot200_UnbindNetVars()
 {
 	TeamPoints.Empty();
@@ -331,7 +347,7 @@ void UScoreComponent::LuauSlot200_UnbindNetVars()
 	Super::LuauSlot200_UnbindNetVars();
 }
 
-// slot 202, 0x1453a4980 (no Super call): the score fields of the game-data schema, appended to Properties in shipping order.
+// slot 202, 0x1453a4980[22284] (no Super call): the score fields of the game-data schema, appended to Properties in shipping order.
 void UScoreComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	auto AddNode = [Properties](FNetworkedVariable* Node)

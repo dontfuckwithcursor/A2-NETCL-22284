@@ -1,31 +1,95 @@
+// @wip (CL 31419 delta)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446401d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446f9fa0): cited-game function CHANGED since CL 22284 (0x14467d010); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469e000); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144731820): cited-game function CHANGED since CL 22284 (0x1446aa490); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447341c0): owned function CHANGED since CL 22284 (0x1446abf40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447346d0): owned function CHANGED since CL 22284 (0x1446ac310); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144734770): owned function CHANGED since CL 22284 (0x1446ac3c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144734830): owned function CHANGED since CL 22284 (0x1446ac490); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144735690): owned function CHANGED since CL 22284 (0x1446ad4c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144735740): owned function CHANGED since CL 22284 (0x1446ad580); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447359a0): owned function CHANGED since CL 22284 (0x1446ad7f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446ada00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446adba0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c2950); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d8c20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f6c80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144708100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144719140); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447acd50): cited-game function CHANGED since CL 22284 (0x1447192c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144719382); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144719910); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471a1a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471a260); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447af590): cited-game function CHANGED since CL 22284 (0x14471a390); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447afd00): owned function CHANGED since CL 22284 (0x14471a5c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471b000); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471b130); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b2220): cited-game function CHANGED since CL 22284 (0x14471b470); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b2310): cited-game function CHANGED since CL 22284 (0x14471b5c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b2a70): cited-game function CHANGED since CL 22284 (0x14471b7c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b5410): cited-game function CHANGED since CL 22284 (0x14471d020); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b54a0): cited-game function CHANGED since CL 22284 (0x14471d0c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b9660): owned function CHANGED since CL 22284 (0x14471f060); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14471f352); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471f770); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471f780); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c0b90): cited-game function CHANGED since CL 22284 (0x144720790); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144720bb2); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c3720): owned function CHANGED since CL 22284 (0x144723090); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c5500): cited-game function CHANGED since CL 22284 (0x144723aa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c5910): cited-game function CHANGED since CL 22284 (0x144723ef0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c5bb0): cited-game function CHANGED since CL 22284 (0x1447240b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144726db0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447cf2b0): cited-game function CHANGED since CL 22284 (0x1447284f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d0740): cited-game function CHANGED since CL 22284 (0x144728b00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d0770): cited-game function CHANGED since CL 22284 (0x144728be0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d0b10): cited-game function CHANGED since CL 22284 (0x144728ca0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144728cb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144729510); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144729680); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d5600): cited-game function CHANGED since CL 22284 (0x144729860); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d5680): cited-game function CHANGED since CL 22284 (0x1447298f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d5720): cited-game function CHANGED since CL 22284 (0x1447299a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144729e60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d5ff0): cited-game function CHANGED since CL 22284 (0x14472a1f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447dadd0): cited-game function CHANGED since CL 22284 (0x14472bf60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472c450); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472c610); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145430140): cited-game function CHANGED since CL 22284 (0x14538c7c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539f410); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453bbe90); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: (mc helper #41) the @reconstructed marker was removed earlier; what is left is described by the NOTEs below. Original source
-// NOTE:   A2\Source\SandboxEngine\Private\TicketManager\TicketManager.cpp (logrec 0x148050100).
+// NOTE:   A2\Source\SandboxEngine\Private\TicketManager\TicketManager.cpp (logrec 0x14811c498).
 // NOTE: done: AddTo*/RemoveFrom* ticket holder functions, AlertAllTicketHolders, CheckTicketSuccess, CheckWhitelist, Emit/SetQuest*,
 // NOTE:   GetMax/TeamPlayerCount, GiveAndCheckTicket, GiveTicket, HandleClearTeam, OnRep_TeamColors, OnRep_VerifiedTicketHolders,
 // NOTE:   UpdateTicketSettings, UpdateTeamSizes (counting part).
-// NOTE: (mc helper #41) real: ctor 0x144716a10, BeginPlay 0x14471a5c0, OnRep_ModuleSlot (inlined into its thunk 0x1446ad2d0) + its helper
-// NOTE:   InitializeFromModuleSlot 0x144724ee0, OnConfigChanged 0x1447284f0, CompareAndAdjustTeamColors 0x14471b7c0, SetTeamColors 0x1447299a0,
-// NOTE:   ShuffleTeams 0x14472a1f0 (except one slot), AlertAllTicketHolders -> GetTicketManagers 0x144723380. Partial: EndPlay 0x14471f060,
-// NOTE:   OnModuleStateReady (lambda 0x1447192c0), BroadcastWhitelistChanged 0x14472C610.
-// NOTE: (mc helper #45) real: EndPlay and OnModuleStateReady complete (AModuleSlot::CallWhenModuleStateReady 0x1446dd8f0, UModuleState
-// NOTE:   +0x80/+0x250/+0x6A0/+0x6E8/+0x700 now declared), ShuffleTeams slot 25, GenerateTeamDisplayStrings 0x144720790 (except the NetVar
-// NOTE:   write), ApplyTeamSizes 0x144728CB0, UpdateTeamColorPriority 0x14472BC10, CheckLocalPawnWhitelist 0x144726DB0, SetTicketVisuals,
-// NOTE:   RunTicketManagerTests (static TicketManagerTestsDelegate = global 0x149C09EF8), native members placed with asserts.
-// NOTE: (mc helper #49) real: CheckOverlappingPawnTickets 0x14471b000 (ITeamChangeActorInterface slot 2), CheckWhitelist's transform
-// NOTE:   (0x140FCE8A0 = FString::ToLower() const&), the "" status literal (0x14733bb60).
+// NOTE: (mc helper #41) real: ctor 0x1447a2890, BeginPlay 0x1447afd00, OnRep_ModuleSlot (inlined into its thunk 0x144735610) + its helper
+// NOTE:   InitializeFromModuleSlot 0x1447c7530, OnConfigChanged 0x1447cf2b0, CompareAndAdjustTeamColors 0x1447b2a70, SetTeamColors 0x1447d5720,
+// NOTE:   ShuffleTeams 0x1447d5ff0 (except one slot), AlertAllTicketHolders -> GetTicketManagers 0x1447c39f0. Partial: EndPlay 0x1447b9660,
+// NOTE:   OnModuleStateReady (lambda 0x1447acd50), BroadcastWhitelistChanged 0x14472C610[22284].
+// NOTE: (mc helper #45) real: EndPlay and OnModuleStateReady complete (AModuleSlot::CallWhenModuleStateReady 0x14475ff20, UModuleState
+// NOTE:   +0x80/+0x250/+0x6A0/+0x6E8/+0x700 now declared), ShuffleTeams slot 25, GenerateTeamDisplayStrings 0x1447c0b90 (except the NetVar
+// NOTE:   write), ApplyTeamSizes 0x144728CB0[22284], UpdateTeamColorPriority 0x1447dab10, CheckLocalPawnWhitelist 0x144726DB0[22284], SetTicketVisuals,
+// NOTE:   RunTicketManagerTests (static TicketManagerTestsDelegate = global 0x149d25c10), native members placed with asserts.
+// NOTE: (mc helper #49) real: CheckOverlappingPawnTickets 0x14471b000[22284] (ITeamChangeActorInterface slot 2), CheckWhitelist's transform
+// NOTE:   (0x140fde9e0 = FString::ToLower() const&), the "" status literal (0x1473e7c90).
 // NOTE: (mc helper #56) real: the NetVar map writes in UpdateTeamSizes/GenerateTeamDisplayStrings (TNetVarMapView, NetVarMapView.h).
 // NOTE: left: the TSet/TMap at +0x428
 // NOTE:   (element type unknown, no user outside ctor/dtor). AVRPawn must override the new ITicketHolder slots (see UTicketHolder.h)
 // NOTE:   and ATeamChangeActor the ITeamChangeActorInterface slots for them to do anything.
 // NOTE: finding: ITicketHolder is a native 37-slot interface; slots used here are declared in UTicketHolder.h (names from behavior,
-// NOTE:   slot map derived from AVRPawn's ITicketHolder vtable 0x14854d568).
+// NOTE:   slot map derived from AVRPawn's ITicketHolder vtable 0x14854d568[22284]).
 // NOTE: finding: team switch for an already-verified holder happens inside GiveAndCheckTicket when the target team has room.
-// NOTE: (mc helper #35) real: the per-world registry TicketManagersByWorld (global 0x14957EDD0), GetTicketManagers 0x144723380 and the
+// NOTE: (mc helper #35) real: the per-world registry TicketManagersByWorld (global 0x1496906b0), GetTicketManagers 0x1447c39f0 and the
 // NOTE:   inlined key GetWorldRegistryKey. Left for the owner: the writers. Add = `if (!Map.Contains(Key)) Map.Add(Key, {}); Map[Key].Add(this);`
-// NOTE:   in OnRep_ModuleSlot's ModuleState-ready lambda 0x1447192c0 (+0x144719382). Remove = `if (Map.Contains(Key)) Map[Key].Remove(this);`
-// NOTE:   in EndPlay 0x14471f060 (+0x14471f352; slot 115, not declared yet). BeginPlay is slot 114 0x14471a5c0 (Super; bHasBegunPlay = true;
+// NOTE:   in OnRep_ModuleSlot's ModuleState-ready lambda 0x1447acd50 (+0x144719382[22284]). Remove = `if (Map.Contains(Key)) Map[Key].Remove(this);`
+// NOTE:   in EndPlay 0x1447b9660 (+0x14471f352[22284]; slot 115, not declared yet). BeginPlay is slot 114 0x1447afd00 (Super; bHasBegunPlay = true;
 // NOTE:   ModuleSlot ? OnRep_ModuleSlot() : UE_LOG(LogTemp, Warning, "TicketManager had no ModuleSlot. Registering callback for when
-// NOTE:   ModuleSlot is valid...") TicketManager.cpp:99), ctor 0x144716a10. None of these is declared or reconstructed yet.
+// NOTE:   ModuleSlot is valid...") TicketManager.cpp:99), ctor 0x1447a2890. None of these is declared or reconstructed yet.
 #include "ATicketManager.h"
 #include "Net/UnrealNetwork.h"
 #include "EngineUtils.h"
@@ -45,10 +109,9 @@
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
 
-// shipping global 0x14957EDD0 (TMap<int32, TArray<ATicketManager*>>; destroyed by the atexit stub 0x1472b1200)
+// shipping global 0x1496906b0 (TMap<int32, TArray<ATicketManager*>>; destroyed by the atexit stub 0x1472b1200[22284])
 TMap<int32, TArray<ATicketManager*>> ATicketManager::TicketManagersByWorld;
-
-// Inlined in every config read of OnConfigChanged 0x1447284f0: the leaf's node through its record, without an IsSet check and without the
+// Inlined in every config read of OnConfigChanged 0x1447cf2b0: the leaf's node through its record, without an IsSet check and without the
 // pending-replacement lookup (pool 0 -> StoreData +0x1B0, else +0x198; record +0x08 = node; value at node +0x38). Same expression as
 // UBasicButtonComponent's BasicButtonLeafNode (file-local there too).
 static FORCEINLINE FNetworkedVariable* TicketManagerLeafNode(const TOptional<FNetVarRef>& Ref)
@@ -56,8 +119,7 @@ static FORCEINLINE FNetworkedVariable* TicketManagerLeafNode(const TOptional<FNe
 	const FNetVarId& Id = Ref.GetValue().Id;
 	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
 }
-
-// inlined at 0x1447192c0, 0x14471f060 and 0x144723380 (World +0x13A WorldType, OwningGameInstance +0x1D8 -> WorldContext +0x30)
+// inlined at 0x1447acd50, 0x1447b9660 and 0x1447c39f0 (World +0x13A WorldType, OwningGameInstance +0x1D8 -> WorldContext +0x30)
 int32 ATicketManager::GetWorldRegistryKey(const UWorld* World)
 {
 	if (World != nullptr && World->WorldType != EWorldType::Editor)
@@ -81,8 +143,7 @@ int32 ATicketManager::GetWorldRegistryKey(const UWorld* World)
 	}
 	return -10;
 }
-
-// 0x144723380
+// 0x1447c39f0
 TArray<ATicketManager*> ATicketManager::GetTicketManagers(const UWorld* World)
 {
 	const int32 Key = GetWorldRegistryKey(World);
@@ -92,23 +153,21 @@ TArray<ATicketManager*> ATicketManager::GetTicketManagers(const UWorld* World)
 	}
 	return TArray<ATicketManager*>();
 }
-
-// 0x144716a10. Parent call AActor::AActor() 0x1434ee930 with no initializer argument, so the default ctor (rule 4).
+// 0x1447a2890. Parent call AActor::AActor() 0x1434e0cc0 with no initializer argument, so the default ctor (rule 4).
 // Header initializers cover the zeroed members; the I-sides (+0x298 ILuauPlugin, +0x2A0 IImGuiDebuggable) are their own inline ctors.
 ATicketManager::ATicketManager()
 {
 	bReplicates = true;     // +0x63 |= 8
-	bFirstUpdate = true;    // +0x310 = 1 (the UPROPERTY line keeps its generated initializer)
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): bFirstUpdate = true;    // +0x310 = 1 (the UPROPERTY line keeps its generated initializer)
 	CurrentTicket = 1.0f;   // +0x36C = 1.0f (qword write 0x3F800000 also zeroes RequiredTicket)
-	DefaultScene = CreateDefaultSubobject<USceneComponent>(TEXT("DefaultSceneRoot")); // 0x1434b5f90 USceneComponent::StaticClass
+	DefaultScene = CreateDefaultSubobject<USceneComponent>(TEXT("DefaultSceneRoot")); // 0x1434a84a0 USceneComponent::StaticClass
 	RootComponent = DefaultScene;
 	DefaultScene->SetMobility(EComponentMobility::Static); // USceneComponent slot 181 (+0x5A8), rdx = 0
 	NetCullDistanceSquared = 60000000.0f; // +0x170 = 0x4C64E1C0
 	NetUpdateFrequency = 1.0f;            // +0x178
 	NetPriority = 5.0f;                   // +0x180
 }
-
-// slot 114, 0x14471a5c0
+// slot 114, 0x1447afd00
 void ATicketManager::BeginPlay()
 {
 	Super::BeginPlay();
@@ -119,11 +178,10 @@ void ATicketManager::BeginPlay()
 	}
 	else
 	{
-		InitializeFromModuleSlot(); // 0x144724ee0 called directly (no ModuleState check, unlike the OnRep_ModuleSlot thunk)
+		InitializeFromModuleSlot(); // 0x1447c7530 called directly (no ModuleState check, unlike the OnRep_ModuleSlot thunk)
 	}
 }
-
-// slot 115, 0x14471f060
+// slot 115, 0x1447b9660
 void ATicketManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -138,14 +196,14 @@ void ATicketManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr && TeamSizesChangedHandle.IsValid())
 	{
-		ModuleSlot->ModuleState->OnTeamSizesUpdated.Remove(TeamSizesChangedHandle); // State +0x6A0, 0x140FED760
+		ModuleSlot->ModuleState->OnTeamSizesUpdated.Remove(TeamSizesChangedHandle); // State +0x6A0, 0x140ffde10
 	}
 	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr && TeamColorsChangedHandle.IsValid())
 	{
-		ModuleSlot->ModuleState->OnTeamColorsChanged.Remove(TeamColorsChangedHandle); // 0x140FED760
+		ModuleSlot->ModuleState->OnTeamColorsChanged.Remove(TeamColorsChangedHandle); // 0x140ffde10
 	}
 
-	// 0x14471f352: unregister from the per-world registry
+	// 0x14471f352[22284]: unregister from the per-world registry
 	const int32 Key = GetWorldRegistryKey(GetWorld());
 	if (TicketManagersByWorld.Contains(Key))
 	{
@@ -154,8 +212,8 @@ void ATicketManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 	TicketHolders.Empty();
 	VerifiedTicketHolders.Empty();
-	TeamDisplays.Empty();  // +0x3B0 (0x140FB5740)
-	TeamChangers.Empty();  // +0x3D0 (0x140FB58D0)
+	TeamDisplays.Empty();  // +0x3B0 (0x140fc5c50)
+	TeamChangers.Empty();  // +0x3D0 (0x140fc5de0)
 	TeamSizes.Empty();
 	MaxTeamSizes.Empty();
 	TeamColors.Empty();
@@ -170,8 +228,7 @@ void ATicketManager::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		ModuleSlot->ModuleState->OnTicketManagerRemoved.Broadcast(); // State +0x700
 	}
 }
-
-// 0x144724ee0 (3 callers: BeginPlay, the OnRep_ModuleSlot thunk, OnRep_TeamColors 0x144728b00). Name INFERRED.
+// 0x1447c7530 (3 callers: BeginPlay, the OnRep_ModuleSlot thunk, OnRep_TeamColors 0x1447d0740). Name INFERRED.
 void ATicketManager::InitializeFromModuleSlot()
 {
 	UWorld* World = GetWorld();
@@ -181,17 +238,16 @@ void ATicketManager::InitializeFromModuleSlot()
 	}
 	if (ModuleSlot != nullptr)
 	{
-		SlotID = ModuleSlot->SlotID; // non-const range assign 0x140FC1250
+		SlotID = ModuleSlot->SlotID; // non-const range assign 0x140fd16e0
 		bHasInitialized = true;
-		// 0x1446dd8f0; lambda functor vtable 0x14733D608, invoker 0x14471AF80 -> 0x1447192c0
+		// 0x14475ff20; lambda functor vtable 0x1473e9738, invoker 0x1447b1df0 -> 0x1447acd50
 		ModuleSlot->CallWhenModuleStateReady([this](UModuleState* State) { OnModuleStateReady(State); });
 	}
 }
-
-// Body of the ModuleState-ready lambda 0x1447192c0 (captures this; State = the lambda argument). Name INFERRED.
+// Body of the ModuleState-ready lambda 0x1447acd50 (captures this; State = the lambda argument). Name INFERRED.
 void ATicketManager::OnModuleStateReady(UModuleState* State)
 {
-	// 0x144719382: register in the per-world registry
+	// 0x144719382[22284]: register in the per-world registry
 	const int32 Key = GetWorldRegistryKey(GetWorld());
 	if (!TicketManagersByWorld.Contains(Key))
 	{
@@ -218,24 +274,24 @@ void ATicketManager::OnModuleStateReady(UModuleState* State)
 		State->OnTicketManagerSpawned.Broadcast(this); // State +0x6E8
 	}
 
-	// instance vtable 0x148050AE8, Execute 0x14471f770 -> 0x144719140 (the max sizes are passed as a copy)
+	// instance vtable 0x148050AE8[22284], Execute 0x14471f770[22284] -> 0x144719140[22284] (the max sizes are passed as a copy)
 	TeamSizesChangedHandle = State->OnTeamSizesUpdated.AddLambda([this](const TArray<int32>& Sizes, const TArray<int32>& MaxSizes)
 	{
-		ApplyTeamSizes(Sizes, TArray<int32>(MaxSizes)); // 0x144728CB0
+		ApplyTeamSizes(Sizes, TArray<int32>(MaxSizes)); // 0x144728CB0[22284]
 	});
 	if (State->TeamSizesWatcher != nullptr) // State +0x250
 	{
-		State->RefreshTeamSizes(); // 0x1446F6C80
+		State->RefreshTeamSizes(); // 0x1446F6C80[22284]
 	}
-	GetWorld(); // 0x1447192c0: shipping calls GetWorld here and discards the result
+	GetWorld(); // 0x1447acd50: shipping calls GetWorld here and discards the result
 
-	// instance vtable 0x148050B50, Execute 0x14471f780 -> 0x144719910
+	// instance vtable 0x148050B50[22284], Execute 0x14471f780[22284] -> 0x144719910[22284]
 	TeamColorsChangedHandle = State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& Colors)
 	{
 		APlayerController* PC = GetWorld()->GetFirstPlayerController();
 		if (PC != nullptr && PC->GetPawn() != nullptr) // PC +0x2D8
 		{
-			TScriptInterface<ITicketHolder> Holder(PC->GetPawn()); // interface query 0x1413797C0
+			TScriptInterface<ITicketHolder> Holder(PC->GetPawn()); // interface query 0x14138fc60
 			if (Holder.GetInterface() != nullptr && VerifiedTicketHolders.Contains(Holder))
 			{
 				const int8 Team = Holder->GetTicketTeamIndex();
@@ -247,23 +303,18 @@ void ATicketManager::OnModuleStateReady(UModuleState* State)
 		}
 		if (ModuleSlot != nullptr)
 		{
-			ModuleSlot->OnTeamColorsChangedModuleSlotEvent(Colors); // UHT event caller 0x14469E000
+			ModuleSlot->OnTeamColorsChangedModuleSlotEvent(Colors); // UHT event caller 0x14469E000[22284]
 		}
 	});
-	OnRep_TeamColors(); // 0x144728b00
+	OnRep_TeamColors(); // 0x1447d0740
 }
-
-// 0x14472C610 (callers: OnRep_Whitelist impl 0x144728ca0 tail call, lambda 0x1447192c0). Name INFERRED.
+// 0x14472C610[22284] (callers: OnRep_Whitelist impl 0x1447d0b10 tail call, lambda 0x1447acd50). Name INFERRED.
 void ATicketManager::BroadcastWhitelistChanged()
 {
-	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr)
-	{
-		ModuleSlot->ModuleState->OnWhitelistChanged.Broadcast(bUseWhitelist, WhitelistStrings); // State +0x748
-		CheckLocalPawnWhitelist(); // 0x144726DB0
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x144726DB0 (caller: BroadcastWhitelistChanged). Name INFERRED. Pushes the local pawn out when it holds a ticket for this slot but
+// 0x144726DB0[22284] (caller: BroadcastWhitelistChanged). Name INFERRED. Pushes the local pawn out when it holds a ticket for this slot but
 // is not on the team whitelist.
 void ATicketManager::CheckLocalPawnWhitelist()
 {
@@ -272,12 +323,12 @@ void ATicketManager::CheckLocalPawnWhitelist()
 	{
 		return;
 	}
-	TScriptInterface<ITicketHolder> Holder(PC->GetPawn()); // interface query 0x1413797C0
+	TScriptInterface<ITicketHolder> Holder(PC->GetPawn()); // interface query 0x14138fc60
 	if (Holder.GetInterface() == nullptr || (uint8)Holder->GetTicketTeamIndex() == 0xFF)
 	{
 		return;
 	}
-	// slot 20 first; case-insensitive compare 0x140FF44F0 (both empty also counts as equal)
+	// slot 20 first; case-insensitive compare 0x141004a60 (both empty also counts as equal)
 	if (Holder->GetTicketSlotID().Equals(SlotID, ESearchCase::IgnoreCase)
 		&& !CheckWhitelist(Holder->GetTicketTeamIndex(), Holder->GetTicketHolderName()))
 	{
@@ -286,8 +337,7 @@ void ATicketManager::CheckLocalPawnWhitelist()
 		Holder->SetTicketHolderVelocity(Holder->GetTicketHolderGravityDirection() * -2000.0, false); // slots 34, 35
 	}
 }
-
-// slot 62, 0x144723090 (registration order as shipping). Slot 84 0x1446abf40 is the UHT-generated ValidateGeneratedRepEnums.
+// slot 62, 0x1447c3720 (registration order as shipping). Slot 84 0x1447341c0 is the UHT-generated ValidateGeneratedRepEnums.
 void ATicketManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -296,31 +346,32 @@ void ATicketManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 	DOREPLIFETIME(ATicketManager, CurrentTicket);
 	DOREPLIFETIME(ATicketManager, RequiredTicket);
 	DOREPLIFETIME(ATicketManager, TeamDisplayStrings);
-	DOREPLIFETIME(ATicketManager, bUseWhitelist);
+	DOREPLIFETIME(ATicketManager, bUseTeam0Whitelist);
+	DOREPLIFETIME(ATicketManager, bUseTeam1Whitelist);
 	DOREPLIFETIME(ATicketManager, WhitelistStrings);
 	DOREPLIFETIME(ATicketManager, TeamColors);
 	DOREPLIFETIME(ATicketManager, ModuleSlot);
 }
 
-// native thunk 0x1446ac310
-void ATicketManager::AddToTicketHolders(TScriptInterface<ITicketHolder> Pawn)
+// native thunk 0x1447346d0
+void ATicketManager::AddToTicketHolders(const TScriptInterface<ITicketHolder>& Pawn)
 {
-	// impl 0x14471a1a0
+	// impl 0x14471a1a0[22284]
 	TicketHolders.AddUnique(Pawn);
 }
 
-// native thunk 0x1446ac3c0
-void ATicketManager::AddToVerifiedTicketHolders(TScriptInterface<ITicketHolder> Pawn)
+// native thunk 0x144734770
+void ATicketManager::AddToVerifiedTicketHolders(const TScriptInterface<ITicketHolder>& Pawn)
 {
-	// impl 0x14471a260
+	// impl 0x14471a260[22284]
 	VerifiedTicketHolders.Add(Pawn);
 	UpdateTeamSizes();
 }
 
-// native thunk 0x1446ac470
+// native thunk 0x144734810
 void ATicketManager::AlertAllTicketHolders()
 {
-	// impl 0x14471a390
+	// impl 0x1447af590
 	if (!bUsingArenaSignUp)
 	{
 		return;
@@ -333,7 +384,7 @@ void ATicketManager::AlertAllTicketHolders()
 		}
 		if ((float)Holder->GetCurrentTicket() <= RequiredTicket)
 		{
-			for (ATicketManager* Other : GetTicketManagers(GetWorld())) // 0x144723380 (copy, freed after the loop)
+			for (ATicketManager* Other : GetTicketManagers(GetWorld())) // 0x1447c39f0 (copy, freed after the loop)
 			{
 				if (Other != nullptr && Other->ModuleSlot != ModuleSlot)
 				{
@@ -345,17 +396,17 @@ void ATicketManager::AlertAllTicketHolders()
 	}
 }
 
-// native thunk 0x1446ac490
-void ATicketManager::CheckOverlappingPawnTickets(TScriptInterface<ITicketHolder> PawnToIgnore)
+// native thunk 0x144734830
+void ATicketManager::CheckOverlappingPawnTickets(const TScriptInterface<ITicketHolder>& PawnToIgnore)
 {
-	// impl 0x14471b000 (PawnToIgnore is not used by the impl). Interface slot 2 is called twice (null test, then the use); the
-	// ITicketHolder query (UTicketHolder::StaticClass 0x1446a8bc0 + 0x1413797C0) on each overlapping actor is discarded in shipping.
+	// impl 0x14471b000[22284] (PawnToIgnore is not used by the impl). Interface slot 2 is called twice (null test, then the use); the
+	// ITicketHolder query (UTicketHolder::StaticClass 0x14472f530 + 0x14138fc60) on each overlapping actor is discarded in shipping.
 	for (const TScriptInterface<ITeamChangeActorInterface>& Changer : TeamChangers) // +0x3D0
 	{
 		if (Changer->GetTeamChangeOverlapComponent() != nullptr) // slot 2
 		{
 			TArray<AActor*> OverlappingActors;
-			Changer->GetTeamChangeOverlapComponent()->GetOverlappingActors(OverlappingActors); // 0x143795850, no class filter
+			Changer->GetTeamChangeOverlapComponent()->GetOverlappingActors(OverlappingActors); // 0x1437856a0, no class filter
 			for (AActor* Actor : OverlappingActors)
 			{
 				TScriptInterface<ITicketHolder> Holder(Actor); // null actor skipped by the ctor's object check
@@ -364,10 +415,10 @@ void ATicketManager::CheckOverlappingPawnTickets(TScriptInterface<ITicketHolder>
 	}
 }
 
-// native thunk 0x1446ac540
+// native thunk 0x1447348d0
 void ATicketManager::CheckTicketSuccess(TScriptInterface<ITicketHolder> Pawn, int32 TeamIndex, AModuleSlot* Slot, bool bSilent)
 {
-	// impl 0x14471b470
+	// impl 0x1447b2220
 	if (VerifiedTicketHolders.Contains(Pawn))
 	{
 		return;
@@ -379,35 +430,18 @@ void ATicketManager::CheckTicketSuccess(TScriptInterface<ITicketHolder> Pawn, in
 	AddToVerifiedTicketHolders(Pawn);
 }
 
-// native thunk 0x1446ac6e0
+// native thunk 0x144734a70
 bool ATicketManager::CheckWhitelist(int32 TeamIndex, const FString& PlayerName)
 {
-	// impl 0x14471b5c0
-	bool bFound = false;
-	if (!bUseWhitelist)
-	{
-		return true;
-	}
-	if (TeamIndex >= 0 && TeamIndex < WhitelistStrings.Num())
-	{
-		TArray<FString> Names;
-		WhitelistStrings[TeamIndex].ParseIntoArray(Names, TEXT(","), true);
-		for (FString Name : Names) // each entry is copied (inline FString copy) before the compare
-		{
-			// 0x140FCE8A0 = FString::ToLower() const& (copy 0x140fbd730 + ToLowerInline 0x140fce920: 'A'..'Z' += 32), on both sides
-			if (Name.ToLower().Equals(PlayerName.ToLower(), ESearchCase::CaseSensitive))
-			{
-				bFound = true;
-			}
-		}
-	}
-	return bFound;
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return {};
 }
 
-// native thunk 0x1446ac7d0
+// native thunk 0x144734b60
 void ATicketManager::CompareAndAdjustTeamColors(const FTeamColor& CompareColor, FTeamColor& AdjustColor)
 {
-	// impl 0x14471b7c0. Hues via FColor::ReinterpretAsLinear (x 1/255) + FLinearColor::LinearRGBToHSV 0x141091000 (.R = hue in degrees).
+	// impl 0x1447b2a70. Hues via FColor::ReinterpretAsLinear (x 1/255) + FLinearColor::LinearRGBToHSV 0x1410a0d70 (.R = hue in degrees).
 	if (FMath::Abs(CompareColor.Primary.ReinterpretAsLinear().LinearRGBToHSV().R - AdjustColor.Primary.ReinterpretAsLinear().LinearRGBToHSV().R) <= 45.0f)
 	{
 		if (FMath::Abs(CompareColor.Primary.ReinterpretAsLinear().LinearRGBToHSV().R - AdjustColor.Secondary.ReinterpretAsLinear().LinearRGBToHSV().R) <= 45.0f)
@@ -425,20 +459,20 @@ void ATicketManager::CompareAndAdjustTeamColors(const FTeamColor& CompareColor, 
 	}
 }
 
-// native thunk 0x1446ac990
+// native thunk 0x144734d20
 void ATicketManager::EmitStatEventForAllPlayers(const FString& String, int32 I)
 {
-	// impl 0x14471d020
+	// impl 0x1447b5410
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
 		Holder->Client_EmitStatEvent(String, I);
 	}
 }
 
-// native thunk 0x1446aca70
+// native thunk 0x144734e00
 void ATicketManager::EmitStatEventForAllPlayersOnTeam(int32 TeamIndex, const FString& String, int32 I)
 {
-	// impl 0x14471d0c0
+	// impl 0x1447b54a0
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
 		if (Holder->GetTicketTeamIndex() == TeamIndex)
@@ -448,10 +482,10 @@ void ATicketManager::EmitStatEventForAllPlayersOnTeam(int32 TeamIndex, const FSt
 	}
 }
 
-// native thunk 0x1446acbd0
+// native thunk 0x144734f20
 void ATicketManager::GenerateTeamDisplayStrings()
 {
-	// impl 0x144720790. FText::GetEmpty 0x1410525C0, FromString 0x1410501E0, Format 0x14104F020, AsNumber 0x141045810, ToString 0x1410521A0.
+	// impl 0x1447c0b90. FText::GetEmpty 0x141062670, FromString 0x141060380, Format 0x14105f190, AsNumber 0x141055c40, ToString 0x141062260.
 	TeamDisplayStrings.Empty();
 	TArray<TScriptInterface<ITicketHolder>> TeamHolders;
 	for (int32 TeamIndex = 0; TeamIndex < TeamSizes.Num(); ++TeamIndex)
@@ -497,7 +531,7 @@ void ATicketManager::GenerateTeamDisplayStrings()
 			}
 			else
 			{
-				Status = FText::FromString(FString("")); // ANSI "" 0x14733bb60 (lea at 0x144720bb2) via FString(const ANSICHAR*)
+				Status = FText::FromString(FString("")); // ANSI "" 0x1473e7c90 (lea at 0x144720bb2[22284]) via FString(const ANSICHAR*)
 				Holder->SetTicketWasWaiting(false);
 			}
 			Line = FText::Format(FText::FromString(FString(TEXT("{0}{1}\n"))), PlayersText, FText::FromString(Holder->GetTicketHolderName()));
@@ -512,32 +546,32 @@ void ATicketManager::GenerateTeamDisplayStrings()
 	TMap<FName, FString> DisplayValues;
 	for (int32 Index = 0; Index < TeamDisplayStrings.Num(); ++Index)
 	{
-		DisplayValues.Add(FName(FString::FromInt(Index)), TeamDisplayStrings[Index].ToString()); // FName(len, chars) 0x141139F60
+		DisplayValues.Add(FName(FString::FromInt(Index)), TeamDisplayStrings[Index].ToString()); // FName(len, chars) 0x141149ae0
 	}
-	// (mc helper #56) ModuleState (no null check) +0x28 root ref FindChild 0x1446401D0, moved into a string map view (0x1446C2950; the
-	// optional is not tested, as shipping), then the inlined set: record node, Values = DisplayValues (0x140FD65E0), MakeNode 0x1446D8F40,
-	// store replace 0x14467D010 (bRemoveMissing true, empty exclude set).
+	// (mc helper #56) ModuleState (no null check) +0x28 root ref FindChild 0x1446401D0[22284], moved into a string map view (0x1446C2950[22284]; the
+	// optional is not tested, as shipping), then the inlined set: record node, Values = DisplayValues (0x140fe73b0), MakeNode 0x14475ba40,
+	// store replace 0x1446f9fa0 (bRemoveMissing true, empty exclude set).
 	TNetVarMapView<FString> View;
 	{ TOptional<FNetVarRef> Child = ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamDisplayStrings")); View.Ref = Child.IsSet() ? FNetVarRef(Child.GetValue()) : FNetVarRef(); }
 	View.SetValues(DisplayValues);
 }
 
-// native thunk 0x1446acbf0
+// native thunk 0x144734f40
 uint8 ATicketManager::GetMaxPlayerCount(int32 TeamIndex)
 {
 	return (uint8)MaxTeamSizes[TeamIndex];
 }
 
-// native thunk 0x1446acd60
+// native thunk 0x144734fe0
 uint8 ATicketManager::GetTeamPlayerCount(int32 TeamIndex)
 {
 	return (uint8)TeamSizes[TeamIndex];
 }
 
-// native thunk 0x1446ace00
+// native thunk 0x144735080
 bool ATicketManager::GiveAndCheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 TeamIndex, bool bIsSilent, bool bCheckOverlapping)
 {
-	// impl 0x144723aa0
+	// impl 0x1447c5500
 	bool bResult = false;
 	if (bOverrideTicketManagerLimits)
 	{
@@ -601,8 +635,8 @@ bool ATicketManager::GiveAndCheckTicket(TScriptInterface<ITicketHolder> Pawn, in
 	return bResult;
 }
 
-// (mc #55) 0x14471B130, not a UFUNCTION. Holder interface slots: 12 GetCurrentTicket (called twice), 10 GetTicketTeamIndex,
-// 14 SetTicketTeamIndex, 27 SetTicketModuleSlot, 5 Client_TicketCheckSuccess. Contains 0x144708100, Remove 0x143D0A380, the
+// (mc #55) 0x14471B130[22284], not a UFUNCTION. Holder interface slots: 12 GetCurrentTicket (called twice), 10 GetTicketTeamIndex,
+// 14 SetTicketTeamIndex, 27 SetTicketModuleSlot, 5 Client_TicketCheckSuccess. Contains 0x144708100[22284], Remove 0x143cfbbc0, the
 // AddToVerifiedTicketHolders / UpdateTeamSizes / CheckOverlappingPawnTickets impls are called directly. Name INFERRED.
 bool ATicketManager::CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 TeamIndex, bool bCheckOverlapping, bool bSilent)
 {
@@ -624,8 +658,8 @@ bool ATicketManager::CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 Tea
 				Pawn->SetTicketTeamIndex((uint8)TeamIndex);
 				Pawn->SetTicketModuleSlot(OwnerSlot);
 				Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
-				AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260
-				UpdateTeamSizes();                // impl 0x14472BF60
+				AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260[22284]
+				UpdateTeamSizes();                // impl 0x1447dadd0
 				bResult = true;
 			}
 		}
@@ -638,22 +672,21 @@ bool ATicketManager::CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 Tea
 			Pawn->SetTicketTeamIndex((uint8)TeamIndex);
 			Pawn->SetTicketModuleSlot(OwnerSlot);
 			Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
-			AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260
+			AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260[22284]
 			bResult = true;
 		}
 	}
 
 	if (bCheckOverlapping)
 	{
-		CheckOverlappingPawnTickets(Pawn); // impl 0x14471B000 (copy of Pawn passed, unused by the impl)
+		CheckOverlappingPawnTickets(Pawn); // impl 0x14471B000[22284] (copy of Pawn passed, unused by the impl)
 	}
 	return bResult;
 }
-
-// native thunk 0x1446acfc0
+// native thunk 0x144735240
 bool ATicketManager::GiveTicket(TScriptInterface<ITicketHolder> Pawn, bool bSilent)
 {
-	// impl 0x144723ef0
+	// impl 0x1447c5910
 	if (!bUsingArenaSignUp)
 	{
 		return false;
@@ -679,10 +712,10 @@ bool ATicketManager::GiveTicket(TScriptInterface<ITicketHolder> Pawn, bool bSile
 	return true;
 }
 
-// native thunk 0x1446ad0d0
+// native thunk 0x144735350
 bool ATicketManager::HandleClearTeam(TScriptInterface<ITicketHolder> Pawn, bool bResetCurrentTicket, bool bSilent, bool bPawnBeingDestroyed, bool bResetPawnCollision)
 {
-	// impl 0x1447240b0
+	// impl 0x1447c5bb0
 	if (bResetCurrentTicket)
 	{
 		Pawn->SetCurrentTicket(-1);
@@ -720,55 +753,26 @@ bool ATicketManager::HandleClearTeam(TScriptInterface<ITicketHolder> Pawn, bool 
 	return bRemoved;
 }
 
-// native thunk 0x1446ad2b0
-void ATicketManager::OnConfigChanged()
+// native thunk 0x144735530
+void ATicketManager::KickOutLocalPlayerIfNotOnAllowList()
 {
-	// impl 0x1447284f0. Each config leaf is looked up twice (IsSet, then the read); each optional dies at the end of its statement.
-	UWorld* World = GetWorld();
-	if (World != nullptr && World->GetNetMode() == NM_Client)
-	{
-		return;
-	}
-	FString Team0Whitelist;
-	FString Team1Whitelist;
-	bool bNewUseWhitelist = false;
-	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseWhitelist")).IsSet()) // 0x14463FE20 on State +0xE8
-	{
-		bNewUseWhitelist = static_cast<const FNetworkedBool*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseWhitelist"))))->Value;
-	}
-	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist")).IsSet())
-	{
-		Team0Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist"))))->Value;
-	}
-	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist")).IsSet())
-	{
-		Team1Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist"))))->Value;
-	}
-	Team0Whitelist.RemoveSpacesInline(); // 0x140FCAB90
-	Team1Whitelist.RemoveSpacesInline();
-	if (bNewUseWhitelist != bUseWhitelist)
-	{
-		bUseWhitelist = bNewUseWhitelist;
-	}
-	if (WhitelistStrings.Num() <= 0)
-	{
-		WhitelistStrings.Add(Team0Whitelist);
-	}
-	else if (!WhitelistStrings[0].Equals(Team0Whitelist, ESearchCase::CaseSensitive))
-	{
-		WhitelistStrings[0] = Team0Whitelist; // non-const range assign 0x140FC1250
-	}
-	if (WhitelistStrings.Num() <= 1)
-	{
-		WhitelistStrings.Add(Team1Whitelist);
-	}
-	else if (!WhitelistStrings[1].Equals(Team1Whitelist, ESearchCase::CaseSensitive))
-	{
-		WhitelistStrings[1] = Team1Whitelist;
-	}
+	// TODO: reconstruct from IDA
 }
 
-// native thunk 0x1446ad2d0 (this body is inlined into the thunk; it calls 0x144724ee0)
+// native thunk 0x144735550
+void ATicketManager::KickOutSpecificPlayer(const TScriptInterface<ITicketHolder>& Pawn)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1447355f0
+void ATicketManager::OnConfigChanged()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x144735610 (this body is inlined into the thunk; it calls 0x1447c7530)
 void ATicketManager::OnRep_ModuleSlot()
 {
 	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr && !bHasInitialized && bHasBegunPlay)
@@ -777,13 +781,13 @@ void ATicketManager::OnRep_ModuleSlot()
 	}
 }
 
-// native thunk 0x1446ad2f0
+// native thunk 0x144735630
 void ATicketManager::OnRep_TeamColors()
 {
-	// impl 0x144728b00
+	// impl 0x1447d0740
 	if (ModuleSlot != nullptr && !bHasInitialized && bHasBegunPlay)
 	{
-		InitializeFromModuleSlot(); // 0x144724ee0 called directly (no ModuleState check)
+		InitializeFromModuleSlot(); // 0x1447c7530 called directly (no ModuleState check)
 	}
 	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr)
 	{
@@ -791,24 +795,24 @@ void ATicketManager::OnRep_TeamColors()
 	}
 }
 
-// native thunk 0x1446ad310
+// native thunk 0x144735650
 void ATicketManager::OnRep_VerifiedTicketHolders()
 {
-	// impl 0x144728be0
+	// impl 0x1447d0770
 	ModuleSlot->ModuleState->OnVerifiedTicketHoldersChanged.Broadcast(VerifiedTicketHolders);
 }
 
-// native thunk 0x1446ad330
+// native thunk 0x144735670
 void ATicketManager::OnRep_Whitelist()
 {
-	// impl 0x144728ca0: tail call
-	BroadcastWhitelistChanged(); // 0x14472C610
+	// impl 0x1447d0b10: tail call
+	BroadcastWhitelistChanged(); // 0x14472C610[22284]
 }
 
-// native thunk 0x1446ad4c0
-bool ATicketManager::RemoveFromTicketHolders(TScriptInterface<ITicketHolder> Pawn)
+// native thunk 0x144735690
+bool ATicketManager::RemoveFromTicketHolders(const TScriptInterface<ITicketHolder>& Pawn)
 {
-	// impl 0x144729510
+	// impl 0x144729510[22284]
 	if (Pawn.GetObject() == nullptr || Pawn.GetInterface() == nullptr)
 	{
 		return false;
@@ -843,10 +847,10 @@ bool ATicketManager::RemoveFromTicketHolders(TScriptInterface<ITicketHolder> Paw
 	return bRemoved;
 }
 
-// native thunk 0x1446ad580
-bool ATicketManager::RemovePawnFromVerifiedTicketHolders(TScriptInterface<ITicketHolder> Pawn)
+// native thunk 0x144735740
+bool ATicketManager::RemovePawnFromVerifiedTicketHolders(const TScriptInterface<ITicketHolder>& Pawn)
 {
-	// impl 0x144729680
+	// impl 0x144729680[22284]
 	if (VerifiedTicketHolders.Remove(Pawn) == 0)
 	{
 		return false;
@@ -855,10 +859,10 @@ bool ATicketManager::RemovePawnFromVerifiedTicketHolders(TScriptInterface<ITicke
 	return true;
 }
 
-// native thunk 0x1446ad640
+// native thunk 0x1447357f0
 bool ATicketManager::RunTicketManagerTests()
 {
-	// impl 0x144729810: IsBound (instance vtable +0x30 IsSafeToExecute), then Execute (+0x58)
+	// impl 0x1447d48f0: IsBound (instance vtable +0x30 IsSafeToExecute), then Execute (+0x58)
 	if (!TicketManagerTestsDelegate.IsBound())
 	{
 		return false;
@@ -866,24 +870,23 @@ bool ATicketManager::RunTicketManagerTests()
 	return TicketManagerTestsDelegate.Execute(this);
 }
 
-// shipping global 0x149C09EF8 (atexit 0x1472B17D0). Bound by the A2 module (UTicketManagerSpawnerComponent ctor 0x14538C7C0, captureless
-// lambda: instance vtable 0x148556C78, Execute 0x14539f410 -> 0x1453BBE90(Manager)).
+// shipping global 0x149d25c10 (atexit 0x1472B17D0[22284]). Bound by the A2 module (UTicketManagerSpawnerComponent ctor 0x145430140, captureless
+// lambda: instance vtable 0x148556C78[22284], Execute 0x14539f410[22284] -> 0x1453BBE90[22284](Manager)).
 TDelegate<bool(ATicketManager*)> ATicketManager::TicketManagerTestsDelegate;
-
-// native thunk 0x1446ad670
+// native thunk 0x144735820
 void ATicketManager::SetQuestCompletedForAllPlayers(const FString& String)
 {
-	// impl 0x144729860
+	// impl 0x1447d5600
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
 		Holder->Client_SetQuestCompleted(String);
 	}
 }
 
-// native thunk 0x1446ad710
+// native thunk 0x1447358c0
 void ATicketManager::SetQuestCompletedForAllPlayersOnTeam(int32 TeamIndex, const FString& String)
 {
-	// impl 0x1447298f0
+	// impl 0x1447d5680
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
 		if (Holder->GetTicketTeamIndex() == TeamIndex)
@@ -893,10 +896,10 @@ void ATicketManager::SetQuestCompletedForAllPlayersOnTeam(int32 TeamIndex, const
 	}
 }
 
-// native thunk 0x1446ad7f0
-void ATicketManager::SetTeamColors(const FTeamColor& HomeTeam, const FTeamColor& AwayTeam, uint8 TeamColorToPrioritize)
+// native thunk 0x1447359a0
+void ATicketManager::SetTeamColors(const FTeamColor& HomeTeam, const FTeamColor& AwayTeam, const uint8 TeamColorToPrioritize)
 {
-	// impl 0x1447299a0. The adjusted copy's colors go through ReinterpretAsLinear + ToFColor(false) (QuantizeRound: (uint8)(0.5f + Clamp01 * 255.f)).
+	// impl 0x1447d5720. The adjusted copy's colors go through ReinterpretAsLinear + ToFColor(false) (QuantizeRound: (uint8)(0.5f + Clamp01 * 255.f)).
 	TeamColors.Empty();
 	if (TeamColorToPrioritize == 1)
 	{
@@ -916,26 +919,13 @@ void ATicketManager::SetTeamColors(const FTeamColor& HomeTeam, const FTeamColor&
 		CompareAndAdjustTeamColors(HomeTeam, AdjustedAway);
 		TeamColors.Add(AdjustedAway);
 	}
-	OnRep_TeamColors(); // 0x144728b00
+	OnRep_TeamColors(); // 0x1447d0740
 }
 
-// native thunk 0x1446ada00
-void ATicketManager::SetTicketVisuals(bool bNewBool)
-{
-	// impl 0x144729e60
-	for (ATicketDispenser* Dispenser : TicketDispensers) // +0x3C0
-	{
-		if (Dispenser != nullptr)
-		{
-			Dispenser->TicketVisual->SetHiddenInGame(!bNewBool, true); // +0x2D0, 0x1437ee370 with propagation 2 (Propagate; the enum overload is private)
-		}
-	}
-}
-
-// native thunk 0x1446ada90
+// native thunk 0x144735bb0
 void ATicketManager::ShuffleTeams()
 {
-	// impl 0x14472a1f0. RandRange = Min + RandHelper (FRand = (rand() & 0x7FFF) / 32767.f); Swap skips equal indices.
+	// impl 0x1447d5ff0. RandRange = Min + RandHelper (FRand = (rand() & 0x7FFF) / 32767.f); Swap skips equal indices.
 	if (VerifiedTicketHolders.Num() > 0)
 	{
 		const int32 LastIndex = VerifiedTicketHolders.Num() - 1;
@@ -962,13 +952,13 @@ void ATicketManager::ShuffleTeams()
 			Holder->SetTicketTeamIndex(0);
 		}
 	}
-	UpdateTeamSizes(); // 0x14472bf60
+	UpdateTeamSizes(); // 0x1447dadd0
 }
 
-// native thunk 0x1446adb80
+// native thunk 0x144735ca0
 void ATicketManager::UpdateTeamSizes()
 {
-	// impl 0x14472bf60
+	// impl 0x1447dadd0
 	UWorld* World = GetWorld();
 	if (World != nullptr && World->GetNetMode() == NM_Client)
 	{
@@ -995,20 +985,21 @@ void ATicketManager::UpdateTeamSizes()
 	TMap<FName, float> TeamSizeValues;
 	for (int32 Index = 0; Index < Counts.Num(); ++Index)
 	{
-		TeamSizeValues.Add(FName(FString::FromInt(Index)), (float)Counts[Index]); // FName(len, chars) 0x141139F60
+		TeamSizeValues.Add(FName(FString::FromInt(Index)), (float)Counts[Index]); // FName(len, chars) 0x141149ae0
 	}
-	// (mc helper #56) ModuleState +0x28 root ref FindChild("TeamSizes") 0x1446401D0, moved into a number map view (no IsSet test, as
-	// shipping), then the inlined set: record node, Values = TeamSizeValues (0x142FB3590), MakeNode 0x1446D8C20, store replace 0x14467D010.
+	// (mc helper #56) ModuleState +0x28 root ref FindChild("TeamSizes") 0x1446401D0[22284], moved into a number map view (no IsSet test, as
+	// shipping), then the inlined set: record node, Values = TeamSizeValues (0x142faf1c0), MakeNode 0x1446D8C20[22284], store replace 0x1446f9fa0.
 	TNetVarMapView<float> View; // lives to the end of the function (freed after GenerateTeamDisplayStrings, as shipping)
 	{ TOptional<FNetVarRef> Child = ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamSizes")); View.Ref = Child.IsSet() ? FNetVarRef(Child.GetValue()) : FNetVarRef(); }
 	View.SetValues(TeamSizeValues);
 
-	ApplyTeamSizes(Counts, TArray<int32>(MaxTeamSizes)); // 0x144728CB0
+	ApplyTeamSizes(Counts, TArray<int32>(MaxTeamSizes)); // 0x144728CB0[22284]
 	GenerateTeamDisplayStrings();
 	bBallSimulationNeedsRebuild = true;
 }
 
-// 0x144728CB0 (callers: UpdateTeamSizes, the State +0x6A0 handler 0x144719140). Name INFERRED.
+
+// 0x144728CB0[22284] (callers: UpdateTeamSizes, the State +0x6A0 handler 0x144719140[22284]). Name INFERRED.
 void ATicketManager::ApplyTeamSizes(const TArray<int32>& NewTeamSizes, TArray<int32> NewMaxTeamSizes)
 {
 	TArray<int32> OldTeamSizes = TeamSizes;
@@ -1029,12 +1020,11 @@ void ATicketManager::ApplyTeamSizes(const TArray<int32>& NewTeamSizes, TArray<in
 		UWorld* World = GetWorld();
 		if ((World == nullptr || World->GetNetMode() != NM_Client) && OldTeamSizes.Num() > 1)
 		{
-			UpdateTeamColorPriority(OldTeamSizes); // 0x14472BC10
+			UpdateTeamColorPriority(OldTeamSizes); // 0x1447dab10
 		}
 	}
 }
-
-// 0x14472BC10 (caller: ApplyTeamSizes). Name INFERRED. When a team goes from empty to occupied (or the other team empties), the
+// 0x1447dab10 (caller: ApplyTeamSizes). Name INFERRED. When a team goes from empty to occupied (or the other team empties), the
 // first verified holder of that team with a preferred team row decides its team's colors.
 void ATicketManager::UpdateTeamColorPriority(const TArray<int32>& OldTeamSizes)
 {
@@ -1120,10 +1110,37 @@ void ATicketManager::UpdateTeamColorPriority(const TArray<int32>& OldTeamSizes)
 	SetTeamColors(Home, Away, Prioritize);
 }
 
-// native thunk 0x1446adba0
+
+// CL 31419: CL 22284 native-layout assert, kept disabled: ATicketManager changed in 31419 (TODO(31419 layout): re-derive
+// every offset from the 31419 ctor/dtor, then re-enable).
+// (mc helper #45) non-reflected members at their shipping offsets (ctor 0x144716a10, dtor 0x1446AA490)
+#if 0 // TODO(31419 layout)
+static_assert(STRUCT_OFFSET(ATicketManager, TeamSizesChangedHandle) == 0x2C0 && STRUCT_OFFSET(ATicketManager, TeamColorsChangedHandle) == 0x2C8
+	&& STRUCT_OFFSET(ATicketManager, LuauClassName) == 0x2F8 && STRUCT_OFFSET(ATicketManager, TeamDisplays) == 0x3B0
+	&& STRUCT_OFFSET(ATicketManager, TicketDispensers) == 0x3C0 && STRUCT_OFFSET(ATicketManager, TeamChangers) == 0x3D0
+	&& STRUCT_OFFSET(ATicketManager, bTicketGiven) == 0x400 && STRUCT_OFFSET(ATicketManager, Pad_0428) == 0x428
+	&& STRUCT_OFFSET(ATicketManager, Unknown478) == 0x478 && STRUCT_OFFSET(ATicketManager, LuauComp) == 0x480
+	&& sizeof(ATicketManager) == 0x490, "ATicketManager native layout (0x144716a10 / 0x1446AA490)");
+#endif
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// native thunk 0x1446ada00[22284]
+void ATicketManager::SetTicketVisuals(bool bNewBool)
+{
+	// impl 0x144729e60[22284]
+	for (ATicketDispenser* Dispenser : TicketDispensers) // +0x3C0
+	{
+		if (Dispenser != nullptr)
+		{
+			Dispenser->TicketVisual->SetHiddenInGame(!bNewBool, true); // +0x2D0, 0x1437dd010 with propagation 2 (Propagate; the enum overload is private)
+		}
+	}
+}
+// native thunk 0x1446adba0[22284]
 void ATicketManager::UpdateTicketSettings(const TArray<int32>& NewMaxTeamSizes)
 {
-	// impl 0x14472c450
+	// impl 0x14472c450[22284]
 	int32 OldTotal = 0;
 	for (int32 Size : MaxTeamSizes)
 	{
@@ -1152,14 +1169,88 @@ void ATicketManager::UpdateTicketSettings(const TArray<int32>& NewMaxTeamSizes)
 		bFirstUpdate = false;
 	}
 }
+#endif // CL 22284 reference
 
 
-// (mc helper #45) non-reflected members at their shipping offsets (ctor 0x144716a10, dtor 0x1446AA490)
-#if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(ATicketManager, TeamSizesChangedHandle) == 0x2C0 && STRUCT_OFFSET(ATicketManager, TeamColorsChangedHandle) == 0x2C8
-	&& STRUCT_OFFSET(ATicketManager, LuauClassName) == 0x2F8 && STRUCT_OFFSET(ATicketManager, TeamDisplays) == 0x3B0
-	&& STRUCT_OFFSET(ATicketManager, TicketDispensers) == 0x3C0 && STRUCT_OFFSET(ATicketManager, TeamChangers) == 0x3D0
-	&& STRUCT_OFFSET(ATicketManager, bTicketGiven) == 0x400 && STRUCT_OFFSET(ATicketManager, Pad_0428) == 0x428
-	&& STRUCT_OFFSET(ATicketManager, Unknown478) == 0x478 && STRUCT_OFFSET(ATicketManager, LuauComp) == 0x480
-	&& sizeof(ATicketManager) == 0x490, "ATicketManager native layout (0x144716a10 / 0x1446AA490)");
-#endif
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x14472C610[22284] (callers: OnRep_Whitelist impl 0x1447d0b10 tail call, lambda 0x1447acd50). Name INFERRED.
+void ATicketManager::BroadcastWhitelistChanged()
+{
+	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr)
+	{
+		ModuleSlot->ModuleState->OnWhitelistChanged.Broadcast(bUseWhitelist, WhitelistStrings); // State +0x748
+		CheckLocalPawnWhitelist(); // 0x144726DB0[22284]
+	}
+}
+// native thunk 0x144734a70
+bool ATicketManager::CheckWhitelist(int32 TeamIndex, const FString& PlayerName)
+{
+	// impl 0x1447b2310
+	bool bFound = false;
+	if (!bUseWhitelist)
+	{
+		return true;
+	}
+	if (TeamIndex >= 0 && TeamIndex < WhitelistStrings.Num())
+	{
+		TArray<FString> Names;
+		WhitelistStrings[TeamIndex].ParseIntoArray(Names, TEXT(","), true);
+		for (FString Name : Names) // each entry is copied (inline FString copy) before the compare
+		{
+			// 0x140fde9e0 = FString::ToLower() const& (copy 0x140fcdca0 + ToLowerInline 0x140fdea60: 'A'..'Z' += 32), on both sides
+			if (Name.ToLower().Equals(PlayerName.ToLower(), ESearchCase::CaseSensitive))
+			{
+				bFound = true;
+			}
+		}
+	}
+	return bFound;
+}
+// native thunk 0x1447355f0
+void ATicketManager::OnConfigChanged()
+{
+	// impl 0x1447cf2b0. Each config leaf is looked up twice (IsSet, then the read); each optional dies at the end of its statement.
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	FString Team0Whitelist;
+	FString Team1Whitelist;
+	bool bNewUseWhitelist = false;
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseWhitelist")).IsSet()) // 0x1446b9ff0 on State +0xE8
+	{
+		bNewUseWhitelist = static_cast<const FNetworkedBool*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseWhitelist"))))->Value;
+	}
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist")).IsSet())
+	{
+		Team0Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist"))))->Value;
+	}
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist")).IsSet())
+	{
+		Team1Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist"))))->Value;
+	}
+	Team0Whitelist.RemoveSpacesInline(); // 0x140fdadb0
+	Team1Whitelist.RemoveSpacesInline();
+	if (bNewUseWhitelist != bUseWhitelist)
+	{
+		bUseWhitelist = bNewUseWhitelist;
+	}
+	if (WhitelistStrings.Num() <= 0)
+	{
+		WhitelistStrings.Add(Team0Whitelist);
+	}
+	else if (!WhitelistStrings[0].Equals(Team0Whitelist, ESearchCase::CaseSensitive))
+	{
+		WhitelistStrings[0] = Team0Whitelist; // non-const range assign 0x140fd16e0
+	}
+	if (WhitelistStrings.Num() <= 1)
+	{
+		WhitelistStrings.Add(Team1Whitelist);
+	}
+	else if (!WhitelistStrings[1].Equals(Team1Whitelist, ESearchCase::CaseSensitive))
+	{
+		WhitelistStrings[1] = Team1Whitelist;
+	}
+}
+#endif // CL 22284 reference (stubbed)

@@ -1,16 +1,24 @@
-// @reconstructed
-// NOTE: Done: all 24 UFUNCTIONs and the ctor 0x145498710 (tuning pointers into the A2 config block).
-// NOTE: Findings: 0x1454acbc0 = GetCurrentEnergy body (11 callers); 0x143866db0 = FRuntimeFloatCurve::GetRichCurveConst;
-// NOTE: 0x143863710 = FRichCurve::Eval.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14555f5b0): owned function CHANGED since CL 22284 (0x145498710); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x145498929); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14549937f); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455615c0): cited-game function CHANGED since CL 22284 (0x14549d240); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145562910): cited-game function CHANGED since CL 22284 (0x14549de00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557c840): cited-game function CHANGED since CL 22284 (0x1454c04a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454cde70); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: all 24 UFUNCTIONs and the ctor 0x14555f5b0 (tuning pointers into the A2 config block).
+// NOTE: Findings: 0x14556ca00 = GetCurrentEnergy body (11 callers); 0x1438560f0 = FRuntimeFloatCurve::GetRichCurveConst;
+// NOTE: 0x143852a00 = FRichCurve::Eval.
 #include "UBasicBoostComponent.h"
 #include "Components/SceneComponent.h"
 #include "Misc/ScopeLock.h"
 #include "A2ConfigSchema.h"
-#include "UA2Config.h"
+// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "UA2OutOfBoundsComponent.h"
 #include "GameFramework/Actor.h"
 
-// ctor 0x145498710. The tuning pointers point straight into the A2 config block (0x1452dda20 + key offset + 1), like the pawn's Cfg* pointers.
+// ctor 0x14555f5b0. The tuning pointers point straight into the A2 config block (0x1452ffb20 + key offset + 1), like the pawn's Cfg* pointers.
 UBasicBoostComponent::UBasicBoostComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;          // +0x42 |= 6
@@ -23,20 +31,20 @@ UBasicBoostComponent::UBasicBoostComponent()
 	bChargingImpulse = false;   // +0xBC
 	ImpulseChargeFull = 1.0f;   // +0xC0
 	ImpulseChargeMax = 1.5f;    // +0xC4
-	bBoostEconomyEnabled = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBoostEconomy); // +0xC8
-	ThrusterCostRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostForceCostRate);     // +0xD0
-	ImpulseCooldownPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostImpulseCooldown);    // +0xD8
-	ImpulseCostPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostImpulseCost);            // +0xE0
-	ForceScalarPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostPowerFactor);            // +0xE8
-	RechargeRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostRechargeRate);          // +0xF0
-	RechargeDelayPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostRechargeDelay);        // +0xF8
-	SlidingGainRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::slidingRechargeBoostRate); // +0x100
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): bBoostEconomyEnabled = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBoostEconomy); // +0xC8
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ThrusterCostRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostForceCostRate);     // +0xD0
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ImpulseCooldownPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostImpulseCooldown);    // +0xD8
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ImpulseCostPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostImpulseCost);            // +0xE0
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ForceScalarPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostPowerFactor);            // +0xE8
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): RechargeRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostRechargeRate);          // +0xF0
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): RechargeDelayPtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::boostRechargeDelay);        // +0xF8
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SlidingGainRatePtr = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::slidingRechargeBoostRate); // +0x100
 	ImpulseCancelDelay = 1.0f;          // +0x108
 	ImpulseChargeMaxBonus = 0.5f;       // +0x10C
 	ImpulseChargeMin = 0.5f;            // +0x110
 	ImpulseChargeMinPowerFactor = 0.5f; // +0x114
 	ImpulseChargeRate = 1.0f;           // +0x118
-	// 0x145498929..0x14549937f: default per-zone economies (Station, Space, Arena); BP defaults override them.
+	// 0x145498929[22284]..0x14549937f[22284]: default per-zone economies (Station, Space, Arena); BP defaults override them.
 	FBoostEconomyConfig StationConfig;
 	StationConfig.bEnabled = true;
 	StationConfig.RechargeRate = 0.1f;
@@ -58,7 +66,7 @@ UBasicBoostComponent::UBasicBoostComponent()
 	ZoneBoostEconomyConfigs.Add(EA2PlayerZoneType::Arena, ArenaConfig);
 }
 
-// 0x14530cfe0: defaults are member initializers; the energy curve gets keys (0, 0.5), (0.9, 1), (1, 1).
+// 0x145361ac0: defaults are member initializers; the energy curve gets keys (0, 0.5), (0.9, 1), (1, 1).
 FBoostEconomyConfig::FBoostEconomyConfig()
 {
 	FRichCurve* Curve = EnergyForceCurve.GetRichCurve();
@@ -73,8 +81,8 @@ bool UBasicBoostComponent::IsZoneEconomyActive() const
 		&& (bBoostEconomyEnabled || bForceZoneBoostEconomy);
 }
 
-// native thunk 0x14530e760
-// impl 0x14549d240
+// native thunk 0x145363730
+// impl 0x1455615c0
 void UBasicBoostComponent::AddEnergy(const float Amount, const bool bOvercharge)
 {
 	if (bBoostEconomyEnabled || bForceZoneBoostEconomy)
@@ -93,16 +101,16 @@ void UBasicBoostComponent::AddEnergy(const float Amount, const bool bOvercharge)
 	}
 }
 
-// native thunk 0x14530e8d0
-// impl 0x14549de00
+// native thunk 0x145363810
+// impl 0x145562910
 void UBasicBoostComponent::AddThrusterDisablingComponent(USceneComponent* Component)
 {
 	FScopeLock Lock(&ThrusterDisablingComponentsLock);
 	ThrusterDisablingComponents.Add(Component);
 }
 
-// native thunk 0x14530e960
-// impl 0x14549e3a0
+// native thunk 0x1453638a0
+// impl 0x145562ec0
 bool UBasicBoostComponent::ApplyChargedImpulse(FVector& Result, const FVector& Direction, const float Factor)
 {
 	if (!bChargingImpulse)
@@ -135,8 +143,8 @@ bool UBasicBoostComponent::ApplyChargedImpulse(FVector& Result, const FVector& D
 	return bApplied;
 }
 
-// native thunk 0x14530eaa0
-// impl 0x14549e520
+// native thunk 0x1453639e0
+// impl 0x145562ff0
 bool UBasicBoostComponent::ApplyForce(FVector& Result, const FVector& Direction, const float Factor, const float DeltaTime)
 {
 	if (bBoostEconomyEnabled || bForceZoneBoostEconomy)
@@ -157,8 +165,8 @@ bool UBasicBoostComponent::ApplyForce(FVector& Result, const FVector& Direction,
 	return true;
 }
 
-// native thunk 0x14530ec40
-// impl 0x14549fea0
+// native thunk 0x145363b80
+// impl 0x1455631e0
 bool UBasicBoostComponent::ApplyImpulse(FVector& Result, const FVector& Direction, float Factor)
 {
 	if (ImpulseCooldown > 0.f)
@@ -180,8 +188,8 @@ bool UBasicBoostComponent::ApplyImpulse(FVector& Result, const FVector& Directio
 	return true;
 }
 
-// native thunk 0x14530ee20
-// impl 0x1454a29b0
+// native thunk 0x145363ea0
+// impl 0x145565320
 bool UBasicBoostComponent::CanThrust() const
 {
 	if (GetCurrentEnergy() > 0.f)
@@ -195,8 +203,8 @@ bool UBasicBoostComponent::CanThrust() const
 	return false;
 }
 
-// native thunk 0x14530ee50
-// impl 0x1454a2a20
+// native thunk 0x145363ed0
+// impl 0x145565390
 bool UBasicBoostComponent::ChargeImpulse(const float DeltaTime)
 {
 	if (!bChargingImpulse)
@@ -223,15 +231,15 @@ bool UBasicBoostComponent::ChargeImpulse(const float DeltaTime)
 	return true;
 }
 
-// native thunk 0x14530f130
-// impl 0x1454acbc0
+// native thunk 0x1453643a0
+// impl 0x14556ca00
 float UBasicBoostComponent::GetCurrentEnergy() const
 {
 	return (bBoostEconomyEnabled || bForceZoneBoostEconomy) ? Energy : ImpulseCharge;
 }
 
-// native thunk 0x14530f160
-// impl 0x1454ad4a0
+// native thunk 0x1453643d0
+// impl 0x14556cbb0
 float UBasicBoostComponent::GetEnergyToForceScalar() const
 {
 	if (IsZoneEconomyActive())
@@ -241,50 +249,50 @@ float UBasicBoostComponent::GetEnergyToForceScalar() const
 	return 1.0f;
 }
 
-// native thunk 0x14530f1d0
-// impl 0x1454ae700
+// native thunk 0x145364400
+// impl 0x14556dcf0
 float UBasicBoostComponent::GetImpulseCost() const
 {
 	return IsZoneEconomyActive() ? ActiveZoneBoostEconomyConfig->ImpulseCost : *ImpulseCostPtr;
 }
 
-// native thunk 0x14530f230
-// impl 0x1454afc10
+// native thunk 0x145364530
+// impl 0x145570640
 float UBasicBoostComponent::GetRechargeDelay() const
 {
 	return IsZoneEconomyActive() ? ActiveZoneBoostEconomyConfig->RechargeDelay : *RechargeDelayPtr;
 }
 
-// native thunk 0x14530f260
-// impl 0x1454afc60
+// native thunk 0x145364560
+// impl 0x145570690
 float UBasicBoostComponent::GetRechargeLimit() const
 {
 	return IsZoneEconomyActive() ? ActiveZoneBoostEconomyConfig->RechargeLimit : 1.0f;
 }
 
-// native thunk 0x14530f290
-// impl 0x1454afca0
+// native thunk 0x145364590
+// impl 0x1455706d0
 float UBasicBoostComponent::GetRechargeRate() const
 {
 	return IsZoneEconomyActive() ? ActiveZoneBoostEconomyConfig->RechargeRate : *RechargeRatePtr;
 }
 
-// native thunk 0x14530f2c0
-// impl 0x1454b0230
+// native thunk 0x1453645c0
+// impl 0x145570720
 float UBasicBoostComponent::GetSlidingGainRate() const
 {
 	return IsZoneEconomyActive() ? ActiveZoneBoostEconomyConfig->SlidingGainRate : *SlidingGainRatePtr;
 }
 
-// native thunk 0x14530f320
-// impl 0x1454b0490
+// native thunk 0x1453645f0
+// impl 0x1455707a0
 float UBasicBoostComponent::GetThrusterCostRate() const
 {
 	return IsZoneEconomyActive() ? ActiveZoneBoostEconomyConfig->ThrusterCostRate : *ThrusterCostRatePtr;
 }
 
-// native thunk 0x14530f3f0
-// impl 0x1454b0b10
+// native thunk 0x145364620
+// impl 0x145570bc0
 void UBasicBoostComponent::HandleBoostZoneChanged(const EA2PlayerZoneType NewZone)
 {
 	if (!bUseZoneBoostEconomy)
@@ -305,28 +313,28 @@ void UBasicBoostComponent::HandleBoostZoneChanged(const EA2PlayerZoneType NewZon
 	}
 }
 
-// native thunk 0x14530f470
+// native thunk 0x1453646a0
 bool UBasicBoostComponent::IsBoostEconomyEnabled() const
 {
 	return bBoostEconomyEnabled || bForceZoneBoostEconomy;
 }
 
-// native thunk 0x14530f890
-// impl 0x1454c04a0
+// native thunk 0x1453648c0
+// impl 0x14557c840
 void UBasicBoostComponent::RemoveThrusterDisablingComponent(const USceneComponent* Component)
 {
 	FScopeLock Lock(&ThrusterDisablingComponentsLock);
 	ThrusterDisablingComponents.Remove(const_cast<USceneComponent*>(Component));
 }
 
-// native thunk 0x14530f9f0
+// native thunk 0x1453649e0
 void UBasicBoostComponent::SetBoostEconomyEnabled(const bool bEnable)
 {
 	bBoostEconomyEnabled = bEnable;
 }
 
-// native thunk 0x14530fb70
-// impl 0x1454c48d0
+// native thunk 0x1453650d0
+// impl 0x145581120
 void UBasicBoostComponent::SetEnergy(const float Amount, const bool bOvercharge)
 {
 	if (bBoostEconomyEnabled || bForceZoneBoostEconomy)
@@ -339,20 +347,20 @@ void UBasicBoostComponent::SetEnergy(const float Amount, const bool bOvercharge)
 	}
 }
 
-// native thunk 0x14530fe00
-// impl 0x1454c9340
+// native thunk 0x1453656f0
+// impl 0x145585830
 void UBasicBoostComponent::SetUseZoneBasedEconomy(bool bEnabled)
 {
 	bUseZoneBoostEconomy = bEnabled;
 }
 
-// native thunk 0x143cff7c0
+// native thunk 0x143cf0cd0
 void UBasicBoostComponent::StartChargingImpulse()
 {
 	bChargingImpulse = true;
 }
 
-// slot 121, 0x1454cde70: energy recharge (after the recharge delay, up to the zone limit), impulse cancel and cooldown timers
+// slot 121, 0x1454cde70[22284]: energy recharge (after the recharge delay, up to the zone limit), impulse cancel and cooldown timers
 void UBasicBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -386,8 +394,8 @@ void UBasicBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, F
 	}
 }
 
-// slot 118, 0x1454a21e0: the owner's UA2OutOfBoundsComponent zone changes (+0x100) are bound to HandleBoostZoneChanged, then the base
-// BeginPlay (0x143709dd0) runs last.
+// slot 118, 0x145564b30: the owner's UA2OutOfBoundsComponent zone changes (+0x100) are bound to HandleBoostZoneChanged, then the base
+// BeginPlay (0x1436f9ba0) runs last.
 void UBasicBoostComponent::BeginPlay()
 {
 	if (UA2OutOfBoundsComponent* OutOfBounds = GetOwner()->FindComponentByClass<UA2OutOfBoundsComponent>()) // vtable +0x6F0, no owner check
@@ -396,3 +404,5 @@ void UBasicBoostComponent::BeginPlay()
 	}
 	Super::BeginPlay();
 }
+
+

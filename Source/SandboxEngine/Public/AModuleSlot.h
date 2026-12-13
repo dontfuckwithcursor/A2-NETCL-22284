@@ -20,92 +20,94 @@ UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class SANDBOXENGINE_API AModuleSlot : public AActor
 {
 	GENERATED_BODY()
-
 public:
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBallSettingsChanged, const FBallSettings&, BallSettings);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnTeamSizesChangedBlueprint, int32, TeamIndex, int32, NewTeamSize, int32, NewMaxTeamSize);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bShouldUpdateBallIndicatorsWhenPlayerJoinsTeam = false; // 0x029C
-	UPROPERTY()
-	TArray<TObjectPtr<AActor>> DiscEntities; // 0x02A0
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<USceneComponent> GameStateManagerComponent; // 0x02B0
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<USceneComponent> GameSoundManagerComponent; // 0x02B8
-	UPROPERTY()
-	TArray<TWeakObjectPtr<AModuleSlot>> SlotsOnTopOfMe; // 0x02C0
-	UPROPERTY(BlueprintAssignable, Category="A2")
-	FOnTeamSizesChangedBlueprint OnTeamSizesChangedBlueprint; // 0x02D0
-	// non-reflected (mc helper #49): handles of the UModuleState native delegates bound by the ModuleState-ready lambda of BeginPlay
-	// (0x1446CD130 -> 0x1446C4BE0). They fill the shipping gap +0x2E0..+0x2F7 (asserted in AModuleSlot.cpp).
-	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x2E0 (State +0x6E8, Execute 0x1446d2ab0)
-	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x2E8 (State +0x700, Execute 0x1446d2f00)
-	FDelegateHandle TeamColorsChangedHandle;    // shipping +0x2F0 (State +0x6B8, Execute 0x1446d2a90)
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	bool bShouldLoadOnStart = false; // 0x02F8
+	bool bShouldUpdateBallIndicatorsWhenPlayerJoinsTeam = false; // 0x02A4
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bHasModuleSlotLoadedYetOnClient = false; // 0x02F9
+	TArray<TObjectPtr<AActor>> DiscEntities; // 0x02A8
+	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
+	TObjectPtr<USceneComponent> GameStateManagerComponent; // 0x02B8
+	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
+	TObjectPtr<USceneComponent> GameSoundManagerComponent; // 0x02C0
+	UPROPERTY()
+	TArray<TWeakObjectPtr<AModuleSlot>> SlotsOnTopOfMe; // 0x02C8
+	UPROPERTY(BlueprintAssignable, Category="A2")
+	FOnTeamSizesChangedBlueprint OnTeamSizesChangedBlueprint; // 0x02D8
+	// non-reflected (mc helper #49): handles of the UModuleState native delegates bound by the ModuleState-ready lambda of BeginPlay
+	// (0x144753160 -> 0x14474c930). They fill the shipping gap +0x2E0..+0x2F7 (asserted in AModuleSlot.cpp).
+	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x2E0 (State +0x6E8, Execute 0x1446d2ab0[22284])
+	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x2E8 (State +0x700, Execute 0x1446d2f00[22284])
+	FDelegateHandle TeamColorsChangedHandle;    // shipping +0x2F0 (State +0x6B8, Execute 0x1446d2a90[22284])
+	UPROPERTY(BlueprintAssignable, Category="A2")
+	FOnBallSettingsChanged OnBallSettingsChanged; // 0x02E8
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bShouldLoadOnStart = false; // 0x0310
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool bHasModuleSlotLoadedYetOnClient = false; // 0x0311
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bUseRollbackNetcode = false; // 0x02FA
+	bool bUseRollbackNetcode = false; // 0x0312
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	bool bShouldRunUnitTests = false; // 0x02FB
+	bool bShouldRunUnitTests = false; // 0x0313
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	bool bAllObjectsVisibleAtAllTimes = false; // 0x02FC
+	bool bAllObjectsVisibleAtAllTimes = false; // 0x0314
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	TObjectPtr<UModuleState> ModuleState; // 0x0300
-	// non-reflected, shipping +0x308 (mc helper #45): callbacks queued by CallWhenModuleStateReady 0x1446DD8F0 (TFunction stride 0x40),
-	// drained in BeginPlay 0x1446cbd00.
+	TObjectPtr<UModuleState> ModuleState; // 0x0318
+	// non-reflected, shipping +0x308 (mc helper #45): callbacks queued by CallWhenModuleStateReady 0x14475ff20 (TFunction stride 0x40),
+	// drained in BeginPlay 0x144752730.
 	TArray<TFunction<void(UModuleState*)>> PendingModuleStateCallbacks;
 	UPROPERTY()
-	FTransform LuauTransform; // 0x0320
+	FTransform LuauTransform; // 0x0330
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Instanced, Category="A2")
-	TObjectPtr<USceneComponent> Root; // 0x0380
+	TObjectPtr<USceneComponent> Root; // 0x0390
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> Bounds; // 0x0388
+	TObjectPtr<UBoxComponent> Bounds; // 0x0398
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
-	FString SlotID; // 0x0390
+	FString SlotID; // 0x03A0
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FString VisibleName; // 0x03A0
+	FString VisibleName; // 0x03B0
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
-	FName GeneratedSlotID; // 0x03B0
+	FName GeneratedSlotID; // 0x03C0
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSet<FName> AllowedObjectCategories; // 0x03B8
+	TSet<FName> AllowedObjectCategories; // 0x03C8
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FString SlotIDPrefix; // 0x0408
+	FString SlotIDPrefix; // 0x0418
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FString DefaultGamemodePath; // 0x0418
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<int32> MaximumTeamSizes; // 0x0428
+	FString DefaultGamemodePath; // 0x0428
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	TObjectPtr<ATicketManager> TicketManager; // 0x0438
-	UPROPERTY(BlueprintReadOnly, Category="A2")
+	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
 	TObjectPtr<ULoadedGameMode> LoadedGameMode; // 0x0440
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
 	bool IsLiveSubModuleSlot = false; // 0x0448
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
 	bool IsADependency = false; // 0x0449
 
-	// shipping +0x298 (non-reflected, before the first property): load progress of the slot's gamemode. 2 = loading (0x1446d3c40),
-	// 6 = attaching (0x1446ee2e0), 7 = loaded. Name INFERRED.
+	// shipping +0x298 (non-reflected, before the first property): load progress of the slot's gamemode. 2 = loading (0x1446d3c40[22284]),
+	// 6 = attaching (0x1446ee2e0[22284]), 7 = loaded. Name INFERRED.
 	int32 LoadingState = 0;
 
-	AModuleSlot(); // shipping 0x1446be8f0
+	AModuleSlot(); // shipping 0x144747040
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
-	virtual void BeginPlay() override; // slot 114, 0x1446cbd00 (mc helper #49)
+	virtual void BeginPlay() override; // slot 114, 0x144752730 (mc helper #49)
 
-	// 0x1446DD8F0 (mc helper #45, name INFERRED): runs Callback now if ModuleState is set, otherwise queues a copy for BeginPlay.
+	// 0x14475ff20 (mc helper #45, name INFERRED): runs Callback now if ModuleState is set, otherwise queues a copy for BeginPlay.
 	void CallWhenModuleStateReady(TFunction<void(UModuleState*)> Callback);
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void GenerateUniqueSlotID(FName SlotPrefix); // thunk 0x14469e7c0
+	void GenerateUniqueSlotID(FName SlotPrefix); // thunk 0x144723e40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void HandleLoadingGamemode(); // thunk 0x14469eef0
+	void HandleLoadingGamemode(); // thunk 0x144724650
 	UFUNCTION()
-	FTransform LuauGetTransform(); // thunk 0x14469ef40
+	FTransform LuauGetTransform(); // thunk 0x1447246a0
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category="A2")
-	void OnTeamColorsChangedModuleSlotEvent(const TArray<FTeamColor>& Colors); // UHT event caller 0x14469E000
+	void OnBeginGamemode();
+	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category="A2")
+	void OnTeamColorsChangedModuleSlotEvent(const TArray<FTeamColor>& Colors); // UHT event caller 0x14469E000[22284]
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PushNetVars(); // thunk 0x14469f050
+	void PushNetVars(); // thunk 0x1447247b0
 	UFUNCTION()
-	void UpdateSlotIDFromPosition(); // thunk 0x14469fb90
+	void UpdateSlotIDFromPosition(); // thunk 0x1447252f0
 };

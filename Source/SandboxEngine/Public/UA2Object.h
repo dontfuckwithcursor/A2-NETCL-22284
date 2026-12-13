@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -15,8 +16,8 @@ class SANDBOXENGINE_API UA2Object : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
-	UA2Object(); // ctor 0x1446c0080
+	UA2Object(); // ctor 0x144748520
 
 	UFUNCTION()
-	FVector GetGamePosition(); // thunk 0x14469e850
+	FVector GetGamePosition(); // thunk 0x144723ed0
 };

@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -22,12 +22,12 @@ public:
 	virtual bool NotifyActorRenamed(const FRenamedReplicatedActorInfo& Actor, bool bWarnIfNotFound=true) override;
 	virtual void GatherActorListsForConnection(const FConnectionGatherActorListParameters& Params) override;
 
-	// Non-reflected, shipping +0x140 (ctor 0x1452f3de0 default-inits it: inline data +0x140, Num +0x348, Max 64 at +0x34C; class
+	// Non-reflected, shipping +0x140 (ctor 0x1453334c0 default-inits it: inline data +0x140, Num +0x348, Max 64 at +0x34C; class
 	// ends at 0x350). Name from Epic's ShooterGame node of the same shape (its graph map AlwaysRelevantStreamingLevelActors is
 	// UA2ReplicationGraph +0x5B8). Asserted in the .cpp.
 	TArray<FName, TInlineAllocator<64>> AlwaysRelevantStreamingLevelsNeedingReplication;
 
-	// Bound by UA2ReplicationGraph::InitConnectionGraphNodes 0x145372480 to the connection's OnClientVisibleLevelNameAdd / Remove.
-	void OnClientLevelVisibilityAdd(FName LevelName, UWorld* StreamingWorld); // 0x1453743a0
-	void OnClientLevelVisibilityRemove(FName LevelName);                     // 0x145374400
+	// Bound by UA2ReplicationGraph::InitConnectionGraphNodes 0x1453c80b0 to the connection's OnClientVisibleLevelNameAdd / Remove.
+	void OnClientLevelVisibilityAdd(FName LevelName, UWorld* StreamingWorld); // 0x1453ca300
+	void OnClientLevelVisibilityRemove(FName LevelName);                     // 0x1453ca360
 };

@@ -9,7 +9,7 @@
 class AActor;
 class UShapeComponent;
 
-// shipping size 0x2A0
+// shipping size 0x2A8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AHeartBallExclusionVolume : public AActor
 {
@@ -17,14 +17,14 @@ class A2_API AHeartBallExclusionVolume : public AActor
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UShapeComponent> defaultVolume; // 0x0298
+	TObjectPtr<UShapeComponent> defaultVolume; // 0x02A0
 
 	UFUNCTION()
-	void OnVolumeBeginOverlap(AActor* ThisActor, AActor* OtherActor); // thunk 0x14532cc70
+	void OnVolumeBeginOverlap(AActor* ThisActor, AActor* OtherActor); // thunk 0x14537fd20
 	UFUNCTION()
-	void OnVolumeEndOverlap(AActor* ThisActor, AActor* OtherActor); // thunk 0x14532cd40
+	void OnVolumeEndOverlap(AActor* ThisActor, AActor* OtherActor); // thunk 0x14537fdf0
 
-	virtual void BeginPlay() override; // slot 114, 0x1453ddf20
+	virtual void BeginPlay() override; // slot 114, 0x1454365a0
 
-	AHeartBallExclusionVolume(); // 0x1453d6eb0
+	AHeartBallExclusionVolume(); // 0x14542ddc0
 };

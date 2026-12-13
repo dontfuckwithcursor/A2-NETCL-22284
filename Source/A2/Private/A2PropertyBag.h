@@ -1,6 +1,7 @@
-// The Luau property bag of a behavior: its serverData node (ULuauBehavior +0x2D0). Shipping inlines a by-name leaf lookup (0x14463fe20 for
-// number / string / bool, 0x1446b1ee0 for vectors) followed by the typed setter (0x144643f30 number, 0x144644120 string, 0x1446443b0 bool,
-// the vector setter 0x14467d010). A missing field is skipped, as the lookups are optional there.
+// @wip (CL 31419 delta)
+// The Luau property bag of a behavior: its serverData node (ULuauBehavior +0x2D0). Shipping inlines a by-name leaf lookup (0x1446b9ff0 for
+// number / string / bool, 0x14473aa40 for vectors) followed by the typed setter (0x1446bd840 number, 0x1446bd9e0 string, 0x1446bdc30 bool,
+// the vector setter 0x1446f9fa0). A missing field is skipped, as the lookups are optional there.
 #pragma once
 
 #include "CoreMinimal.h"

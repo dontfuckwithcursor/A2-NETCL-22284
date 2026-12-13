@@ -1,20 +1,26 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145387260): cited-game function CHANGED since CL 22284 (0x14532f660); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453d2ff0): cited-game function CHANGED since CL 22284 (0x14537dd30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454ae500): cited-game function CHANGED since CL 22284 (0x1454154b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454c8c50): cited-game function CHANGED since CL 22284 (0x145434830); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454c8e80): cited-game function CHANGED since CL 22284 (0x145434a50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454dcb60): cited-game function CHANGED since CL 22284 (0x145449600); re-reconstruct from the 31419 binary
 // NOTE: mc helper #30 + #35. All own code real.
-// NOTE: Real: ctor 0x14540b760 (FObjectInitializer forwarded, ictor 0x14532f140), BeginPlay (slot 114, 0x145416ec0; inlines
-// NOTE:   UpdateRotationVectors), Tick (slot 158, 0x145445190), OnEnterGravityVolume 0x145434830, OnExitGravityVolume 0x145434a50,
-// NOTE:   UpdateRotationVectors 0x14544bab0. Dtor 0x14532f660 compiler-generated. SetVisualizersVisibility is a BlueprintImplementableEvent.
-// NOTE: Real (mc #35, from the disassembly; Hex-Rays drops the xmm args here): UpdateHardCodedVolume 0x1454154b0, ApplyGravityToPawn
-// NOTE:   0x1454198b0, ApplyGravityToComponent 0x14541a120, ApplyGravityToSpectator 0x14541a630, SetPawnGravityModifiers 0x145449600.
-// NOTE: Findings: 0x143a1dd50 = UKismetSystemLibrary::GetDisplayName; 0x14102a380 = AActor::SetTickGroup; 0x1411f7970 = TArray::Remove
-// NOTE:   (remove all); 0x14109cf20 = FVector::RotateAngleAxis; FVector constants 0x1494BC310 Up / 0x1494BC340 Forward / 0x1494BC370 Right.
+// NOTE: Real: ctor 0x1454a5be0 (FObjectInitializer forwarded, ictor 0x1453870a0), BeginPlay (slot 114, 0x1454afe80; inlines
+// NOTE:   UpdateRotationVectors), Tick (slot 158, 0x1454da000), OnEnterGravityVolume 0x1454c8c50, OnExitGravityVolume 0x1454c8e80,
+// NOTE:   UpdateRotationVectors 0x1454def50. Dtor 0x145387260 compiler-generated. SetVisualizersVisibility is a BlueprintImplementableEvent.
+// NOTE: Real (mc #35, from the disassembly; Hex-Rays drops the xmm args here): UpdateHardCodedVolume 0x1454ae500, ApplyGravityToPawn
+// NOTE:   0x1454b2340, ApplyGravityToComponent 0x1454b2b70, ApplyGravityToSpectator 0x1454b3050, SetPawnGravityModifiers 0x1454dcb60.
+// NOTE: Findings: 0x143a0c510 = UKismetSystemLibrary::GetDisplayName; 0x14103a6e0 = AActor::SetTickGroup; 0x141207070 = TArray::Remove
+// NOTE:   (remove all); 0x1410acf00 = FVector::RotateAngleAxis; FVector constants 0x1495cc310 Up / 0x1495cc340 Forward / 0x1495cc370 Right.
 // NOTE:   UA2GravityComponent::RemoveGravityModifier takes FString BY VALUE in shipping (callers copy the name; reflection says const&).
-// NOTE:   0x140fdf6e0 = FMath::Fmod(float) (FORCENOINLINE); 0x1471c76af = acos (the [-1,1] clamp before it is FMath::Acos(double)'s own);
-// NOTE:   0x14403c2a0 = UWorld::GetPlayerControllerIterator; 0x14537dd30 = UA2GravityComponent::UpdateTotalGravity impl;
-// NOTE:   0x1453716a0 = GetTotalGravity impl; 0x1453704f0 = GetGravityModifier impl; 0x145378e10 = SetGravityModifier impl.
+// NOTE:   0x140ff0770 = FMath::Fmod(float) (FORCENOINLINE); 0x14726a0cf = acos (the [-1,1] clamp before it is FMath::Acos(double)'s own);
+// NOTE:   0x144028ab0 = UWorld::GetPlayerControllerIterator; 0x1453d2ff0 = UA2GravityComponent::UpdateTotalGravity impl;
+// NOTE:   0x1453c7ab0 = GetTotalGravity impl; 0x1453c6f40 = GetGravityModifier impl; 0x1453cd940 = SetGravityModifier impl.
 // NOTE:   The game builds with /fp:fast (UBT default), which is why shipping multiplies by (0.5f / TransitionDegrees) and expands the
 // NOTE:   pawn path's GetSafeNormal twice; the arithmetic below is written in shipping's operation order.
 // NOTE:   The spectator variant normalizes in place (FVector::Normalize: no == 1 shortcut) and starts from BaseGravityStrength.
-// NOTE: Prop paths use UPropMovementComponent::GetGravityComponent 0x1453ea790 (declared by mc #30 with Theo's approval).
+// NOTE: Prop paths use UPropMovementComponent::GetGravityComponent 0x145478a50 (declared by mc #30 with Theo's approval).
 // NOTE:   OnEnterGravityVolume: a pawn without a GravityComponent falls through to the prop path (shipping control flow kept).
 #include "AOneillGravityActor.h"
 #include "AVRPawn.h"
@@ -26,19 +32,19 @@
 #include "Kismet/KismetSystemLibrary.h"
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(AOneillGravityActor, VolumeType) == 0x298, "AOneillGravityActor::VolumeType +0x298");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, HandReorientationParams) == 0x2C8, "AOneillGravityActor::HandReorientationParams +0x2C8");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, StaticMeshRadius) == 0x304, "AOneillGravityActor::StaticMeshRadius +0x304");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, RotationAxis) == 0x308, "AOneillGravityActor::RotationAxis +0x308");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, ImpactedPawns) == 0x350, "AOneillGravityActor::ImpactedPawns +0x350");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, ImpactedPropGravComps) == 0x368, "AOneillGravityActor::ImpactedPropGravComps +0x368");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, GravityModifierName) == 0x378, "AOneillGravityActor::GravityModifierName +0x378");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, OrientationModifierName) == 0x388, "AOneillGravityActor::OrientationModifierName +0x388");
-static_assert(STRUCT_OFFSET(AOneillGravityActor, bLocalPawnInside) == 0x398, "AOneillGravityActor::bLocalPawnInside +0x398");
-static_assert(sizeof(AOneillGravityActor) == 0x3A0, "AOneillGravityActor shipping size 0x3A0");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, VolumeType) == 0x2A0, "AOneillGravityActor::VolumeType +0x2A0");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, HandReorientationParams) == 0x2D0, "AOneillGravityActor::HandReorientationParams +0x2D0");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, StaticMeshRadius) == 0x30C, "AOneillGravityActor::StaticMeshRadius +0x30C");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, RotationAxis) == 0x310, "AOneillGravityActor::RotationAxis +0x310");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, ImpactedPawns) == 0x358, "AOneillGravityActor::ImpactedPawns +0x358");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, ImpactedPropGravComps) == 0x370, "AOneillGravityActor::ImpactedPropGravComps +0x370");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, GravityModifierName) == 0x380, "AOneillGravityActor::GravityModifierName +0x380");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, OrientationModifierName) == 0x390, "AOneillGravityActor::OrientationModifierName +0x390");
+static_assert(STRUCT_OFFSET(AOneillGravityActor, bLocalPawnInside) == 0x3A0, "AOneillGravityActor::bLocalPawnInside +0x3A0");
+static_assert(sizeof(AOneillGravityActor) == 0x3A8, "AOneillGravityActor shipping size 0x3A8");
 #endif
 
-// 0x14540b760
+// 0x1454a5be0
 AOneillGravityActor::AOneillGravityActor(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -83,14 +89,14 @@ AOneillGravityActor::AOneillGravityActor(const FObjectInitializer& ObjectInitial
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = true;
 	bAsyncPhysicsTickEnabled = false;
-	SetTickGroup(TG_PostPhysics); // 0x14102a380
+	SetTickGroup(TG_PostPhysics); // 0x14103a6e0
 
-	// Append returns FString&, so these pick FString's range operator= (AssignRange(Data, Len), 0x140fc1250) as in shipping.
+	// Append returns FString&, so these pick FString's range operator= (AssignRange(Data, Len), 0x140fd16e0) as in shipping.
 	GravityModifierName = UKismetSystemLibrary::GetDisplayName(this).Append("_Gravity");
 	OrientationModifierName = UKismetSystemLibrary::GetDisplayName(this).Append("_Orientation");
 }
 
-// slot 114, 0x145416ec0
+// slot 114, 0x1454afe80
 void AOneillGravityActor::BeginPlay()
 {
 	Super::BeginPlay();
@@ -98,7 +104,7 @@ void AOneillGravityActor::BeginPlay()
 	SetActorTickEnabled(true);
 }
 
-// slot 158, 0x145445190
+// slot 158, 0x1454da000
 void AOneillGravityActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -107,7 +113,7 @@ void AOneillGravityActor::Tick(float DeltaSeconds)
 
 namespace
 {
-	// Inlined twice in 0x1454154b0 (pawn and spectator paths): is Location inside the hard-coded cylinder around Center?
+	// Inlined twice in 0x1454ae500 (pawn and spectator paths): is Location inside the hard-coded cylinder around Center?
 	// The axis distance is checked against PadOverlap + OneillWidth, the radial distance against PadOverlap + MaxGravityDistance.
 	bool IsInsideHardCodedCylinder(const AOneillGravityActor& Volume, const FVector& Location, const FVector& Center)
 	{
@@ -136,7 +142,7 @@ namespace
 		}
 	}
 
-	// Inlined in 0x1454198b0: the pawn flag at +0x1C88 is only written when it changes.
+	// Inlined in 0x1454b2340: the pawn flag at +0x1C88 is only written when it changes.
 	void SetSlidingAllowed(AVRPawn* Pawn, bool bAllowed)
 	{
 		if (Pawn->bSlidingAllowed != bAllowed)
@@ -146,73 +152,14 @@ namespace
 	}
 }
 
-// 0x1454154b0
+// 0x1454ae500
 void AOneillGravityActor::UpdateHardCodedVolume()
 {
-	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator) // 0x14403c2a0
-	{
-		APlayerController* PlayerController = Iterator->Get();
-		if (PlayerController == nullptr || PlayerController->GetPawn() == nullptr)
-		{
-			continue;
-		}
-		if (AVRPawn* Pawn = Cast<AVRPawn>(PlayerController->GetPawn()))
-		{
-			if (VolumeType != EOneillVolumeType::HARD_CODED_CYLINDER)
-			{
-				continue;
-			}
-			const bool bInside = IsInsideHardCodedCylinder(*this, Pawn->GetActorLocation(), GetActorLocation());
-			if (bInside)
-			{
-				ApplyGravityToPawn(Pawn);
-			}
-			else if (bLocalPawnInside)
-			{
-				Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
-				Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
-				Pawn->bEnableSoccerChin = true;
-			}
-			bLocalPawnInside = bInside;
-			continue;
-		}
-		if (ASpectatorCameraManagerPawn* Spectator = Cast<ASpectatorCameraManagerPawn>(PlayerController->GetPawn()))
-		{
-			// No VolumeType check on this path in shipping.
-			const bool bInside = IsInsideHardCodedCylinder(*this, Spectator->GetActorLocation(), GetActorLocation());
-			if (bInside)
-			{
-				ApplyGravityToSpectator(Spectator);
-			}
-			else if (bLocalPawnInside)
-			{
-				Spectator->gravityComponent->RemoveGravityModifier(GravityModifierName);
-			}
-			bLocalPawnInside = bInside;
-		}
-	}
-
-	UWorld* World = GetWorld();
-	if (World == nullptr || World->GetNetMode() != NM_Client)
-	{
-		if (VolumeType == EOneillVolumeType::VOLUMES)
-		{
-			for (AVRPawn* Pawn : ImpactedPawns)
-			{
-				ApplyGravityToPawn(Pawn);
-			}
-		}
-		for (UA2GravityComponent* GravityComp : ImpactedPropGravComps)
-		{
-			if (GravityComp)
-			{
-				ApplyGravityToComponent(GravityComp);
-			}
-		}
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// 0x1454198b0
+// 0x1454b2340
 void AOneillGravityActor::ApplyGravityToPawn(AVRPawn* Pawn)
 {
 	FVector Delta = Pawn->GetActorLocation() - GetActorLocation();
@@ -243,7 +190,7 @@ void AOneillGravityActor::ApplyGravityToPawn(AVRPawn* Pawn)
 	if (OneillType == EOneillType::POLYHEDRON)
 	{
 		const int32 Side = (int32)(Angle / DegreesPerSide);
-		const float Remainder = FMath::Fmod(Angle, DegreesPerSide); // 0x140fdf6e0
+		const float Remainder = FMath::Fmod(Angle, DegreesPerSide); // 0x140ff0770
 		const float SideCenter = ((float)Side + 0.5f) * DegreesPerSide;
 		float OrientationAngle = SideCenter;
 		float GravityAngle = SideCenter;
@@ -291,7 +238,7 @@ void AOneillGravityActor::ApplyGravityToPawn(AVRPawn* Pawn)
 		}
 		Pawn->bInTransitionZone = bInTransition;
 
-		const FVector RotatedOrientation = RotationUp.RotateAngleAxis(OrientationAngle, RotationAxis); // 0x14109cf20
+		const FVector RotatedOrientation = RotationUp.RotateAngleAxis(OrientationAngle, RotationAxis); // 0x1410acf00
 		const FVector RotatedGravity = RotationUp.RotateAngleAxis(GravityAngle, RotationAxis);
 		if (bUseRotatedOrientation)
 		{
@@ -347,10 +294,10 @@ void AOneillGravityActor::ApplyGravityToPawn(AVRPawn* Pawn)
 	Orientation.bAffectsOrientation = bSeparateOrientation;
 	Orientation.bInitialized = false;
 	Orientation.bIsAdditive = false;
-	SetPawnGravityModifiers(Pawn, Gravity, Orientation); // 0x145449600
+	SetPawnGravityModifiers(Pawn, Gravity, Orientation); // 0x1454dcb60
 }
 
-// 0x14541a120
+// 0x1454b2b70
 void AOneillGravityActor::ApplyGravityToComponent(UA2GravityComponent* GravityComp)
 {
 	AActor* PropOwner = GravityComp->GetOwner();
@@ -358,7 +305,7 @@ void AOneillGravityActor::ApplyGravityToComponent(UA2GravityComponent* GravityCo
 	{
 		return;
 	}
-	UPropMovementComponent* Movement = Cast<UPropMovementComponent>(PropOwner->FindComponentByClass(UPropMovementComponent::StaticClass())); // 0x143505790
+	UPropMovementComponent* Movement = Cast<UPropMovementComponent>(PropOwner->FindComponentByClass(UPropMovementComponent::StaticClass())); // 0x1434f7b60
 	if (Movement && GravityComp->GetTotalGravity().bInitialized && !Movement->bShouldUpdate)
 	{
 		return;
@@ -422,10 +369,10 @@ void AOneillGravityActor::ApplyGravityToComponent(UA2GravityComponent* GravityCo
 	Gravity.bInitialized = false;
 	Gravity.bIsAdditive = false;
 	GravityComp->SetGravityModifier(GravityModifierName, Gravity);
-	GravityComp->UpdateTotalGravity(); // 0x14537dd30
+	GravityComp->UpdateTotalGravity(); // 0x1453d2ff0
 }
 
-// 0x14541a630
+// 0x1454b3050
 void AOneillGravityActor::ApplyGravityToSpectator(ASpectatorCameraManagerPawn* Spectator)
 {
 	FVector Delta = Spectator->GetActorLocation() - GetActorLocation();
@@ -492,7 +439,122 @@ void AOneillGravityActor::ApplyGravityToSpectator(ASpectatorCameraManagerPawn* S
 	Spectator->gravityComponent->SetGravityModifier(GravityModifierName, Gravity);
 }
 
-// 0x145449600
+// 0x1454dcb60
+void AOneillGravityActor::SetPawnGravityModifiers(AVRPawn* Pawn, const FA2Gravity& Gravity, const FA2Gravity& Orientation)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x145388a90, impl 0x1454c8c50
+void AOneillGravityActor::OnEnterGravityVolume(AActor* otherActor)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x145388b20, impl 0x1454c8e80
+void AOneillGravityActor::OnExitGravityVolume(AActor* otherActor)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x14538aaa0, impl 0x1454def50
+void AOneillGravityActor::UpdateRotationVectors()
+{
+	const FVector* LeftSource;
+	switch (GravityAxis)
+	{
+	case EGravityAxis::X:
+		RotationAxis = FVector::ForwardVector;
+		RotationUp = FVector::UpVector.RotateAngleAxis(DegreesOffset, RotationAxis);
+		LeftSource = &FVector::RightVector;
+		break;
+	case EGravityAxis::Y:
+		RotationAxis = FVector::RightVector;
+		RotationUp = FVector::UpVector.RotateAngleAxis(DegreesOffset, RotationAxis);
+		LeftSource = &FVector::ForwardVector;
+		break;
+	case EGravityAxis::Z:
+		RotationAxis = FVector::UpVector;
+		RotationUp = FVector::RightVector.RotateAngleAxis(DegreesOffset, RotationAxis);
+		LeftSource = &FVector::ForwardVector;
+		break;
+	default:
+		return;
+	}
+	RotationLeft = -LeftSource->RotateAngleAxis(DegreesOffset, RotationAxis);
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x1454ae500
+void AOneillGravityActor::UpdateHardCodedVolume()
+{
+	for (FConstPlayerControllerIterator Iterator = GetWorld()->GetPlayerControllerIterator(); Iterator; ++Iterator) // 0x144028ab0
+	{
+		APlayerController* PlayerController = Iterator->Get();
+		if (PlayerController == nullptr || PlayerController->GetPawn() == nullptr)
+		{
+			continue;
+		}
+		if (AVRPawn* Pawn = Cast<AVRPawn>(PlayerController->GetPawn()))
+		{
+			if (VolumeType != EOneillVolumeType::HARD_CODED_CYLINDER)
+			{
+				continue;
+			}
+			const bool bInside = IsInsideHardCodedCylinder(*this, Pawn->GetActorLocation(), GetActorLocation());
+			if (bInside)
+			{
+				ApplyGravityToPawn(Pawn);
+			}
+			else if (bLocalPawnInside)
+			{
+				Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
+				Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
+				Pawn->bEnableSoccerChin = true;
+			}
+			bLocalPawnInside = bInside;
+			continue;
+		}
+		if (ASpectatorCameraManagerPawn* Spectator = Cast<ASpectatorCameraManagerPawn>(PlayerController->GetPawn()))
+		{
+			// No VolumeType check on this path in shipping.
+			const bool bInside = IsInsideHardCodedCylinder(*this, Spectator->GetActorLocation(), GetActorLocation());
+			if (bInside)
+			{
+				ApplyGravityToSpectator(Spectator);
+			}
+			else if (bLocalPawnInside)
+			{
+				Spectator->gravityComponent->RemoveGravityModifier(GravityModifierName);
+			}
+			bLocalPawnInside = bInside;
+		}
+	}
+
+	UWorld* World = GetWorld();
+	if (World == nullptr || World->GetNetMode() != NM_Client)
+	{
+		if (VolumeType == EOneillVolumeType::VOLUMES)
+		{
+			for (AVRPawn* Pawn : ImpactedPawns)
+			{
+				ApplyGravityToPawn(Pawn);
+			}
+		}
+		for (UA2GravityComponent* GravityComp : ImpactedPropGravComps)
+		{
+			if (GravityComp)
+			{
+				ApplyGravityToComponent(GravityComp);
+			}
+		}
+	}
+}
+// 0x1454dcb60
 void AOneillGravityActor::SetPawnGravityModifiers(AVRPawn* Pawn, const FA2Gravity& Gravity, const FA2Gravity& Orientation)
 {
 	Pawn->GravityComponent->SetGravityModifier(GravityModifierName, Gravity);
@@ -507,8 +569,7 @@ void AOneillGravityActor::SetPawnGravityModifiers(AVRPawn* Pawn, const FA2Gravit
 	Pawn->HandReorientationParams = HandReorientationParams;
 	Pawn->bEnableSoccerChin = bEnableSoccerChin;
 }
-
-// native thunk 0x145330f90, impl 0x145434830
+// native thunk 0x145388a90, impl 0x1454c8c50
 void AOneillGravityActor::OnEnterGravityVolume(AActor* otherActor)
 {
 	if (otherActor == nullptr || otherActor == this)
@@ -539,7 +600,7 @@ void AOneillGravityActor::OnEnterGravityVolume(AActor* otherActor)
 	UWorld* World = GetWorld();
 	if (World == nullptr || World->GetNetMode() != NM_Client)
 	{
-		if (UPropMovementComponent* Movement = Cast<UPropMovementComponent>(otherActor->FindComponentByClass(UPropMovementComponent::StaticClass()))) // 0x143505790
+		if (UPropMovementComponent* Movement = Cast<UPropMovementComponent>(otherActor->FindComponentByClass(UPropMovementComponent::StaticClass()))) // 0x1434f7b60
 		{
 			if (UA2GravityComponent* GravityComp = Movement->GetGravityComponent())
 			{
@@ -549,8 +610,7 @@ void AOneillGravityActor::OnEnterGravityVolume(AActor* otherActor)
 		}
 	}
 }
-
-// native thunk 0x145331020, impl 0x145434a50
+// native thunk 0x145388b20, impl 0x1454c8e80
 void AOneillGravityActor::OnExitGravityVolume(AActor* otherActor)
 {
 	if (otherActor == nullptr || otherActor == this)
@@ -561,7 +621,7 @@ void AOneillGravityActor::OnExitGravityVolume(AActor* otherActor)
 	{
 		if (ImpactedPawns.Contains(Pawn))
 		{
-			ImpactedPawns.Remove(Pawn); // 0x1411f7970
+			ImpactedPawns.Remove(Pawn); // 0x141207070
 			Pawn->GravityComponent->RemoveGravityModifier(GravityModifierName);
 			Pawn->GravityComponent->RemoveGravityModifier(OrientationModifierName);
 			Pawn->bEnableSoccerChin = true;
@@ -587,30 +647,4 @@ void AOneillGravityActor::OnExitGravityVolume(AActor* otherActor)
 		}
 	}
 }
-
-// native thunk 0x145332820, impl 0x14544bab0
-void AOneillGravityActor::UpdateRotationVectors()
-{
-	const FVector* LeftSource;
-	switch (GravityAxis)
-	{
-	case EGravityAxis::X:
-		RotationAxis = FVector::ForwardVector;
-		RotationUp = FVector::UpVector.RotateAngleAxis(DegreesOffset, RotationAxis);
-		LeftSource = &FVector::RightVector;
-		break;
-	case EGravityAxis::Y:
-		RotationAxis = FVector::RightVector;
-		RotationUp = FVector::UpVector.RotateAngleAxis(DegreesOffset, RotationAxis);
-		LeftSource = &FVector::ForwardVector;
-		break;
-	case EGravityAxis::Z:
-		RotationAxis = FVector::UpVector;
-		RotationUp = FVector::RightVector.RotateAngleAxis(DegreesOffset, RotationAxis);
-		LeftSource = &FVector::ForwardVector;
-		break;
-	default:
-		return;
-	}
-	RotationLeft = -LeftSource->RotateAngleAxis(DegreesOffset, RotationAxis);
-}
+#endif // CL 22284 reference (stubbed)

@@ -1,13 +1,20 @@
-// @reconstructed
-// NOTE: Real vtable 0x148492350 (decomp\virtuals entry is a sibling's). Overrides: Initialize 0x14542ea80, Deinitialize 0x145420e80.
-// NOTE: Handlers: 0x145436d70 (arena slot events), 0x145436390 / 0x1454363d0 (NetVars system created / ready), config lambda 0x145422660
-// NOTE:   (functor vtable 0x148568028), RefreshFilters 0x145449020.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446401d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453703d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14540a3c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145422660); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454ca7d0): cited-game function CHANGED since CL 22284 (0x1454363d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144782100): cited-game function CHANGED since CL 22284 (0x1454488c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145449020); re-reconstruct from the 31419 binary
+// NOTE: Real vtable 0x148550058 (decomp\virtuals entry is a sibling's). Overrides: Initialize 0x1454c4270, Deinitialize 0x1454b8cb0.
+// NOTE: Handlers: 0x1454cade0 (arena slot events), 0x1454ca790 / 0x1454ca7d0 (NetVars system created / ready), config lambda 0x145422660[22284]
+// NOTE:   (functor vtable 0x148568028[22284]), RefreshFilters 0x145449020[22284].
 #include "UA2NetFilteringSubsystem.h"
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
 #include "A2NetVarUtils.h"
 #include "A2ConfigSchema.h"
-#include "UA2Config.h"
+// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "AModuleSlot.h"
@@ -22,22 +29,22 @@
 #include "Iris/ReplicationSystem/Filtering/NetObjectFilter.h"
 #endif
 
-// The manager lookup 0x14470dc80 (global override 0x149C08590 first, else the game instance's subsystem).
+// The manager lookup 0x144794cd0 (global override 0x149d23ab0 first, else the game instance's subsystem).
 static UNetVarsManager* A2NetFilteringGetNetVarsManager(const UGameInstanceSubsystem* Subsystem)
 {
 	return Subsystem->GetGameInstance()->GetSubsystem<UNetVarsManager>();
 }
 
-// slot 88, 0x14542ea80
+// slot 88, 0x1454c4270
 void UA2NetFilteringSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Collection.InitializeDependency(UNetVarsManager::StaticClass());
-	AVRPawn::OnAnyPlayerEnteredArena.AddUObject(this, &UA2NetFilteringSubsystem::HandleArenaSlotChanged); // 0x143900890 on 0x1495DFA50
-	AVRPawn::OnAnyPlayerLeftArena.AddUObject(this, &UA2NetFilteringSubsystem::HandleArenaSlotChanged);    // 0x1495DFA68
+	AVRPawn::OnAnyPlayerEnteredArena.AddUObject(this, &UA2NetFilteringSubsystem::HandleArenaSlotChanged); // 0x1438ee830 on 0x1496fa770
+	AVRPawn::OnAnyPlayerLeftArena.AddUObject(this, &UA2NetFilteringSubsystem::HandleArenaSlotChanged);    // 0x1496fa788
 	UNetVarsManager* Manager = A2NetFilteringGetNetVarsManager(this);
 	if (Manager->netVarSystem) // +0x58
 	{
-		Manager->netVarSystem->Unknown48.AddUObject(this, &UA2NetFilteringSubsystem::HandleNetVarSystemReady); // system +0x48, 0x143ef03d0
+		Manager->netVarSystem->Unknown48.AddUObject(this, &UA2NetFilteringSubsystem::HandleNetVarSystemReady); // system +0x48, 0x143ef03d0[22284]
 	}
 	else
 	{
@@ -45,10 +52,10 @@ void UA2NetFilteringSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	}
 }
 
-// slot 89, 0x145420e80
+// slot 89, 0x1454b8cb0
 void UA2NetFilteringSubsystem::Deinitialize()
 {
-	// 0x1454488c0: the NetVars registry forgets every subscription this subsystem holds (UnregisterAll 0x14467be90 on system +0x80).
+	// 0x144782100: the NetVars registry forgets every subscription this subsystem holds (UnregisterAll 0x1446f7fe0 on system +0x80).
 	if (UWorld* World = GetWorld())
 	{
 		if (UNetVarsManager* Manager = UNetVarsManager::Get(World))
@@ -59,46 +66,61 @@ void UA2NetFilteringSubsystem::Deinitialize()
 			}
 		}
 	}
-	AVRPawn::OnAnyPlayerEnteredArena.RemoveAll(this); // 0x1410f0be0
+	AVRPawn::OnAnyPlayerEnteredArena.RemoveAll(this); // 0x141101160
 	AVRPawn::OnAnyPlayerLeftArena.RemoveAll(this);
 }
 
-// 0x145436d70
+// 0x1454cade0
 void UA2NetFilteringSubsystem::HandleArenaSlotChanged(AVRPawn* Pawn, const FString& SlotID)
 {
 	if (bNetFilteringEnabled)
 	{
-		RefreshFilters(); // tail jump 0x145449020
+		RefreshFilters(); // tail jump 0x145449020[22284]
 	}
 }
 
-// 0x145436390
+// 0x1454ca790
 void UA2NetFilteringSubsystem::HandleNetVarSystemCreated()
 {
 	A2NetFilteringGetNetVarsManager(this)->netVarSystem->Unknown48.AddUObject(this, &UA2NetFilteringSubsystem::HandleNetVarSystemReady);
 }
 
-// 0x1454363d0
+// 0x1454ca7d0
+void UA2NetFilteringSubsystem::HandleNetVarSystemReady()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// 0x145449020[22284]
+void UA2NetFilteringSubsystem::RefreshFilters()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x1454ca7d0
 void UA2NetFilteringSubsystem::HandleNetVarSystemReady()
 {
 	UNetVarSystem* System = A2NetFilteringGetNetVarsManager(this)->netVarSystem;
-	TOptional<FNetVarRef> Config = System->GetRootRef().FindChild(FName(TEXT("config")), false); // 0x1446401d0; result unused
-	bNetFilteringEnabled = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::enableNetFiltering) != 0; // 0x1453703d0, key 0x149C54FC8
-	// 0x14540a3c0: config.networkingSettings.enableNetFiltering (FNames 0x149C545F0 / 0x149C54B88 / 0x149C54B90), bool value subscription;
-	// the functor 0x145422660 stores the value and refilters. The returned handle is dropped.
+	TOptional<FNetVarRef> Config = System->GetRootRef().FindChild(FName(TEXT("config")), false); // 0x1446401d0[22284]; result unused
+	bNetFilteringEnabled = *UA2Config::GetConfigValuePtr(this, A2ConfigKeys::enableNetFiltering) != 0; // 0x1453703d0[22284], key 0x149C54FC8[22284]
+	// 0x14540a3c0[22284]: config.networkingSettings.enableNetFiltering (FNames 0x149d70ad8 / 0x149C54B88[22284] / 0x149C54B90[22284]), bool value subscription;
+	// the functor 0x145422660[22284] stores the value and refilters. The returned handle is dropped.
 	A2SubscribeConfigValue<FNetworkedBool, bool>(this, FName(TEXT("networkingSettings")), FName(TEXT("enableNetFiltering")), GNetVarTypeId_Bool,
 		[this](const bool& bValue)
 		{
 			bNetFilteringEnabled = bValue; // +0x30
-			RefreshFilters();             // 0x145449020
+			RefreshFilters();             // 0x145449020[22284]
 		});
 }
-
-// 0x145449020
+// 0x145449020[22284]
 void UA2NetFilteringSubsystem::RefreshFilters()
 {
 	TArray<AActor*> Controllers;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AVRPlayerController::StaticClass(), Controllers); // 0x14391cc90
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AVRPlayerController::StaticClass(), Controllers); // 0x143909fa0
 	for (int32 Index = 0; Index < Controllers.Num(); ++Index)
 	{
 		APlayerController* Controller = Cast<AVRPlayerController>(Controllers[Index]);
@@ -114,13 +136,13 @@ void UA2NetFilteringSubsystem::RefreshFilters()
 		const uint32 ConnectionId = Controller->GetNetConnection()->GetConnectionId(); // +0x1D54
 		TBitArray<> Connections(false, 256);
 #if UE_WITH_IRIS
-		UReplicationSystem* ReplicationSystem = UE::Net::FReplicationSystemUtil::GetReplicationSystem(Controller); // 0x143b87ca0
-		UActorReplicationBridge* Bridge = UE::Net::FReplicationSystemUtil::GetActorReplicationBridge(Controller); // 0x143b86880
+		UReplicationSystem* ReplicationSystem = UE::Net::FReplicationSystemUtil::GetReplicationSystem(Controller); // 0x143b77b10
+		UActorReplicationBridge* Bridge = UE::Net::FReplicationSystemUtil::GetActorReplicationBridge(Controller); // 0x143b86880[22284]
 		if (!Bridge)
 		{
 			continue;
 		}
-		Bridge->GetReplicatedRefHandle(Controller); // 0x143e7dfc0 on the controller, result unused
+		Bridge->GetReplicatedRefHandle(Controller); // 0x143e7dfc0[22284] on the controller, result unused
 #endif
 		for (int32 Other = 0; Other < Controllers.Num(); ++Other)
 		{
@@ -150,10 +172,10 @@ void UA2NetFilteringSubsystem::RefreshFilters()
 			}
 		}
 #if UE_WITH_IRIS
-		const UE::Net::FNetRefHandle PawnHandle = Bridge->GetReplicatedRefHandle(Pawn); // 0x143e7dfc0
+		const UE::Net::FNetRefHandle PawnHandle = Bridge->GetReplicatedRefHandle(Pawn); // 0x143e7dfc0[22284]
 		if (bNetFilteringEnabled) // +0x30
 		{
-			ReplicationSystem->SetConnectionFilter(PawnHandle, Connections, UE::Net::ENetFilterStatus::Disallow); // 0x143ead2a0
+			ReplicationSystem->SetConnectionFilter(PawnHandle, Connections, UE::Net::ENetFilterStatus::Disallow); // 0x143ead2a0[22284]
 		}
 		else
 		{
@@ -162,3 +184,4 @@ void UA2NetFilteringSubsystem::RefreshFilters()
 #endif
 	}
 }
+#endif // CL 22284 reference (stubbed)

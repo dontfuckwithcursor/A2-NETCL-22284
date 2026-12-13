@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -9,7 +10,7 @@
 
 class UTexture;
 
-// shipping size 0x198
+// shipping size 0x1A8
 UCLASS(Blueprintable, BlueprintType)
 class A2_API UNetVarImageLoaderCache : public UWorldSubsystem
 {
@@ -21,7 +22,7 @@ public:
 	UPROPERTY()
 	TMap<FString, FDateTime> LoadedTextureTime; // 0x0080
 
-	// 0x1453ef720: the texture for URL, from the cache (+0x30), joined to a pending download (+0xF8 waiters, +0x148 pending set), or downloaded
+	// 0x14547d120: the texture for URL, from the cache (+0x30), joined to a pending download (+0xF8 waiters, +0x148 pending set), or downloaded
 	// (HTTP GET, User-Agent "X-UnrealEngine-Agent") and decoded. Callback runs on the game thread (null on failure).
 	void RequestTexture(const FString& URL, TFunction<void(UTexture*)> Callback);
 

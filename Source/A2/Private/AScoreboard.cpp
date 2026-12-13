@@ -1,14 +1,38 @@
-// @reconstructed
-// NOTE: Done: all 18 UFUNCTIONs. OnConfigChanged (0x1453a9580) keeps the shipping control flow; the config values come from the
-// NOTE:   ModuleState Luau config table (ModuleState+0xE8, lookup 0x14463FE20: found flag +72, value handle +32/+40), which isn't
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145339ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145393420): owned function CHANGED since CL 22284 (0x14533a030); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145393c80): owned function CHANGED since CL 22284 (0x14533a1e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453945d0): owned function CHANGED since CL 22284 (0x14533ab60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145394680): owned function CHANGED since CL 22284 (0x14533ac50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453dad90): cited-game function CHANGED since CL 22284 (0x1453834d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e1520): owned function CHANGED since CL 22284 (0x145389a50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453946b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14539e830); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a2050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a21a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145402490): cited-game function CHANGED since CL 22284 (0x1453a9580); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453b43a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453bddd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453bf060); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145417340): cited-game function CHANGED since CL 22284 (0x1453c0af0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453c76a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453cb8a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453cbae0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547d120): cited-game function CHANGED since CL 22284 (0x1453ef720); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f7a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14542bae0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: all 18 UFUNCTIONs. OnConfigChanged (0x145402490) keeps the shipping control flow; the config values come from the
+// NOTE:   ModuleState Luau config table (ModuleState+0xE8, lookup 0x1446b9ff0: found flag +72, value handle +32/+40), which isn't
 // NOTE:   reconstructed; the TryGetConfig* helpers read the module state config (ConfigRef +0xE8).
-// NOTE: BeginPlay 0x1453946b0, EndPlay 0x14539e830 and Tick 0x1453c76a0 are reconstructed below.
+// NOTE: BeginPlay 0x1453946b0[22284], EndPlay 0x14539e830[22284] and Tick 0x1453c76a0[22284] are reconstructed below.
 // NOTE:   BeginPlay: Cast<UTackleballScoreboardWidget>(WidgetComponent->GetWidget()) -> ScoreboardParentWidget, wires textures/logos
 // NOTE:   into it, binds two lambdas on PrefabComponent delegates +0x2A8/+0x2C0 (handles +0x378/+0x380), reads the owning AModuleSlot roster
 // NOTE:   (ModuleState+0x270) -> UpdateSideboardTeamRoster, then OnConfigChanged(). EndPlay removes those handles and unregisters from
 // NOTE:   ModuleState +0x1C8 / +0x80 lists. Tick toggles WidgetComponent/GameTimeComponent activity and GameTimeText visibility.
-// NOTE: Left: SetTeamImageFromURL's async texture load (UNetVarImageLoaderCache 0x1453ef720 + continuation 0x1453834d0, not reconstructed);
-// NOTE:   RecordForReplay's game time (UGameTimeComponent::GetGameClockMs 0x1453a11d0 is protected).
+// NOTE: Left: SetTeamImageFromURL's async texture load (UNetVarImageLoaderCache 0x14547d120 + continuation 0x1453dad90, not reconstructed);
+// NOTE:   RecordForReplay's game time (UGameTimeComponent::GetGameClockMs 0x1453fb200 is protected).
 #include "AScoreboard.h"
 #include "Components/StaticMeshComponent.h"
 #include "AModuleSlot.h"
@@ -30,7 +54,7 @@
 
 namespace
 {
-	// ModuleState config lookup by name (ConfigRef +0xE8, FindLeaf 0x14463fe20): found flag + typed value
+	// ModuleState config lookup by name (ConfigRef +0xE8, FindLeaf 0x1446b9ff0): found flag + typed value
 	const FNetworkedVariable* ConfigNode(UModuleState* ModuleState, FName Name)
 	{
 		if (ModuleState == nullptr || ModuleState->ConfigRef.Holder == nullptr)
@@ -81,11 +105,10 @@ namespace
 		return Name;
 	}
 }
-
-// 0x1453946b0
+// 0x1453946b0[22284]
 void AScoreboard::BeginPlay()
 {
-	Super::BeginPlay(); // 0x1435565a0
+	Super::BeginPlay(); // 0x143548e40
 	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // +0x148
 	if (WidgetComponent != nullptr)
 	{
@@ -113,24 +136,24 @@ void AScoreboard::BeginPlay()
 			}
 			if (Slot != nullptr)
 			{
-				ScoreboardParentWidget->SetArenaNameText(FText::FromString(Slot->SlotID)); // 0x145522860, slot +0x3A0
+				ScoreboardParentWidget->SetArenaNameText(FText::FromString(Slot->SlotID)); // 0x145522860[22284], slot +0x3A0
 			}
 			ScoreboardParentWidget->OnVisibilityChanged.AddUniqueDynamic(this, &AScoreboard::WidgetVisibilityChanged); // widget +0x1C8
 		}
 	}
 	PrefabComponent = FindComponentByClass<UPrefabComponent>(); // +0x2E8
-	// NOTE: shipping also binds two lambdas (functor vtables 0x14a5b7088 / 0x14a5b70f0) on the prefab's native game-data bind / unbind
+	// NOTE: shipping also binds two lambdas (functor vtables 0x14a5b7088[22284] / 0x14a5b70f0[22284]) on the prefab's native game-data bind / unbind
 	//   delegates (+0x2A8 / +0x2C0); this prefab component drives those steps directly (UPrefabComponent::StartPrefabData), so there is
 	//   nothing to bind to. Their handles (+0x378 / +0x380) stay unset.
 	if (Slot != nullptr)
 	{
-		// 0x1453f7a00: once the module state exists, the config change hook and the roster
+		// 0x1453f7a00[22284]: once the module state exists, the config change hook and the roster
 		Slot->CallWhenModuleStateReady([this](UModuleState* State)
 		{
 			if (State != nullptr)
 			{
 				State->OnMulticastConfigChanged.AddUniqueDynamic(this, &AScoreboard::OnConfigChanged); // State +0x80
-				UpdateSideboardTeamRoster(State->TeamDisplayStringValues); // State +0x270 (0x14542bae0)
+				UpdateSideboardTeamRoster(State->TeamDisplayStringValues); // State +0x270 (0x14542bae0[22284])
 			}
 		});
 	}
@@ -141,11 +164,10 @@ void AScoreboard::BeginPlay()
 		ScoreboardParentWidget->RepaintScoreboard();
 	}
 }
-
-// 0x14539e830
+// 0x14539e830[22284]
 void AScoreboard::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	Super::EndPlay(EndPlayReason); // 0x14355e890
+	Super::EndPlay(EndPlayReason); // 0x14355e890[22284]
 	if (ScoreboardParentWidget != nullptr)
 	{
 		ScoreboardParentWidget->OnVisibilityChanged.RemoveDynamic(this, &AScoreboard::WidgetVisibilityChanged);
@@ -158,104 +180,32 @@ void AScoreboard::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		}
 	}
 }
-
-// 0x1453c76a0
+// 0x1453c76a0[22284]
 void AScoreboard::Tick(float DeltaSeconds)
 {
-	Super::Tick(DeltaSeconds); // 0x14557f760
-	if (IsHidden()) // +0x60 bit 7
-	{
-		if (ScoreboardParentWidget != nullptr && ScoreboardParentWidget->IsVisible())
-		{
-			ScoreboardParentWidget->SetVisibility(ESlateVisibility::Hidden); // vtable +0x2C8, 2
-		}
-		return;
-	}
-	if (ScoreboardParentWidget != nullptr && !ScoreboardParentWidget->IsVisible())
-	{
-		ScoreboardParentWidget->SetVisibility(ESlateVisibility::SelfHitTestInvisible); // 3
-	}
-	if (GameTimeComponent != nullptr && !GameTimeComponent->IsComponentTickEnabled())
-	{
-		GameTimeComponent->SetComponentTickEnabled(true);
-	}
-	if (ScoreboardParentWidget == nullptr)
-	{
-		return;
-	}
-	if (ScoreboardParentWidget->Sideboard != nullptr) // the side board shows no clock
-	{
-		GameTimeText->SetHiddenInGame(true);
-		if (ScoreboardParentWidget->bShouldRepaint)
-		{
-			WidgetComponent->RequestRedraw();
-			ScoreboardParentWidget->RepaintScoreboard();
-		}
-		return;
-	}
-	if (GameTimeText == nullptr || GameTimeComponent == nullptr || ScoreComponent == nullptr)
-	{
-		return;
-	}
-	const float Clock = (float)GameTimeComponent->GetGameClockMs(); // 0x1453a11d0
-	if (Clock != StoredGameTime) // +0x348
-	{
-		StoredGameTime = Clock;
-		GameTimeText->SetText(GameTimeComponent->GetGameTime());
-	}
-	const FText Countdown = FText::AsNumber(GameTimeComponent->StoredSecondaryTimerSecond); // +0x4D0
-	if (GameTimeComponent->IsCountdownRunning() && !Countdown.EqualTo(StoredCountdownSeconds))
-	{
-		StoredCountdownSeconds = Countdown; // +0x338
-		if (!ScoreboardParentWidget->IsCountdownTextVisible())
-		{
-			ScoreboardParentWidget->SetCountdownTextVisibility(true);
-		}
-		ScoreboardParentWidget->SetCountdownText(StoredCountdownSeconds);
-	}
-	else if (!GameTimeComponent->IsCountdownRunning() && ScoreboardParentWidget->IsCountdownTextVisible())
-	{
-		ScoreboardParentWidget->SetCountdownTextVisibility(false);
-	}
-	// score sides follow the game time's swap flag (+0x4D8)
-	const TArray<int32>& Points = ScoreComponent->TeamPoints; // +0x598
-	const int32 First = Points.IsValidIndex(0) ? Points[0] : 0;
-	const int32 Second = Points.IsValidIndex(1) ? Points[1] : 0;
-	const int32 HomeScore = GameTimeComponent->bSwapScoreSides ? Second : First;
-	const int32 AwayScore = GameTimeComponent->bSwapScoreSides ? First : Second;
-	if (HomeScore != StoredHomeScore) // +0x330
-	{
-		StoredHomeScore = HomeScore;
-		ScoreboardParentWidget->SetHomeScore(FText::AsNumber(HomeScore));
-		ScoreboardParentWidget->HomeTeamScored(); // 0x1453a21a0
-	}
-	if (AwayScore != StoredAwayScore) // +0x334
-	{
-		StoredAwayScore = AwayScore;
-		ScoreboardParentWidget->SetAwayScore(FText::AsNumber(AwayScore));
-		ScoreboardParentWidget->AwayTeamScored(); // 0x1453a2050
-	}
-	if (ScoreboardParentWidget->bShouldRepaint)
-	{
-		WidgetComponent->RequestRedraw();
-		ScoreboardParentWidget->RepaintScoreboard();
-	}
-	RecordForReplay(HomeScore, AwayScore); // the inlined replay record (world +0x838 UA2ReplaySystem)
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::Tick(DeltaSeconds); // 0x14557f760[22284]
+}
+// native thunk 0x145392ac0
+void AScoreboard::FetchAndSetTeamColorsFromModuleState(const AModuleSlot* Slot) const
+{
+	// TODO: reconstruct from IDA
 }
 
-// native thunk 0x1453392e0, impl 0x1453a07c0
+// native thunk 0x145392b50, impl 0x1453f9d30
 FSlateColor AScoreboard::GetAwayTeamColors() const
 {
 	return ScoreboardParentWidget->GetAwayTeamColors();
 }
 
-// native thunk 0x145339660, impl 0x1453a0de0
+// native thunk 0x145392b90, impl 0x1453fa450
 FSlateColor AScoreboard::GetHomeTeamColors() const
 {
 	return ScoreboardParentWidget->GetHomeTeamColors();
 }
 
-// native thunk 0x1453399b0, impl 0x1453a9580
+// native thunk 0x145392c80, impl 0x145402490
 void AScoreboard::OnConfigChanged()
 {
 	if (ScoreboardParentWidget == nullptr)
@@ -340,19 +290,7 @@ void AScoreboard::OnConfigChanged()
 	StoredAwayTeamImageURL.Empty();
 }
 
-// native thunk 0x145339ee0, impl 0x1453b43a0
-void AScoreboard::RecordForReplay(int32 HomeScore, int32 AwayScore)
-{
-	UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>();
-	if (ReplaySystem != nullptr && GameTimeComponent != nullptr)
-	{
-		ReplaySystem->RecordGameTime((float)GameTimeComponent->GetGameClockMs()); // 0x1453a11d0
-		ReplaySystem->RecordTeam1Score(HomeScore); // inlined setter 0x143B637C0 (+0x134)
-		ReplaySystem->RecordTeam2Score(AwayScore);
-	}
-}
-
-// native thunk 0x145339fd0, impl 0x1453ba7e0
+// native thunk 0x1453930a0, impl 0x145414140
 void AScoreboard::ResetGoalInfoText()
 {
 	if (ScoreboardParentWidget != nullptr)
@@ -361,16 +299,16 @@ void AScoreboard::ResetGoalInfoText()
 	}
 }
 
-// native thunk 0x14533a030, impl 0x1453bddd0
-void AScoreboard::SetAwayTeamColors(const FSlateColor& Color)
+// native thunk 0x145393420, impl 0x1453bddd0[22284]
+void AScoreboard::SetAwayTeamColors(const FSlateColor& Color) const
 {
 	// shipping rebuilds an FSlateColor from the specified colour's RGB with alpha 255.0 (0x437F0000)
 	const FLinearColor Specified = Color.GetSpecifiedColor();
 	ScoreboardParentWidget->SetAwayColor(FSlateColor(FLinearColor(Specified.R, Specified.G, Specified.B, 255.0f)));
 }
 
-// native thunk 0x14533a0d0, impl 0x1453bde50
-void AScoreboard::SetAwayTeamImage(UTexture2D* Texture)
+// native thunk 0x1453934c0, impl 0x1454159e0
+void AScoreboard::SetAwayTeamImage(UTexture2D* Texture) const
 {
 	if (ScoreboardParentWidget != nullptr)
 	{
@@ -378,24 +316,24 @@ void AScoreboard::SetAwayTeamImage(UTexture2D* Texture)
 	}
 }
 
-// native thunk 0x14533a160, impl 0x1453bde70
-void AScoreboard::SetAwayTeamImageByLogoIndex(uint8 Index)
+// native thunk 0x1453935e0, impl 0x145415a00
+void AScoreboard::SetAwayTeamImageByLogoIndex(uint8 Index) const
 {
 	if (ScoreboardParentWidget != nullptr)
 	{
-		ScoreboardParentWidget->SetAwayTeamImageByLogoIndex(Index); // = AwayTeamLogoIndex = Index; 0x1454C33B0
+		ScoreboardParentWidget->SetAwayTeamImageByLogoIndex(Index); // = AwayTeamLogoIndex = Index; 0x145580520
 	}
 }
 
-// native thunk 0x14533a1e0, impl 0x1453bf060
+// native thunk 0x145393c80, impl 0x1453bf060[22284]
 void AScoreboard::SetHomeTeamColors(const FSlateColor& Color) const
 {
 	const FLinearColor Specified = Color.GetSpecifiedColor();
 	ScoreboardParentWidget->SetHomeColor(FSlateColor(FLinearColor(Specified.R, Specified.G, Specified.B, 255.0f)));
 }
 
-// native thunk 0x14533a280, impl 0x1453bf0e0
-void AScoreboard::SetHomeTeamImage(UTexture2D* Texture)
+// native thunk 0x145393d20, impl 0x145416240
+void AScoreboard::SetHomeTeamImage(UTexture2D* Texture) const
 {
 	if (ScoreboardParentWidget != nullptr)
 	{
@@ -403,47 +341,24 @@ void AScoreboard::SetHomeTeamImage(UTexture2D* Texture)
 	}
 }
 
-// native thunk 0x14533a310, impl 0x1453bf100
-void AScoreboard::SetHomeTeamImageByLogoIndex(uint8 Index)
+// native thunk 0x145393e40, impl 0x145416260
+void AScoreboard::SetHomeTeamImageByLogoIndex(uint8 Index) const
 {
 	if (ScoreboardParentWidget != nullptr)
 	{
-		ScoreboardParentWidget->SetHomeTeamImageByLogoIndex(Index); // = HomeTeamLogoIndex = Index; 0x1454C5B10
+		ScoreboardParentWidget->SetHomeTeamImageByLogoIndex(Index); // = HomeTeamLogoIndex = Index; 0x145582870
 	}
 }
 
-// native thunk 0x14533a800, impl 0x1453c0af0
-void AScoreboard::SetTeamImageFromURL(const int32 TeamIndex, const FString& URL)
+// native thunk 0x145394290, impl 0x145417340
+void AScoreboard::SetTeamImageFromURL(const int32 TeamIndex, const FString& URL) const
 {
-	UNetVarImageLoaderCache* Cache = GetWorld()->GetSubsystem<UNetVarImageLoaderCache>();
-	// shipping queues a task (0x140fa1a10) whose body (0x14538f400) requests the texture (0x1453ef720) with a continuation (0x1453834d0)
-	// that applies it to the home (0) or away image
-	if (Cache == nullptr)
-	{
-		return;
-	}
-	TWeakObjectPtr<AScoreboard> WeakThis(this);
-	Cache->RequestTexture(URL, [WeakThis, TeamIndex](UTexture* Texture)
-	{
-		AScoreboard* Self = WeakThis.Get();
-		UTexture2D* Image = Cast<UTexture2D>(Texture);
-		if (Self == nullptr || Image == nullptr)
-		{
-			return;
-		}
-		if (TeamIndex == 0)
-		{
-			Self->SetHomeTeamImage(Image);
-		}
-		else
-		{
-			Self->SetAwayTeamImage(Image);
-		}
-	});
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14533a8e0, impl 0x1453c0d50
-void AScoreboard::SetWidgetIndex(int32 Index)
+// native thunk 0x145394420, impl 0x145417580
+void AScoreboard::SetWidgetIndex(const int32 Index)
 {
 	if (ScoreboardParentWidget != nullptr && ScoreboardParentWidget->ScoreboardSwitcher != nullptr)
 	{
@@ -454,7 +369,7 @@ void AScoreboard::SetWidgetIndex(int32 Index)
 	}
 }
 
-// native thunk 0x14533aa60, impl 0x1453cb840
+// native thunk 0x1453944d0, impl 0x145421370
 void AScoreboard::UpdateScoreboardGoalInfoText(const FText& GoalInfo, const int32 TeamWhoScored)
 {
 	if (ScoreboardParentWidget != nullptr)
@@ -463,7 +378,7 @@ void AScoreboard::UpdateScoreboardGoalInfoText(const FText& GoalInfo, const int3
 	}
 }
 
-// native thunk 0x14533ab60, impl 0x1453cb8a0
+// native thunk 0x1453945d0, impl 0x1453cb8a0[22284]
 void AScoreboard::UpdateScoreboardTeamSizesText(const TArray<int32>& NewTeamSizes)
 {
 	if (NewTeamSizes.Num() != 2 || ScoreboardParentWidget == nullptr)
@@ -492,8 +407,8 @@ void AScoreboard::UpdateScoreboardTeamSizesText(const TArray<int32>& NewTeamSize
 	}
 }
 
-// native thunk 0x14533ac50, impl 0x1453cbae0
-void AScoreboard::UpdateSideboardTeamRoster(const TArray<FString>& NewTeamRoster)
+// native thunk 0x145394680, impl 0x1453cbae0[22284]
+void AScoreboard::UpdateSideboardTeamRoster(const TArray<FString>& NewTeamRoster) const
 {
 	if (NewTeamRoster.Num() != 2 || ScoreboardParentWidget == nullptr)
 	{
@@ -514,20 +429,21 @@ void AScoreboard::UpdateSideboardTeamRoster(const TArray<FString>& NewTeamRoster
 	}
 }
 
-// native thunk 0x14533ad30, impl 0x1453cbff0
+// native thunk 0x145394750, impl 0x145421bf0
 void AScoreboard::WidgetVisibilityChanged(ESlateVisibility NewVis)
 {
 	if (NewVis == ESlateVisibility::HitTestInvisible && ScoreboardParentWidget != nullptr)
 	{
 		WidgetComponent->RequestRenderUpdate();
-		ScoreboardParentWidget->RepaintScoreboard(); // 0x1454C0A10
+		ScoreboardParentWidget->RepaintScoreboard(); // 0x14557cdc0
 	}
 }
 
-// 0x145389a50
+
+// 0x1453e1520
 AScoreboard::AScoreboard()
 {
-	StoredHomeScore = -1;     // qword +0x330 = -1 (ctor 0x145389a50)
+	StoredHomeScore = -1;     // qword +0x330 = -1 (ctor 0x1453e1520)
 	StoredAwayScore = -1;     // +0x334
 	StoredHomeTeamSize = -1;  // qword +0x34C = -1
 	StoredAwayTeamSize = -1;  // +0x350
@@ -542,3 +458,134 @@ AScoreboard::AScoreboard()
 	WidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("WidgetComponent")); // +0x308
 	WidgetComponent->SetupAttachment(SceneRoot);
 }
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// native thunk 0x145339ee0[22284], impl 0x1453b43a0[22284]
+void AScoreboard::RecordForReplay(int32 HomeScore, int32 AwayScore)
+{
+	UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>();
+	if (ReplaySystem != nullptr && GameTimeComponent != nullptr)
+	{
+		ReplaySystem->RecordGameTime((float)GameTimeComponent->GetGameClockMs()); // 0x1453fb200
+		ReplaySystem->RecordTeam1Score(HomeScore); // inlined setter 0x143b537e0 (+0x134)
+		ReplaySystem->RecordTeam2Score(AwayScore);
+	}
+}
+#endif // CL 22284 reference
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x1453c76a0[22284]
+void AScoreboard::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds); // 0x14557f760[22284]
+	if (IsHidden()) // +0x60 bit 7
+	{
+		if (ScoreboardParentWidget != nullptr && ScoreboardParentWidget->IsVisible())
+		{
+			ScoreboardParentWidget->SetVisibility(ESlateVisibility::Hidden); // vtable +0x2C8, 2
+		}
+		return;
+	}
+	if (ScoreboardParentWidget != nullptr && !ScoreboardParentWidget->IsVisible())
+	{
+		ScoreboardParentWidget->SetVisibility(ESlateVisibility::SelfHitTestInvisible); // 3
+	}
+	if (GameTimeComponent != nullptr && !GameTimeComponent->IsComponentTickEnabled())
+	{
+		GameTimeComponent->SetComponentTickEnabled(true);
+	}
+	if (ScoreboardParentWidget == nullptr)
+	{
+		return;
+	}
+	if (ScoreboardParentWidget->Sideboard != nullptr) // the side board shows no clock
+	{
+		GameTimeText->SetHiddenInGame(true);
+		if (ScoreboardParentWidget->bShouldRepaint)
+		{
+			WidgetComponent->RequestRedraw();
+			ScoreboardParentWidget->RepaintScoreboard();
+		}
+		return;
+	}
+	if (GameTimeText == nullptr || GameTimeComponent == nullptr || ScoreComponent == nullptr)
+	{
+		return;
+	}
+	const float Clock = (float)GameTimeComponent->GetGameClockMs(); // 0x1453fb200
+	if (Clock != StoredGameTime) // +0x348
+	{
+		StoredGameTime = Clock;
+		GameTimeText->SetText(GameTimeComponent->GetGameTime());
+	}
+	const FText Countdown = FText::AsNumber(GameTimeComponent->StoredSecondaryTimerSecond); // +0x4D0
+	if (GameTimeComponent->IsCountdownRunning() && !Countdown.EqualTo(StoredCountdownSeconds))
+	{
+		StoredCountdownSeconds = Countdown; // +0x338
+		if (!ScoreboardParentWidget->IsCountdownTextVisible())
+		{
+			ScoreboardParentWidget->SetCountdownTextVisibility(true);
+		}
+		ScoreboardParentWidget->SetCountdownText(StoredCountdownSeconds);
+	}
+	else if (!GameTimeComponent->IsCountdownRunning() && ScoreboardParentWidget->IsCountdownTextVisible())
+	{
+		ScoreboardParentWidget->SetCountdownTextVisibility(false);
+	}
+	// score sides follow the game time's swap flag (+0x4D8)
+	const TArray<int32>& Points = ScoreComponent->TeamPoints; // +0x598
+	const int32 First = Points.IsValidIndex(0) ? Points[0] : 0;
+	const int32 Second = Points.IsValidIndex(1) ? Points[1] : 0;
+	const int32 HomeScore = GameTimeComponent->bSwapScoreSides ? Second : First;
+	const int32 AwayScore = GameTimeComponent->bSwapScoreSides ? First : Second;
+	if (HomeScore != StoredHomeScore) // +0x330
+	{
+		StoredHomeScore = HomeScore;
+		ScoreboardParentWidget->SetHomeScore(FText::AsNumber(HomeScore));
+		ScoreboardParentWidget->HomeTeamScored(); // 0x1453a21a0[22284]
+	}
+	if (AwayScore != StoredAwayScore) // +0x334
+	{
+		StoredAwayScore = AwayScore;
+		ScoreboardParentWidget->SetAwayScore(FText::AsNumber(AwayScore));
+		ScoreboardParentWidget->AwayTeamScored(); // 0x1453a2050[22284]
+	}
+	if (ScoreboardParentWidget->bShouldRepaint)
+	{
+		WidgetComponent->RequestRedraw();
+		ScoreboardParentWidget->RepaintScoreboard();
+	}
+	RecordForReplay(HomeScore, AwayScore); // the inlined replay record (world +0x838 UA2ReplaySystem)
+}
+// native thunk 0x145394290, impl 0x145417340
+void AScoreboard::SetTeamImageFromURL(const int32 TeamIndex, const FString& URL) const
+{
+	UNetVarImageLoaderCache* Cache = GetWorld()->GetSubsystem<UNetVarImageLoaderCache>();
+	// shipping queues a task (0x140fb2350) whose body (0x1453e6480) requests the texture (0x14547d120) with a continuation (0x1453dad90)
+	// that applies it to the home (0) or away image
+	if (Cache == nullptr)
+	{
+		return;
+	}
+	TWeakObjectPtr<AScoreboard> WeakThis(this);
+	Cache->RequestTexture(URL, [WeakThis, TeamIndex](UTexture* Texture)
+	{
+		AScoreboard* Self = WeakThis.Get();
+		UTexture2D* Image = Cast<UTexture2D>(Texture);
+		if (Self == nullptr || Image == nullptr)
+		{
+			return;
+		}
+		if (TeamIndex == 0)
+		{
+			Self->SetHomeTeamImage(Image);
+		}
+		else
+		{
+			Self->SetAwayTeamImage(Image);
+		}
+	});
+}
+#endif // CL 22284 reference (stubbed)

@@ -1,7 +1,17 @@
-// @reconstructed
-// NOTE: Done: the 3 UFUNCTIONs (OnOverlapBegin 0x1453f08a0, OnOverlapEnd 0x1453f0c70, SetPlayersHidden 0x1453f5780).
-// NOTE: ctor/BeginPlay/Tick done; Tick runs UpdateMinimap 0x1453f67a0 off listen servers (replay frames -> pooled renderers via
-// NOTE:   ResizeActorPool 0x1453D2820).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d2820); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14542deb0): owned function CHANGED since CL 22284 (0x1453d6fa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453de180); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145449280): cited-game function CHANGED since CL 22284 (0x1453f08a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145449320): cited-game function CHANGED since CL 22284 (0x1453f0c70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f67a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f9150); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454f6d70): cited-game function CHANGED since CL 22284 (0x145465700); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454f7550): cited-game function CHANGED since CL 22284 (0x145466080); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: the 3 UFUNCTIONs (OnOverlapBegin 0x145449280, OnOverlapEnd 0x145449320, SetPlayersHidden 0x145452270).
+// NOTE: ctor/BeginPlay/Tick done; Tick runs UpdateMinimap 0x1453f67a0[22284] off listen servers (replay frames -> pooled renderers via
+// NOTE:   ResizeActorPool 0x1453D2820[22284]).
 // NOTE: Finding: OnOverlapEnd passes BallRendererBP for the PlayerRenderers pool too (shipping behaviour, kept).
 #include "AMinimap.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -12,7 +22,7 @@
 #include "Components/BoxComponent.h"
 #include "Engine/World.h"
 
-// 0x1453D2820: grows Pool to Count actors (spawned from Class at the origin with default spawn parameters) or shrinks it,
+// 0x1453D2820[22284]: grows Pool to Count actors (spawned from Class at the origin with default spawn parameters) or shrinks it,
 // destroying from the back. Does nothing unless Class is a valid AActor subclass.
 static void ResizeActorPool(UWorld* World, int32 Count, TArray<TObjectPtr<AActor>>& Pool, const TSubclassOf<AActor>& Class)
 {
@@ -40,7 +50,7 @@ static void ResizeActorPool(UWorld* World, int32 Count, TArray<TObjectPtr<AActor
 	}
 }
 
-// 0x1453d6fa0
+// 0x14542deb0
 AMinimap::AMinimap(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -51,7 +61,7 @@ AMinimap::AMinimap(const FObjectInitializer& ObjectInitializer)
 	PrimaryActorTick.bCanEverTick = true;
 }
 
-// slot 114, 0x1453de180
+// slot 114, 0x1453de180[22284]
 void AMinimap::BeginPlay()
 {
 	Super::BeginPlay();
@@ -72,7 +82,7 @@ void AMinimap::BeginPlay()
 	}
 }
 
-// slot 158, 0x1453f9150
+// slot 158, 0x1453f9150[22284]
 void AMinimap::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -80,11 +90,11 @@ void AMinimap::Tick(float DeltaSeconds)
 	UWorld* World = GetWorld();
 	if (World == nullptr || World->GetNetMode() != NM_ListenServer)
 	{
-		UpdateMinimap(); // 0x1453f67a0
+		UpdateMinimap(); // 0x1453f67a0[22284]
 	}
 }
 
-// native thunk 0x14532c680, impl 0x1453f08a0
+// native thunk 0x145384b00, impl 0x145449280
 void AMinimap::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (APawn* Pawn = Cast<APawn>(OtherActor))
@@ -97,7 +107,7 @@ void AMinimap::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* Other
 	}
 }
 
-// native thunk 0x14532cb10, impl 0x1453f0c70
+// native thunk 0x145384e30, impl 0x145449320
 void AMinimap::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	if (APawn* Pawn = Cast<APawn>(OtherActor))
@@ -112,7 +122,7 @@ void AMinimap::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherAc
 	}
 }
 
-// native thunk 0x14532d310, impl 0x1453f5780
+// native thunk 0x145385800, impl 0x145452270
 void AMinimap::SetPlayersHidden(bool bHidePlayers)
 {
 	for (AActor* PlayerRenderer : PlayerRenderers)
@@ -142,10 +152,10 @@ namespace
 	}
 }
 
-// 0x1453f67a0
+// 0x1453f67a0[22284]
 void AMinimap::UpdateMinimap()
 {
-	UA2ReplaySystem* Replay = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UA2ReplaySystem>() : nullptr; // 0x145358580
+	UA2ReplaySystem* Replay = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UA2ReplaySystem>() : nullptr; // 0x1453d78b0
 	if (Replay == nullptr)
 	{
 		UE_LOG(LogTemp, Warning, TEXT("AMinimap: no replay system"));
@@ -154,7 +164,7 @@ void AMinimap::UpdateMinimap()
 	TArray<FReplayFrame> Frames;
 	if (bShowReplays) // +0x33C
 	{
-		if (!Replay->GetAllFrames(Frames, true, true)) // 0x145466080
+		if (!Replay->GetAllFrames(Frames, true, true)) // 0x1454f7550
 		{
 			UE_LOG(LogTemp, Warning, TEXT("AMinimap: could not read the replay frames"));
 			return;
@@ -162,7 +172,7 @@ void AMinimap::UpdateMinimap()
 	}
 	else
 	{
-		Replay->GetLiveFrame(LiveFrame); // 0x145465700 into +0x340
+		Replay->GetLiveFrame(LiveFrame); // 0x1454f6d70 into +0x340
 		Frames.Add(LiveFrame);
 	}
 	if (PlayerRendererBP == nullptr) // +0x328
@@ -196,7 +206,7 @@ void AMinimap::UpdateMinimap()
 			}
 		}
 	}
-	ResizeActorPool(GetWorld(), PlayerPositions.Num(), PlayerRenderers, PlayerRendererBP); // 0x1453d2820, +0x2F8
+	ResizeActorPool(GetWorld(), PlayerPositions.Num(), PlayerRenderers, PlayerRendererBP); // 0x1453d2820[22284], +0x2F8
 	PlayerMaterials.SetNumZeroed(PlayerPositions.Num()); // +0x308
 	for (int32 Index = 0; Index < PlayerPositions.Num(); ++Index)
 	{
@@ -205,15 +215,15 @@ void AMinimap::UpdateMinimap()
 		{
 			continue;
 		}
-		Renderer->SetActorLocationAndRotation(FromRegionSpace(this, PlayerPositions[Index]), PlayerRotations[Index], false, nullptr, ETeleportType::None); // 0x14351aa70
-		Renderer->SetActorScale3D(Scale); // 0x14351b830
+		Renderer->SetActorLocationAndRotation(FromRegionSpace(this, PlayerPositions[Index]), PlayerRotations[Index], false, nullptr, ETeleportType::None); // 0x14350ccc0
+		Renderer->SetActorScale3D(Scale); // 0x14350da80
 		if (UStaticMeshComponent* Mesh = Renderer->FindComponentByClass<UStaticMeshComponent>())
 		{
 			if (PlayerMaterials[Index] == nullptr)
 			{
-				PlayerMaterials[Index] = UMaterialInstanceDynamic::Create(Mesh->GetMaterial(0), Mesh); // 0x143823820 / 0x145b161e0
+				PlayerMaterials[Index] = UMaterialInstanceDynamic::Create(Mesh->GetMaterial(0), Mesh); // 0x143812b20 / 0x145b161e0[22284]
 			}
-			PlayerMaterials[Index]->SetVectorParameterValue(FName("Emissive Color"), FLinearColor(PlayerColors[Index])); // 0x145b283d0
+			PlayerMaterials[Index]->SetVectorParameterValue(FName("Emissive Color"), FLinearColor(PlayerColors[Index])); // 0x145b283d0[22284]
 			Mesh->SetMaterial(0, PlayerMaterials[Index]); // vtable +0x668
 		}
 	}
@@ -240,7 +250,7 @@ void AMinimap::UpdateMinimap()
 	{
 		if (AActor* Renderer = BallRenderers[Index])
 		{
-			Renderer->SetActorLocation(FromRegionSpace(this, BallPositions[Index]), false, nullptr, ETeleportType::None); // 0x14351a8c0
+			Renderer->SetActorLocation(FromRegionSpace(this, BallPositions[Index]), false, nullptr, ETeleportType::None); // 0x14350cb10
 			Renderer->SetActorScale3D(Scale);
 		}
 	}

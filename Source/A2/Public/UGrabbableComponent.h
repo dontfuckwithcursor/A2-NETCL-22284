@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -10,59 +10,96 @@
 #include "UGrabbableComponent.generated.h"
 
 class UGrabComponent;
+class URollbackGrabberRef;
+class USphereComponent;
 
-// shipping size 0x3F0
+// shipping size 0x660
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UGrabbableComponent : public USceneComponent, public IImGuiDebuggable
 {
 	GENERATED_BODY()
 
 public:
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDelegateGrabOneParam, UGrabComponent*, GrabComponent);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateThrown, UGrabComponent*, GrabComponent, const FVector&, ThrowVelocity, const FVector&, ThrowAngularVelocity);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FDelegateStolen, UGrabComponent*, GrabbedBy, UGrabComponent*, StolenBy);
-	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDelegateGrabOneParam, UGrabComponent*, GrabComponent);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FDelegateNewGrabTwoParams, URollbackGrabberRef*, Grabber, UGrabbableComponent*, Grabbable);
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float ClimbableMaxPushOffSpeed = 0.f; // 0x0250
+	float ClimbableMaxPushOffSpeed = 0.f; // 0x0260
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bRequireTeamToGrab = false; // 0x0264
 	UPROPERTY(EditAnywhere, Category="A2")
-	bool bAllowOverrideGrab = false; // 0x0254
+	bool bAllowOverrideGrab = false; // 0x0265
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
-	bool bAllowPaddling = false; // 0x0255
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing=OnRep_DisableGrabbing, Category="A2")
-	bool bDisableGrabbing = false; // 0x0256
+	bool bAllowPaddling = false; // 0x0266
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bAllowStealing = false; // 0x0267
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	bool bFixedGrabPoint = false; // 0x0257
+	bool bFixedGrabPoint = false; // 0x0268
 	UPROPERTY(VisibleAnywhere, Category="A2")
-	bool bGrabbedByLeftHand = false; // 0x0258
+	bool bGrabbedByLeftHand = false; // 0x0269
 	UPROPERTY(VisibleAnywhere, Category="A2")
-	int32 bGrabbedByPlayer = 0; // 0x025C
+	int32 bGrabbedByPlayer = 0; // 0x026C
 	UPROPERTY(EditAnywhere, Category="A2")
-	bool bIsClimbable = false; // 0x0261
+	bool bIsClimbable = false; // 0x0271
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bIsGrabbed = false; // 0x0262
+	bool bIsGrabbed = false; // 0x0272
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
-	bool bIsFrozen = false; // 0x0263
+	bool bIsFrozen = false; // 0x0273
 	UPROPERTY()
-	bool bIsMineLocally = false; // 0x0264
+	bool bIsMineLocally = false; // 0x0274
 	UPROPERTY(BlueprintReadWrite, Transient, Instanced, Category="A2")
-	TObjectPtr<UGrabComponent> Grabber; // 0x0268
+	TObjectPtr<UGrabComponent> Grabber; // 0x0278
+	UPROPERTY(Transient)
+	TObjectPtr<URollbackGrabberRef> GrabberRef; // 0x0280
 	UPROPERTY(EditAnywhere, Category="A2")
-	float GrabBubbleRadius = 0.f; // 0x0270
+	bool bUseGrabBubble = false; // 0x0288
+	UPROPERTY(EditAnywhere, Category="A2")
+	float GrabBubbleRadius = 0.f; // 0x028C
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float InterpSpeed = 0.f; // 0x0274
+	float InterpSpeed = 0.f; // 0x0290
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float MaxOverrideLocalOwnerPingSeconds = 0.f; // 0x0278
+	float MaxOverrideLocalOwnerPingSeconds = 0.f; // 0x0294
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
-	FDelegateGrabOneParam OnBeginClimb; // 0x0280
+	FDelegateGrabOneParam OnBeginClimb; // 0x0298
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
-	FDelegateGrabOneParam OnEndClimb; // 0x0290
+	FDelegateNewGrabTwoParams NewOnBeginClimb; // 0x02A8
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
-	FDelegateGrabOneParam OnGrabbed; // 0x02A0
+	FDelegateGrabOneParam OnEndClimb; // 0x02B8
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
-	FDelegateGrabOneParam OnReleased; // 0x02B0
+	FDelegateGrabOneParam OnGrabbed; // 0x02C8
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
-	FDelegateStolen OnStolen; // 0x02C0
+	FDelegateGrabOneParam OnReleased; // 0x02D8
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
-	FDelegateThrown OnThrown; // 0x02D0
+	FDelegateGrabOneParam OnReleasedOnServer; // 0x02E8
+	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
+	FDelegateGrabOneParam OnGrabbedOnServer; // 0x02F8
+	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
+	FDelegateStolen OnStolen; // 0x0308
+	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
+	FDelegateThrown OnThrown; // 0x0318
+	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
+	FDelegateGrabOneParam OnProcessHeld; // 0x0328
+	UPROPERTY(EditAnywhere, Category="A2")
+	EGrabbableConstrainedMovement ConstrainedMovement; // 0x0338
+	UPROPERTY(EditAnywhere, Category="A2")
+	FTranslateOneAxisParams TranslateOneAxisParams; // 0x0340
+	UPROPERTY(EditAnywhere, Category="A2")
+	FTranslateTwoAxisParams TranslateTwoAxisParams; // 0x03C0
+	UPROPERTY(EditAnywhere, Category="A2")
+	FRotateOneAxisParams RotateOneAxisParams; // 0x0440
+	UPROPERTY(EditAnywhere, Category="A2")
+	FRotateTwoAxisParams RotateTwoAxisParams; // 0x04A8
+	UPROPERTY(EditAnywhere, Category="A2")
+	FRotateFreeParams RotateFreeParams; // 0x0510
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float DistanceFromGrabberBeforeBreakingGrip = 0.f; // 0x0538
+	UPROPERTY(VisibleAnywhere, Transient, Instanced, Category="A2")
+	TObjectPtr<USphereComponent> GrabBubble; // 0x0648
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, ReplicatedUsing=OnRep_DisableGrabbing, Category="A2")
+	bool bDisableGrabbing = false; // 0x0650
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
+	bool bDisableLocalGrabbing = false; // 0x0651
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	UGrabbableComponent();
@@ -79,17 +116,17 @@ public:
 	                                 // cache; UGrabComponent::ReleaseGrabbed returns the owner to GrabPool, GetGrabbableForPrimitive skips it.
 
 	UFUNCTION()
-	FVector GetConveyorVelocity(const FVector& Pos, const FVector& PlayerVelocity) const; // thunk 0x145326970
+	FVector GetConveyorVelocity(const FVector& Pos, const FVector& PlayerVelocity) const; // thunk 0x14537a360
 	UFUNCTION()
-	bool GetIsConveyorGrindRail() const; // thunk 0x145326a80
+	bool GetIsConveyorGrindRail() const; // thunk 0x14537a470
 	UFUNCTION()
-	bool GetIsGrabConveyor() const; // thunk 0x145326ab0
+	bool GetIsGrabConveyor() const; // thunk 0x14537a4a0
 	UFUNCTION()
-	void OnRep_DisableGrabbing(); // thunk 0x145327160
+	void OnRep_DisableGrabbing(); // thunk 0x14537af50
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAllowPaddling(bool bAllow); // thunk 0x145327a30
+	void SetAllowPaddling(bool bAllow); // thunk 0x14537b680
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetGrabbingDisabled(bool bDisabled); // thunk 0x145327e30
+	void SetGrabbingDisabled(bool bDisabled); // thunk 0x14537b960
 	UFUNCTION()
-	bool ShouldEndClimb(const FVector& Pos) const; // thunk 0x145327f50
+	bool ShouldEndClimb(const FVector& Pos) const; // thunk 0x14537bb70
 };

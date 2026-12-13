@@ -1,8 +1,14 @@
-// @reconstructed
-// NOTE: Done: BeginDestroy (slot 22, 0x1446cb270), SerializeProjectData (slot 87, 0x1446d22c0), SaveToFolder (slot 88, 0x1447024a0).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14465b360); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144677a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144757e50): cited-game function CHANGED since CL 22284 (0x1446d2120); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447b8830): owned function CHANGED since CL 22284 (0x1446d22c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447023c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1447024a0); re-reconstruct from the 31419 binary
+// NOTE: Done: BeginDestroy (slot 22, 0x1447afc50), SerializeProjectData (slot 87, 0x1447b8830), SaveToFolder (slot 88, 0x1447024a0[22284]).
 // NOTE: Non-reflected members +0x150 LevelNode, +0x158 Scripts, +0x1A8 SubProjectSettings (see the header).
 // NOTE: SaveToFolder writes <FolderPath>_a2level/{level.json, Scripts/*, project.json, subprojects.json}. Log records: LogTemp
-// NOTE:   0x14804e738 / 0x14804e7b8 / 0x14804e7d8 (project.json), 0x14804e7f8 / 0x14804e818 / 0x14804e838 (subprojects.json).
+// NOTE:   0x14804e738[22284] / 0x14804e7b8[22284] / 0x14804e7d8[22284] (project.json), 0x14804e7f8[22284] / 0x14804e818[22284] / 0x14804e838[22284] (subprojects.json).
 #include "USandboxProjectModuleData.h"
 #include "NetVarStore.h"
 #include "HAL/FileManager.h"
@@ -14,36 +20,36 @@
 #include "Serialization/JsonWriter.h"
 #include "NetVarJsonEncoder.h"
 
-// 0x144677a40 (NetVars NetVarWriteJsonFile): writes Node as {"value": <encoded node>, "key": <name>} through the per-type JSON encoder
-// table 0x14957D5D0 (NetVarJsonEncoder.cpp; SandboxEngine pushes the "ObjectPrefab" / "ObjectMetaData" entries).
+// 0x144677a40[22284] (NetVars NetVarWriteJsonFile): writes Node as {"value": <encoded node>, "key": <name>} through the per-type JSON encoder
+// table 0x14968e760 (NetVarJsonEncoder.cpp; SandboxEngine pushes the "ObjectPrefab" / "ObjectMetaData" entries).
 static bool SandboxWriteLevelNodeJson(FString JsonFilePath, FNetworkedVariable* Node)
 {
 	return NetVarWriteJsonFile(MoveTemp(JsonFilePath), Node);
 }
 
-// slot 22, 0x1446cb270
+// slot 22, 0x1447afc50
 void USandboxProjectModuleData::BeginDestroy()
 {
-	LevelNode.Reset(); // `if (Node) NetVarReleaseNode(Node)` (0x14465c730), then cleared
-	Super::BeginDestroy(); // UObject::BeginDestroy 0x1412ca8e0
+	LevelNode.Reset(); // `if (Node) NetVarReleaseNode(Node)` (0x1446d8600), then cleared
+	Super::BeginDestroy(); // UObject::BeginDestroy 0x1412e2940
 }
 
-// slot 87, 0x1446d22c0
+// slot 87, 0x1447b8830
 void USandboxProjectModuleData::SerializeProjectData(FArchive& Ar)
 {
-	Super::SerializeProjectData(Ar); // 0x1446d2120
+	Super::SerializeProjectData(Ar); // 0x144757e50
 	if (SerializedVersion > 1)       // +0x30
 	{
-		FGamemodeSubProjectSettings::StaticStruct()->SerializeTaggedProperties(Ar, (uint8*)&SubProjectSettings, FGamemodeSubProjectSettings::StaticStruct(), nullptr); // 0x1411fb2a0
+		FGamemodeSubProjectSettings::StaticStruct()->SerializeTaggedProperties(Ar, (uint8*)&SubProjectSettings, FGamemodeSubProjectSettings::StaticStruct(), nullptr); // 0x14120a9f0
 	}
-	Ar << Scripts; // 0x1410373e0
+	Ar << Scripts; // 0x1410479f0
 	if (!Ar.IsLoading())
 	{
-		NetVarSerializeNode(Ar, LevelNode.Get()); // 0x1446628d0
+		NetVarSerializeNode(Ar, LevelNode.Get()); // 0x1446deba0
 	}
 	else
 	{
-		FNetVarNodePtr Loaded = NetVarDeserializeNode(Ar); // 0x14465b360
+		FNetVarNodePtr Loaded = NetVarDeserializeNode(Ar); // 0x14465b360[22284]
 		if (!Ar.IsError()) // FArchiveState +0x29 bit 1; on error the read node is dropped and LevelNode is kept
 		{
 			LevelNode = MoveTemp(Loaded);
@@ -51,12 +57,12 @@ void USandboxProjectModuleData::SerializeProjectData(FArchive& Ar)
 	}
 }
 
-// slot 88, 0x1447024a0
+// slot 88, 0x1447024a0[22284]
 bool USandboxProjectModuleData::SaveToFolder(const FString& FolderPath)
 {
-	Super::SaveToFolder(FolderPath); // 0x1447023c0 (result ignored)
+	Super::SaveToFolder(FolderPath); // 0x1447023c0[22284] (result ignored)
 
-	const FString LevelPath = FPaths::Combine(FolderPath + FString("_a2level"), FString("level.json")); // 0x141101310
+	const FString LevelPath = FPaths::Combine(FolderPath + FString("_a2level"), FString("level.json")); // 0x141111840
 	if (!SandboxWriteLevelNodeJson(LevelPath, LevelNode.Get()))
 	{
 		return false;
@@ -73,23 +79,23 @@ bool USandboxProjectModuleData::SaveToFolder(const FString& FolderPath)
 	}
 	for (const TPair<FName, FString>& Script : Scripts)
 	{
-		FFileHelper::SaveStringToFile(Script.Value, *FPaths::Combine(ScriptsDir, Script.Key.ToString()), FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), 0); // 0x1410f1a60
+		FFileHelper::SaveStringToFile(Script.Value, *FPaths::Combine(ScriptsDir, Script.Key.ToString()), FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), 0); // 0x141101f40
 	}
 
 	// project.json: the settings without the two migration fields.
 	{
 		const FString ProjectPath = FPaths::Combine(FolderPath + FString("_a2level"), FString("project.json"));
 		TSharedRef<FJsonObject> JsonObject = MakeShared<FJsonObject>();
-		if (!FJsonObjectConverter::UStructToJsonObject(FProjectDataInstance::StaticStruct(), &Settings, JsonObject, 0, 0)) // 0x141fac120
+		if (!FJsonObjectConverter::UStructToJsonObject(FProjectDataInstance::StaticStruct(), &Settings, JsonObject, 0, 0)) // 0x141fad320
 		{
 			UE_LOG(LogTemp, Error, TEXT("Failed to convert project settings to json object %s"), *ProjectPath);
 			return false;
 		}
-		JsonObject->RemoveField(TEXT("MetaProjectVersion"));      // 0x14117a430
+		JsonObject->RemoveField(TEXT("MetaProjectVersion"));      // 0x14118a0e0
 		JsonObject->RemoveField(TEXT("SandboxMigrationVersion"));
 		FString JsonString;
-		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&JsonString, 0); // 0x141172830
-		if (!FJsonSerializer::Serialize(JsonObject, Writer, true))                        // 0x141180370
+		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&JsonString, 0); // 0x141182470
+		if (!FJsonSerializer::Serialize(JsonObject, Writer, true))                        // 0x141190190
 		{
 			UE_LOG(LogTemp, Error, TEXT("Failed to convert json string to JSON Project settings %s"), *ProjectPath);
 			return false;
@@ -124,10 +130,10 @@ bool USandboxProjectModuleData::SaveToFolder(const FString& FolderPath)
 	return true;
 }
 
-// ctor 0x1446a9ce0 (shipping; USandboxProjectData() 0x1446aa300 first)
+// ctor 0x144730be0 (shipping; USandboxProjectData() 0x1447314b0 first)
 USandboxProjectModuleData::USandboxProjectModuleData()
 {
-	// LevelNode (+0x150) = an empty object node named "" (Malloc 0xA0 + FNetworkedObject ctor 0x14464b970, tracked 0x144648020).
+	// LevelNode (+0x150) = an empty object node named "" (Malloc 0xA0 + FNetworkedObject ctor 0x1446c5500, tracked 0x1446c1bf0).
 	FNetworkedObject* Root = new FNetworkedObject(FName(TEXT("")));
 	NetVarTrackObjectAllocation(Root);
 	LevelNode = FNetVarNodePtr(Root);

@@ -1,10 +1,39 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145329ac0): cited-game function CHANGED since CL 22284 (0x1452f0080); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145379aa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453eb6d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f5340); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f57e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145403fc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145448600); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145454c30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145459830); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545bd80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545ccb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545e3b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545f100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454619f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454f4100): cited-game function CHANGED since CL 22284 (0x145462820); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145466880); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145468a50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145475160); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547c120); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547f050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547f4d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547f7a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145489c20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455170a0): cited-game function CHANGED since CL 22284 (0x14548b760); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145517df0): cited-game function CHANGED since CL 22284 (0x14548c4c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548fab0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548fc40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e9930); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ef880); re-reconstruct from the 31419 binary
 // NOTE: ABallSimManager frame simulation, split from ABallSimManager.cpp:
-// NOTE:   SimulateFrame 0x14547f7a0, contact solver 0x145475160, sphere-vs-box conservative-advancement sweep 0x14545f100,
-// NOTE:   GetInputForFrame 0x145466880 (+ extrapolation 0x1454636b0 / hand extrapolation 0x145462820, head-space conversion
-// NOTE:   0x14548b760 / 0x14548c4c0), DecompressQuat 0x145477840 (dequantizer 0x1454d1c60).
-// NOTE: Contact collision shapes (FCollisionShape boxes, ECollisionShape::Box): hand 0x1495ca0f0 (10.5, 0.1, 6), head 0x1495ca100 (8, 8, 8),
-// NOTE:   body 0x1495ca110 (11, 19, 12).
+// NOTE:   SimulateFrame 0x14547f7a0[22284], contact solver 0x145475160[22284], sphere-vs-box conservative-advancement sweep 0x14545f100[22284],
+// NOTE:   GetInputForFrame 0x145466880[22284] (+ extrapolation 0x1454f4f50 / hand extrapolation 0x1454f4100, head-space conversion
+// NOTE:   0x1455170a0 / 0x145517df0), DecompressQuat 0x145370bd0 (dequantizer 0x145594e50).
+// NOTE: Contact collision shapes (FCollisionShape boxes, ECollisionShape::Box): hand 0x1495ca0f0[22284] (10.5, 0.1, 6), head 0x1495ca100[22284] (8, 8, 8),
+// NOTE:   body 0x1495ca110[22284] (11, 19, 12).
 #include "ABallSimManager.h"
 #include "ADiscEntity.h"
 #include "AVRPawn.h"
@@ -28,9 +57,9 @@ namespace A2BallSim
 {
 	static constexpr double FixedStep = 0.011112;
 	static constexpr double FramesPerSecond = 89.99280057595392;
-	static constexpr float QuatRange = 0.707f; // dword 0x1495cb530
+	static constexpr float QuatRange = 0.707f; // dword 0x1496df120
 
-	// shipping 0x145477840 (dequantizer 0x1454d1c60: q / 1024 * (max - min) + min)
+	// shipping 0x145370bd0 (dequantizer 0x145594e50: q / 1024 * (max - min) + min)
 	FQuat DecompressQuat(uint32 Packed)
 	{
 		const auto Dequantize = [](uint32 Value) -> float
@@ -66,17 +95,17 @@ namespace A2BallSim
 	{
 		if (ContactType == HEAD)
 		{
-			return FCollisionShape::MakeBox(FVector3f(8.f, 8.f, 8.f));     // 0x1495ca100
+			return FCollisionShape::MakeBox(FVector3f(8.f, 8.f, 8.f));     // 0x1495ca100[22284]
 		}
 		if (ContactType == BODY)
 		{
-			return FCollisionShape::MakeBox(FVector3f(11.f, 19.f, 12.f));  // 0x1495ca110
+			return FCollisionShape::MakeBox(FVector3f(11.f, 19.f, 12.f));  // 0x1495ca110[22284]
 		}
-		return FCollisionShape::MakeBox(FVector3f(10.5f, 0.1f, 6.f));      // 0x1495ca0f0
+		return FCollisionShape::MakeBox(FVector3f(10.5f, 0.1f, 6.f));      // 0x1495ca0f0[22284]
 	}
 
 	/**
-	 * shipping 0x14545f100: conservative advancement of a sphere (Radius, BallStart -> BallEnd) against an oriented box moving from BoxStart to
+	 * shipping 0x14545f100[22284]: conservative advancement of a sphere (Radius, BallStart -> BallEnd) against an oriented box moving from BoxStart to
 	 * BoxEnd. Returns true when they touch (sphere centre within Radius of the box, or the remaining gap under 1 unit); outputs the closest box
 	 * point, the sphere centre, the fraction and the box transform at that moment.
 	 */
@@ -149,7 +178,7 @@ namespace A2BallSim
 }
 
 /**
- * shipping 0x145475160. One player contact (hand / head / body box) against one ball for one frame: sweeps the ball against the contact box,
+ * shipping 0x145475160[22284]. One player contact (hand / head / body box) against one ball for one frame: sweeps the ball against the contact box,
  * computes the paddle velocity (restitution curve, control/paddle handling), moves the ball out, spins it, applies or queues the new velocity
  * and the player pushback, then updates the contact's colliding state, collision sounds and resting haptics.
  */
@@ -185,7 +214,7 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 		Prop->bSimulationEnabled = true; // +0x252 |= 4
 		Prop->bShouldUpdate = true;      // +0x122
 		const FVector FromContact = (BallPosition - Contact.Position).GetSafeNormal();
-		const FVector BallVelocity = Prop->Velocity; // 0x1453eb6d0
+		const FVector BallVelocity = Prop->Velocity; // 0x1453eb6d0[22284]
 		const FVector HandVelocity = Contact.Velocity - PlayerVelocity + Contact.ParentHMDVelocity;
 		const FVector HandVelocityWithPawn = HandVelocity + Contact.PawnVelocity;
 		const FVector InstantVelocity = Contact.InstantVelocity;
@@ -194,7 +223,7 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 			Offline.CollisionStartTime = SimTime - 1e-8;
 		}
 		const double HandSpeed = HandVelocity.Size();
-		const float Restitution = GPropHitHandSpeedRestitutionCurve->GetFloatValue((float)(HandSpeed * 0.01)); // 0x1438654b0, m/s
+		const float Restitution = GPropHitHandSpeedRestitutionCurve->GetFloatValue((float)(HandSpeed * 0.01)); // 0x143854820, m/s
 		const double HandSpeedWithPawn = HandVelocityWithPawn.Size();
 		const double SharedSpeed = FMath::Min(HandSpeedWithPawn, HandSpeed);
 		FVector PaddleVelocity = HandVelocityWithPawn.GetSafeNormal() * (HandSpeedWithPawn - SharedSpeed + SharedSpeed * Restitution);
@@ -274,7 +303,7 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 		Penetration.Direction *= -1.0;
 		const FVector Delta = Penetration.Direction * Penetration.Distance + Move;
 		FHitResult MoveHit(1.f);
-		Prop->BallSimSafeMove(MoveHit, Delta, true); // 0x145403fc0
+		Prop->BallSimSafeMove(MoveHit, Delta, true); // 0x145403fc0[22284]
 		const FVector MovedPosition = BallRoot != nullptr ? BallRoot->GetComponentLocation() : FVector::ZeroVector;
 		MovedDistance = (BallPosition - MovedPosition).Size();
 
@@ -376,10 +405,10 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 		{
 			Prop->AngularVelocity = Prop->AngularVelocity.GetSafeNormal() * 12.56637096405029;
 		}
-		Prop->MaxAngularSpeed = 28.274334f; // 0x1453f5340 with dword 0x14a56e2c4 (9 pi)
+		Prop->MaxAngularSpeed = 28.274334f; // 0x1453f5340[22284] with dword 0x14a56e2c4[22284] (9 pi)
 		if (bCombineVelocity)
 		{
-			Prop->AddQueuedVelocity(FinalVelocity); // 0x1453f57e0
+			Prop->AddQueuedVelocity(FinalVelocity); // 0x1453f57e0[22284]
 		}
 		else
 		{
@@ -389,10 +418,10 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 
 		if (Disc != nullptr && !Contact.Colliding)
 		{
-			const float Volume = FMath::Clamp((float)RelativeOut.Size() / (100.0f * 9.6000004f), 0.0f, 1.0f) * 0.95999998f + 0.04f; // dword 0x1495df4ec = 100
+			const float Volume = FMath::Clamp((float)RelativeOut.Size() / (100.0f * 9.6000004f), 0.0f, 1.0f) * 0.95999998f + 0.04f; // dword 0x1496f9458 = 100
 			if (Volume > 0.0f && (float)(SimTime - Offline.LastPropCollisionSoundTime) > 0.25f)
 			{
-				Disc->PlayHandHitSound(Volume); // 0x1453759c0
+				Disc->PlayHandHitSound(Volume); // 0x14540c630
 				Offline.LastPropCollisionSoundTime = SimTime;
 				Offline.LastPropCollisionVolume = Volume;
 			}
@@ -445,7 +474,7 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 			{
 				if ((uint8)Offline.Hand >= 2)
 				{
-					Controller->SetHapticsByValue(0.5f, (float)Amplitude, EControllerHand::Left); // 0x143d36950
+					Controller->SetHapticsByValue(0.5f, (float)Amplitude, EControllerHand::Left); // 0x143d272b0
 					Controller->SetHapticsByValue(0.5f, (float)Amplitude, EControllerHand::Right);
 				}
 				else
@@ -473,7 +502,7 @@ void ABallSimManager::SolveContact(FBallSimContactState& Contact, FBallSimOfflin
 
 namespace A2BallSim
 {
-	// shipping 0x14548b760: a contact input expressed in the head contact's space (position, rotation and both velocities).
+	// shipping 0x1455170a0: a contact input expressed in the head contact's space (position, rotation and both velocities).
 	FBallSimContactInput ToHeadSpace(const FBallSimContactInput& Input, const FBallSimContactInput& Head)
 	{
 		const FQuat HeadRotation = DecompressQuat(Head.Rotation.CompressedValue);
@@ -485,7 +514,7 @@ namespace A2BallSim
 		return Result;
 	}
 
-	// shipping 0x14548c4c0: back from head space.
+	// shipping 0x145517df0: back from head space.
 	FBallSimContactInput FromHeadSpace(const FBallSimContactInput& Local, const FBallSimContactInput& Head)
 	{
 		const FQuat HeadRotation = DecompressQuat(Head.Rotation.CompressedValue);
@@ -498,7 +527,7 @@ namespace A2BallSim
 	}
 
 	/**
-	 * shipping 0x145462820: extrapolates one hand Steps frames ahead in head space: linear and angular velocity are estimated from the last two
+	 * shipping 0x1454f4100: extrapolates one hand Steps frames ahead in head space: linear and angular velocity are estimated from the last two
 	 * inputs (Gap frames apart), integrated with 0.95 damping per frame, and the hand is kept within its arm length of the shoulder
 	 * (25 to the side and 25 down from the head).
 	 */
@@ -525,7 +554,7 @@ namespace A2BallSim
 			AngularEstimate = Axis * (Angle * Scale);
 		}
 		const double Side = bLeftHand ? 1.0 : -1.0; // 2 * bLeft - 1
-		const FVector Shoulder = FVector(0.0, -1.0, 0.0) * 25.0 * Side + FVector(0.0, 0.0, -1.0) * 25.0; // Left / Down vectors 0x1494bc388 / 0x1494bc328
+		const FVector Shoulder = FVector(0.0, -1.0, 0.0) * 25.0 * Side + FVector(0.0, 0.0, -1.0) * 25.0; // Left / Down vectors 0x1495cc388 / 0x1495cc328
 		const double ArmLength = (Local.Position - Shoulder).Size();
 		FVector Position = Local.Position;
 		FVector Velocity = Local.Velocity;
@@ -555,7 +584,7 @@ namespace A2BallSim
 		Hand = FromHeadSpace(Local, Head);
 	}
 
-	// shipping 0x1454636b0
+	// shipping 0x1454f4f50
 	void ExtrapolateInput(FBallSimPlayerInputs& Input, int32 FramesAhead, const FBallSimPlayerInputs& Previous, int32 Gap)
 	{
 		const int32 Steps = FMath::Min(FramesAhead, 15);
@@ -563,11 +592,11 @@ namespace A2BallSim
 		ExtrapolateHand(Input.RightHand, Previous.RightHand, Input.Head, Previous.Head, Gap, false, Steps);
 		for (int32 Step = 0; Step < Steps; ++Step)
 		{
-			const FVector HeadMove = Input.Head.Velocity * FixedStep; // xmmword 0x14856e2d0
+			const FVector HeadMove = Input.Head.Velocity * FixedStep; // xmmword 0x14856e2d0[22284]
 			Input.Head.Position += HeadMove;
 			Input.LeftHand.Position += HeadMove;
 			Input.RightHand.Position += HeadMove;
-			Input.Head.Velocity *= 0.9800000190734863; // xmmword 0x14856e2e0
+			Input.Head.Velocity *= 0.9800000190734863; // xmmword 0x14856e2e0[22284]
 			Input.Head.InstantVelocity *= 0.9800000190734863;
 		}
 	}
@@ -585,7 +614,7 @@ namespace A2BallSim
 	}
 }
 
-// shipping 0x145466880
+// shipping 0x145466880[22284]
 FBallSimPlayerInputs ABallSimManager::GetInputForFrame(int32 SimIndex, uint8 PlayerIndex, int32 Frame, bool& bOutMissing)
 {
 	bOutMissing = true;
@@ -662,7 +691,249 @@ namespace A2BallSim
 	}
 }
 
-// shipping 0x14547f7a0
+// shipping 0x14547f7a0[22284]
+void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double DeltaTime, bool bReplaying, bool bNoAdvance)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// shipping 0x145459830[22284]
+void ABallSimManager::ApplyBallPushback(AVRPawn* Pawn, const FVector& Impulse, float MaxSpeed)
+{
+	FVector NewVelocity = Pawn->PawnVelocity + Impulse; // +0xDF0
+	const float Limit = (float)FMath::Max(Pawn->PawnVelocity.Size(), (double)MaxSpeed);
+	if (NewVelocity.Size() > Limit)
+	{
+		NewVelocity = NewVelocity.GetSafeNormal() * Limit;
+	}
+	Pawn->DisableGrabbingFor(0.05f); // dword 0x14947c018[22284]
+	Pawn->SetVelocity(NewVelocity, true);
+}
+
+// shipping 0x145468a50[22284]: the recorded state for Frame (CommandFrame -1 when none).
+FBallSimState ABallSimManager::GetStateForFrame(int32 SimIndex, int32 Frame)
+{
+	FBallSimState Result;
+	Result.CommandFrame = -1;
+	if (const FBallSimulation* Sim = Simulations.Find(SimIndex))
+	{
+		for (const FBallSimState& State : Sim->States)
+		{
+			if (State.CommandFrame == Frame)
+			{
+				return State;
+			}
+		}
+	}
+	return Result;
+}
+
+// shipping 0x14547f050[22284]: puts the balls and contacts back into State; with bTruncate, newer recorded states are dropped and State recorded.
+bool ABallSimManager::RestoreState(int32 SimIndex, int32 Frame, const FBallSimState& State, bool bTruncate)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return {};
+}
+
+// shipping 0x14547f4d0[22284]: rewind to State at Frame and re-simulate up to the current frame (at most Unknown478 = 20 frames).
+void ABallSimManager::RewindAndResimulate(int32 SimIndex, int32 Frame, const FBallSimState& State)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// shipping 0x14548fc40[22284]: compares the server's state with the local one for the same frame; on a mismatch (ball position or velocity off by
+// more than Unknown2C0 / Unknown2C8, or the simulation flag different) and with rollbackClientVerification on, the server state (with the
+// local contacts the server did not send merged in) is applied and the sim re-simulated. Returns whether the states matched.
+bool ABallSimManager::ApplyServerState(int32 SimIndex, const FBallSimState& ServerState)
+{
+	const FBallSimState Local = GetStateForFrame(SimIndex, ServerState.CommandFrame); // 0x145468a50[22284]
+	if (Local.CommandFrame == -1)
+	{
+		return true;
+	}
+	bool bMatches = true;
+	for (int32 BallIndex = 0; BallIndex < Local.BallStates.Num() && BallIndex < ServerState.BallStates.Num(); ++BallIndex)
+	{
+		const FBallSimBallState& ServerBall = ServerState.BallStates[BallIndex];
+		const FBallSimBallState& LocalBall = Local.BallStates[BallIndex];
+		if ((ServerBall.Position - LocalBall.Position).Size() < Unknown2C0
+			&& (ServerBall.Velocity - LocalBall.Velocity).Size() < Unknown2C8
+			&& LocalBall.bSimulationEnabled == ServerBall.bSimulationEnabled)
+		{
+			continue;
+		}
+		bMatches = false;
+		if (!*CfgRollbackClientVerification) // +0x418
+		{
+			continue;
+		}
+		FBallSimState Merged;
+		Merged.CommandFrame = ServerState.CommandFrame;
+		Merged.PlayerStates = ServerState.PlayerStates;
+		Merged.BallStates = ServerState.BallStates;
+		// Players the server did not send keep their local state.
+		for (int32 PlayerIndex = 0; PlayerIndex < Local.PlayerStates.Num(); ++PlayerIndex)
+		{
+			const FBallSimPlayerState& LocalPlayer = Local.PlayerStates[PlayerIndex];
+			if (!Merged.PlayerStates.ContainsByPredicate([&LocalPlayer](const FBallSimPlayerState& Player) { return Player.PlayerIndex == LocalPlayer.PlayerIndex; }))
+			{
+				Merged.PlayerStates.Insert(LocalPlayer, PlayerIndex);
+			}
+		}
+		// The server only sends colliding contacts; the others keep their local state.
+		for (int32 PlayerIndex = 0; PlayerIndex < Local.PlayerStates.Num() && PlayerIndex < Merged.PlayerStates.Num(); ++PlayerIndex)
+		{
+			const TArray<FBallSimContactState>& LocalContacts = Local.PlayerStates[PlayerIndex].ContactStates;
+			TArray<FBallSimContactState>& MergedContacts = Merged.PlayerStates[PlayerIndex].ContactStates;
+			if (LocalContacts.Num() == MergedContacts.Num())
+			{
+				continue;
+			}
+			for (int32 ContactIndex = 0; ContactIndex < LocalContacts.Num(); ++ContactIndex)
+			{
+				const int8 Index = LocalContacts[ContactIndex].Index;
+				if (!MergedContacts.ContainsByPredicate([Index](const FBallSimContactState& Contact) { return Contact.Index == Index; }))
+				{
+					MergedContacts.Insert(LocalContacts[ContactIndex], ContactIndex);
+				}
+			}
+		}
+		RewindAndResimulate(SimIndex, ServerState.CommandFrame, Merged); // 0x14547f4d0[22284]
+		if (FBallSimulation* Sim = Simulations.Find(SimIndex))
+		{
+			Sim->bUnknownB8 = true; // +0xB8: the renderers ease back onto the corrected balls
+		}
+		return false;
+	}
+	return bMatches;
+}
+
+namespace A2BallSim
+{
+	// shipping 0x1454f3000: logs a verification difference between the re-simulated and the recorded value.
+	bool CompareVerification(const FVector& Simulated, const FVector& Recorded, const FString& BallName, const TCHAR* Field)
+	{
+		if (!Simulated.Equals(Recorded, 0.00001))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s %s differs (%s vs %s)"), *BallName, Field, *Simulated.ToString(), *Recorded.ToString());
+			return true;
+		}
+		return false;
+	}
+}
+
+// shipping 0x145489c20[22284]: replay verification. While bVerifyingReplay is set, sim 999 is stepped in fixed frames and every frame that has a
+// recorded VerificationFrames entry is compared field by field with the recording, then checked through ApplyServerState.
+void ABallSimManager::PostSimulationTick(float DeltaSeconds)
+{
+	FBallSimulation* Sim = Simulations.Find(999);
+	if (Sim == nullptr)
+	{
+		return;
+	}
+	if (bVerifyingReplay)
+	{
+		Sim->TimeAccumulator += FMath::Clamp(DeltaSeconds, 0.0f, 0.1f);
+	}
+	while (Sim->TimeAccumulator >= A2BallSim::FixedStep && bVerifyingReplay)
+	{
+		SimulateFrame(999, *Sim, A2BallSim::FixedStep, false, false); // 0x14547f7a0[22284]
+		Sim->TimeAccumulator -= A2BallSim::FixedStep;
+		const FBallSimReplayFrame* Recorded = VerificationFrames.Find(Sim->Frame);
+		if (Recorded == nullptr || Sim->States.Num() == 0)
+		{
+			continue;
+		}
+		bVerificationDiffLogged = false;
+		const FBallSimState& Simulated = Sim->States.Last();
+		for (int32 BallIndex = 0; BallIndex < Simulated.BallStates.Num() && BallIndex < Recorded->State.BallStates.Num(); ++BallIndex)
+		{
+			const FBallSimBallState& Sb = Simulated.BallStates[BallIndex];
+			const FBallSimBallState& Rb = Recorded->State.BallStates[BallIndex];
+			const FString BallName = FString::Printf(TEXT("Ball %d"), BallIndex);
+			bool bDiff = false;
+			bDiff |= A2BallSim::CompareVerification(Sb.Position, Rb.Position, BallName, TEXT("Position"));
+			bDiff |= A2BallSim::CompareVerification(Sb.Velocity, Rb.Velocity, BallName, TEXT("Velocity"));
+			bDiff |= A2BallSim::CompareVerification(Sb.AngVelocity, Rb.AngVelocity, BallName, TEXT("AngVelocity"));
+			bDiff |= A2BallSim::CompareVerification(Sb.QueuedSetVelocity, Rb.QueuedSetVelocity, BallName, TEXT("QueuedSetVelocity"));
+			if (Sb.bIsSliding != Rb.bIsSliding)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s bIsSliding differs"), *BallName);
+				bDiff = true;
+			}
+			if (Sb.bIsRolling != Rb.bIsRolling)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s bIsRolling differs"), *BallName);
+				bDiff = true;
+			}
+			if (FMath::Abs(Sb.PreviousHitTime - Rb.PreviousHitTime) > 0.00001f)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s PreviousHitTime differs"), *BallName);
+				bDiff = true;
+			}
+			bDiff |= A2BallSim::CompareVerification(Sb.PreviousLocation, Rb.PreviousLocation, BallName, TEXT("PreviousLocation"));
+			bDiff |= A2BallSim::CompareVerification(Sb.PreviousHitNormal, Rb.PreviousHitNormal, BallName, TEXT("PreviousHitNormal"));
+			if (BallIndex < Recorded->BallDebugStates.Num())
+			{
+				// The recording's sweep debug data (DebugMoveDelta1/2, Hit1) is only logged, there is no live counterpart to compare.
+				const FBallSimReplayBallDebugState& Debug = Recorded->BallDebugStates[BallIndex];
+				UE_LOG(LogTemp, Verbose, TEXT("BallSim verify: %s recorded Hit1.Time %f Distance %f"), *BallName, Debug.Hit1.Time, Debug.Hit1.Distance);
+			}
+			bVerificationDiffLogged |= bDiff;
+		}
+		if (bVerificationDiffLogged)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("BallSim verify: frame %d differs from the recording"), Sim->Frame);
+		}
+		if (!ApplyServerState(999, Recorded->State)) // 0x14548fc40[22284]
+		{
+			bVerifyingReplay = false;
+			UE_LOG(LogTemp, Warning, TEXT("BallSim verify: stopped at frame %d"), Sim->Frame);
+		}
+	}
+}
+
+// shipping 0x14545e3b0[22284]: a server sim stays valid while all its balls are alive and registered and its ticket manager still has a game mode.
+bool ABallSimManager::IsServerSimulationValid(const ATicketManager* TicketMan, const TArray<UPrimitiveComponent*>& Balls) const
+{
+	for (const UPrimitiveComponent* Ball : Balls)
+	{
+		if (Ball == nullptr || !IsValid(Ball) || !Ball->IsRegistered())
+		{
+			return false;
+		}
+	}
+	return IsValid(TicketMan) && TicketMan->ModuleSlot != nullptr && TicketMan->ModuleSlot->LoadedGameMode != nullptr; // +0x328, slot +0x440
+}
+
+namespace A2BallSim
+{
+	TArray<uint8> GetVerifiedPlayerIndexes(const ATicketManager* TicketMan)
+	{
+		TArray<uint8> Indexes;
+		for (const TScriptInterface<ITicketHolder>& Holder : TicketMan->VerifiedTicketHolders) // +0x388
+		{
+			const AVRPawn* Pawn = Cast<AVRPawn>(Holder.GetObject());
+			Indexes.Add(Pawn != nullptr ? Pawn->PlayerIndex : 0);
+		}
+		return Indexes;
+	}
+}
+
+// shipping 0x14545bd80[22284] (listen servers, every 1.5 s): drops sims whose balls or game went away, starts a sim for every rollback-netcode game
+// with exactly one ball, rebuilds the sims whose ticket holders changed, and republishes SimulationsOutline.
+void ABallSimManager::OnListenServerTimer()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// shipping 0x14547f7a0[22284]
 void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double DeltaTime, bool bReplaying, bool bNoAdvance)
 {
 	const double SimTime = (double)Sim.Frame * A2BallSim::FixedStep + DeltaTime;
@@ -692,7 +963,7 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 		}
 		if (Sim.bUnknown18 && ReplayManager != nullptr)
 		{
-			ReplayManager->RecordFrameInputs(SimIndex, Sim.Frame, RecordedInputs); // 0x14548fab0 + frame map at +0x50
+			ReplayManager->RecordFrameInputs(SimIndex, Sim.Frame, RecordedInputs); // 0x14548fab0[22284] + frame map at +0x50
 		}
 	}
 
@@ -734,7 +1005,7 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 		}
 		if (!Sim.bUnknown08 && bSendSimResults && !Sync->HasLocalAuthority())
 		{
-			Sync->ServerReclaimOwnership(); // thunk 0x1452f0080
+			Sync->ServerReclaimOwnership(); // thunk 0x145329ac0
 		}
 
 		TArray<FVector> PlayerPushes;
@@ -743,7 +1014,7 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 		{
 			if (Sim.bUnknown18 || Sim.bUnknown19)
 			{
-				GBallSimRecording = true; // byte 0x149c5c888
+				GBallSimRecording = true; // byte 0x149d7bd9c
 			}
 			if (Prop->bSimulationEnabled)
 			{
@@ -792,7 +1063,7 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 								PreviousContact = LastState.PlayerStates[PlayerIndex].ContactStates[ContactIndex];
 							}
 						}
-						if (!Pawn->CanTouchBalls()) // 0x1454e9930
+						if (!Pawn->CanTouchBalls()) // 0x1454e9930[22284]
 						{
 							continue;
 						}
@@ -807,10 +1078,10 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 						if (!Sim.bUnknown08 && !bWasColliding && Contact.Colliding
 							&& (RelativeVelocity.SizeSquared() > 40000.0 || !Sync->IsOwningActor()))
 						{
-							Sync->ClaimLocalOwnership(); // 0x145448600
+							Sync->ClaimLocalOwnership(); // 0x145448600[22284]
 							const USceneComponent* SyncRoot = Sync->GetOwner()->GetRootComponent();
 							Pawn->Server_HitProp(Sync->GetOwner(), Sync->PhysicsSyncRepData.owningActor, 0.0, GetWorld()->TimeSeconds + Pawn->ServerTimeOffset,
-								SyncRoot != nullptr ? SyncRoot->GetComponentLocation() : FVector::ZeroVector, RelativeVelocity); // 0x1454ef880
+								SyncRoot != nullptr ? SyncRoot->GetComponentLocation() : FVector::ZeroVector, RelativeVelocity); // 0x1454ef880[22284]
 						}
 						if (!RelativeVelocity.IsNearlyZero(0.00009999999747378752))
 						{
@@ -818,7 +1089,7 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 						}
 						if (Offline.IsLocalPlayer && LocalPawn != nullptr && PlayerPushback.Size() > 0.0)
 						{
-							ApplyBallPushback(LocalPawn, PlayerPushback, 300.0f); // 0x145459830
+							ApplyBallPushback(LocalPawn, PlayerPushback, 300.0f); // 0x145459830[22284]
 						}
 					}
 				}
@@ -930,7 +1201,7 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 			FrameState.BallStates.Add(BallState);
 			if (!bReplaying && !bSendSimResults && Entity != nullptr)
 			{
-				Entity->AddRenderOffset(Sim.bUnknownB8, BallState.Position - StartLocation); // 0x145379aa0
+				Entity->AddRenderOffset(Sim.bUnknownB8, BallState.Position - StartLocation); // 0x145379aa0[22284]
 			}
 		}
 	}
@@ -964,43 +1235,11 @@ void ABallSimManager::SimulateFrame(int32 SimIndex, FBallSimulation& Sim, double
 	{
 		if (Sim.States[Index].CommandFrame <= OldestFrame)
 		{
-			Sim.States.RemoveAt(Index); // 0x14547c120
+			Sim.States.RemoveAt(Index); // 0x14547c120[22284]
 		}
 	}
 }
-
-// shipping 0x145459830
-void ABallSimManager::ApplyBallPushback(AVRPawn* Pawn, const FVector& Impulse, float MaxSpeed)
-{
-	FVector NewVelocity = Pawn->PawnVelocity + Impulse; // +0xDF0
-	const float Limit = (float)FMath::Max(Pawn->PawnVelocity.Size(), (double)MaxSpeed);
-	if (NewVelocity.Size() > Limit)
-	{
-		NewVelocity = NewVelocity.GetSafeNormal() * Limit;
-	}
-	Pawn->DisableGrabbingFor(0.05f); // dword 0x14947c018
-	Pawn->SetVelocity(NewVelocity, true);
-}
-
-// shipping 0x145468a50: the recorded state for Frame (CommandFrame -1 when none).
-FBallSimState ABallSimManager::GetStateForFrame(int32 SimIndex, int32 Frame)
-{
-	FBallSimState Result;
-	Result.CommandFrame = -1;
-	if (const FBallSimulation* Sim = Simulations.Find(SimIndex))
-	{
-		for (const FBallSimState& State : Sim->States)
-		{
-			if (State.CommandFrame == Frame)
-			{
-				return State;
-			}
-		}
-	}
-	return Result;
-}
-
-// shipping 0x14547f050: puts the balls and contacts back into State; with bTruncate, newer recorded states are dropped and State recorded.
+// shipping 0x14547f050[22284]: puts the balls and contacts back into State; with bTruncate, newer recorded states are dropped and State recorded.
 bool ABallSimManager::RestoreState(int32 SimIndex, int32 Frame, const FBallSimState& State, bool bTruncate)
 {
 	FBallSimulation* Sim = Simulations.Find(SimIndex);
@@ -1014,7 +1253,7 @@ bool ABallSimManager::RestoreState(int32 SimIndex, int32 Frame, const FBallSimSt
 	{
 		const FBallSimBallState& BallState = State.BallStates[BallIndex];
 		UPrimitiveComponent* Ball = Sim->Balls[BallIndex];
-		Ball->SetWorldLocationAndRotation(BallState.Position, A2BallSim::DecompressQuat(BallState.Rotation.CompressedValue)); // 0x1437f2de0
+		Ball->SetWorldLocationAndRotation(BallState.Position, A2BallSim::DecompressQuat(BallState.Rotation.CompressedValue)); // 0x1437e1a80
 		UPropMovementComponent* Prop = Ball->GetOwner()->FindComponentByClass<UPropMovementComponent>();
 		Prop->Velocity = BallState.Velocity;
 		Prop->AngularVelocity = BallState.AngVelocity;
@@ -1044,8 +1283,7 @@ bool ABallSimManager::RestoreState(int32 SimIndex, int32 Frame, const FBallSimSt
 	}
 	return true;
 }
-
-// shipping 0x14547f4d0: rewind to State at Frame and re-simulate up to the current frame (at most Unknown478 = 20 frames).
+// shipping 0x14547f4d0[22284]: rewind to State at Frame and re-simulate up to the current frame (at most Unknown478 = 20 frames).
 void ABallSimManager::RewindAndResimulate(int32 SimIndex, int32 Frame, const FBallSimState& State)
 {
 	FBallSimulation* Sim = Simulations.Find(SimIndex);
@@ -1066,199 +1304,19 @@ void ABallSimManager::RewindAndResimulate(int32 SimIndex, int32 Frame, const FBa
 		const USceneComponent* Root = Ball->GetOwner()->GetRootComponent();
 		SavedRotations.Add(Root != nullptr ? Root->GetComponentQuat() : FQuat::Identity);
 	}
-	if (RestoreState(SimIndex, Frame, State, true)) // 0x14547f050
+	if (RestoreState(SimIndex, Frame, State, true)) // 0x14547f050[22284]
 	{
 		for (int32 Step = 0; Step < Steps; ++Step)
 		{
-			SimulateFrame(SimIndex, *Sim, 0.011112, true, false); // 0x14547f7a0 (bReplaying)
+			SimulateFrame(SimIndex, *Sim, 0.011112, true, false); // 0x14547f7a0[22284] (bReplaying)
 		}
 		for (int32 BallIndex = 0; BallIndex < Sim->Balls.Num(); ++BallIndex)
 		{
-			Sim->Balls[BallIndex]->GetOwner()->SetActorRotation(SavedRotations[BallIndex]); // 0x14351b7a0
+			Sim->Balls[BallIndex]->GetOwner()->SetActorRotation(SavedRotations[BallIndex]); // 0x14350d9f0
 		}
 	}
 }
-
-// shipping 0x14548fc40: compares the server's state with the local one for the same frame; on a mismatch (ball position or velocity off by
-// more than Unknown2C0 / Unknown2C8, or the simulation flag different) and with rollbackClientVerification on, the server state (with the
-// local contacts the server did not send merged in) is applied and the sim re-simulated. Returns whether the states matched.
-bool ABallSimManager::ApplyServerState(int32 SimIndex, const FBallSimState& ServerState)
-{
-	const FBallSimState Local = GetStateForFrame(SimIndex, ServerState.CommandFrame); // 0x145468a50
-	if (Local.CommandFrame == -1)
-	{
-		return true;
-	}
-	bool bMatches = true;
-	for (int32 BallIndex = 0; BallIndex < Local.BallStates.Num() && BallIndex < ServerState.BallStates.Num(); ++BallIndex)
-	{
-		const FBallSimBallState& ServerBall = ServerState.BallStates[BallIndex];
-		const FBallSimBallState& LocalBall = Local.BallStates[BallIndex];
-		if ((ServerBall.Position - LocalBall.Position).Size() < Unknown2C0
-			&& (ServerBall.Velocity - LocalBall.Velocity).Size() < Unknown2C8
-			&& LocalBall.bSimulationEnabled == ServerBall.bSimulationEnabled)
-		{
-			continue;
-		}
-		bMatches = false;
-		if (!*CfgRollbackClientVerification) // +0x418
-		{
-			continue;
-		}
-		FBallSimState Merged;
-		Merged.CommandFrame = ServerState.CommandFrame;
-		Merged.PlayerStates = ServerState.PlayerStates;
-		Merged.BallStates = ServerState.BallStates;
-		// Players the server did not send keep their local state.
-		for (int32 PlayerIndex = 0; PlayerIndex < Local.PlayerStates.Num(); ++PlayerIndex)
-		{
-			const FBallSimPlayerState& LocalPlayer = Local.PlayerStates[PlayerIndex];
-			if (!Merged.PlayerStates.ContainsByPredicate([&LocalPlayer](const FBallSimPlayerState& Player) { return Player.PlayerIndex == LocalPlayer.PlayerIndex; }))
-			{
-				Merged.PlayerStates.Insert(LocalPlayer, PlayerIndex);
-			}
-		}
-		// The server only sends colliding contacts; the others keep their local state.
-		for (int32 PlayerIndex = 0; PlayerIndex < Local.PlayerStates.Num() && PlayerIndex < Merged.PlayerStates.Num(); ++PlayerIndex)
-		{
-			const TArray<FBallSimContactState>& LocalContacts = Local.PlayerStates[PlayerIndex].ContactStates;
-			TArray<FBallSimContactState>& MergedContacts = Merged.PlayerStates[PlayerIndex].ContactStates;
-			if (LocalContacts.Num() == MergedContacts.Num())
-			{
-				continue;
-			}
-			for (int32 ContactIndex = 0; ContactIndex < LocalContacts.Num(); ++ContactIndex)
-			{
-				const int8 Index = LocalContacts[ContactIndex].Index;
-				if (!MergedContacts.ContainsByPredicate([Index](const FBallSimContactState& Contact) { return Contact.Index == Index; }))
-				{
-					MergedContacts.Insert(LocalContacts[ContactIndex], ContactIndex);
-				}
-			}
-		}
-		RewindAndResimulate(SimIndex, ServerState.CommandFrame, Merged); // 0x14547f4d0
-		if (FBallSimulation* Sim = Simulations.Find(SimIndex))
-		{
-			Sim->bUnknownB8 = true; // +0xB8: the renderers ease back onto the corrected balls
-		}
-		return false;
-	}
-	return bMatches;
-}
-
-namespace A2BallSim
-{
-	// shipping 0x1454613a0: logs a verification difference between the re-simulated and the recorded value.
-	bool CompareVerification(const FVector& Simulated, const FVector& Recorded, const FString& BallName, const TCHAR* Field)
-	{
-		if (!Simulated.Equals(Recorded, 0.00001))
-		{
-			UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s %s differs (%s vs %s)"), *BallName, Field, *Simulated.ToString(), *Recorded.ToString());
-			return true;
-		}
-		return false;
-	}
-}
-
-// shipping 0x145489c20: replay verification. While bVerifyingReplay is set, sim 999 is stepped in fixed frames and every frame that has a
-// recorded VerificationFrames entry is compared field by field with the recording, then checked through ApplyServerState.
-void ABallSimManager::PostSimulationTick(float DeltaSeconds)
-{
-	FBallSimulation* Sim = Simulations.Find(999);
-	if (Sim == nullptr)
-	{
-		return;
-	}
-	if (bVerifyingReplay)
-	{
-		Sim->TimeAccumulator += FMath::Clamp(DeltaSeconds, 0.0f, 0.1f);
-	}
-	while (Sim->TimeAccumulator >= A2BallSim::FixedStep && bVerifyingReplay)
-	{
-		SimulateFrame(999, *Sim, A2BallSim::FixedStep, false, false); // 0x14547f7a0
-		Sim->TimeAccumulator -= A2BallSim::FixedStep;
-		const FBallSimReplayFrame* Recorded = VerificationFrames.Find(Sim->Frame);
-		if (Recorded == nullptr || Sim->States.Num() == 0)
-		{
-			continue;
-		}
-		bVerificationDiffLogged = false;
-		const FBallSimState& Simulated = Sim->States.Last();
-		for (int32 BallIndex = 0; BallIndex < Simulated.BallStates.Num() && BallIndex < Recorded->State.BallStates.Num(); ++BallIndex)
-		{
-			const FBallSimBallState& Sb = Simulated.BallStates[BallIndex];
-			const FBallSimBallState& Rb = Recorded->State.BallStates[BallIndex];
-			const FString BallName = FString::Printf(TEXT("Ball %d"), BallIndex);
-			bool bDiff = false;
-			bDiff |= A2BallSim::CompareVerification(Sb.Position, Rb.Position, BallName, TEXT("Position"));
-			bDiff |= A2BallSim::CompareVerification(Sb.Velocity, Rb.Velocity, BallName, TEXT("Velocity"));
-			bDiff |= A2BallSim::CompareVerification(Sb.AngVelocity, Rb.AngVelocity, BallName, TEXT("AngVelocity"));
-			bDiff |= A2BallSim::CompareVerification(Sb.QueuedSetVelocity, Rb.QueuedSetVelocity, BallName, TEXT("QueuedSetVelocity"));
-			if (Sb.bIsSliding != Rb.bIsSliding)
-			{
-				UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s bIsSliding differs"), *BallName);
-				bDiff = true;
-			}
-			if (Sb.bIsRolling != Rb.bIsRolling)
-			{
-				UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s bIsRolling differs"), *BallName);
-				bDiff = true;
-			}
-			if (FMath::Abs(Sb.PreviousHitTime - Rb.PreviousHitTime) > 0.00001f)
-			{
-				UE_LOG(LogTemp, Warning, TEXT("BallSim verify: %s PreviousHitTime differs"), *BallName);
-				bDiff = true;
-			}
-			bDiff |= A2BallSim::CompareVerification(Sb.PreviousLocation, Rb.PreviousLocation, BallName, TEXT("PreviousLocation"));
-			bDiff |= A2BallSim::CompareVerification(Sb.PreviousHitNormal, Rb.PreviousHitNormal, BallName, TEXT("PreviousHitNormal"));
-			if (BallIndex < Recorded->BallDebugStates.Num())
-			{
-				// The recording's sweep debug data (DebugMoveDelta1/2, Hit1) is only logged, there is no live counterpart to compare.
-				const FBallSimReplayBallDebugState& Debug = Recorded->BallDebugStates[BallIndex];
-				UE_LOG(LogTemp, Verbose, TEXT("BallSim verify: %s recorded Hit1.Time %f Distance %f"), *BallName, Debug.Hit1.Time, Debug.Hit1.Distance);
-			}
-			bVerificationDiffLogged |= bDiff;
-		}
-		if (bVerificationDiffLogged)
-		{
-			UE_LOG(LogTemp, Warning, TEXT("BallSim verify: frame %d differs from the recording"), Sim->Frame);
-		}
-		if (!ApplyServerState(999, Recorded->State)) // 0x14548fc40
-		{
-			bVerifyingReplay = false;
-			UE_LOG(LogTemp, Warning, TEXT("BallSim verify: stopped at frame %d"), Sim->Frame);
-		}
-	}
-}
-
-// shipping 0x14545e3b0: a server sim stays valid while all its balls are alive and registered and its ticket manager still has a game mode.
-bool ABallSimManager::IsServerSimulationValid(const ATicketManager* TicketMan, const TArray<UPrimitiveComponent*>& Balls) const
-{
-	for (const UPrimitiveComponent* Ball : Balls)
-	{
-		if (Ball == nullptr || !IsValid(Ball) || !Ball->IsRegistered())
-		{
-			return false;
-		}
-	}
-	return IsValid(TicketMan) && TicketMan->ModuleSlot != nullptr && TicketMan->ModuleSlot->LoadedGameMode != nullptr; // +0x328, slot +0x440
-}
-
-namespace A2BallSim
-{
-	TArray<uint8> GetVerifiedPlayerIndexes(const ATicketManager* TicketMan)
-	{
-		TArray<uint8> Indexes;
-		for (const TScriptInterface<ITicketHolder>& Holder : TicketMan->VerifiedTicketHolders) // +0x388
-		{
-			const AVRPawn* Pawn = Cast<AVRPawn>(Holder.GetObject());
-			Indexes.Add(Pawn != nullptr ? Pawn->PlayerIndex : 0);
-		}
-		return Indexes;
-	}
-}
-
-// shipping 0x14545bd80 (listen servers, every 1.5 s): drops sims whose balls or game went away, starts a sim for every rollback-netcode game
+// shipping 0x14545bd80[22284] (listen servers, every 1.5 s): drops sims whose balls or game went away, starts a sim for every rollback-netcode game
 // with exactly one ball, rebuilds the sims whose ticket holders changed, and republishes SimulationsOutline.
 void ABallSimManager::OnListenServerTimer()
 {
@@ -1274,21 +1332,21 @@ void ABallSimManager::OnListenServerTimer()
 		{
 			Balls.Add(Ball);
 		}
-		if (!IsServerSimulationValid(Pair.Value.TicketMan, Balls)) // 0x14545e3b0
+		if (!IsServerSimulationValid(Pair.Value.TicketMan, Balls)) // 0x14545e3b0[22284]
 		{
 			Invalid.Add(Pair.Key);
 		}
 	}
 	for (const int32 SimIndex : Invalid)
 	{
-		RemoveSimulation(SimIndex); // 0x1454619f0
+		RemoveSimulation(SimIndex); // 0x1454619f0[22284]
 		if (OfflineBallSimSubsystem != nullptr)
 		{
 			OfflineBallSimSubsystem->RefreshOfflineSimulation();
 		}
 	}
 
-	for (TActorIterator<ATicketManager> It(GetWorld()); It; ++It) // 0x144723380
+	for (TActorIterator<ATicketManager> It(GetWorld()); It; ++It) // 0x1447c39f0
 	{
 		ATicketManager* TicketMan = *It;
 		const AModuleSlot* Slot = TicketMan->ModuleSlot;
@@ -1334,7 +1392,7 @@ void ABallSimManager::OnListenServerTimer()
 			continue;
 		}
 		++Unknown2F8; // +0x2F8: next server SimIndex
-		CreateOrUpdateSimulation(Unknown2F8, 0, A2BallSim::GetVerifiedPlayerIndexes(TicketMan), TicketMan, Balls[0], 0xFF); // 0x14545ccb0
+		CreateOrUpdateSimulation(Unknown2F8, 0, A2BallSim::GetVerifiedPlayerIndexes(TicketMan), TicketMan, Balls[0], 0xFF); // 0x14545ccb0[22284]
 		if (OfflineBallSimSubsystem != nullptr)
 		{
 			OfflineBallSimSubsystem->RefreshOfflineSimulation();
@@ -1368,7 +1426,7 @@ void ABallSimManager::OnListenServerTimer()
 		{
 			continue;
 		}
-		FBallSimulationOutline Outline; // 0x145454c30
+		FBallSimulationOutline Outline; // 0x145454c30[22284]
 		Outline.SimIndex = Pair.Key;
 		Outline.Version = Pair.Value.Version;
 		Outline.TicketMan = Pair.Value.TicketMan;
@@ -1383,3 +1441,4 @@ void ABallSimManager::OnListenServerTimer()
 		SimulationsOutline.Add(Outline);
 	}
 }
+#endif // CL 22284 reference (stubbed)

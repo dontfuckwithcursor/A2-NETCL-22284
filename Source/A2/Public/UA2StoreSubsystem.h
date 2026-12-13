@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -30,19 +30,19 @@ public:
 	FA2IAPRefreshCompleteForBlueprintDelegate A2IAPRefreshCompleteForBlueprint; // 0x00A8
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	int32 GetOfferByDisplayName(const FString& DisplayName, TArray<FA2OnlineStoreMothershipOffer>& OutOffers) const; // thunk 0x1453037b0
+	int32 GetOfferByDisplayName(const FString& DisplayName, TArray<FA2OnlineStoreMothershipOffer>& OutOffers) const; // thunk 0x14534cdd0
 	UFUNCTION(BlueprintPure, Category="A2")
-	int32 GetOfferDisplayNames(TArray<FString>& OutOfferDisplayNames) const; // thunk 0x145303950
+	int32 GetOfferDisplayNames(TArray<FString>& OutOfferDisplayNames) const; // thunk 0x14534cf70
 	UFUNCTION(BlueprintCallable, Category="A2")
-	static UA2StoreSubsystem* GetSubsystem(const UWorld* Context); // thunk 0x145303a90
+	static UA2StoreSubsystem* GetSubsystem(const UWorld* Context); // thunk 0x14534d0b0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RefreshIAP(); // thunk 0x145304560
+	void RefreshIAP(); // thunk 0x14534da70
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void StartClientPurchase(const FString& OfferDisplayName, const FString& OfferId); // thunk 0x145304a00
+	void StartClientPurchase(const FString& OfferDisplayName, const FString& OfferId); // thunk 0x14534e040
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void StartLoadingPlayerInventory(); // thunk 0x145304b00
+	void StartLoadingPlayerInventory(); // thunk 0x14534e140
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void StartLoadingStore(); // thunk 0x145304b20
+	void StartLoadingStore(); // thunk 0x14534e160
 
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x14542f800
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x1454c5670
 };

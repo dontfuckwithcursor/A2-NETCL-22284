@@ -1,7 +1,43 @@
-// @reconstructed
-// NOTE: ULuauVM on Luau 0.638 (ThirdParty/LuauLib). lua_* map: 0x146e3cf60 luaL_openlibs, 0x146e3cfd0 luaL_sandbox,
-// NOTE:   0x146e3d0b0 luaL_sandboxthread, 0x146e3d3c0 lua_close, 0x146e3d3f0 lua_newstate, 0x146e3e410 lua_callbacks,
-// NOTE:   0x146e3f2b0 lua_pcall, 0x146e3f3b0 lua_pushcclosurek, 0x146e411b0 luau_load, 0x146e1d470 luau_compile. Shipping's discarded
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445cab70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445cac50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144638630): owned function CHANGED since CL 22284 (0x1445d7ae0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445db020); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445db3b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445de2d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445df170); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14551c150): cited-game function CHANGED since CL 22284 (0x1445dfd30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445dfd90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445e09a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445e2530); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144646340): cited-game function CHANGED since CL 22284 (0x1445e59c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ebb40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144657340): cited-game function CHANGED since CL 22284 (0x1445f0c90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445f74d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445f7ae0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ffba0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ffe40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144603110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x144608290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144609a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446105e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x144610ea0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446141d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144614390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144619d10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461a0d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461a510); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461b320); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461b590); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461bd50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144620890); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144620c90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144694e30): cited-game function CHANGED since CL 22284 (0x144623390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144625a60); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: ULuauVM on Luau 0.638 (ThirdParty/LuauLib). lua_* map: 0x146e3cf60[22284] luaL_openlibs, 0x146ebf140 luaL_sandbox,
+// NOTE:   0x146ebf220 luaL_sandboxthread, 0x146e3d3c0[22284] lua_close, 0x146ebf7a0 lua_newstate, 0x146e3e410[22284] lua_callbacks,
+// NOTE:   0x146ec2c20 lua_pcall, 0x146ec2ec0 lua_pushcclosurek, 0x146e411b0[22284] luau_load, 0x146e1d470[22284] luau_compile. Shipping's discarded
 // NOTE:   lua_gettop / lua_type / lua_topointer calls (no side effects) are omitted. The script message log at +0x460 (FLuauScriptLog)
 // NOTE:   is implemented in LuauScriptLog.cpp.
 #include "ULuauVM.h"
@@ -25,56 +61,56 @@ THIRD_PARTY_INCLUDES_START
 THIRD_PARTY_INCLUDES_END
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(ULuauVM, InterruptCountHistory) == 0x040, "ULuauVM::InterruptCountHistory +0x40");
-static_assert(STRUCT_OFFSET(ULuauVM, InterruptCountHistoryIndex) == 0x440, "ULuauVM::InterruptCountHistoryIndex +0x440");
-static_assert(STRUCT_OFFSET(ULuauVM, bCountedOnLuaBridge) == 0x444, "ULuauVM::bCountedOnLuaBridge +0x444");
-static_assert(STRUCT_OFFSET(ULuauVM, ScriptRunners) == 0x448, "ULuauVM::ScriptRunners +0x448");
-static_assert(STRUCT_OFFSET(ULuauVM, L) == 0x458, "ULuauVM::L +0x458");
-static_assert(STRUCT_OFFSET(ULuauVM, ScriptLog) == 0x460, "ULuauVM::ScriptLog +0x460");
-static_assert(STRUCT_OFFSET(ULuauVM, bUnknown620) == 0x620, "ULuauVM::bUnknown620 +0x620");
-static_assert(STRUCT_OFFSET(ULuauVM, bStepGCOnTick) == 0x621, "ULuauVM::bStepGCOnTick +0x621");
-static_assert(sizeof(ULuauVM) == 0x628, "ULuauVM shipping size is 0x628");
+static_assert(STRUCT_OFFSET(ULuauVM, InterruptCountHistory) == 0x-8, "ULuauVM::InterruptCountHistory +0x-8");
+static_assert(STRUCT_OFFSET(ULuauVM, InterruptCountHistoryIndex) == 0x3F8, "ULuauVM::InterruptCountHistoryIndex +0x3F8");
+static_assert(STRUCT_OFFSET(ULuauVM, bCountedOnLuaBridge) == 0x3FC, "ULuauVM::bCountedOnLuaBridge +0x3FC");
+static_assert(STRUCT_OFFSET(ULuauVM, ScriptRunners) == 0x400, "ULuauVM::ScriptRunners +0x400");
+static_assert(STRUCT_OFFSET(ULuauVM, L) == 0x410, "ULuauVM::L +0x410");
+static_assert(STRUCT_OFFSET(ULuauVM, ScriptLog) == 0x418, "ULuauVM::ScriptLog +0x418");
+static_assert(STRUCT_OFFSET(ULuauVM, bUnknown620) == 0x5D8, "ULuauVM::bUnknown620 +0x5D8");
+static_assert(STRUCT_OFFSET(ULuauVM, bStepGCOnTick) == 0x5D9, "ULuauVM::bStepGCOnTick +0x5D9");
+static_assert(sizeof(ULuauVM) == 0x5E0, "ULuauVM shipping size is 0x5E0");
 #endif
 
-// Luau runtime globals declared in LuauRuntime.h (0x14957c4b0, 0x149c07d3c, 0x149c07da0). Their original TU is unknown;
+// Luau runtime globals declared in LuauRuntime.h (0x14968c840, 0x149d22b7c, 0x149c07da0[22284]). Their original TU is unknown;
 // they live here so the module needs no new .cpp file.
 TSet<lua_State*> GClosedLuaStates;
 int32 GLuaRefCount = 0;
 TArray<FLuauScriptCallFrame> GLuauScriptCallStack;
 static_assert(sizeof(FLuauScriptCallFrame) == 0x18, "FLuauScriptCallFrame shipping element size is 0x18");
 
-// 0x149c07db0 / 0x149c07db4: operation counter of LuauInterrupt and its "Lua disabled" latch.
+// 0x149d22d28 / 0x149d22d2c: operation counter of LuauInterrupt and its "Lua disabled" latch.
 static int32 GLuauInterruptCount = 0;
 static bool GLuauDisabledByInterrupt = false;
 
-// 0x14460f1d0: GEngine->GetEngineSubsystem<UUnrealLuaBridge>(). Every caller passes GetWorld() (0x143f835a0) first; the
+// 0x144678bb0: GEngine->GetEngineSubsystem<UUnrealLuaBridge>(). Every caller passes GetWorld() (0x143f71200) first; the
 // argument is unused and dropped from the callee, but the GetWorld() calls remain in shipping.
 static UUnrealLuaBridge* GetLuaBridge(UWorld* /*World*/)
 {
 	return GEngine->GetEngineSubsystem<UUnrealLuaBridge>();
 }
 
-DEFINE_LOG_CATEGORY(LogLuau); // shipping category global 0x149c07ca8 (declared in LuauRuntime.h)
+DEFINE_LOG_CATEGORY(LogLuau); // shipping category global 0x149d22c48 (declared in LuauRuntime.h)
 
 namespace A2Luau
 {
 	// LuaBridge-style lambda trampoline: upvalue 1 is a userdata holding the owning ULuauVM (Align8 pointer).
 	ULuauVM* GetUpvalueVM(lua_State* State)
 	{
-		void* Data = lua_touserdata(State, lua_upvalueindex(1)); // 0x146e40b80
+		void* Data = lua_touserdata(State, lua_upvalueindex(1)); // 0x146ec7bd0
 		return Data != nullptr ? *static_cast<ULuauVM**>(Data) : nullptr;
 	}
 
 	FString ToFString(lua_State* State, int Index)
 	{
 		size_t Length = 0;
-		const char* Text = luaL_tolstring(State, Index, &Length); // 0x1446298e0 (std::string conversion)
+		const char* Text = luaL_tolstring(State, Index, &Length); // 0x14469b170 (std::string conversion)
 		FString Result = Text != nullptr ? FString(UTF8_TO_TCHAR(Text)) : FString();
 		lua_pop(State, 1);
 		return Result;
 	}
 
-	// 0x1445cab70 -> 0x1445f0c90: spawn(fn, ...) runs fn on a new thread right away (errors are logged, not raised).
+	// 0x1445cab70[22284] -> 0x144657340: spawn(fn, ...) runs fn on a new thread right away (errors are logged, not raised).
 	int Spawn(lua_State* State)
 	{
 		const int ArgCount = lua_gettop(State);
@@ -92,7 +128,7 @@ namespace A2Luau
 			{
 				luaL_typeerrorL(State, 1, "function or thread");
 			}
-			Thread = lua_newthread(State); // 0x146e9ef60
+			Thread = lua_newthread(State); // 0x146f3cc70
 			++GLuaRefCount;
 			ThreadRef = lua_ref(State, -1);
 			lua_pop(State, 1);
@@ -106,7 +142,7 @@ namespace A2Luau
 		{
 			lua_xpush(State, Thread, Arg);
 		}
-		const int Status = lua_resume(Thread, State, ArgCount - 1); // 0x146ea27b0
+		const int Status = lua_resume(Thread, State, ArgCount - 1); // 0x146f404c0
 		if (Status != LUA_OK && Status != LUA_YIELD)
 		{
 			UE_LOG(LogLuau, Error, TEXT("spawn: %s"), *ToFString(Thread, -1));
@@ -121,15 +157,15 @@ namespace A2Luau
 		return 1;
 	}
 
-	// 0x1445cac50: debuglog(value)
+	// 0x1445cac50[22284]: debuglog(value)
 	int DebugLog(lua_State* State)
 	{
 		UE_LOG(LogLuau, Display, TEXT("[Global]: %s"), *ToFString(State, 1)); // LuauVM.cpp:188
 		return 0;
 	}
 
-	// 0x1445dfd90 -> 0x1445db020 (Warning, severity 2) / 0x1445e09a0 -> 0x1445db3b0 (Error, severity 3): Logging.warn(source, value) /
-	// Logging.error(source, value). The arguments are decoded by 0x1445e2530 (a registry reference to argument 2, then argument 1 as
+	// 0x1445dfd90[22284] -> 0x1445db020[22284] (Warning, severity 2) / 0x1445e09a0[22284] -> 0x1445db3b0[22284] (Error, severity 3): Logging.warn(source, value) /
+	// Logging.error(source, value). The arguments are decoded by 0x1445e2530[22284] (a registry reference to argument 2, then argument 1 as
 	// an FString). Logged as "[Global: <source>]: <tostring(value)>" and added to the VM's script log under the runner-less source.
 	int LogMessage(lua_State* State, ELuauScriptLogSeverity Severity)
 	{
@@ -142,13 +178,13 @@ namespace A2Luau
 			Value.Ref = lua_ref(State, -1);
 			lua_pop(State, 1);
 		}
-		if (!lua_isstring(State, 1)) // 0x144625a60 (Stack<FString>::get)
+		if (!lua_isstring(State, 1)) // 0x144625a60[22284] (Stack<FString>::get)
 		{
-			luaL_error(State, "Error decoding argument #%d: %s", 1, "string expected"); // 0x1446291c0, does not return
+			luaL_error(State, "Error decoding argument #%d: %s", 1, "string expected"); // 0x14469aaf0, does not return
 		}
 		const FString Source = UTF8_TO_TCHAR(lua_tostring(State, 1));
 		lua_rawgeti(State, LUA_REGISTRYINDEX, Value.Ref);
-		const FString Text = LuauBinding::ToDisplayString(State, -1); // 0x1446298e0
+		const FString Text = LuauBinding::ToDisplayString(State, -1); // 0x14469b170
 		lua_pop(State, 1);
 		if (Severity == ELuauScriptLogSeverity::Warning)
 		{
@@ -160,8 +196,8 @@ namespace A2Luau
 		}
 		if (VM != nullptr) // shipping uses the upvalue unchecked
 		{
-			FLuauScriptLogSource* LogSource = VM->ScriptLog.FindOrAddSource(nullptr, Source); // +0x460, 0x144609a40
-			VM->ScriptLog.AddValue(LogSource, (uint8)Severity, Value);                     // 0x144614390
+			FLuauScriptLogSource* LogSource = VM->ScriptLog.FindOrAddSource(nullptr, Source); // +0x460, 0x144609a40[22284]
+			VM->ScriptLog.AddValue(LogSource, (uint8)Severity, Value);                     // 0x144614390[22284]
 		}
 		return 0;
 	}
@@ -172,9 +208,9 @@ namespace A2Luau
 	void AddVMFunction(lua_State* State, int TableIndex, const char* Name, lua_CFunction Function, ULuauVM* VM)
 	{
 		const int Table = lua_absindex(State, TableIndex);
-		void* Holder = lua_newuserdatadtor(State, sizeof(ULuauVM*), [](void*) {}); // 0x146e3f060, empty dtor 0x140f9a450
+		void* Holder = lua_newuserdatadtor(State, sizeof(ULuauVM*), [](void*) {}); // 0x146ec25c0, empty dtor 0x140faad80
 		*static_cast<ULuauVM**>(Holder) = VM;
-		lua_pushcclosurek(State, Function, Name, 1, nullptr); // 0x146e3f3b0
+		lua_pushcclosurek(State, Function, Name, 1, nullptr); // 0x146ec2ec0
 		lua_setfield(State, Table, Name);
 	}
 
@@ -185,45 +221,45 @@ namespace A2Luau
 	}
 }
 
-// ctor 0x1445d7ae0
+// ctor 0x144638630
 ULuauVM::ULuauVM()
 {
-	// shipping order: +0x444 = false, vftables, ScriptRunners = {}, L, +0x460 init (0x1445e59c0), +0x620/+0x621 = true.
-	L = lua_newstate(&ULuauVM::LuauAlloc, nullptr); // 0x146e3d3f0
+	// shipping order: +0x444 = false, vftables, ScriptRunners = {}, L, +0x460 init (0x144646340), +0x620/+0x621 = true.
+	L = lua_newstate(&ULuauVM::LuauAlloc, nullptr); // 0x146ebf7a0
 }
 
-// slot 0, 0x1445f74d0 (compiler-generated in shipping: member dtors in reverse order)
+// slot 0, 0x1445f74d0[22284] (compiler-generated in shipping: member dtors in reverse order)
 ULuauVM::~ULuauVM()
 {
-	// ScriptLog (shipping 0x1445ebb40) and ScriptRunners are freed by their own dtors.
+	// ScriptLog (shipping 0x1445ebb40[22284]) and ScriptRunners are freed by their own dtors.
 }
 
-// 0x1445ffe40
+// 0x1445ffe40[22284]
 void* ULuauVM::LuauAlloc(void* /*UserData*/, void* Ptr, size_t /*OldSize*/, size_t NewSize)
 {
 	if (NewSize != 0)
 	{
-		return FMemory::Realloc(Ptr, NewSize, 0); // 0x141023ef0
+		return FMemory::Realloc(Ptr, NewSize, 0); // 0x141034280
 	}
 	FMemory::Free(Ptr);
 	return nullptr;
 }
 
-// 0x1446122f0
+// 0x14467e690
 void ULuauVM::LuauInterrupt(lua_State* State, int /*GC*/)
 {
 	if (++GLuauInterruptCount > 1000000000)
 	{
 		if (GLuauDisabledByInterrupt)
 		{
-			luaL_error(State, "Lua is disabled due to infinite loop detection. You must restart the application."); // 0x144627690, does not return
+			luaL_error(State, "Lua is disabled due to infinite loop detection. You must restart the application."); // 0x1446993b0, does not return
 		}
 		GLuauDisabledByInterrupt = true;
-		luaL_error(State, "Possible infinite loop detected (You exceeded 1 billion operations in a single frame. Calm down). Disabling Lua permanently. This is unrecoverable and you must restart the application"); // 0x144627690
+		luaL_error(State, "Possible infinite loop detected (You exceeded 1 billion operations in a single frame. Calm down). Disabling Lua permanently. This is unrecoverable and you must restart the application"); // 0x1446993b0
 	}
 }
 
-// slot 88, 0x144610ea0
+// slot 88, 0x144610ea0[22284]
 void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
@@ -242,16 +278,16 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 	}
 
 	lua_State* State = L;
-	luaL_openlibs(State); // 0x146e3cf60
-	GetLuaBridge(GetWorld())->TypeContainer->WorldsByState.Emplace(L, GetWorld()); // TypeContainer +0x118 (0x14123cad0)
+	luaL_openlibs(State); // 0x146e3cf60[22284]
+	GetLuaBridge(GetWorld())->TypeContainer->WorldsByState.Emplace(L, GetWorld()); // TypeContainer +0x118 (0x14124c220)
 	GClosedLuaStates.Remove(State);
 
-	lua_Callbacks* Callbacks = lua_callbacks(State); // 0x146e3e410
-	Callbacks->interrupt = &ULuauVM::LuauInterrupt; // 0x1446122f0
-	Callbacks->panic = [](lua_State*, int) {}; // empty 0x140f9a450
+	lua_Callbacks* Callbacks = lua_callbacks(State); // 0x146e3e410[22284]
+	Callbacks->interrupt = &ULuauVM::LuauInterrupt; // 0x14467e690
+	Callbacks->panic = [](lua_State*, int) {}; // empty 0x140faad80
 	InterruptCountHistoryIndex = 0;
 
-	// TObjectIterator<UClass> (GetObjectsOfClass(UClass::StaticClass(), .., true, RF_ClassDefaultObject, ..) 0x141379cd0,
+	// TObjectIterator<UClass> (GetObjectsOfClass(UClass::StaticClass(), .., true, RF_ClassDefaultObject, ..) 0x1413901b0,
 	// null entries skipped).
 	for (TObjectIterator<UClass> It; It; ++It)
 	{
@@ -277,7 +313,7 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 
 	if (GetLuaBridge(GetWorld()) != nullptr)
 	{
-		GetLuaBridge(GetWorld())->RegisterTypesWithState(State); // 0x144611960
+		GetLuaBridge(GetWorld())->RegisterTypesWithState(State); // 0x14467db30
 	}
 
 	BindEngineTypes();
@@ -289,12 +325,12 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 	FFileHelper::LoadFileToString(PromiseSource, *PromisePath);
 	const FTCHARToUTF8 PromiseUtf8(*PromiseSource);
 	size_t BytecodeSize = 0;
-	char* Bytecode = luau_compile(PromiseUtf8.Get(), PromiseUtf8.Length(), nullptr, &BytecodeSize); // 0x146e1d470
+	char* Bytecode = luau_compile(PromiseUtf8.Get(), PromiseUtf8.Length(), nullptr, &BytecodeSize); // 0x146e1d470[22284]
 
-	A2Luau::SetGlobalFunction(State, "spawn", &A2Luau::Spawn);       // 0x1445cab70
-	A2Luau::SetGlobalFunction(State, "debuglog", &A2Luau::DebugLog); // 0x1445cac50
+	A2Luau::SetGlobalFunction(State, "spawn", &A2Luau::Spawn);       // 0x1445cab70[22284]
+	A2Luau::SetGlobalFunction(State, "debuglog", &A2Luau::DebugLog); // 0x1445cac50[22284]
 
-	// beginNamespace("Logging") on _G, addFunction "warn" (0x1445dfd90) / "error" (0x1445e09a0), endNamespace.
+	// beginNamespace("Logging") on _G, addFunction "warn" (0x1445dfd90[22284]) / "error" (0x1445e09a0[22284]), endNamespace.
 	lua_getfield(State, LUA_GLOBALSINDEX, "_G");
 	lua_createtable(State, 0, 0);
 	A2Luau::AddVMFunction(State, -1, "warn", &A2Luau::Warn, this);
@@ -304,9 +340,9 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 	A2Luau::AddVMFunction(State, -1, "warn", &A2Luau::Warn, this);
 	lua_settop(State, -2);
 
-	if (luau_load(State, "Promise.luau", Bytecode, BytecodeSize, 0) == 0) // 0x146e411b0
+	if (luau_load(State, "Promise.luau", Bytecode, BytecodeSize, 0) == 0) // 0x146e411b0[22284]
 	{
-		if (lua_pcall(State, 0, 1, 0) == LUA_OK) // 0x146e3f2b0
+		if (lua_pcall(State, 0, 1, 0) == LUA_OK) // 0x146ec2c20
 		{
 			lua_setfield(State, LUA_GLOBALSINDEX, "Promise");
 		}
@@ -322,11 +358,11 @@ void ULuauVM::Initialize(FSubsystemCollectionBase& Collection)
 		lua_settop(State, -2);
 	}
 	free(Bytecode); // shipping never frees it
-	luaL_sandbox(State);       // 0x146e3cfd0
-	luaL_sandboxthread(State); // 0x146e3d0b0
+	luaL_sandbox(State);       // 0x146ebf140
+	luaL_sandboxthread(State); // 0x146ebf220
 }
 
-// slot 89, 0x144608290
+// slot 89, 0x144608290[22284]
 void ULuauVM::Deinitialize()
 {
 	if (bCountedOnLuaBridge)
@@ -336,18 +372,18 @@ void ULuauVM::Deinitialize()
 
 	for (ULuauScriptRunner* Runner : ScriptRunners)
 	{
-		Runner->UnloadScripts(); // 0x144623390
+		Runner->UnloadScripts(); // 0x144694e30
 	}
 
 	ULuauClock::ClearWorld(GetWorld());
 	LuauBinding::OnStateClosing(L);
-	lua_close(L); // 0x146e3d3c0
+	lua_close(L); // 0x146e3d3c0[22284]
 	GClosedLuaStates.Add(L);
 
 	Super::Deinitialize();
 }
 
-// FTickableGameObject slot 0, 0x144620c90
+// FTickableGameObject slot 0, 0x144620c90[22284]
 void ULuauVM::Tick(float DeltaTime)
 {
 	// `this` is the FTickableGameObject subobject (+0x30) in shipping.
@@ -359,19 +395,19 @@ void ULuauVM::Tick(float DeltaTime)
 	InterruptCountHistory[InterruptCountHistoryIndex] = GLuauInterruptCount;
 	GLuauInterruptCount = 0;
 
-	Super::Tick(DeltaTime); // 0x140f9a450 (empty)
+	Super::Tick(DeltaTime); // 0x140faad80 (empty)
 
 	if (!GLuauDisabledByInterrupt)
 	{
-		ULuauClock::ProcessTimers(GetWorld(), DeltaTime); // 0x144620890
+		ULuauClock::ProcessTimers(GetWorld(), DeltaTime); // 0x144620890[22284]
 		if (bStepGCOnTick)
 		{
-			lua_gc(L, LUA_GCSTEP, 1000); // 0x146e3e7f0
+			lua_gc(L, LUA_GCSTEP, 1000); // 0x146ec1150
 		}
 	}
 }
 
-// FTickableGameObject slot 4, 0x140fb5b60
+// FTickableGameObject slot 4, 0x140fc6070
 TStatId ULuauVM::GetStatId() const
 {
 	RETURN_QUICK_DECLARE_CYCLE_STAT(ULuauVM, STATGROUP_Tickables);
@@ -390,7 +426,7 @@ namespace
 			float(luaL_optnumber(State, First + 2, 0.0))).ToFColor(true);
 	}
 
-	// 0x1445de2d0: World.drawLine(start, end, r, g, b, thickness, duration)
+	// 0x1445de2d0[22284]: World.drawLine(start, end, r, g, b, thickness, duration)
 	int DrawLine(lua_State* State)
 	{
 		ULuauVM* VM = A2Luau::GetUpvalueVM(State);
@@ -406,7 +442,7 @@ namespace
 		return 0;
 	}
 
-	// 0x1445df170: World.drawPoint(position, size, r, g, b, duration)
+	// 0x1445df170[22284]: World.drawPoint(position, size, r, g, b, duration)
 	int DrawPoint(lua_State* State)
 	{
 		ULuauVM* VM = A2Luau::GetUpvalueVM(State);
@@ -421,7 +457,7 @@ namespace
 		return 0;
 	}
 
-	// 0x1445dfd30: World.clear() flushes the world's line batcher.
+	// 0x14551c150: World.clear() flushes the world's line batcher.
 	int ClearDebug(lua_State* State)
 	{
 		if (ULuauVM* VM = A2Luau::GetUpvalueVM(State))
@@ -433,7 +469,7 @@ namespace
 	}
 }
 
-// 0x1445ffba0
+// 0x1445ffba0[22284]
 void ULuauVM::BindWorldDebugDraw()
 {
 	lua_getfield(L, LUA_GLOBALSINDEX, "_G");

@@ -1,32 +1,34 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
+#include "UAxSoundComponent.h"
 #include "AkAudioInputComponent.h"
 #include "UVoipInputComponent.generated.h"
 
 class UAkAudioEvent;
-class UAkRtpc;
 
-// shipping size 0x4A0
+// shipping size 0x360
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
-class A2_API UVoipInputComponent : public UAkAudioInputComponent
+class A2_API UVoipInputComponent : public UAxSoundComponent
 {
 	GENERATED_BODY()
-
 public:
-	UVoipInputComponent(const FObjectInitializer& ObjectInitializer); // ctor 0x145360d40
+	UVoipInputComponent(const FObjectInitializer& ObjectInitializer); // ctor 0x1453e47d0
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TObjectPtr<UAkRtpc> VoipVolumeRTPC; // 0x0468
-	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TObjectPtr<UAkAudioEvent> StopVoipEvent; // 0x0470
+	TObjectPtr<UAkAudioEvent> StopVoipEvent; // 0x02F0
 
 	// UAkComponent / UAkAudioInputComponent overrides (plain virtuals)
-	virtual void BeginPlay() override;                                                        // slot 118, 0x1453644d0
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;                  // slot 119, 0x14536ef50
-	virtual bool FillSamplesBuffer(uint32 NumChannels, uint32 NumSamples, float** BufferToFill) override; // slot 200, 0x14536f210
-	virtual void GetChannelConfig(AkAudioFormat& AudioFormat) override;                       // slot 201, 0x14536ffe0
+	virtual void BeginPlay() override;                                                        // slot 118, 0x1453644d0[22284]
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;                  // slot 119, 0x14536ef50[22284]
+	// TODO(ida31419): CL 31419 derives UVoipInputComponent from UAxSoundComponent, not UAkAudioInputComponent, so these
+	// UAkAudioInputComponent callbacks have no base slot. Find where 31419 feeds VoIP samples to Wwise and reconstruct that.
+#if 0 // CL 22284 reference, not compiled
+	virtual bool FillSamplesBuffer(uint32 NumChannels, uint32 NumSamples, float** BufferToFill) override; // slot 200, 0x1453f8f50
+	virtual void GetChannelConfig(AkAudioFormat& AudioFormat) override;                       // slot 201, 0x14536ffe0[22284]
+#endif // CL 22284 reference
 
 	// Native state (plain members, shipping offsets). The ring buffer has the layout of Audio::TCircularAudioBuffer<float>
 	// (InternalBuffer, Capacity, ReadCounter, WriteCounter); its producer (the voice chat capture) is not part of this class.
@@ -35,4 +37,9 @@ public:
 	uint32 VoipSamplesCapacity = 0;      // +0x490
 	FThreadSafeCounter VoipReadCounter;  // +0x494
 	FThreadSafeCounter VoipWriteCounter; // +0x498
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category="A2")
+	int32 PostAssociatedAudioInputEvent(); // thunk 0x1453ac4b0
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category="A2")
+	void StopAssociatedAudioInputEvent(); // thunk 0x1453afb20
 };

@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -26,9 +27,11 @@ public:
 	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
 	TArray<TObjectPtr<UHandholdComponent>> DisabledHandholds; // 0x0470
 	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
-	FProgressionQuestReference TargetQuest; // 0x0480
+	FA2PreventQuestCheatingParams QuestParams; // 0x0480
 	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
-	EA2RockWallThrusterResponseType ThrusterResponseType; // 0x0490
+	FProgressionQuestReference TargetQuest; // 0x0484
+	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
+	EA2RockWallThrusterResponseType ThrusterResponseType; // 0x0494
 	UPROPERTY(BlueprintAssignable)
 	FA2RockWallDelegate OnCleanupEvent; // 0x0498
 	UPROPERTY(BlueprintAssignable)
@@ -45,14 +48,14 @@ public:
 	URockWallQuestComponent();
 
 	// ULuauBehavior game virtual overrides (primary vtable)
-	virtual FLuauBehaviorMigrations LuauSlot191_GetMigrations() override; // slot 191, 0x145467bb0
-	virtual void LuauSlot196_OnServerDataChanged() override;              // slot 196, 0x145471ba0
-	virtual void LuauSlot200_UnbindNetVars() override;                    // slot 200, 0x14545e530
-	virtual void LuauSlot207_ShowQuestObjects() override;                 // slot 207, 0x145471e70
-	virtual void LuauSlot208_HideQuestObjects() override;                 // slot 208, 0x14546ffe0
+	virtual FLuauBehaviorMigrations LuauSlot191_GetMigrations() override; // slot 191, 0x1454f87e0
+	virtual void LuauSlot196_OnServerDataChanged() override;              // slot 196, 0x145471ba0[22284]
+	virtual void LuauSlot200_UnbindNetVars() override;                    // slot 200, 0x144751f70
+	virtual void LuauSlot207_ShowQuestObjects() override;                 // slot 207, 0x145471e70[22284]
+	virtual void LuauSlot208_HideQuestObjects() override;                 // slot 208, 0x145500800
 
 private:
 	// Quest delegate targets bound by slot 196 on UClientProgression's per-quest delegates.
-	void HandleQuestStarted();                                   // 0x145470ee0: OnQuestStartEvent.Broadcast()
-	void HandleQuestEnded(EQuestDelegateEndReason EndReason);    // 0x145470990: OnQuestEndEvent.Broadcast(EndReason)
+	void HandleQuestStarted();                                   // 0x145470ee0[22284]: OnQuestStartEvent.Broadcast()
+	void HandleQuestEnded(EQuestDelegateEndReason EndReason);    // 0x145470990[22284]: OnQuestEndEvent.Broadcast(EndReason)
 };

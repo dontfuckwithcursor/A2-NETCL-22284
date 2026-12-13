@@ -1,7 +1,8 @@
-// @reconstructed
-// NOTE: BindLuauClasses_Implementation 0x1445ffee0 registers the value types Transform / Color / LinearColor / DateTime on the
-// NOTE:   VM (LuauValueTypes.cpp). PreScriptLoad 0x144616870 (ILuauPlugin slot 2) adds `getFileName()` (0x1445ddf70, returns the
-// NOTE:   script's name) to the script environment through the namespace helper 0x1445f79f0.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144666500): cited-game function CHANGED since CL 22284 (0x1445ffee0); re-reconstruct from the 31419 binary
+// NOTE: BindLuauClasses_Implementation 0x144666500 registers the value types Transform / Color / LinearColor / DateTime on the
+// NOTE:   VM (LuauValueTypes.cpp). PreScriptLoad 0x144683650 (ILuauPlugin slot 2) adds `getFileName()` (0x14463ed00, returns the
+// NOTE:   script's name) to the script environment through the namespace helper 0x14465d430.
 #include "UBasePlugin.h"
 #include "LuauBinding.h"
 #include "ULuauScriptRunner.h"
@@ -10,7 +11,7 @@ THIRD_PARTY_INCLUDES_START
 #include "lua.h"
 THIRD_PARTY_INCLUDES_END
 
-// native thunk 0x144624c50 -> 0x1445ffee0
+// native thunk 0x144696c90 -> 0x144666500
 void UBasePlugin::BindLuauClasses(ULuauVM* luauVM)
 {
 	if (luauVM != nullptr && luauVM->GetLuaState() != nullptr)
@@ -19,7 +20,7 @@ void UBasePlugin::BindLuauClasses(ULuauVM* luauVM)
 	}
 }
 
-// ILuauPlugin slot 2, 0x144616870
+// ILuauPlugin slot 2, 0x144683650
 void UBasePlugin::PreScriptLoad(ScriptInfo& Context)
 {
 	lua_State* L = Context.Env.L;

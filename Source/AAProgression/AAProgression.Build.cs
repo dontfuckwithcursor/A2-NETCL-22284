@@ -8,6 +8,6 @@ public class AAProgression : ModuleRules
 		bLegacyPublicIncludePaths = true;
 		ShadowVariableWarningLevel = WarningLevel.Warning;
 		bValidateCircularDependencies = false;
-		PublicDependencyModuleNames.AddRange(new string[] { "A2ImGui", "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "NetVars" });
+		PublicDependencyModuleNames.AddRange(new string[] { "AAItems", "AxImGui", "Core", "CoreUObject", "Engine", "GameplayTags", "NetCore", "NetVars" });
 	}
 }

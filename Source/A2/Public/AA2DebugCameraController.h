@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // NOTE: addr-audit 2026-12-05: Hex-Rays data refs re-resolved against the exe (+0x10 selector-base fix applied).
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
@@ -12,7 +12,7 @@
 class UInputAction;
 class UInputMappingContext;
 
-// shipping size 0xA00
+// shipping size 0xA08
 UCLASS(Blueprintable, BlueprintType, Config=Game, NotPlaceable)
 class A2_API AA2DebugCameraController : public ADebugCameraController
 {
@@ -20,12 +20,12 @@ class A2_API AA2DebugCameraController : public ADebugCameraController
 
 public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="A2")
-	TObjectPtr<UInputMappingContext> inputMapping; // 0x09F0
+	TObjectPtr<UInputMappingContext> inputMapping; // 0x09F8
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="A2")
-	TObjectPtr<UInputAction> inputToggleDebugCam; // 0x09F8
+	TObjectPtr<UInputAction> inputToggleDebugCam; // 0x0A00
 
 	virtual void SetupInputComponent() override;
 
 protected:
-	void OnToggleDebugCam(const FInputActionValue& Value); // bound handler (shipping delegate target 0x14536b180, unresolved)
+	void OnToggleDebugCam(const FInputActionValue& Value); // bound handler (shipping delegate target 0x1453f3f00, unresolved)
 };

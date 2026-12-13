@@ -61,33 +61,33 @@ public:
 	bool bShouldRepaint = false; // 0x0378
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void InvalidateAndSetRepaint(UInvalidationBox* InvalidationBox); // thunk 0x14533e090
+	void InvalidateAndSetRepaint(UInvalidationBox* InvalidationBox); // thunk 0x145397960
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RepaintScoreboard(); // thunk 0x14533e3e0
+	void RepaintScoreboard(); // thunk 0x145397c90
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayColor(const FSlateColor& color); // thunk 0x14533e6e0
+	void SetAwayColor(const FSlateColor& color); // thunk 0x145397e20
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayScore(const FText& score); // thunk 0x14533e8e0
+	void SetAwayScore(const FText& score); // thunk 0x145397ec0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayTeamName(const FText& name); // thunk 0x14533eb50
+	void SetAwayTeamName(const FText& name); // thunk 0x145397f70
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayTeamSize(const FText& size); // thunk 0x14533ecb0
+	void SetAwayTeamSize(const FText& size); // thunk 0x145398020
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetCountdownText(const FText& time); // thunk 0x14533ee10
+	void SetCountdownText(const FText& time); // thunk 0x145398150
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetCountdownTextVisibility(bool bNewVisibility); // thunk 0x14533ef50
+	void SetCountdownTextVisibility(bool bNewVisibility); // thunk 0x145398200
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetGoalInfo(const FText& goalInfo); // thunk 0x14533f170
+	void SetGoalInfo(const FText& goalInfo); // thunk 0x1453983b0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeColor(const FSlateColor& color); // thunk 0x14533f350
+	void SetHomeColor(const FSlateColor& color); // thunk 0x145398580
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeScore(const FText& score); // thunk 0x14533f550
+	void SetHomeScore(const FText& score); // thunk 0x145398620
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeTeamName(const FText& name); // thunk 0x14533f7c0
+	void SetHomeTeamName(const FText& name); // thunk 0x1453986d0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeTeamSize(const FText& size); // thunk 0x14533f920
+	void SetHomeTeamSize(const FText& size); // thunk 0x145398780
 
 protected:
-	virtual void NativeConstruct() override; // 0x1454b5f70
-	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override; // 0x1454b5fb0 (Super only)
+	virtual void NativeConstruct() override; // 0x145572590
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override; // 0x145572930 (Super only)
 };

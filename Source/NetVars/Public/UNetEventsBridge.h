@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -11,7 +11,7 @@
 class UNetEventsManager;
 
 // Non-reflected element of UNetEventsBridge's outgoing packet queue (0x28 bytes, queue node 0x30).
-// Name is ours; layout from 0x14467a230 / queue node destructor 0x14464d430.
+// Name is ours; layout from 0x1446f63b0 / queue node destructor 0x1446c6620.
 struct FNetEventFracturedPacket
 {
 	TArray<uint8> Data;          // +0x00
@@ -44,23 +44,25 @@ public:
 	TArray<uint8> FracturedReceiveBuffer;
 
 	UFUNCTION(Client, Reliable)
-	void InvokeEventOnClient(const FString& eventID); // thunk 0x14467ea50
+	void InvokeEventOnClient(const FString& eventID); // thunk 0x1446fba00
 	UFUNCTION(Client, Reliable)
-	void InvokeEventOnClient_Param(const FString& eventID, const TArray<uint8>& Data); // thunk 0x14467eaf0
+	void InvokeEventOnClient_Param(const FString& eventID, const TArray<uint8>& Data); // thunk 0x1446fbaa0
 	UFUNCTION(Client, Reliable)
-	void RecieveServerPromise(const FString& eventID, const TArray<uint8>& Data); // thunk 0x14467f460
+	void RecieveServerPromise(const FString& eventID, const TArray<uint8>& Data); // thunk 0x1446fc290
 	UFUNCTION(Server, Reliable)
-	void TriggerEventOnServer(const FString& eventID); // thunk 0x14467fc60
+	void TriggerEventOnServer(const FString& eventID); // thunk 0x1446fcc50
 	UFUNCTION(Server, Reliable)
-	void TriggerEventOnServer_Param_Fractured(const FString& eventID, const TArray<uint8>& Data, bool IsLastPacket); // thunk 0x14467ff00
+	void TriggerEventOnServer_Param(const FString& eventID, const TArray<uint8>& Data); // thunk 0x1446fccf0
 	UFUNCTION()
-	void TriggerEventOnServer_Param_API(const FString& eventID, const TArray<uint8>& Data); // thunk 0x14467fe00
+	void TriggerEventOnServer_Param_API(const FString& eventID, const TArray<uint8>& Data); // thunk 0x1446fcdf0
 	UFUNCTION(Server, Reliable)
-	void TriggerEventOnServer_Param(const FString& eventID, const TArray<uint8>& Data); // thunk 0x14467fd00
+	void TriggerEventOnServer_Param_Fractured(const FString& eventID, const TArray<uint8>& Data, bool IsLastPacket); // thunk 0x1446fcef0
 	UFUNCTION(Server, Reliable)
-	void TriggerServerPromise(UNetEventsBridge* FromBridge, const FString& eventID, const TArray<uint8>& Data); // thunk 0x144680040
+	void TriggerServerEventOnServer_Param(const FString& eventID, const TArray<uint8>& Data); // thunk 0x1446fd030
+	UFUNCTION(Server, Reliable)
+	void TriggerServerPromise(UNetEventsBridge* FromBridge, const FString& eventID, const TArray<uint8>& Data); // thunk 0x1446fd130
 
 private:
-	// 0x144655140: drains FracturedPacketQueue (sends each packet through the TriggerEventOnServer_Param_Fractured RPC).
+	// 0x1446d0c00: drains FracturedPacketQueue (sends each packet through the TriggerEventOnServer_Param_Fractured RPC).
 	void SendQueuedFracturedPackets();
 };

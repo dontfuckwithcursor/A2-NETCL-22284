@@ -1,9 +1,23 @@
-// @reconstructed
-// NOTE: Done: all 10 native UFUNCTIONs. GetRelevantPawn 0x1454afe00, GetSlot 0x1454b02f0, PlayerHasJoined 0x1454bc4d0,
-// NOTE: RequestTrainingBallAtLocation 0x1454c0a30, SetMostGoalsOnDifficulty 0x1454c6df0 (log message/branches),
-// NOTE: EndBecausePlayerLeft 0x1454a9b90 (= BlueprintEndBecausePlayerLeft.Broadcast()), SpawnNextBallOnServer (inline SpawnNextBall.Broadcast()).
-// NOTE: The gameData (+0x288) writes use ULuauBehavior::SetGameDataNumber / SetGameDataString (0x14463fe20 + 0x144643f30 / 0x144644120).
-// NOTE: Findings: 0x1435045b0 = AActor::GetAttachParentActor; 0x1410a23a0 = FVector::Rotation; 0x141c12470 = AAxGameState ObjectPoolingManager getter.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bd840): cited-game function CHANGED since CL 22284 (0x144643f30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bd9e0): cited-game function CHANGED since CL 22284 (0x144644120); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bdc30): cited-game function CHANGED since CL 22284 (0x1446443b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144767990): cited-game function CHANGED since CL 22284 (0x1446e56d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540df20): owned function CHANGED since CL 22284 (0x145391110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4110); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552e930): cited-game function CHANGED since CL 22284 (0x1454afe00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454b49f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454b6c90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14553d0f0): cited-game function CHANGED since CL 22284 (0x1454bc4d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554aca0): cited-game function CHANGED since CL 22284 (0x1454c0a30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554ca00): cited-game function CHANGED since CL 22284 (0x1454c4760); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554d4b0): cited-game function CHANGED since CL 22284 (0x1454c6df0); re-reconstruct from the 31419 binary
+// NOTE: Done: all 10 native UFUNCTIONs. GetRelevantPawn 0x14552e930, GetSlot 0x14552ef90, PlayerHasJoined 0x14553d0f0,
+// NOTE: RequestTrainingBallAtLocation 0x14554aca0, SetMostGoalsOnDifficulty 0x14554d4b0 (log message/branches),
+// NOTE: EndBecausePlayerLeft 0x14552b290 (= BlueprintEndBecausePlayerLeft.Broadcast()), SpawnNextBallOnServer (inline SpawnNextBall.Broadcast()).
+// NOTE: The gameData (+0x288) writes use ULuauBehavior::SetGameDataNumber / SetGameDataString (0x1446b9ff0 + 0x1446bd840 / 0x1446bd9e0).
+// NOTE: Findings: 0x1434f69a0 = AActor::GetAttachParentActor; 0x1410b2650 = FVector::Rotation; 0x141c0f830 = AAxGameState ObjectPoolingManager getter.
 // NOTE: Original source: A2/Private/Training/ShootingTrainingComponent.cpp.
 #include "UShootingTrainingComponent.h"
 #include "NetVarRef.h"
@@ -18,15 +32,15 @@
 #include "AVRPawn.h"
 #include "Engine/World.h"
 
-// native thunk 0x14533d970
-// impl 0x1454a9b90
+// native thunk 0x145397200
+// impl 0x14552b290
 void UShootingTrainingComponent::EndBecausePlayerLeft()
 {
 	BlueprintEndBecausePlayerLeft.Broadcast();
 }
 
-// native thunk 0x14533db40
-// impl 0x1454afe00
+// native thunk 0x1453973d0
+// impl 0x14552e930
 AVRPawn* UShootingTrainingComponent::GetRelevantPawn()
 {
 	if (!Slot)
@@ -52,8 +66,8 @@ AVRPawn* UShootingTrainingComponent::GetRelevantPawn()
 	return Player;
 }
 
-// native thunk 0x14533db90
-// impl 0x1454b02f0
+// native thunk 0x145397420
+// impl 0x14552ef90
 void UShootingTrainingComponent::GetSlot()
 {
 	AActor* Owner = GetOwner();
@@ -63,22 +77,22 @@ void UShootingTrainingComponent::GetSlot()
 	}
 }
 
-// native thunk 0x14533e300
-// impl 0x1454b5960
+// native thunk 0x145397bd0
+// impl 0x145536310
 void UShootingTrainingComponent::LuaDisable()
 {
-	SetGameDataBool(FName("shootingTrainingEnabled"), false); // +0x288, 0x14463fe20 + 0x1446443b0
+	SetGameDataBool(FName("shootingTrainingEnabled"), false); // +0x288, 0x1446b9ff0 + 0x1446bdc30
 }
 
-// native thunk 0x14533e320
-// impl 0x1454b5aa0
+// native thunk 0x145397bf0
+// impl 0x145536450
 void UShootingTrainingComponent::LuaEnable()
 {
-	SetGameDataBool(FName("shootingTrainingEnabled"), true); // +0x288, 0x14463fe20 + 0x1446443b0
+	SetGameDataBool(FName("shootingTrainingEnabled"), true); // +0x288, 0x1446b9ff0 + 0x1446bdc30
 }
 
-// native thunk 0x14533e340
-// impl 0x1454bc4d0
+// native thunk 0x145397c10
+// impl 0x14553d0f0
 void UShootingTrainingComponent::PlayerHasJoined()
 {
 	if (!Slot)
@@ -106,8 +120,8 @@ void UShootingTrainingComponent::PlayerHasJoined()
 	// Shipping keeps the current Player otherwise.
 }
 
-// native thunk 0x1453234c0
-// impl 0x1454c0a30
+// native thunk 0x1453765d0
+// impl 0x14554aca0
 ADiscEntity* UShootingTrainingComponent::RequestTrainingBallAtLocation(const FVector& Location, const FVector& Rotation)
 {
 	AAxGameState* GameState = GetWorld() ? Cast<AAxGameState>(GetWorld()->GetGameState()) : nullptr;
@@ -129,15 +143,15 @@ ADiscEntity* UShootingTrainingComponent::RequestTrainingBallAtLocation(const FVe
 	return Ball;
 }
 
-// native thunk 0x14533efe0
-// impl 0x1454c4760
+// native thunk 0x145398290
+// impl 0x14554ca00
 void UShootingTrainingComponent::SetDifficulty(int32 NewDifficulty)
 {
-	SetGameDataNumber(FName("shootingTrainingDifficulty"), (float)NewDifficulty); // 0x14463fe20 + 0x144643f30
+	SetGameDataNumber(FName("shootingTrainingDifficulty"), (float)NewDifficulty); // 0x1446b9ff0 + 0x1446bd840
 }
 
-// native thunk 0x14533fb10
-// impl 0x1454c6df0
+// native thunk 0x145398830
+// impl 0x14554d4b0
 void UShootingTrainingComponent::SetMostGoalsOnDifficulty(int32 Difficulty, int32 NewMostGoals, const FString& PlayerName)
 {
 	const TCHAR* MostGoalsField = nullptr;
@@ -164,11 +178,11 @@ void UShootingTrainingComponent::SetMostGoalsOnDifficulty(int32 Difficulty, int3
 		UE_LOG(LogTemp, Warning, TEXT("UShootingTrainingComponent::SetMostGoalsOnDifficulty --- invalid difficulty argument"));
 		return;
 	}
-	SetGameDataNumber(FName(MostGoalsField), (float)NewMostGoals); // +0x288, 0x14463fe20 + 0x144643f30
-	SetGameDataString(FName(HighScorePlayerField), PlayerName);  // 0x144644120
+	SetGameDataNumber(FName(MostGoalsField), (float)NewMostGoals); // +0x288, 0x1446b9ff0 + 0x1446bd840
+	SetGameDataString(FName(HighScorePlayerField), PlayerName);  // 0x1446bd9e0
 }
 
-// native thunk 0x14533ff20 (body inlined in the thunk)
+// native thunk 0x145398c00 (body inlined in the thunk)
 void UShootingTrainingComponent::SpawnNextBallOnServer()
 {
 	SpawnNextBall.Broadcast();
@@ -181,14 +195,14 @@ static FNetworkedVariable* ShootingTrainingLeafNode(const TOptional<FNetVarRef>&
 	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
 }
 
-// slot 195, 0x1454b6c90 (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
+// slot 195, 0x1454b6c90[22284] (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
 // BlueprintShootingDifficultyChanged; enabled change -> BlueprintOnEnabled / BlueprintOnDisabled; best goal counts only ever rise; any record or
 // record holder change -> BlueprintUpdateLeaderboard.
 void UShootingTrainingComponent::LuauSlot195_OnGameDataChanged()
 {
 	auto ReadBool = [this](const char* Field)
 	{
-		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x14463fe20
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x1446b9ff0
 		const bool Value = static_cast<FNetworkedBool*>(ShootingTrainingLeafNode(Ref))->Value;
 		Ref.Reset();
 		return Value;
@@ -266,7 +280,7 @@ void UShootingTrainingComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 203, 0x1454b49f0: Super (0x1446e56d0), then the "default__shootingTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
+// slot 203, 0x1454b49f0[22284]: Super (0x144767990), then the "default__shootingTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
 void UShootingTrainingComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 {
 	Super::LuauSlot203_BuildDefaults(Defaults);
@@ -301,7 +315,7 @@ void UShootingTrainingComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Def
 	AddString("default__shootingTrainingHighScorePlayerZen");
 }
 
-// ctor 0x145499f10 (shipping; ULuauBehavior() 0x1446c0250 first)
+// ctor 0x145520930 (shipping; ULuauBehavior() 0x144748860 first)
 UShootingTrainingComponent::UShootingTrainingComponent()
 {
 	ComponentName = FString("shootingTraining"); // +0x360

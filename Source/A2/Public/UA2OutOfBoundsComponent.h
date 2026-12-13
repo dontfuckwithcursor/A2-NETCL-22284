@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -23,24 +23,24 @@ public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPlayerReturnedToBoundsDelegate, AVRPawn*, PlayerPawn);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPlayerOutOfBoundsDelegate, AVRPawn*, PlayerPawn);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FPlayerOutOfBoundsZoneDelegate, EA2PlayerZoneType, ZoneType);
-	UPROPERTY(EditAnywhere, Category="A2")
-	bool bDebugAutoRecovery = false; // 0x00B0
 	UPROPERTY(Transient)
-	TObjectPtr<AVRPawn> VRPawn; // 0x00E0
+	TObjectPtr<AVRPawn> VRPawn; // 0x00D8
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float BigChinTickPeriod = 0.f; // 0x00EC
+	float BigChinTickPeriod = 0.f; // 0x00E0
 	UPROPERTY(EditAnywhere, Category="A2")
-	float TraceDownDistance = 0.f; // 0x00F8
+	float TraceDownDistance = 0.f; // 0x00F0
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	EA2PlayerZoneType ActiveZoneType; // 0x0110
+	float SummonTowBotDuration = 0.f; // 0x00FC
+	UPROPERTY(BlueprintAssignable)
+	FPlayerOutOfBoundsDelegate OnPlayerOutOfBounds; // 0x0110
+	UPROPERTY(BlueprintAssignable)
+	FPlayerReturnedToBoundsDelegate OnPlayerReturnedToBounds; // 0x0120
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float LocationHistoryTickPeriod = 0.f; // 0x0164
+	EA2PlayerZoneType ActiveZoneType; // 0x0130
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	float LocationHistoryTickPeriod = 0.f; // 0x0184
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	float MaximumRandomDistanceToTry = 0.f; // 0x0168
-	UPROPERTY(BlueprintAssignable)
-	FPlayerOutOfBoundsDelegate OnPlayerOutOfBounds; // 0x0170
-	UPROPERTY(BlueprintAssignable)
-	FPlayerReturnedToBoundsDelegate OnPlayerReturnedToBounds; // 0x0180
+	float MaximumRandomDistanceToTry = 0.f; // 0x0188
 	UPROPERTY(EditAnywhere, Category="A2")
 	float OutOfBoundsDuration = 0.f; // 0x01A4
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -55,19 +55,19 @@ public:
 	TSubclassOf<AA2TowBot> TowBotClass; // 0x01D8
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	AA2TowBot* GetTowBot() const; // thunk 0x1452ef3f0
+	AA2TowBot* GetTowBot() const; // thunk 0x1453231d0
 	UFUNCTION()
-	void OnGravityModifiersChanged(const TArray<FA2Gravity>& GravityModifiers); // thunk 0x1452ef590
+	void OnGravityModifiersChanged(const TArray<FA2Gravity>& GravityModifiers); // thunk 0x145323680
 	UFUNCTION()
-	void OnPlayerEnteredArena(const FString& listenerOcclusionZone); // thunk 0x1452ef640
+	void OnPlayerEnteredArena(const FString& listenerOcclusionZone); // thunk 0x145323af0
 	UFUNCTION()
-	void OnPlayerLeftArena(const FString& listenerOcclusionZone); // thunk 0x1452ef6e0
+	void OnPlayerLeftArena(const FString& listenerOcclusionZone); // thunk 0x145323b90
 	UFUNCTION()
-	void OnTowBotDestroyed(AActor* DestroyedActor); // thunk 0x1452ef7c0
+	void OnTowBotDestroyed(AActor* DestroyedActor); // thunk 0x145323c30
 	UFUNCTION()
-	void OnTowBotGrabbed(AA2TowBot* GrabbedTowBot); // thunk 0x1452ef850
+	void OnTowBotGrabbed(AA2TowBot* GrabbedTowBot); // thunk 0x145323cc0
 	UFUNCTION()
-	void OnTowBotReleased(AA2TowBot* GrabbedTowBot); // thunk 0x1452ef8e0
+	void OnTowBotReleased(AA2TowBot* GrabbedTowBot); // thunk 0x145323d50
 
 	UA2OutOfBoundsComponent();
 	virtual void BeginPlay() override;
@@ -79,27 +79,27 @@ public:
 	virtual void OnServerOwningConnectionInteraction(AVRPawn* InstigatorPawn, uint8 Argument) override;
 
 private:
-	/** Timer callback 0x1453F1960 (fires OutOfBoundsDuration after the player lost all gravity modifiers). */
+	/** Timer callback 0x1453F1960[22284] (fires OutOfBoundsDuration after the player lost all gravity modifiers). */
 	void OnOutOfBoundsTimerExpired();
-	/** 0x1453F7EF0: recovery action used when OutOfBoundsMode == 1 (name not in the binary; reconstructed in the .cpp). */
+	/** 0x145485fe0: recovery action used when OutOfBoundsMode == 1 (name not in the binary; reconstructed in the .cpp). */
 	void HandleOutOfBoundsRecovery();
-	/** 0x1453F53C0: switches to NewMode (BeginPlay forces a re-apply by setting Max first); reconstructed in the .cpp. */
+	/** 0x145484a40: switches to NewMode (BeginPlay forces a re-apply by setting Max first); reconstructed in the .cpp. */
 	void SetOutOfBoundsMode(EA2OutOfBoundsMode NewMode);
-	/** 0x1453E7AE0: sphere sweep (ECC_Pawn, radius PlayerSphereRadius when Radius <= 0) ignoring the pawn; true when nothing blocks. */
+	/** 0x145476a00: sphere sweep (ECC_Pawn, radius PlayerSphereRadius when Radius <= 0) ignoring the pawn; true when nothing blocks. */
 	bool SweepIsClear(const FVector& Start, const FVector& End, FHitResult& OutHit, float Radius = -1.f) const;
-	/** 0x1453F9DD0: BigChinTickPeriod tick: tracks floor contact, the last safe location above the player and the start of history tracking. */
+	/** 0x1453F9DD0[22284]: BigChinTickPeriod tick: tracks floor contact, the last safe location above the player and the start of history tracking. */
 	void TickBigChin(float DeltaTime);
-	/** 0x145402030: LocationHistoryTickPeriod tick: records a sweep-connected trail back to the last safe location. */
+	/** 0x145488550: LocationHistoryTickPeriod tick: records a sweep-connected trail back to the last safe location. */
 	void TickLocationHistory(float DeltaTime);
-	/** 0x1453F1770: drops every history point after the first one the player can see. */
+	/** 0x1453F1770[22284]: drops every history point after the first one the player can see. */
 	bool TrimLocationHistoryToVisible();
-	/** 0x1453F5350: RecoveryPath = LocationHistory, pushed to the tow bot and (from a client) to the server. */
+	/** 0x1453F5350[22284]: RecoveryPath = LocationHistory, pushed to the tow bot and (from a client) to the server. */
 	void UpdateRecoveryPath();
-	/** 0x1453ED100: adopts TowBot and listens for its destruction, grab and release. */
+	/** 0x1453ED100[22284]: adopts TowBot and listens for its destruction, grab and release. */
 	void BindTowBot(AA2TowBot* NewTowBot);
 	friend class AVRPawn;
 	friend class AA2TowBot;
-	friend class UBasicBoostComponent; // BeginPlay 0x1454a21e0 binds OnActiveZoneTypeChanged
+	friend class UBasicBoostComponent; // BeginPlay 0x145564b30 binds OnActiveZoneTypeChanged
 
 	// Non-reflected members (shipping offsets)
 	FNetVarSubscriptionHandle OutOfBoundsModeSubscription; // shipping +0xB8 (config.outOfBoundsSettings.outOfBoundsMode; Registry null until BeginPlay subscribes)

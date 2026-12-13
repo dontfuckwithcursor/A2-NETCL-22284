@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -16,13 +17,13 @@ class A2_API UDataTableLayoutSettingsBPFL : public UBlueprintFunctionLibrary
 public:
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	static FLayoutSettings GenerateRandomLayout(); // thunk 0x145317ae0
+	static FLayoutSettings GenerateRandomLayout(); // thunk 0x145369fb0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static FLayoutSettings SetColumnFill(const FLayoutSettings& Settings, int32 ColumnNumber, float FillValue); // thunk 0x145318c50
+	static FLayoutSettings SetColumnFill(const FLayoutSettings& Settings, int32 ColumnNumber, float FillValue); // thunk 0x14536b1d0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static FLayoutSettings SetColumnWidthOverride(const FLayoutSettings& Settings, int32 ColumnNumber, float OverrideSize); // thunk 0x145319120
+	static FLayoutSettings SetColumnWidthOverride(const FLayoutSettings& Settings, int32 ColumnNumber, float OverrideSize); // thunk 0x14536b5b0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static FLayoutSettings SetRowFill(const FLayoutSettings& Settings, int32 ColumnNumber, float FillValue); // thunk 0x145318c50
+	static FLayoutSettings SetRowFill(const FLayoutSettings& Settings, int32 ColumnNumber, float FillValue); // thunk 0x14536b1d0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static FLayoutSettings SetRowHeightOverride(const FLayoutSettings& Settings, int32 RowNumber, float OverrideSize); // thunk 0x145319e80
+	static FLayoutSettings SetRowHeightOverride(const FLayoutSettings& Settings, int32 RowNumber, float OverrideSize); // thunk 0x14536c060
 };

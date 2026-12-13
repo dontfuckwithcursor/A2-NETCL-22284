@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -8,7 +9,7 @@
 #include "USandboxProjectQuestData.generated.h"
 
 
-// shipping size 0x170
+// shipping size 0x188
 UCLASS(Blueprintable, BlueprintType)
 class SANDBOXENGINE_API USandboxProjectQuestData : public USandboxProjectData
 {
@@ -16,8 +17,12 @@ class SANDBOXENGINE_API USandboxProjectQuestData : public USandboxProjectData
 
 public:
 	UPROPERTY()
-	FAAQuestFullTable QuestData; // 0x0150
+	uint32 QuestEncodingVersion = 0; // 0x0160
+	UPROPERTY()
+	uint32 QuestVersion = 0; // 0x0164
+	UPROPERTY()
+	FAAQuestFullTable QuestData; // 0x0168
 
-	virtual void SerializeProjectData(FArchive& Ar) override;      // slot 87, 0x1446d23d0
-	virtual bool SaveToFolder(const FString& FolderPath) override; // slot 88, 0x1447033c0
+	virtual void SerializeProjectData(FArchive& Ar) override;      // slot 87, 0x1446d23d0[22284]
+	virtual bool SaveToFolder(const FString& FolderPath) override; // slot 88, 0x1447033c0[22284]
 };

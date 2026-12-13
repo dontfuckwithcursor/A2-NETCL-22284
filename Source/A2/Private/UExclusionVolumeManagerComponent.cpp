@@ -1,8 +1,18 @@
-// @reconstructed
-// NOTE: Complete (original file A2\Private\Game\Subsystems\ExclusionVolumeManagerComponent.cpp): ctor 0x1453d7ff0, BeginPlay
-// NOTE:   (slot 118), EndPlay (slot 119), TickComponent (slot 121), EnableInclusionExclusionSystem 0x1453e7db0, ProcessLevel 0x1453f1a40,
-// NOTE:   ProcessLevelList 0x1453ee9b0, ProcessVistaLevels 0x1453f5d80, ProcessVistaLevelsExceptClosest 0x1453f5990 (sort 0x1453d1830,
-// NOTE:   predicate 0x14539a200). Vtable 0x1484e0110 differs from UActorComponent only in 0, 118, 119, 121 and 149 (dtor thunk).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539a200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d1830); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454375f0): owned function CHANGED since CL 22284 (0x1453de980); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e7db0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ee9b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14544a760): cited-game function CHANGED since CL 22284 (0x1453f1a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f5990); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145458c60): owned function CHANGED since CL 22284 (0x1453fc5a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c6750); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Complete (original file A2\Private\Game\Subsystems\ExclusionVolumeManagerComponent.cpp): ctor 0x14542f820, BeginPlay
+// NOTE:   (slot 118), EndPlay (slot 119), TickComponent (slot 121), EnableInclusionExclusionSystem 0x1453e7db0[22284], ProcessLevel 0x14544a760,
+// NOTE:   ProcessLevelList 0x1453ee9b0[22284], ProcessVistaLevels 0x145452820, ProcessVistaLevelsExceptClosest 0x1453f5990[22284] (sort 0x1453d1830[22284],
+// NOTE:   predicate 0x14539a200[22284]). Vtable 0x1485cfcd0 differs from UActorComponent only in 0, 118, 119, 121 and 149 (dtor thunk).
 // NOTE: The ProcessLevel / ProcessVistaLevels* names are descriptive (no strings in the binary).
 #include "UExclusionVolumeManagerComponent.h"
 #include "AA2ExclusionVolume.h"
@@ -15,42 +25,36 @@
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 
-// 0x1453d7ff0 (default ctor)
+// 0x14542f820 (default ctor)
 UExclusionVolumeManagerComponent::UExclusionVolumeManagerComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;          // byte +0x42 |= 6
 	PrimaryComponentTick.bStartWithTickEnabled = true;
 	MaxActorsPerTick = 50;                             // +0xF0
-	SetTickGroup(TG_PostUpdateWork);                   // 0x143729730(this, 5)
+	SetTickGroup(TG_PostUpdateWork);                   // 0x143719a40(this, 5)
 }
 
-// slot 118, 0x1453de980
+// slot 118, 0x1454375f0
 void UExclusionVolumeManagerComponent::BeginPlay()
 {
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::BeginPlay();
-	MaxActorsPerTick = 50;
-	if (GameStateRef == nullptr)
-	{
-		if (AAxGameState* OwnerGameState = Cast<AAxGameState>(GetOwner())) // +0x98, exact IsA
-		{
-			GameStateRef = OwnerGameState;
-		}
-	}
 }
 
-// slot 119, 0x1453e85a0
+// slot 119, 0x14543ddf0
 void UExclusionVolumeManagerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
-	FTimerManager& TimerManager = GetWorld()->GetTimerManager(); // 0x14403cd20
-	if (TimerManager.TimerExists(UnknownTimerHandle))          // 0x143fc0870
+	FTimerManager& TimerManager = GetWorld()->GetTimerManager(); // 0x144029540
+	if (TimerManager.TimerExists(UnknownTimerHandle))          // 0x143fada60
 	{
-		TimerManager.ClearTimer(UnknownTimerHandle);           // 0x143fcbfb0
+		TimerManager.ClearTimer(UnknownTimerHandle);           // 0x143fb8fa0
 	}
 	UnknownTimerHandle.Invalidate();
 }
 
-// 0x1453f1a40
+// 0x14544a760
 void UExclusionVolumeManagerComponent::ProcessLevel(ULevel* Level, bool bInclude)
 {
 	++LevelProcessCounter;
@@ -61,7 +65,7 @@ void UExclusionVolumeManagerComponent::ProcessLevel(ULevel* Level, bool bInclude
 		const int32 Index = Step + CurrentActorIndex;
 		if (Index >= Level->Actors.Num()) // ULevel +0xA0/+0xA8
 		{
-			// level finished: drop it from its pending list (0x1411f7970 = TArray::Remove)
+			// level finished: drop it from its pending list (0x141207070 = TArray::Remove)
 			(bInclude ? LevelAssetsLeftToInclude : LevelAssetsLeftToExclude).Remove(Level);
 			break;
 		}
@@ -90,7 +94,7 @@ void UExclusionVolumeManagerComponent::ProcessLevel(ULevel* Level, bool bInclude
 	CurrentActorIndex = 0;
 }
 
-// 0x1453ee9b0 (ProcessLevel inlined; the list is taken by value)
+// 0x1453ee9b0[22284] (ProcessLevel inlined; the list is taken by value)
 void UExclusionVolumeManagerComponent::ProcessLevelList(TArray<ULevel*> Levels, bool bInclude)
 {
 	for (ULevel* Level : Levels)
@@ -106,7 +110,7 @@ void UExclusionVolumeManagerComponent::ProcessLevelList(TArray<ULevel*> Levels, 
 	}
 }
 
-// shared by 0x1453f5d80 / 0x1453f5990: FString::Find(..., ESearchCase::CaseSensitive, ESearchDir::FromStart) != INDEX_NONE
+// shared by 0x145452820 / 0x1453f5990[22284]: FString::Find(..., ESearchCase::CaseSensitive, ESearchDir::FromStart) != INDEX_NONE
 static bool IsVistaStreamingLevel(const ULevelStreaming* StreamingLevel)
 {
 	return StreamingLevel->GetWorldAssetPackageName().Contains(TEXT("TKB_Vista"), ESearchCase::CaseSensitive)
@@ -114,7 +118,7 @@ static bool IsVistaStreamingLevel(const ULevelStreaming* StreamingLevel)
 		|| StreamingLevel->GetWorldAssetPackageName().Contains(TEXT("PKR_Vista"), ESearchCase::CaseSensitive);
 }
 
-// 0x1453f5d80
+// 0x145452820
 void UExclusionVolumeManagerComponent::ProcessVistaLevels(bool bInclude)
 {
 	for (ULevelStreaming* StreamingLevel : GetWorld()->GetStreamingLevels()) // UWorld +0x88
@@ -133,7 +137,7 @@ void UExclusionVolumeManagerComponent::ProcessVistaLevels(bool bInclude)
 	}
 }
 
-// predicate 0x14539a200: distance from Location to the level's LAST AStaticMeshActor (1e6 when none)
+// predicate 0x14539a200[22284]: distance from Location to the level's LAST AStaticMeshActor (1e6 when none)
 static float VistaLevelDistance(const ULevel* Level, const FVector& Location)
 {
 	const AActor* MeshActor = nullptr;
@@ -147,7 +151,7 @@ static float VistaLevelDistance(const ULevel* Level, const FVector& Location)
 	return MeshActor != nullptr ? (float)FVector::Dist(Location, MeshActor->GetActorLocation()) : 1000000.0f;
 }
 
-// 0x1453f5990
+// 0x1453f5990[22284]
 void UExclusionVolumeManagerComponent::ProcessVistaLevelsExceptClosest(bool bInclude, FVector Location)
 {
 	TArray<ULevel*> VistaLevels;
@@ -165,7 +169,7 @@ void UExclusionVolumeManagerComponent::ProcessVistaLevelsExceptClosest(bool bInc
 			VistaLevels.AddUnique(Level);
 		}
 	}
-	// 0x1453d1830 = Algo::Sort (introsort), closest first
+	// 0x1453d1830[22284] = Algo::Sort (introsort), closest first
 	VistaLevels.Sort([&Location](const ULevel& A, const ULevel& B)
 	{
 		return VistaLevelDistance(&B, Location) > VistaLevelDistance(&A, Location);
@@ -176,10 +180,10 @@ void UExclusionVolumeManagerComponent::ProcessVistaLevelsExceptClosest(bool bInc
 	}
 }
 
-// 0x1453e7db0
+// 0x1453e7db0[22284]
 void UExclusionVolumeManagerComponent::EnableInclusionExclusionSystem(bool bEnable)
 {
-	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController(); // 0x14403b600
+	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController(); // 0x144027dc0
 	APawn* Pawn = PlayerController != nullptr ? PlayerController->GetPawn() : nullptr; // +0x2D8
 	if (Pawn == nullptr)
 	{
@@ -230,7 +234,30 @@ void UExclusionVolumeManagerComponent::EnableInclusionExclusionSystem(bool bEnab
 	}
 }
 
-// slot 121, 0x1453fc5a0
+// slot 121, 0x145458c60
+void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// slot 118, 0x1454375f0
+void UExclusionVolumeManagerComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	MaxActorsPerTick = 50;
+	if (GameStateRef == nullptr)
+	{
+		if (AAxGameState* OwnerGameState = Cast<AAxGameState>(GetOwner())) // +0x98, exact IsA
+		{
+			GameStateRef = OwnerGameState;
+		}
+	}
+}
+// slot 121, 0x145458c60
 void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -249,7 +276,7 @@ void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick
 			{
 				return;
 			}
-			if (StreamingLevel->ShouldBeVisible() && !StreamingLevel->IsLevelVisible()) // slot 95, 0x143aaed00
+			if (StreamingLevel->ShouldBeVisible() && !StreamingLevel->IsLevelVisible()) // slot 95, 0x143a9e540
 			{
 				return;
 			}
@@ -307,3 +334,4 @@ void UExclusionVolumeManagerComponent::TickComponent(float DeltaTime, ELevelTick
 		SetComponentTickEnabled(false);
 	}
 }
+#endif // CL 22284 reference (stubbed)

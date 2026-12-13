@@ -19,5 +19,5 @@ public:
 	TObjectPtr<UObject> Obj; // 0x0050
 
 	UFUNCTION()
-	void Event(); // thunk 0x1432d5510
+	void Event(); // thunk 0x1432ccf40
 };

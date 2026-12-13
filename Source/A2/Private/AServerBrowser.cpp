@@ -1,8 +1,19 @@
-// @reconstructed
-// NOTE: done: ctor, BeginPlay 0x145417f60 (IsLanEventBuild feature flag 0x1453cf6c0/0x145370290, auth/session bindings), EndPlay 0x145421e10,
-// NOTE:   Tick, GetSearchResults, HandleButtonPressed, handlers 0x145436d00 / 0x145434750 / 0x14542bd70 (key spawn/refresh).
-// NOTE: finding: GetSearchResults = UA2SessionSubsystem::FindSessions (impl 0x145423c60) / FindSessionsInCL (0x145423fd0);
-// NOTE:   HandleButtonPressed -> A2JoinSession (impl 0x145412c30). Log source ServerBrowser.cpp:256.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145405ff0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145412c30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454b1010): owned function CHANGED since CL 22284 (0x145417f60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145421b40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454bc9d0): cited-game function CHANGED since CL 22284 (0x145423c60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145423fd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454c1180): cited-game function CHANGED since CL 22284 (0x145428960); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14542bd70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145434750); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145436d00); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: ctor, BeginPlay 0x1454b1010 (IsLanEventBuild feature flag 0x1454254a0/0x1453c6d80, auth/session bindings), EndPlay 0x1454bafe0,
+// NOTE:   Tick, GetSearchResults, HandleButtonPressed, handlers 0x145436d00[22284] / 0x145434750[22284] / 0x14542bd70[22284] (key spawn/refresh).
+// NOTE: finding: GetSearchResults = UA2SessionSubsystem::FindSessions (impl 0x1454bc9d0) / FindSessionsInCL (0x145423fd0[22284]);
+// NOTE:   HandleButtonPressed -> A2JoinSession (impl 0x145412c30[22284]). Log source ServerBrowser.cpp:256.
 #include "AServerBrowser.h"
 #include "UAxTextRenderComponent.h"
 #include "UA2SessionSubsystem.h"
@@ -20,7 +31,7 @@
 
 AServerBrowser::AServerBrowser()
 {
-	PrimaryActorTick.bCanEverTick = false; // byte +0x3A &= ~2 (ctor 0x14540d360)
+	PrimaryActorTick.bCanEverTick = false; // byte +0x3A &= ~2 (ctor 0x1454a7b30)
 	stepDistance = 30.f;   // +0x2F8
 	RefreshTiming = 5.f;
 
@@ -53,7 +64,7 @@ void AServerBrowser::BeginPlay()
 	bReadyToSearch = false;
 	bSearchInProgress = false;
 
-	// GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>() (0x1453cf6c0) -> GetFeatureFlag("IsLanEventBuild") (0x145370290)
+	// GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>() (0x1454254a0) -> GetFeatureFlag("IsLanEventBuild") (0x1453c6d80)
 	FA2FeatureFlag LanEventFlag;
 	GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>()->GetFeatureFlag(FName(TEXT("IsLanEventBuild")), LanEventFlag);
 	const bool bIsLanEventBuild = LanEventFlag.Defined && LanEventFlag.BoolVal;
@@ -96,7 +107,7 @@ void AServerBrowser::EndPlay(const EEndPlayReason::Type EndPlayReason)
 
 	bReadyToSearch = false;
 	bSearchInProgress = false;
-	// 0x145421e10
+	// 0x1454bafe0
 	UA2SessionSubsystem* SessionSubsystem = GetGameInstance()->GetSubsystem<UA2SessionSubsystem>();
 	UA2AuthSubsystem* AuthSubsystem = GetGameInstance()->GetSubsystem<UA2AuthSubsystem>();
 	if (AuthDelegateHandleA.IsValid())
@@ -113,7 +124,7 @@ void AServerBrowser::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
-// vtable slot 158, shipping 0x1454451b0
+// vtable slot 158, shipping 0x1454da020
 void AServerBrowser::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -139,7 +150,7 @@ void AServerBrowser::Tick(float DeltaSeconds)
 	}
 }
 
-// native thunk 0x14533db70, impl 0x145428160
+// native thunk 0x145397400, impl 0x1454c0330
 void AServerBrowser::GetSearchResults()
 {
 	if (bReadyToSearch && !bSearchInProgress)
@@ -164,25 +175,21 @@ void AServerBrowser::GetSearchResults()
 	}
 }
 
-// native thunk 0x14533dcd0, impl 0x145428960
+// native thunk 0x145397560, impl 0x1454c1180
 void AServerBrowser::HandleButtonPressed(const FString& buttonVal)
 {
-	if (SessionsByButtonValue.Contains(buttonVal))
-	{
-		UA2SessionSubsystem* SessionSubsystem = GetGameInstance()->GetSubsystem<UA2SessionSubsystem>();
-		const FA2SessionSearchResult* Result = SessionsByButtonValue.Find(buttonVal);
-		SessionSubsystem->A2JoinSession(*Result);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// 0x145436d00
+// 0x145436d00[22284]
 void AServerBrowser::OnPlatformLoginComplete(bool bWasSuccess, const FString& Error)
 {
 	HeaderTextRenderer->SetText(FText::FromString(bWasSuccess ? TEXT("Platform Auth Success, EOS Auth pending")
 		: TEXT("Platform Auth Failed, are you entitled to this game on this platform?")));
 }
 
-// 0x145434750
+// 0x145434750[22284]
 void AServerBrowser::OnEOSLoginComplete(bool bWasSuccess, const FString& Error)
 {
 	if (bWasSuccess)
@@ -198,7 +205,7 @@ void AServerBrowser::OnEOSLoginComplete(bool bWasSuccess, const FString& Error)
 	}
 }
 
-// 0x14542bd70
+// 0x14542bd70[22284]
 void AServerBrowser::OnSessionSearchComplete(bool bWasSuccessful, const TArray<FA2SessionSearchResult>& SearchResults)
 {
 	bSearchInProgress = false;
@@ -212,17 +219,17 @@ void AServerBrowser::OnSessionSearchComplete(bool bWasSuccessful, const TArray<F
 		HeaderTextRenderer->SetText(FText::FromString(TEXT("No visible Stations found for this account")));
 		for (AKeypadButton* Key : Keys)
 		{
-			Key->Destroy(false, true); // 0x1434fb6e0
+			Key->Destroy(false, true); // 0x1434eda20
 		}
 		Keys.Empty();
 		return;
 	}
 
 	HeaderTextRenderer->SetText(FText::FromString(TEXT("Search Complete. Stations found:")));
-	SessionsByButtonValue.Empty(SearchResults.Num()); // 0x145421b40
+	SessionsByButtonValue.Empty(SearchResults.Num()); // 0x145421b40[22284]
 	for (const FA2SessionSearchResult& Result : SearchResults)
 	{
-		SessionsByButtonValue.Add(Result.SessionId, Result); // 0x145405ff0 (key = SessionId)
+		SessionsByButtonValue.Add(Result.SessionId, Result); // 0x145405ff0[22284] (key = SessionId)
 	}
 
 	// Existing keys, last to first: keys whose session is gone are destroyed; the others get the refreshed label.
@@ -262,12 +269,12 @@ void AServerBrowser::OnSessionSearchComplete(bool bWasSuccessful, const TArray<F
 		}
 		const FVector Location(0.0, 0.0, (float)NumKeys * stepDistance + (double)NumKeys * 5.0);
 		FActorSpawnParameters SpawnParams;
-		AKeypadButton* Key = GetWorld()->SpawnActor<AKeypadButton>(AKeypadButton::StaticClass(), Location, FRotator::ZeroRotator, SpawnParams); // 0x143abc570
+		AKeypadButton* Key = GetWorld()->SpawnActor<AKeypadButton>(AKeypadButton::StaticClass(), Location, FRotator::ZeroRotator, SpawnParams); // 0x143aabd40
 		Key->buttonMesh->SetCullDistance(3000.0f);
 		Keys.Add(Key);
 		Key->SetOwner(this);                            // vtable +0x4D8
 		Key->buttonMesh->SetStaticMesh(buttonBaseMesh); // vtable +0xA68
-		Key->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform, NAME_None); // 0x1434f60f0
+		Key->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform, NAME_None); // 0x1434e83e0
 		const FString Label = FString::Printf(TEXT("%s | %d/%d"), *Session.Name, Session.TotalSlots - Session.AvailableSlots, Session.TotalSlots);
 		if (Key->buttonText != nullptr)
 		{
@@ -284,11 +291,11 @@ void AServerBrowser::OnSessionSearchComplete(bool bWasSuccessful, const TArray<F
 		UAxTextRenderComponent* Text = Key->buttonText;
 		const FVector TextLocation = Text->GetRelativeLocation();
 		Text->SetRelativeLocationAndRotation(FVector(TextLocation.X + 11.0, TextLocation.Y, TextLocation.Z + stepDistance * 0.5f),
-			Text->GetRelativeRotation()); // 0x1437ef950 (rotation normalized to a quaternion, unchanged)
+			Text->GetRelativeRotation()); // 0x1437de610 (rotation normalized to a quaternion, unchanged)
 		++NumKeys;
 	}
 
-	// Keys whose CallbackText matches no result (FindByPredicate 0x145406700, SessionId == CallbackText) are removed.
+	// Keys whose CallbackText matches no result (FindByPredicate 0x1453c8020, SessionId == CallbackText) are removed.
 	const TArray<TObjectPtr<AKeypadButton>> KeysCopy = Keys;
 	for (AKeypadButton* Key : KeysCopy)
 	{
@@ -299,3 +306,17 @@ void AServerBrowser::OnSessionSearchComplete(bool bWasSuccessful, const TArray<F
 		}
 	}
 }
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x145397560, impl 0x1454c1180
+void AServerBrowser::HandleButtonPressed(const FString& buttonVal)
+{
+	if (SessionsByButtonValue.Contains(buttonVal))
+	{
+		UA2SessionSubsystem* SessionSubsystem = GetGameInstance()->GetSubsystem<UA2SessionSubsystem>();
+		const FA2SessionSearchResult* Result = SessionsByButtonValue.Find(buttonVal);
+		SessionSubsystem->A2JoinSession(*Result);
+	}
+}
+#endif // CL 22284 reference (stubbed)

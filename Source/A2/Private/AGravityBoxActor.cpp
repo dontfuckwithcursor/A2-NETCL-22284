@@ -1,16 +1,17 @@
-// @reconstructed
-// NOTE: OnOverlapBegin/End: the exec thunks 0x145326ed0 / 0x145326fa0 are shared (identical-code folding) with AGravitySphereActor, so the
-// NOTE:   bodies are AGravitySphereActor's (impl 0x1454b82e0 / its OnOverlapEnd) on the same +0x2C8 OverlappingPawns array.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1455b9690): cited-game function CHANGED since CL 22284 (0x1454b82e0); re-reconstruct from the 31419 binary
+// NOTE: OnOverlapBegin/End: the exec thunks 0x14537f500 / 0x14537f900 are shared (identical-code folding) with AGravitySphereActor, so the
+// NOTE:   bodies are AGravitySphereActor's (impl 0x1455b9690 / its OnOverlapEnd) on the same +0x2C8 OverlappingPawns array.
 #include "AGravityBoxActor.h"
 #include "Components/BoxComponent.h"
 #include "AVRPawn.h"
 #include "UA2GravityComponent.h"
 
-// The shipping category (byte 0x14b80d7f8) is runtime-initialised; declared here with a Warning default so the per-tick Display line
+// The shipping category (byte 0x14b80d7f8[22284]) is runtime-initialised; declared here with a Warning default so the per-tick Display line
 // below stays silent unless the category is raised.
 DEFINE_LOG_CATEGORY_STATIC(LogGravityBoxActor, Warning, All);
 
-// native thunk 0x145326ed0 (impl 0x1454b82e0, shared with AGravitySphereActor)
+// native thunk 0x14537f500 (impl 0x1455b9690, shared with AGravitySphereActor)
 void AGravityBoxActor::OnOverlapBegin(AActor* overlappedActor, AActor* otherActor)
 {
 	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
@@ -19,7 +20,7 @@ void AGravityBoxActor::OnOverlapBegin(AActor* overlappedActor, AActor* otherActo
 	}
 }
 
-// native thunk 0x145326fa0 (shared with AGravitySphereActor)
+// native thunk 0x14537f900 (shared with AGravitySphereActor)
 void AGravityBoxActor::OnOverlapEnd(AActor* overlappedActor, AActor* otherActor)
 {
 	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
@@ -29,7 +30,7 @@ void AGravityBoxActor::OnOverlapEnd(AActor* overlappedActor, AActor* otherActor)
 	}
 }
 
-// 0x145495fb0
+// 0x14559df00
 AGravityBoxActor::AGravityBoxActor()
 {
 	ArenaZone = 0.2f;        // +0x298
@@ -42,17 +43,17 @@ AGravityBoxActor::AGravityBoxActor()
 	boxTrigger = CreateDefaultSubobject<UBoxComponent>(TEXT("Box Trigger")); // +0x2B0 (not attached or made root by the ctor)
 	OnActorBeginOverlap.AddDynamic(this, &AGravityBoxActor::OnOverlapBegin); // +0x1E3
 	OnActorEndOverlap.AddDynamic(this, &AGravityBoxActor::OnOverlapEnd);     // +0x1E4
-	PrimaryActorTick.TickGroup = TG_PostPhysics; // byte +0x38 = 4 (0x14102a380)
+	PrimaryActorTick.TickGroup = TG_PostPhysics; // byte +0x38 = 4 (0x14103a6e0)
 }
 
-// slot 158, 0x1454cc860: Super::Tick, then the overlapping pawns' gravity update.
+// slot 158, 0x1455ccd50: Super::Tick, then the overlapping pawns' gravity update.
 void AGravityBoxActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateOverlappingPawns();
 }
 
-// 0x14549e710. Ratio = clamp(distance from the box centre / largest scaled box extent, 0, 1); Strength = Ratio * gravity. Unlike the
+// 0x1455a52f0. Ratio = clamp(distance from the box centre / largest scaled box extent, 0, 1); Strength = Ratio * gravity. Unlike the
 // sphere version the gravity direction is the raw pawn - box offset (not normalized). The zone logic matches
 // AGravitySphereActor::UpdateOverlappingPawns, including the two InvertGravity paths that leave the loop after their call.
 void AGravityBoxActor::UpdateOverlappingPawns()
@@ -66,7 +67,7 @@ void AGravityBoxActor::UpdateOverlappingPawns()
 		const float Ratio = FMath::Clamp((1.0f / MaxGravityDistance) * Distance, 0.f, 1.f);
 		const float Strength = Ratio * gravity; // +0x2C0
 		UE_LOG(LogGravityBoxActor, Display, TEXT("scaledGravity: %f, distanceFraction: %f, maxGravityDistance: %f, distance %f"), Strength, Ratio,
-			MaxGravityDistance, Distance); // GravityBoxActor.cpp:79 (category byte 0x14b80d7f8)
+			MaxGravityDistance, Distance); // GravityBoxActor.cpp:79 (category byte 0x14b80d7f8[22284])
 
 		FA2Gravity Gravity;
 		Gravity.GravityDir = Delta;
@@ -78,7 +79,7 @@ void AGravityBoxActor::UpdateOverlappingPawns()
 			if (!Pawn->bSlidingAllowed) { Pawn->bSlidingAllowed = true; }   // +0x1C88
 			if (!Pawn->bEnableThrusters) { Pawn->bEnableThrusters = true; } // +0x1C89
 			Gravity.bAffectsOrientation = false;
-			Pawn->GravityComponent->SetGravityModifier(GetName(), Gravity); // +0x930, 0x145378e10
+			Pawn->GravityComponent->SetGravityModifier(GetName(), Gravity); // +0x930, 0x1453cd940
 			continue;
 		}
 		Gravity.bAffectsOrientation = true;

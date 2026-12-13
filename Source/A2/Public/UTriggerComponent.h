@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 // (mc helper #27) ctor + slot 118/206 overrides added (slot 206 draws the Hide/Show Trigger buttons).
 #pragma once
@@ -19,8 +20,8 @@ public:
 	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
 	TObjectPtr<UStaticMeshComponent> meshComponent; // 0x0450
 
-	UTriggerComponent(); // 0x14538cb80
+	UTriggerComponent(); // 0x145430370
 
-	virtual void BeginPlay() override; // slot 118, 0x145395300 (jmp ULuauBehavior::BeginPlay 0x1446cc040)
-	virtual void LuauSlot206_DrawImGuiDebug() override; // slot 206, 0x1453ba310
+	virtual void BeginPlay() override; // slot 118, 0x1453ec3e0 (jmp ULuauBehavior::BeginPlay 0x144752a70)
+	virtual void LuauSlot206_DrawImGuiDebug() override; // slot 206, 0x1447234e0
 };

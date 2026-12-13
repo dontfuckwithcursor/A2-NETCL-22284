@@ -1,10 +1,11 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144759c50): cited-game function CHANGED since CL 22284 (0x1446d54b0); re-reconstruct from the 31419 binary
 // NOTE: done: FindOrMakeSubFolder. Virtuals dump only shows the folded UObject ctor (no overrides).
 // NOTE: finding: folders are named UObjects (outer = parent folder, name = folder name) with native ParentFolder/FolderName members.
 #include "UPrefabFolder.h"
 
-// native thunk 0x1446a5e80
-// impl 0x1446d54b0
+// native thunk 0x14472b390
+// impl 0x144759c50
 UPrefabFolder* UPrefabFolder::FindOrMakeSubFolder(const FString& Name)
 {
 	if (TObjectPtr<UPrefabFolder>* Existing = SubFolderMaps.Find(Name))

@@ -1,8 +1,20 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ce3f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14542f1d0): owned function CHANGED since CL 22284 (0x1453d7650); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145438ad0): cited-game function CHANGED since CL 22284 (0x1453e1c10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ec500); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453ed660); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145443150): cited-game function CHANGED since CL 22284 (0x1453ee960); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454433a0): cited-game function CHANGED since CL 22284 (0x1453ee990); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f19b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f49e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f7d40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f8780); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: Done: the 4 view-frustum UFUNCTIONs, Init, Shutdown, StartGameInstance/OverrideGameModeClass/ReturnToMainMenu (parent
 // NOTE:   only), ctor partially (members that have names). Log text from A2GameInstance.cpp:83 (category LogA2).
 // NOTE: ctor defaults (bin3): unnamed members +0x428..+0xC10 added to the header with their shipping defaults (names = offsets).
-// NOTE: Init binds UA2SessionSubsystem::OnA2SessionJoinComplete (+0x80) to HandleSessionJoinComplete 0x1453ec500 (mc #37).
+// NOTE: Init binds UA2SessionSubsystem::OnA2SessionJoinComplete (+0x80) to HandleSessionJoinComplete 0x1453ec500[22284] (mc #37).
 // NOTE: ViewFrustum/ViewOrigin/ProjectionMatrix are written outside this class (not in its virtuals).
 #include "UA2GameInstance.h"
 #include "UA2GameUserSettings.h"
@@ -60,25 +72,25 @@ private:
 
 static TSharedPtr<FA2ViewCacheExtension, ESPMode::ThreadSafe> GA2ViewCacheExtension;
 
-// ctor 0x1453d7650 (default ctor via FObjectInitializer::Get)
+// ctor 0x14542f1d0 (default ctor via FObjectInitializer::Get)
 UA2GameInstance::UA2GameInstance()
 {
 	ViewOrigin = FVector::ZeroVector;
 	ProjectionMatrix = FMatrix::Identity;
 	// +0x430..+0xC28 CachedCameraView: FMinimalViewInfo defaults (bConstrainAspectRatio clear, bUseFieldOfViewForLOD set, OrthoWidth 512,
 	// OrthoFarClipPlane 2097152, PerspectiveNearClipPlane -1, AspectRatio 4:3). FOV / DesiredFOV (+0x460 / +0x464) are stored as 90.0f
-	// (0x42B40000) by the ctor 0x1453d7650, i.e. the FMinimalViewInfo default.
+	// (0x42B40000) by the ctor 0x14542f1d0, i.e. the FMinimalViewInfo default.
 	CachedCameraView.FOV = 90.f;        // +0x460
 	CachedCameraView.DesiredFOV = 90.f; // +0x464
 }
 
-// slot 91, 0x1453ed660
+// slot 91, 0x1453ed660[22284]
 void UA2GameInstance::Init()
 {
 	Super::Init();
 
-	UA2SessionSubsystem* SessionSubsystem = GetSubsystem<UA2SessionSubsystem>(); // 0x1453d00f0
-	// 0x1453ce3f0 = TMulticastDelegate::AddUObject (method ptr {0x1453ec500, adj 0}); delegate at subsystem +0x80
+	UA2SessionSubsystem* SessionSubsystem = GetSubsystem<UA2SessionSubsystem>(); // 0x145497fb0
+	// 0x1453ce3f0[22284] = TMulticastDelegate::AddUObject (method ptr {0x1453ec500[22284], adj 0}); delegate at subsystem +0x80
 	SessionSubsystemDelegateHandle = SessionSubsystem->OnA2SessionJoinComplete.AddUObject(this, &UA2GameInstance::HandleSessionJoinComplete);
 
 	GA2ViewCacheExtension = FSceneViewExtensions::NewExtension<FA2ViewCacheExtension>(this);
@@ -91,15 +103,15 @@ void UA2GameInstance::Init()
 	}
 }
 
-// 0x1453ec500 (non-reflected; name inferred)
+// 0x1453ec500[22284] (non-reflected; name inferred)
 void UA2GameInstance::HandleSessionJoinComplete(bool bWasSuccessful, const FA2SessionSearchResult& JoinedSession)
 {
 	if (bWasSuccessful)
 	{
-		FURL URL(nullptr, *JoinedSession.ConnectString, TRAVEL_Absolute); // 0x143feb660
+		FURL URL(nullptr, *JoinedSession.ConnectString, TRAVEL_Absolute); // 0x143fd8390
 		FString Error;
-		// GEngine vtable +0x4D0 = UEngine::Browse (FURL passed by value); 0x143921120 = UGameInstance::GetWorld,
-		// 0x143fc2c50 = UEngine::GetWorldContextFromWorldChecked
+		// GEngine vtable +0x4D0 = UEngine::Browse (FURL passed by value); 0x14390e5b0 = UGameInstance::GetWorld,
+		// 0x143fafe80 = UEngine::GetWorldContextFromWorldChecked
 		if (GEngine->Browse(GEngine->GetWorldContextFromWorldChecked(GetWorld()), URL, Error) == EBrowseReturnVal::Failure)
 		{
 			UE_LOG(LogA2SessionSubsystem, Error, TEXT("Failed to browse for dedicated server. Error is: %s"), *Error);
@@ -107,7 +119,7 @@ void UA2GameInstance::HandleSessionJoinComplete(bool bWasSuccessful, const FA2Se
 	}
 }
 
-// slot 92, 0x1453f7d40
+// slot 92, 0x1453f7d40[22284]
 void UA2GameInstance::Shutdown()
 {
 	Super::Shutdown();
@@ -117,55 +129,55 @@ void UA2GameInstance::Shutdown()
 	GetSubsystem<UA2SessionSubsystem>();
 }
 
-// slot 96, 0x1453f8780 (thunk to parent)
+// slot 96, 0x1453f8780[22284] (thunk to parent)
 void UA2GameInstance::StartGameInstance()
 {
 	Super::StartGameInstance();
 }
 
-// slot 122, 0x1453f19b0 (forwards to parent)
+// slot 122, 0x1453f19b0[22284] (forwards to parent)
 TSubclassOf<AGameModeBase> UA2GameInstance::OverrideGameModeClass(TSubclassOf<AGameModeBase> GameModeClass, const FString& MapName, const FString& Options, const FString& Portal) const
 {
 	return Super::OverrideGameModeClass(GameModeClass, MapName, Options, Portal);
 }
 
-// slot 129, 0x1453f49e0 (thunk to parent)
+// slot 129, 0x1453f49e0[22284] (thunk to parent)
 void UA2GameInstance::ReturnToMainMenu()
 {
 	Super::ReturnToMainMenu();
 }
 
-// native thunk 0x1452e3260, impl 0x1453e61b0
+// native thunk 0x145319270, impl 0x14543b290
 float UA2GameInstance::ComputeSphereScreenRadiusSquared(const FVector& SphereOrigin, const float SphereRadius) const
 {
 	return ComputeBoundsScreenRadiusSquared(FVector4(SphereOrigin, 1.0), SphereRadius, FVector4(ViewOrigin, 1.0), ProjectionMatrix);
 }
 
-// native thunk 0x1452e3350, impl 0x1453e6210
+// native thunk 0x145319360, impl 0x14543b2f0
 float UA2GameInstance::ComputeSphereScreenSize(const FVector& SphereOrigin, const float SphereRadius) const
 {
 	return ComputeBoundsScreenSize(FVector4(SphereOrigin, 1.0), SphereRadius, FVector4(ViewOrigin, 1.0), ProjectionMatrix);
 }
 
-// native thunk 0x1452e3cf0, impl 0x1453ee960
+// native thunk 0x145319b60, impl 0x145443150
 bool UA2GameInstance::IsLocationInViewFrustum(const FVector& Location) const
 {
 	return ViewFrustum.IntersectSphere(Location, 0.0);
 }
 
-// native thunk 0x1452e3d90, impl 0x1453ee990
+// native thunk 0x145319c00, impl 0x1454433a0
 bool UA2GameInstance::IsSphereInViewFrustum(const FVector& Center, float Radius) const
 {
 	return ViewFrustum.IntersectSphere(Center, Radius);
 }
 
-// 0x1453e1c10 (called from UA2GameViewportClient::FinalizeViews with the local player camera manager's GetCameraCacheView()).
+// 0x145438ad0 (called from UA2GameViewportClient::FinalizeViews with the local player camera manager's GetCameraCacheView()).
 void UA2GameInstance::CacheCameraView(const FMinimalViewInfo& View)
 {
 	CachedCameraView = View; // +0x430..+0xC28 (field-wise copy incl. PostProcessSettings and the optional PreviousViewTransform)
 }
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(UA2GameInstance, CachedCameraView) == 0x430, "UA2GameInstance::CachedCameraView +0x430 (0x1453e1c10)");
-static_assert(STRUCT_OFFSET(UA2GameInstance, ProjectionMatrix) == 0xC30, "UA2GameInstance::ProjectionMatrix +0xC30");
+// static_assert(STRUCT_OFFSET(UA2GameInstance, CachedCameraView) == 0x430, "UA2GameInstance::CachedCameraView +0x430 (0x145438ad0)");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
+// static_assert(STRUCT_OFFSET(UA2GameInstance, ProjectionMatrix) == 0xC30, "UA2GameInstance::ProjectionMatrix +0xC30");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 #endif

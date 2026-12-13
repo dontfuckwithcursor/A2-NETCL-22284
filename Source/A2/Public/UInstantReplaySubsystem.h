@@ -1,4 +1,4 @@
-﻿// @reconstructed
+﻿// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -11,7 +11,7 @@ class AActor;
 class AInstantReplaySubsystemBridge;
 class APlayerRenderer;
 
-/** Non-reflected parameter block of StartInstantReplay 0x145484b00 (built on the stack by StartInstantReplayFromBP 0x145484d80). */
+/** Non-reflected parameter block of StartInstantReplay 0x145512b80 (built on the stack by StartInstantReplayFromBP 0x145512fb0). */
 struct FInstantReplayParams
 {
 	double SecondsBefore = 0.0; // +0x00 (BP: 4.0)
@@ -34,17 +34,17 @@ public:
 	}
 
 public:
-	UInstantReplaySubsystem(); // ctor 0x14532a920
+	UInstantReplaySubsystem(); // ctor 0x14537ddd0
 
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x14546a540
-	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x145472a80
-	virtual void Tick(float DeltaTime) override; // FTickableGameObject::Tick (this+0x30 vtable), 0x145487810
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x1454fa340
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x145501540
+	virtual void Tick(float DeltaTime) override; // FTickableGameObject::Tick (this+0x30 vtable), 0x145514ea0
 
 	// Non-reflected: pointers into the UA2Config value block (instantReplaySettings), set in the ctor.
-	const float* CfgNotablePlayerDistance = nullptr; // shipping +0x48 (key global 0x149C54FAC)
-	const bool* CfgEnabled = nullptr; // shipping +0x50 (key global 0x149C54FB4)
-	const bool* CfgPlayOnGoal = nullptr; // shipping +0x58 (key global 0x149C54FB0; gates StartInstantReplay)
-	const bool* CfgHighQuality = nullptr; // shipping +0x60 (key global 0x149C54FB8; HQ vs LQ player renderer class in Tick)
+	const float* CfgNotablePlayerDistance = nullptr; // shipping +0x48 (key global 0x149d718b8)
+	const bool* CfgEnabled = nullptr; // shipping +0x50 (key global 0x149d718c8)
+	const bool* CfgPlayOnGoal = nullptr; // shipping +0x58 (key global 0x149d718c0; gates StartInstantReplay)
+	const bool* CfgHighQuality = nullptr; // shipping +0x60 (key global 0x149d718d0; HQ vs LQ player renderer class in Tick)
 
 	// Non-reflected, copied from the UReplaySubsystemSettings CDO in Initialize.
 	TSubclassOf<APlayerRenderer> InstantReplayPlayerRendererClassLQ; // shipping +0x78 (settings +0x58)
@@ -65,17 +65,17 @@ public:
 	TArray<TObjectPtr<AActor>> BallRenderers; // 0x00A8
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void StartInstantReplayFromBP(int32 Arena); // thunk 0x14532d490
+	void StartInstantReplayFromBP(int32 Arena); // thunk 0x1453803c0
 
-	/** shipping 0x145482a40 (thunk: 0x145482840(this, 30.0f)); bound by AVRPlayerController::SetupInputComponent to inputSaveInstantReplay (Triggered). */
+	/** shipping 0x145482a40[22284] (thunk: 0x14550f330(this, 30.0f)); bound by AVRPlayerController::SetupInputComponent to inputSaveInstantReplay (Triggered). */
 	void SaveInstantReplay();
 
-	/** 0x145484b00 (InstantReplaySubsystem.cpp:46). Shipping also receives an unused pointer in rdx (the caller passes an uninitialized 0x78-byte stack buffer). */
+	/** 0x145512b80 (InstantReplaySubsystem.cpp:46). Shipping also receives an unused pointer in rdx (the caller passes an uninitialized 0x78-byte stack buffer). */
 	void StartInstantReplay(const FInstantReplayParams& Params);
 
 private:
-	/** 0x145482840: writes the live replay buffer to <replay dir>/InstantReplays/<UtcNow>.a2replay. Seconds (30.0f from the thunk) is unused. Name inferred. */
+	/** 0x14550f330: writes the live replay buffer to <replay dir>/InstantReplays/<UtcNow>.a2replay. Seconds (30.0f from the thunk) is unused. Name inferred. */
 	void SaveLiveReplay(float Seconds);
-	/** 0x145473880: refills Playback.NotablePlayerIndices with players near a ball of Playback.Arena, in 1 s steps. Name inferred. */
+	/** 0x145502150: refills Playback.NotablePlayerIndices with players near a ball of Playback.Arena, in 1 s steps. Name inferred. */
 	void FindNotablePlayers(FInstantReplayPlayback& Playback);
 };

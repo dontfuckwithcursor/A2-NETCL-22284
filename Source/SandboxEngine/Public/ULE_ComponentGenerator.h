@@ -24,7 +24,7 @@ public:
 	FName ComponentName; // 0x0050
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BindCallbackEvent_Actor(AActor* Object, FName FunctionName); // thunk 0x14469e5c0
+	void BindCallbackEvent_Actor(AActor* Object, FName FunctionName); // thunk 0x144723c40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void Blueprint_BindCallbackEvent(FName UFunctionOrEventName, const FString& UserFacingName); // thunk 0x14469e690
+	void Blueprint_BindCallbackEvent(FName UFunctionOrEventName, const FString& UserFacingName); // thunk 0x144723d10
 };

@@ -30,5 +30,5 @@ public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	bool allowReleaseDampening = false; // 0x0048
 
-	UGrabConfig(const FObjectInitializer& ObjectInitializer); // 0x1453259b0
+	UGrabConfig(const FObjectInitializer& ObjectInitializer); // 0x14537db80
 };

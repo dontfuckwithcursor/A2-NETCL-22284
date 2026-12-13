@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -15,13 +15,13 @@ class UA2InstancedSkinningMeshComponent;
 class UObject;
 class USkeletalMesh;
 
-// Non-reflected native types (bin1 #6, from TickComponent 0x1453fa2b0 and its helpers).
+// Non-reflected native types (bin1 #6, from TickComponent 0x1454888c0 and its helpers).
 
 // shipping size 0x20: per-LOD statistics of a render bucket; TickComponent also keeps one array of these as frame totals.
 struct FCharacterSceneLODStats
 {
 	int32 NumInstances;          // +0x00
-	int32 Unknown04;             // +0x04 (cleared together with +0x00 as one qword by the reset 0x1453f4120; no other use seen)
+	int32 Unknown04;             // +0x04 (cleared together with +0x00 as one qword by the reset 0x1453f4120[22284]; no other use seen)
 	int32 NumTriangles;          // +0x08 triangles of one instance at this LOD (read only by TickComponent)
 	int32 NumVertices;           // +0x0C vertices of one instance at this LOD (read only by TickComponent)
 	int32 BudgetedTriangles;     // +0x10 visible triangles; the budget reduction moves these between LODs
@@ -35,17 +35,17 @@ struct FCharacterSceneLODStats
 struct FCharacterSceneRenderBucket
 {
 	UA2InstancedSkinningMeshComponent* Component;       // +0x00 renderer (MID +0x558, material infos +0x560, instance data +0x5B0)
-	USkeletalMesh* Mesh;                                // +0x08 (mc helper #46) the mesh the bucket renders; matched by name in RegisterCharacter 0x1453da880
-	FBoxSphereBounds Bounds;                            // +0x10..+0x47 Mesh->GetBounds() (vtable +0x3E8) at bucket creation 0x1453e70f0
+	USkeletalMesh* Mesh;                                // +0x08 (mc helper #46) the mesh the bucket renders; matched by name in RegisterCharacter 0x1453da880[22284]
+	FBoxSphereBounds Bounds;                            // +0x10..+0x47 Mesh->GetBounds() (vtable +0x3E8) at bucket creation 0x1453e70f0[22284]
 	float BoundsRadius = 1.0f;                          // +0x48 (float)Bounds.SphereRadius; frustum sphere radius / GetMinDesiredSkeletalMeshLODLevel radius
 	TArray<int32> InstanceCountPerLOD;                  // +0x50 per-frame instance write cursor per LOD
 	TArray<FCharacterSceneLODStats> LODStats;           // +0x60
 };
 
-// shipping size 0x58: one registered character (element of the +0xA8 array; destroyed with the array via 0x1452dc250).
+// shipping size 0x58: one registered character (element of the +0xA8 array; destroyed with the array via 0x145d76ea0).
 struct FCharacterSceneEntry
 {
-	TSoftObjectPtr<AActor> Actor;                       // +0x00 (0x28; resolved with TSoftObjectPtr<AActor>::Get 0x1433196a0)
+	TSoftObjectPtr<AActor> Actor;                       // +0x00 (0x28; resolved with TSoftObjectPtr<AActor>::Get 0x143311300)
 	FCharacterSceneRenderBucket* Bucket;                // +0x28
 	float MaxDrawDistanceSquared;                       // +0x30 entries farther than this are not visible
 	int32 NumLODs;                                      // +0x34 render data LOD count, refreshed every tick
@@ -79,7 +79,7 @@ public:
 	TObjectPtr<UA2AnimationSubsystem> AnimSys; // 0x00F8
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	static void EnableCharacterLODsNoManager(const UObject* Context, bool bNewEnable); // thunk 0x1452dea00
+	static void EnableCharacterLODsNoManager(const UObject* Context, bool bNewEnable); // thunk 0x14530fdc0
 
 	UA2CharacterSceneManagerComponent();
 
@@ -93,19 +93,19 @@ public:
 	bool bUnknown100 = false; // shipping +0x100
 
 	// (mc helper #46) Native registration API (non-reflected; names INFERRED, siblings of UA2GameObjectSceneManagerComponent's *NoManager).
-	// 0x1453f3260 (caller APlayerRenderer chassis apply 0x1454142b0): World -> AAxGameState -> CharacterSceneManagerComponent->RegisterCharacter.
+	// 0x1453f3260[22284] (caller APlayerRenderer chassis apply 0x1454142b0[22284]): World -> AAxGameState -> CharacterSceneManagerComponent->RegisterCharacter.
 	static void RegisterCharacterNoManager(AActor* Actor, const TArray<float>& LODDistances);
-	// 0x145404200 (callers APlayerRenderer::EndPlay 0x145421cb0 and 0x1454142b0): removes Actor's entry (RemoveAtSwap).
+	// 0x145404200[22284] (callers APlayerRenderer::EndPlay 0x1454bae20 and 0x1454142b0[22284]): removes Actor's entry (RemoveAtSwap).
 	static void UnregisterCharacterNoManager(AActor* Actor);
-	// 0x1453f2ee0: adds an entry for an APlayerRenderer with a USkeletalMesh (bucket by mesh name, created when missing).
+	// 0x1453f2ee0[22284]: adds an entry for an APlayerRenderer with a USkeletalMesh (bucket by mesh name, created when missing).
 	void RegisterCharacter(AActor* Actor, const TArray<float>& LODDistances);
 
 private:
-	// 0x1453e1450 (only caller: TickComponent; name inferred): pushes each bucket's per-LOD instance counts to its renderer.
+	// 0x1453e1450[22284] (only caller: TickComponent; name inferred): pushes each bucket's per-LOD instance counts to its renderer.
 	void UpdateBucketInstanceCounts();
-	// 0x1453e70f0 (only caller RegisterCharacter; name INFERRED): creates the UA2InstancedSkinningMeshComponent bucket for Renderer's mesh.
+	// 0x1453e70f0[22284] (only caller RegisterCharacter; name INFERRED): creates the UA2InstancedSkinningMeshComponent bucket for Renderer's mesh.
 	FCharacterSceneRenderBucket* CreateRenderBucket(AActor* Renderer);
-	// 0x1453ed3f0 (name inferred; twin of UA2GameObjectSceneManagerComponent::EnsureActorForRendering 0x1453ed770): finds the
+	// 0x14547c010 (name inferred; twin of UA2GameObjectSceneManagerComponent::EnsureActorForRendering 0x14547c280): finds the
 	// 'CharacterLightingLocation' tagged actor or spawns one at ActorForRenderingLocation with an "A2 Character Scene Component - Root".
 	void EnsureActorForRendering();
 };

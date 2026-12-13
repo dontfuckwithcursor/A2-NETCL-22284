@@ -1,23 +1,78 @@
-// @reconstructed
-// NOTE: FNetworkedObjectPrefab / FNetworkedObjectPrefabMetadataNode and their net var type registration (0x14470e940 "ObjectPrefab",
-// NOTE:   0x14470e4f0 "ObjectMetaData", run once by USandboxEngine::Initialize 0x144724e50). The prefab node is an object node whose typed
-// NOTE:   children are cached (binders 0x14471c8d0 / 0x14471cc50) and decoded into Data (0x144721ca0). Its type-table entries reuse the object
-// NOTE:   entries of NetVars and re-bind the children afterwards (shipping: serialize 0x14470b300 = name + object payload, deserialize
-// NOTE:   0x144708fc0 = default prefab + object read + bind, clone 0x1447055f0 = data copy + rebuilt children, equality 0x144705cd0 = decoded
-// NOTE:   data compare, assign 0x144708270 = data copy + children rewrite 0x14471ff70, property update 0x14470dd70 = decode + object update).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144667c70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b9460); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b94c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b94d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b9560); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b9730); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446bfd70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c94f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447055f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144705c50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144705cd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144708260); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144708270); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144708ec0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144708fc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144709610); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144709620); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447096e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470a170); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470ad90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470b2b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470b300); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470b780); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470b800); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470b850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470b8d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470cb90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470ce90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470dd70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470e4f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470e940); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144713960); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144713ba0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144713d70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144714010); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144714250); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144714490); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144714660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144714df0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144715040); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144715290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447154e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144715730); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144715980); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144715bd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447a34a0): cited-game function CHANGED since CL 22284 (0x144716d10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144716fe0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471cc50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471d180); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471d660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471d910); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471ff70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c1f80): cited-game function CHANGED since CL 22284 (0x144721ca0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447236c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c6730): cited-game function CHANGED since CL 22284 (0x144724e50); re-reconstruct from the 31419 binary
+// NOTE: FNetworkedObjectPrefab / FNetworkedObjectPrefabMetadataNode and their net var type registration (0x14470e940[22284] "ObjectPrefab",
+// NOTE:   0x14470e4f0[22284] "ObjectMetaData", run once by USandboxEngine::Initialize 0x1447c6730). The prefab node is an object node whose typed
+// NOTE:   children are cached (binders 0x1447b4ac0 / 0x14471cc50[22284]) and decoded into Data (0x1447c1f80). Its type-table entries reuse the object
+// NOTE:   entries of NetVars and re-bind the children afterwards (shipping: serialize 0x14470b300[22284] = name + object payload, deserialize
+// NOTE:   0x144708fc0[22284] = default prefab + object read + bind, clone 0x1447055f0[22284] = data copy + rebuilt children, equality 0x144705cd0[22284] = decoded
+// NOTE:   data compare, assign 0x144708270[22284] = data copy + children rewrite 0x14471ff70[22284], property update 0x14470dd70[22284] = decode + object update).
 #include "NetworkedObjectPrefab.h"
 #include "NetVarJsonEncoder.h"
 #include "NetVarStore.h"
 #include "NetVarSubscriptionRegistry.h"
 
-uint8 GNetVarTypeId_ObjectPrefab = 0;   // 0x149C09DF0
-uint8 GNetVarTypeId_ObjectMetaData = 0; // 0x149C09FDA
+uint8 GNetVarTypeId_ObjectPrefab = 0;   // 0x149C09DF0[22284]
+uint8 GNetVarTypeId_ObjectMetaData = 0; // 0x149C09FDA[22284]
 
 namespace
 {
 	FNetworkedVariable* FindChild(const FNetworkedObjectBase* Node, const TCHAR* Name)
 	{
-		return Node->FindChildByName(FName(Name)); // 0x14475e400
+		return Node->FindChildByName(FName(Name)); // 0x14475e400[22284]
 	}
 
 	void AddChild(FNetworkedObjectBase* Node, FNetVarNodePtr Child)
@@ -27,7 +82,7 @@ namespace
 		Node->ChildIndices.Add(Raw->Name, Index);
 	}
 
-	// The binders' typed lookups (0x1446b94c0 string, 0x1446b9730 vector/rotation, 0x1446b94d0 bool, 0x1446b9460 number, 0x1446b9560 object):
+	// The binders' typed lookups (0x1446b94c0[22284] string, 0x1446b9730[22284] vector/rotation, 0x1446b94d0[22284] bool, 0x1446b9460[22284] number, 0x1446b9560[22284] object):
 	// the existing child when it has the expected type, else a new default child of that type (replacing a mistyped one).
 	template<typename TNode>
 	TNode* EnsureChild(FNetworkedObjectBase* Node, const TCHAR* Name, uint8 TypeId, TFunctionRef<FNetVarNodePtr(const FName&)> MakeDefault)
@@ -91,11 +146,11 @@ namespace
 
 // ---- metadata node ----
 
-// 0x144716d10
+// 0x1447a34a0
 FNetworkedObjectPrefabMetadataNode::FNetworkedObjectPrefabMetadataNode(const FName& InName)
 	: FNetworkedObjectBase(InName, GNetVarTypeId_ObjectMetaData)
 {
-	Data.bIsInteractable = true; // data ctor defaults (0x1446beda0)
+	Data.bIsInteractable = true; // data ctor defaults (0x1447474b0)
 	Data.FolderName = TEXT("");
 	Data.OrderPriority = 0;
 	IsInteractableChild = nullptr;
@@ -103,7 +158,7 @@ FNetworkedObjectPrefabMetadataNode::FNetworkedObjectPrefabMetadataNode(const FNa
 	FolderNameChild = nullptr;
 }
 
-// 0x14471c8c0
+// 0x1447b4ab0
 void FNetworkedObjectPrefabMetadataNode::BindChildren()
 {
 	IsInteractableChild = EnsureChild<FNetworkedBool>(this, TEXT("isInteractable"), GNetVarTypeId_Bool, [](const FName& Key)
@@ -127,11 +182,11 @@ void FNetworkedObjectPrefabMetadataNode::BindChildren()
 
 // ---- prefab node ----
 
-// 0x144716fe0
+// 0x144716fe0[22284]
 FNetworkedObjectPrefab::FNetworkedObjectPrefab(const FName& InName)
 	: FNetworkedObjectBase(InName, GNetVarTypeId_ObjectPrefab)
 {
-	Data.Scale = FVector::OneVector; // data ctor 0x1446beda0
+	Data.Scale = FVector::OneVector; // data ctor 0x1447474b0
 	Data.Position = FVector::ZeroVector;
 	Data.Rotation = FRotator::ZeroRotator;
 	Data.bServerOnly = false;
@@ -153,7 +208,7 @@ FNetworkedObjectPrefab::FNetworkedObjectPrefab(const FName& InName)
 	MetadataChild = nullptr;
 }
 
-// 0x14471c8d0 / 0x14471cc50
+// 0x1447b4ac0 / 0x14471cc50[22284]
 void FNetworkedObjectPrefab::BindChildren()
 {
 	auto MakeString = [](const FName& Key) { return NetVarMakeStringNode(Key); };
@@ -171,25 +226,25 @@ void FNetworkedObjectPrefab::BindChildren()
 	ReferencesChild = EnsureChild<FNetworkedObject>(this, TEXT("references"), GNetVarTypeId_Object, &MakeObject);
 	MetadataChild = EnsureChild<FNetworkedObjectPrefabMetadataNode>(this, TEXT("__metadata"), GNetVarTypeId_ObjectMetaData, &MakeMetadata);
 	MetadataChild->BindChildren();
-	DecodeData(); // 0x144721ca0 (tail call)
+	DecodeData(); // 0x1447c1f80 (tail call)
 }
 
-// 0x1447236c0
+// 0x1447236c0[22284]
 FNetworkedObjectPrefabData* FNetworkedObjectPrefab::GetData()
 {
 	if (Flag19 == 0)
 	{
 		Flag19 = 1;
-		DecodeData(); // 0x144721ca0
+		DecodeData(); // 0x1447c1f80
 	}
 	return &Data;
 }
 
-// 0x144721ca0 (~0x710 bytes). Reads the cached children directly (no null checks, as shipping).
+// 0x1447c1f80 (~0x710 bytes). Reads the cached children directly (no null checks, as shipping).
 void FNetworkedObjectPrefab::DecodeData()
 {
-	Data.Idx = IdxChild->Value; // FString::operator= 0x140fbeb50
-	Data.PrefabType = FName(PrefabTypeChild->Value.Len(), PrefabTypeChild->Value.GetCharArray().GetData(), FNAME_Add); // 0x141139f60
+	Data.Idx = IdxChild->Value; // FString::operator= 0x140fcf060
+	Data.PrefabType = FName(PrefabTypeChild->Value.Len(), PrefabTypeChild->Value.GetCharArray().GetData(), FNAME_Add); // 0x141149ae0
 	Data.Name = NameChild->Value;
 	Data.Position = PositionChild->Value;
 	Data.Scale = ScaleChild->Value;
@@ -205,7 +260,7 @@ void FNetworkedObjectPrefab::DecodeData()
 	Data.Metadata.FolderName = MetadataNode->Data.FolderName;
 	Data.Metadata.OrderPriority = MetadataNode->Data.OrderPriority;
 
-	// Components (0x144721800): one entry per component child {script, serverOnly, props {<name>: {key, _value}}}.
+	// Components (0x1447c1af0): one entry per component child {script, serverOnly, props {<name>: {key, _value}}}.
 	Data.Components.Reset();
 	for (const FNetVarNodePtr& ComponentNode : ComponentsChild->Children)
 	{
@@ -239,7 +294,7 @@ void FNetworkedObjectPrefab::DecodeData()
 		}
 	}
 
-	// OutgoingConnections: A (source component) -> B (target idx) -> C (target component) -> D (function) = event (0x1446c94f0 per route).
+	// OutgoingConnections: A (source component) -> B (target idx) -> C (target component) -> D (function) = event (0x1446c94f0[22284] per route).
 	Data.OutgoingConnections.Reset();
 	for (const FNetVarNodePtr& A : OutgoingConnectionsChild->Children)
 	{
@@ -264,7 +319,7 @@ void FNetworkedObjectPrefab::DecodeData()
 		}
 	}
 
-	// References: Reset 0x14471d180, then per child {name, raw bytes} (0x1446bfd70) emplaced by name (0x14470ad90).
+	// References: Reset 0x14471d180[22284], then per child {name, raw bytes} (0x1446bfd70[22284]) emplaced by name (0x14470ad90[22284]).
 	Data.References.Reset();
 	for (const FNetVarNodePtr& R : ReferencesChild->Children)
 	{
@@ -336,13 +391,13 @@ namespace
 		return static_cast<FNetworkedObjectPrefab*>(Node);
 	}
 
-	// 0x14470a170 / 0x14470a080
+	// 0x14470a170[22284] / 0x14478d8b0
 	void DestroyNode(FNetworkedVariable* Node)
 	{
 		delete Node;
 	}
 
-	// 0x1447055f0: a new prefab with the source's name and cloned children, re-bound.
+	// 0x1447055f0[22284]: a new prefab with the source's name and cloned children, re-bound.
 	FNetVarNodePtr ClonePrefab(const FNetworkedVariable* Node)
 	{
 		FNetworkedObjectPrefab* Clone = new FNetworkedObjectPrefab(Node->Name);
@@ -365,7 +420,7 @@ namespace
 		return FNetVarNodePtr(Clone);
 	}
 
-	// 0x14470b300 / 0x14470b2b0 (serialize with name) and 0x14470b8d0 / 0x14470b800 (value) / 0x1447096e0 / 0x144709610 (read): the object entries.
+	// 0x14470b300[22284] / 0x14470b2b0[22284] (serialize with name) and 0x14470b8d0[22284] / 0x14470b800[22284] (value) / 0x1447096e0[22284] / 0x144709610[22284] (read): the object entries.
 	void SerializeAsObject(FNetVarReadContext* Context, FNetworkedVariable* Node)
 	{
 		GNetVarSerializeFns[GNetVarTypeId_Object](Context, Node);
@@ -389,11 +444,11 @@ namespace
 		}
 	}
 
-	// 0x144708fc0 / 0x144708ec0: the name, a default node, the object payload, then the binder.
+	// 0x144708fc0[22284] / 0x144708ec0[22284]: the name, a default node, the object payload, then the binder.
 	FNetVarNodePtr DeserializePrefab(FNetVarReadContext* Context)
 	{
 		FString NameString;
-		NetVarReadName(Context, NameString); // 0x14471cf60
+		NetVarReadName(Context, NameString); // 0x1447b5120
 		FNetworkedObjectPrefab* Node = new FNetworkedObjectPrefab(FName(NameString.Len(), NameString.GetCharArray().GetData(), FNAME_Add));
 		GNetVarReadFns[GNetVarTypeId_Object](Context, Node);
 		Node->BindChildren();
@@ -410,12 +465,12 @@ namespace
 		return FNetVarNodePtr(Node);
 	}
 
-	// 0x14470dd70: decode the data, then the object update (plain subscriptions).
+	// 0x14470dd70[22284]: decode the data, then the object update (plain subscriptions).
 	void PrefabPropertyUpdate(FNetVarSubscriberList* List, FNetworkedVariable* Node, bool bFlag)
 	{
 		if (Node->Type == GNetVarTypeId_ObjectPrefab)
 		{
-			AsPrefab(Node)->DecodeData(); // 0x144721ca0
+			AsPrefab(Node)->DecodeData(); // 0x1447c1f80
 		}
 		else
 		{
@@ -424,13 +479,13 @@ namespace
 		NetVarInternalPropertyUpdate_Object(List, Node, bFlag);
 	}
 
-	// 0x144705cd0 / 0x144705c50: the object equality (children in order, same types, names and values).
+	// 0x144705cd0[22284] / 0x144705c50[22284]: the object equality (children in order, same types, names and values).
 	bool EqualAsObject(const FNetworkedVariable* A, const FNetworkedVariable* B)
 	{
 		return GNetVarEqualFns[GNetVarTypeId_Object](A, B);
 	}
 
-	// 0x144708270 / 0x144708260: every child of Src assigned into Dest's child of the same name and type (new children cloned), then re-bound.
+	// 0x144708270[22284] / 0x144708260[22284]: every child of Src assigned into Dest's child of the same name and type (new children cloned), then re-bound.
 	void AssignPrefab(FNetworkedVariable* Dest, const FNetworkedVariable* Src)
 	{
 		FNetworkedObjectBase* DestObject = static_cast<FNetworkedObjectBase*>(Dest);
@@ -464,9 +519,9 @@ namespace
 		}
 	}
 
-	// JSON decoders (0x144709620 / 0x144709560): a default node, the known fields decoded with their types (0x14471cc50: each field read
-	// from the {"value": {...}} object through the typed getters 0x144714490 / 0x144714250 / 0x144714010 / 0x144713ba0 / 0x144713960 /
-	// 0x144714660 / 0x144713d70), then the binder fills in defaults for missing fields.
+	// JSON decoders (0x144709620[22284] / 0x14478c990): a default node, the known fields decoded with their types (0x14471cc50[22284]: each field read
+	// from the {"value": {...}} object through the typed getters 0x144714490[22284] / 0x144714250[22284] / 0x144714010[22284] / 0x144713ba0[22284] / 0x144713960[22284] /
+	// 0x144714660[22284] / 0x144713d70[22284]), then the binder fills in defaults for missing fields.
 	FNetVarNodePtr DecodeField(const TSharedPtr<FJsonObject>& Object, const TCHAR* Field, FNetVarJsonDecoderFn Decoder)
 	{
 		const TSharedPtr<FJsonValue> Value = Object->TryGetField(Field);
@@ -555,8 +610,8 @@ namespace
 		return FNetVarNodePtr(Node);
 	}
 
-	// Field helpers of the prefab / metadata encoders (0x144715040 string, 0x144715bd0 vector, 0x144715980 rotation, 0x144715290 bool,
-	// 0x144714df0 number, 0x1447154e0 object, 0x144715730 metadata): the child of that name (if any) in its plain form, keyed by its name.
+	// Field helpers of the prefab / metadata encoders (0x144715040[22284] string, 0x144715bd0[22284] vector, 0x144715980[22284] rotation, 0x144715290[22284] bool,
+	// 0x144714df0[22284] number, 0x1447154e0[22284] object, 0x144715730[22284] metadata): the child of that name (if any) in its plain form, keyed by its name.
 	void EncodeField(const TSharedPtr<FJsonObject>& Object, const FNetworkedVariable* Node, const TCHAR* Field, FNetVarJsonVisitFn Visit)
 	{
 		const FNetworkedVariable* Child = static_cast<const FNetworkedObjectBase*>(Node)->FindChildByName(FName(Field)); // ChildIndices lookup
@@ -574,21 +629,21 @@ namespace
 		{
 			GNetVarJsonEncoders[Child->Type](Encoded, Child, FString());
 		}
-		const TSharedPtr<FJsonValue> Value = NetVarJsonEncodedValue(Encoded); // 0x144667c70
-		Object->SetField(Encoded.Name, Value.IsValid() ? Value : MakeShared<FJsonValueNull>()); // 0x1411da390
+		const TSharedPtr<FJsonValue> Value = NetVarJsonEncodedValue(Encoded); // 0x144667c70[22284]
+		Object->SetField(Encoded.Name, Value.IsValid() ? Value : MakeShared<FJsonValueNull>()); // 0x1411da390[22284]
 	}
 
-	// 0x14471d660: {"isInteractable", "orderPriority", "folderName"}
+	// 0x14471d660[22284]: {"isInteractable", "orderPriority", "folderName"}
 	void VisitMetadata(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
 	{
 		TSharedPtr<FJsonObject> Object = MakeShared<FJsonObject>();
 		Out.Value = MakeShared<FJsonValueObject>(Object);
-		EncodeField(Object, Node, TEXT("isInteractable"), &NetVarJsonVisitBool); // 0x144715290
-		EncodeField(Object, Node, TEXT("orderPriority"), &NetVarJsonVisitNumber); // 0x144714df0
-		EncodeField(Object, Node, TEXT("folderName"), &NetVarJsonVisitString);    // 0x144715040
+		EncodeField(Object, Node, TEXT("isInteractable"), &NetVarJsonVisitBool); // 0x144715290[22284]
+		EncodeField(Object, Node, TEXT("orderPriority"), &NetVarJsonVisitNumber); // 0x144714df0[22284]
+		EncodeField(Object, Node, TEXT("folderName"), &NetVarJsonVisitString);    // 0x144715040[22284]
 	}
 
-	// 0x14471d910: the prefab fields in shipping order ("name" is written twice in shipping; the second write is the same key)
+	// 0x14471d910[22284]: the prefab fields in shipping order ("name" is written twice in shipping; the second write is the same key)
 	void VisitPrefab(FNetVarJsonContext& Out, const FNetworkedVariable* Node)
 	{
 		TSharedPtr<FJsonObject> Object = MakeShared<FJsonObject>();
@@ -598,7 +653,7 @@ namespace
 		EncodeField(Object, Node, TEXT("rotation"), &NetVarJsonVisitRotation);
 		EncodeField(Object, Node, TEXT("scale"), &NetVarJsonVisitVector3);
 		EncodeField(Object, Node, TEXT("idx"), &NetVarJsonVisitString);
-		EncodeField(Object, Node, TEXT("serverData"), nullptr); // 0x1447154e0
+		EncodeField(Object, Node, TEXT("serverData"), nullptr); // 0x1447154e0[22284]
 		EncodeField(Object, Node, TEXT("gameData"), nullptr);
 		EncodeField(Object, Node, TEXT("name"), &NetVarJsonVisitString);
 		EncodeField(Object, Node, TEXT("serverOnly"), &NetVarJsonVisitBool);
@@ -606,10 +661,10 @@ namespace
 		EncodeField(Object, Node, TEXT("components"), nullptr);
 		EncodeField(Object, Node, TEXT("outgoingConnections"), nullptr);
 		EncodeField(Object, Node, TEXT("references"), nullptr);
-		EncodeField(Object, Node, TEXT("__metadata"), &VisitMetadata); // 0x144715730
+		EncodeField(Object, Node, TEXT("__metadata"), &VisitMetadata); // 0x144715730[22284]
 	}
 
-	// D5D0 entries pushed by the registrars: 0x14470b850 (ObjectPrefab -> 0x14470ce90) / 0x14470b780 (ObjectMetaData -> 0x14470cb90), typed
+	// D5D0 entries pushed by the registrars: 0x14470b850[22284] (ObjectPrefab -> 0x14470ce90[22284]) / 0x14470b780[22284] (ObjectMetaData -> 0x14470cb90[22284]), typed
 	void EncodePrefabJson(FNetVarJsonContext& Out, const FNetworkedVariable* Node, FString Name)
 	{
 		NetVarJsonEncodeTyped(Out, Node, MoveTemp(Name), FName(TEXT("ObjectPrefab")), &VisitPrefab);
@@ -646,6 +701,6 @@ void RegisterNetworkedObjectPrefabTypes()
 	{
 		return;
 	}
-	RegisterType(&DestroyNode, &EncodePrefabJson, &DecodePrefabJson, TEXT("ObjectPrefab"), &DeserializePrefab, &ClonePrefab, GNetVarTypeId_ObjectPrefab);        // 0x14470e940
-	RegisterType(&DestroyNode, &EncodeMetadataJson, &DecodeMetadataJson, TEXT("ObjectMetaData"), &DeserializeMetadata, &CloneMetadata, GNetVarTypeId_ObjectMetaData); // 0x14470e4f0
+	RegisterType(&DestroyNode, &EncodePrefabJson, &DecodePrefabJson, TEXT("ObjectPrefab"), &DeserializePrefab, &ClonePrefab, GNetVarTypeId_ObjectPrefab);        // 0x14470e940[22284]
+	RegisterType(&DestroyNode, &EncodeMetadataJson, &DecodeMetadataJson, TEXT("ObjectMetaData"), &DeserializeMetadata, &CloneMetadata, GNetVarTypeId_ObjectMetaData); // 0x14470e4f0[22284]
 }

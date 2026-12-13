@@ -1,5 +1,40 @@
-// @reconstructed
-// NOTE: complete (bin0 helper #2, 2026-12-05). All 28 native UFUNCTIONs, NativeConstruct (0x1454b5f90), NativeTick (0x1454b5fb0: Super-only thunk).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14539c130): owned function CHANGED since CL 22284 (0x145342f90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c1e0): owned function CHANGED since CL 22284 (0x145343040); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c290): owned function CHANGED since CL 22284 (0x1453430f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c330): owned function CHANGED since CL 22284 (0x145343190); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c3e0): owned function CHANGED since CL 22284 (0x145343240); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c5a0): owned function CHANGED since CL 22284 (0x145343400); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c650): owned function CHANGED since CL 22284 (0x1453434b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c800): owned function CHANGED since CL 22284 (0x1453435e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539c9d0): owned function CHANGED since CL 22284 (0x145343840); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539cb60): owned function CHANGED since CL 22284 (0x1453439d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539cc00): owned function CHANGED since CL 22284 (0x145343a70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539ccb0): owned function CHANGED since CL 22284 (0x145343b20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539ce70): owned function CHANGED since CL 22284 (0x145343ce0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539cf20): owned function CHANGED since CL 22284 (0x145343d90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539cfd0): owned function CHANGED since CL 22284 (0x145343e40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539d110): owned function CHANGED since CL 22284 (0x145344010); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539d1c0): owned function CHANGED since CL 22284 (0x145344150); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c2640); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c2860); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c2b00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c2d30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c2fd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c36a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c3940); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c3c60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145581b30): cited-game function CHANGED since CL 22284 (0x1454c4da0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c5270); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c54a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c5740); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c5df0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c6090); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c6290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c8660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c9140); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: complete (bin0 helper #2, 2026-12-05). All 28 native UFUNCTIONs, NativeConstruct (0x1455725b0), NativeTick (0x145572930: Super-only thunk).
 // NOTE: ctor is the UHT default (logo indices 0, everything else null). The per-text setters are UScoreboardChildWidget's methods inlined
 // NOTE: into a loop over ChildWidgets (offsets checked against the child's members), then bShouldRepaint = true.
 // NOTE: Get*TeamColors return FSlateColor() (magenta 1,0,1,1) when the BG image is null. Shipping asymmetry kept: SetHomeTeamImage and
@@ -20,13 +55,11 @@ void UTackleballScoreboardWidget::NativeConstruct()
 	Super::NativeConstruct();
 	bShouldRepaint = true;
 }
-
 void UTackleballScoreboardWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
 {
 	Super::NativeTick(MyGeometry, InDeltaTime);
 }
-
-// native thunk 0x1453426a0, impl 0x1454ac470
+// native thunk 0x14539b4b0, impl 0x14556c720
 FSlateColor UTackleballScoreboardWidget::GetAwayTeamColors() const
 {
 	if (AwayBG)
@@ -36,7 +69,7 @@ FSlateColor UTackleballScoreboardWidget::GetAwayTeamColors() const
 	return FSlateColor();
 }
 
-// native thunk 0x1453426e0, impl 0x1454ae6b0
+// native thunk 0x14539b4f0, impl 0x14556dca0
 FSlateColor UTackleballScoreboardWidget::GetHomeTeamColors() const
 {
 	if (HomeBG)
@@ -46,7 +79,7 @@ FSlateColor UTackleballScoreboardWidget::GetHomeTeamColors() const
 	return FSlateColor();
 }
 
-// native thunk 0x145342b20, impl 0x1454b2220
+// native thunk 0x14539b930, impl 0x1455712a0
 void UTackleballScoreboardWidget::InvalidateAndSetRepaint(UInvalidationBox* InvalidationBox)
 {
 	if (InvalidationBox)
@@ -56,7 +89,7 @@ void UTackleballScoreboardWidget::InvalidateAndSetRepaint(UInvalidationBox* Inva
 	}
 }
 
-// native thunk 0x145342bb0, impl 0x1454b3060
+// native thunk 0x14539b9c0, impl 0x1455712d0
 bool UTackleballScoreboardWidget::IsCountdownTextVisible()
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -69,14 +102,14 @@ bool UTackleballScoreboardWidget::IsCountdownTextVisible()
 	return false;
 }
 
-// native thunk 0x145342d30, impl 0x1454c0a10
+// native thunk 0x14539be20, impl 0x14557cdc0
 void UTackleballScoreboardWidget::RepaintScoreboard()
 {
 	Invalidate(EInvalidateWidgetReason::LayoutAndVolatility);
 	bShouldRepaint = false;
 }
 
-// native thunk 0x145342f90, impl 0x1454c2640
+// native thunk 0x14539c130, impl 0x1454c2640[22284]
 void UTackleballScoreboardWidget::SetActiveMessageText(const FText& Message)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -89,7 +122,7 @@ void UTackleballScoreboardWidget::SetActiveMessageText(const FText& Message)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343040, impl 0x1454c2860
+// native thunk 0x14539c1e0, impl 0x1454c2860[22284]
 void UTackleballScoreboardWidget::SetArenaNameText(const FText& ArenaName)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -102,7 +135,7 @@ void UTackleballScoreboardWidget::SetArenaNameText(const FText& ArenaName)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x1453430f0, impl 0x1454c2b00
+// native thunk 0x14539c290, impl 0x1454c2b00[22284]
 void UTackleballScoreboardWidget::SetAwayColor(const FSlateColor& Color)
 {
 	if (AwayBG)
@@ -119,7 +152,7 @@ void UTackleballScoreboardWidget::SetAwayColor(const FSlateColor& Color)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343190, impl 0x1454c2d30
+// native thunk 0x14539c330, impl 0x1454c2d30[22284]
 void UTackleballScoreboardWidget::SetAwayRoundsWon(const FText& Rounds)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -132,7 +165,7 @@ void UTackleballScoreboardWidget::SetAwayRoundsWon(const FText& Rounds)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343240, impl 0x1454c2fd0
+// native thunk 0x14539c3e0, impl 0x1454c2fd0[22284]
 void UTackleballScoreboardWidget::SetAwayScore(const FText& score)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -145,7 +178,7 @@ void UTackleballScoreboardWidget::SetAwayScore(const FText& score)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x1453432f0, impl 0x1454c31a0
+// native thunk 0x14539c490, impl 0x145580310
 void UTackleballScoreboardWidget::SetAwayTeamImage(UTexture2D* Texture)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -171,7 +204,7 @@ void UTackleballScoreboardWidget::SetAwayTeamImage(UTexture2D* Texture)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343380, impl 0x1454c33b0
+// native thunk 0x14539c520, impl 0x145580520
 void UTackleballScoreboardWidget::SetAwayTeamImageByLogoIndex(uint8 Index)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -194,7 +227,7 @@ void UTackleballScoreboardWidget::SetAwayTeamImageByLogoIndex(uint8 Index)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343400, impl 0x1454c36a0
+// native thunk 0x14539c5a0, impl 0x1454c36a0[22284]
 void UTackleballScoreboardWidget::SetAwayTeamName(const FText& name)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -207,7 +240,7 @@ void UTackleballScoreboardWidget::SetAwayTeamName(const FText& name)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x1453434b0, impl 0x1454c3940
+// native thunk 0x14539c650, impl 0x1454c3940[22284]
 void UTackleballScoreboardWidget::SetAwayTeamSize(const FText& size)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -220,7 +253,7 @@ void UTackleballScoreboardWidget::SetAwayTeamSize(const FText& size)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x1453435e0, impl 0x1454c3c60
+// native thunk 0x14539c800, impl 0x1454c3c60[22284]
 void UTackleballScoreboardWidget::SetCountdownText(const FText& time)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -233,8 +266,8 @@ void UTackleballScoreboardWidget::SetCountdownText(const FText& time)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343690, impl 0x1454c3e40
-void UTackleballScoreboardWidget::SetCountdownTextVisibility(bool bNewVisibility)
+// native thunk 0x14539c8b0, impl 0x145580f20
+void UTackleballScoreboardWidget::SetCountdownTextVisibility(const bool bNewVisibility)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
 	{
@@ -246,7 +279,7 @@ void UTackleballScoreboardWidget::SetCountdownTextVisibility(bool bNewVisibility
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343840, impl 0x1454c4da0
+// native thunk 0x14539c9d0, impl 0x145581b30
 void UTackleballScoreboardWidget::SetGoalInfo(const FText& goalInfo, int32 TeamWhoScored)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -259,7 +292,7 @@ void UTackleballScoreboardWidget::SetGoalInfo(const FText& goalInfo, int32 TeamW
 	bShouldRepaint = true;
 }
 
-// native thunk 0x1453439d0, impl 0x1454c5270
+// native thunk 0x14539cb60, impl 0x1454c5270[22284]
 void UTackleballScoreboardWidget::SetHomeColor(const FSlateColor& Color)
 {
 	if (HomeBG)
@@ -276,7 +309,7 @@ void UTackleballScoreboardWidget::SetHomeColor(const FSlateColor& Color)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343a70, impl 0x1454c54a0
+// native thunk 0x14539cc00, impl 0x1454c54a0[22284]
 void UTackleballScoreboardWidget::SetHomeRoundsWon(const FText& Rounds)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -289,7 +322,7 @@ void UTackleballScoreboardWidget::SetHomeRoundsWon(const FText& Rounds)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343b20, impl 0x1454c5740
+// native thunk 0x14539ccb0, impl 0x1454c5740[22284]
 void UTackleballScoreboardWidget::SetHomeScore(const FText& score)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -302,7 +335,7 @@ void UTackleballScoreboardWidget::SetHomeScore(const FText& score)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343bd0, impl 0x1454c5910
+// native thunk 0x14539cd60, impl 0x145582670
 void UTackleballScoreboardWidget::SetHomeTeamImage(UTexture2D* Texture)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -325,7 +358,7 @@ void UTackleballScoreboardWidget::SetHomeTeamImage(UTexture2D* Texture)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343c60, impl 0x1454c5b10
+// native thunk 0x14539cdf0, impl 0x145582870
 void UTackleballScoreboardWidget::SetHomeTeamImageByLogoIndex(uint8 Index)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -345,7 +378,7 @@ void UTackleballScoreboardWidget::SetHomeTeamImageByLogoIndex(uint8 Index)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343ce0, impl 0x1454c5df0
+// native thunk 0x14539ce70, impl 0x1454c5df0[22284]
 void UTackleballScoreboardWidget::SetHomeTeamName(const FText& name)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -358,7 +391,7 @@ void UTackleballScoreboardWidget::SetHomeTeamName(const FText& name)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343d90, impl 0x1454c6090
+// native thunk 0x14539cf20, impl 0x1454c6090[22284]
 void UTackleballScoreboardWidget::SetHomeTeamSize(const FText& size)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -371,7 +404,7 @@ void UTackleballScoreboardWidget::SetHomeTeamSize(const FText& size)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343e40, impl 0x1454c6290
+// native thunk 0x14539cfd0, impl 0x1454c6290[22284]
 void UTackleballScoreboardWidget::SetInactiveMessageText(const FText& InactiveMessage)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -384,7 +417,7 @@ void UTackleballScoreboardWidget::SetInactiveMessageText(const FText& InactiveMe
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145343ef0, impl 0x1454c6d90
+// native thunk 0x14539d080, impl 0x145583700
 void UTackleballScoreboardWidget::SetManuallyRedraw(bool bManuallyRedraw)
 {
 	Scoreboard->WidgetComponent->SetManuallyRedraw(bManuallyRedraw);
@@ -399,7 +432,7 @@ void UTackleballScoreboardWidget::SetManuallyRedraw(bool bManuallyRedraw)
 	}
 }
 
-// native thunk 0x145344010, impl 0x1454c8660
+// native thunk 0x14539d110, impl 0x1454c8660[22284]
 void UTackleballScoreboardWidget::SetRoundType(const FText& name)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -412,7 +445,7 @@ void UTackleballScoreboardWidget::SetRoundType(const FText& name)
 	bShouldRepaint = true;
 }
 
-// native thunk 0x145344150, impl 0x1454c9140
+// native thunk 0x14539d1c0, impl 0x1454c9140[22284]
 void UTackleballScoreboardWidget::SetTotalRoundCount(const FText& name)
 {
 	for (UScoreboardChildWidget* Child : ChildWidgets)
@@ -424,3 +457,4 @@ void UTackleballScoreboardWidget::SetTotalRoundCount(const FText& name)
 	}
 	bShouldRepaint = true;
 }
+

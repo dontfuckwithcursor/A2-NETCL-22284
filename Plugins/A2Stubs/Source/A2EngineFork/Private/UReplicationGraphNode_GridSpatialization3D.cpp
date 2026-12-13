@@ -1,7 +1,7 @@
 // Reconstructed from the shipping binary (A2's ReplicationGraph fork). Addresses are shipping addresses.
 // NOTE: The fork is the UE 5.1-era GridSpatialization2D extended to 3D cells; it is compiled against the 5.4 base classes (it uses the 5.4
 // ConditionalGatherDormantDynamicActors(RepList, Params, RemovedList, bEnforceUniqueness, RemoveFromList) signature).
-// NOTE: Deviations: (1) PrepareForReplication's partial-overlap update (shipping walks each axis slab, 0x1451bde60) is done as a cell-set
+// NOTE: Deviations: (1) PrepareForReplication's partial-overlap update (shipping walks each axis slab, 0x144ab26e0) is done as a cell-set
 //   difference (cells of the old box outside the new one lose the actor, cells of the new box outside the old one gain it): same final
 //   cell membership, different call order. (2) Gather reads the previous cell's Z slot without growing the Z array in shipping (possible
 //   out-of-bounds read); here a missing Z slot reads as no cell. (3) The module-private ReplicationGraph console variables are read
@@ -16,7 +16,7 @@ DEFINE_LOG_CATEGORY_STATIC(LogReplicationGraph3D, Log, All);
 
 namespace
 {
-	// The ReplicationGraph module's own console variables (not exported): Net.RepGraph.* (0x149c4c728 / 0x1495bc5f8 / 0x1495bc5f0 / 0x1495bc604).
+	// The ReplicationGraph module's own console variables (not exported): Net.RepGraph.* (0x149d30188 / 0x1496aa5c8 / 0x1496aa5c0 / 0x1496aa5d4).
 	int32 GetRepGraphCVarInt(const TCHAR* Name, int32 Default)
 	{
 		if (IConsoleVariable* CVar = IConsoleManager::Get().FindConsoleVariable(Name))
@@ -38,12 +38,12 @@ namespace
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // UReplicationGraphNode_GridCell3D (code-identical to UReplicationGraphNode_GridCell; shipping folds the two)
 
-// slot 95, 0x1451b7820 (DebugInfo.Log inlined as Printf("%s%s", Indent, Name); "Static" list, then "Dynamic" / "Dormant" via vtable +0x2F8)
+// slot 95, 0x144aac230 (DebugInfo.Log inlined as Printf("%s%s", Indent, Name); "Static" list, then "Dynamic" / "Dormant" via vtable +0x2F8)
 void UReplicationGraphNode_GridCell3D::LogNode(FReplicationGraphDebugInfo& DebugInfo, const FString& NodeName) const
 {
 	DebugInfo.Log(NodeName);
 	DebugInfo.PushIndent();
-	Super::LogNode(DebugInfo, TEXT("Static")); // inlined in shipping: Log, PushIndent, LogActorRepList("World") 0x1451b63a0, streaming levels 0x1451b6320, PopIndent
+	Super::LogNode(DebugInfo, TEXT("Static")); // inlined in shipping: Log, PushIndent, LogActorRepList("World") 0x144aaadb0, streaming levels 0x144aaad30, PopIndent
 	if (DynamicNode)
 	{
 		DynamicNode->LogNode(DebugInfo, TEXT("Dynamic"));
@@ -55,7 +55,7 @@ void UReplicationGraphNode_GridCell3D::LogNode(FReplicationGraphDebugInfo& Debug
 	DebugInfo.PopIndent();
 }
 
-// slot 94, 0x1451b2630 = jmp 0x1451b24a0 (UReplicationGraphNode_ActorList::GetAllActorsInNode_Debugging): Super only
+// slot 94, 0x144aa7070 = jmp 0x144aa6ee0 (UReplicationGraphNode_ActorList::GetAllActorsInNode_Debugging): Super only
 void UReplicationGraphNode_GridCell3D::GetAllActorsInNode_Debugging(TArray<FActorRepListType>& OutArray) const
 {
 	Super::GetAllActorsInNode_Debugging(OutArray);
@@ -146,7 +146,7 @@ UReplicationGraphNode_DormancyNode* UReplicationGraphNode_GridCell3D::GetDormanc
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // UReplicationGraphNode_GridSpatialization3D
 
-// ictor 0x1451a18d0
+// ictor 0x144a963e0
 UReplicationGraphNode_GridSpatialization3D::UReplicationGraphNode_GridSpatialization3D()
 	: CellSize(0.f)
 	, SpatialBias(ForceInitToZero)
@@ -154,10 +154,10 @@ UReplicationGraphNode_GridSpatialization3D::UReplicationGraphNode_GridSpatializa
 	, GridBounds(ForceInitToZero)
 {
 	bRequiresPrepareForReplicationCall = true; // +0x48
-	bDestroyDormantDynamicActors = GetRepGraphCVarInt(TEXT("Net.RepGraph.GridSpatialization2DDestroyDormantDynamicActorsDefault"), 1) != 0; // dword 0x1495bc604
+	bDestroyDormantDynamicActors = GetRepGraphCVarInt(TEXT("Net.RepGraph.GridSpatialization2DDestroyDormantDynamicActorsDefault"), 1) != 0; // dword 0x1496aa5d4
 }
 
-// 0x1451c8c70
+// 0x144abd640
 void UReplicationGraphNode_GridSpatialization3D::Serialize(FArchive& Ar)
 {
 	Super::Serialize(Ar);
@@ -172,7 +172,7 @@ void UReplicationGraphNode_GridSpatialization3D::Serialize(FArchive& Ar)
 	}
 }
 
-// 0x1451a91a0
+// 0x144a9d910
 void UReplicationGraphNode_GridSpatialization3D::AddActor_Dormancy(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& ActorRepInfo)
 {
 	if (ActorRepInfo.bWantsToBeDormant)
@@ -186,7 +186,7 @@ void UReplicationGraphNode_GridSpatialization3D::AddActor_Dormancy(const FNewRep
 	ActorRepInfo.Events.DormancyChange.AddUObject(this, &UReplicationGraphNode_GridSpatialization3D::OnNetDormancyChange);
 }
 
-// 0x1451c4230
+// 0x144ab8ab0
 void UReplicationGraphNode_GridSpatialization3D::RemoveActor_Static(const FNewReplicatedActorInfo& ActorInfo)
 {
 	if (GraphGlobals.IsValid())
@@ -196,7 +196,7 @@ void UReplicationGraphNode_GridSpatialization3D::RemoveActor_Static(const FNewRe
 	}
 }
 
-// 0x1451c41c0
+// 0x144ab8a40
 void UReplicationGraphNode_GridSpatialization3D::RemoveActor_Dormancy(const FNewReplicatedActorInfo& ActorInfo)
 {
 	if (GraphGlobals.IsValid())
@@ -214,13 +214,13 @@ void UReplicationGraphNode_GridSpatialization3D::RemoveActor_Dormancy(const FNew
 	}
 }
 
-// 0x1451a8cf0
+// 0x144a9d4a0
 void UReplicationGraphNode_GridSpatialization3D::AddActorInternal_Dynamic(const FNewReplicatedActorInfo& ActorInfo)
 {
 	DynamicSpatializedActors.Emplace(ActorInfo.Actor, ActorInfo);
 }
 
-// 0x1451a8e30
+// 0x144a9d5e0
 void UReplicationGraphNode_GridSpatialization3D::AddActorInternal_Static(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& ActorRepInfo, bool bDormancyDriven)
 {
 	AActor* Actor = ActorInfo.Actor;
@@ -240,7 +240,7 @@ void UReplicationGraphNode_GridSpatialization3D::AddActorInternal_Static(const F
 	PendingStaticSpatializedActors.Emplace(ActorInfo.Actor, bDormancyDriven);
 }
 
-// 0x1451a9070
+// 0x144a9d800
 void UReplicationGraphNode_GridSpatialization3D::AddActorInternal_Static_Implementation(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& ActorRepInfo, bool bDormancyDriven)
 {
 	AActor* Actor = ActorInfo.Actor;
@@ -261,7 +261,7 @@ void UReplicationGraphNode_GridSpatialization3D::AddActorInternal_Static_Impleme
 	}
 }
 
-// 0x1451c3ac0
+// 0x144ab8330
 void UReplicationGraphNode_GridSpatialization3D::RemoveActorInternal_Dynamic(const FNewReplicatedActorInfo& ActorInfo)
 {
 	if (FCachedDynamicActorInfo* DynamicActorInfo = DynamicSpatializedActors.Find(ActorInfo.Actor))
@@ -286,7 +286,7 @@ void UReplicationGraphNode_GridSpatialization3D::RemoveActorInternal_Dynamic(con
 	}
 }
 
-// 0x1451c3f20
+// 0x144ab87a0
 void UReplicationGraphNode_GridSpatialization3D::RemoveActorInternal_Static(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& ActorRepInfo, bool bWasAddedAsDormantActor)
 {
 	if (StaticSpatializedActors.Remove(ActorInfo.Actor) <= 0)
@@ -314,7 +314,7 @@ void UReplicationGraphNode_GridSpatialization3D::RemoveActorInternal_Static(cons
 	}
 }
 
-// 0x1451bb370
+// 0x144aafd40
 void UReplicationGraphNode_GridSpatialization3D::OnNetDormancyChange(FActorRepListType Actor, FGlobalActorReplicationInfo& GlobalInfo, ENetDormancy NewValue, ENetDormancy OldValue)
 {
 	const bool bCurrentShouldBeStatic = NewValue > DORM_Awake;
@@ -333,7 +333,7 @@ void UReplicationGraphNode_GridSpatialization3D::OnNetDormancyChange(FActorRepLi
 	}
 }
 
-// 0x1451baed0
+// 0x144aaf890
 void UReplicationGraphNode_GridSpatialization3D::NotifyResetAllNetworkActors()
 {
 	StaticSpatializedActors.Reset();
@@ -342,25 +342,25 @@ void UReplicationGraphNode_GridSpatialization3D::NotifyResetAllNetworkActors()
 	Super::NotifyResetAllNetworkActors(); // children +0x2D0
 }
 
-// 0x1451cc5d0 (the base TearDown, emitted again for this class)
+// 0x144ac1020 (the base TearDown, emitted again for this class)
 void UReplicationGraphNode_GridSpatialization3D::TearDown()
 {
 	Super::TearDown();
 }
 
-// 0x1451b2450
+// 0x144aa6e90
 void UReplicationGraphNode_GridSpatialization3D::GetAllActorsInNode_Debugging(TArray<FActorRepListType>& OutArray) const
 {
 	Super::GetAllActorsInNode_Debugging(OutArray);
 }
 
-// 0x1451b7360
+// 0x144aabd70
 void UReplicationGraphNode_GridSpatialization3D::LogNode(FReplicationGraphDebugInfo& DebugInfo, const FString& NodeName) const
 {
 	Super::LogNode(DebugInfo, NodeName);
 }
 
-// 0x1451c2d30
+// 0x144ab7450
 void UReplicationGraphNode_GridSpatialization3D::PutStaticActorIntoCell(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& ActorRepInfo, bool bDormancyDriven)
 {
 	GetGridNodesForActor(ActorInfo.Actor, ActorRepInfo, GatheredNodes);
@@ -375,7 +375,7 @@ void UReplicationGraphNode_GridSpatialization3D::GetGridNodesForActor(FActorRepL
 	GetGridNodesForActor(Actor, GetCellInfoForActor(Actor, ActorRepInfo.WorldLocation, ActorRepInfo.Settings.GetCullDistance()), OutNodes);
 }
 
-// 0x1451b2b60
+// 0x144aa7590
 UReplicationGraphNode_GridSpatialization3D::FActorCellInfo UReplicationGraphNode_GridSpatialization3D::GetCellInfoForActor(FActorRepListType Actor, const FVector& Location3D, float CullDistance)
 {
 	FVector ClampedLocation = Location3D;
@@ -417,7 +417,7 @@ UReplicationGraphNode_GridSpatialization3D::FActorCellInfo UReplicationGraphNode
 	return CellInfo;
 }
 
-// 0x1451b3e30
+// 0x144aa8850
 void UReplicationGraphNode_GridSpatialization3D::GetGridNodesForActor(FActorRepListType Actor, const FActorCellInfo& CellInfo, TArray<UReplicationGraphNode_GridCell3D*>& OutNodes)
 {
 	if (!CellInfo.IsValid())
@@ -452,7 +452,7 @@ void UReplicationGraphNode_GridSpatialization3D::GetGridNodesForActor(FActorRepL
 	}
 }
 
-// 0x1451b4a70
+// 0x144aa9480
 void UReplicationGraphNode_GridSpatialization3D::HandleActorOutOfSpatialBounds(AActor* Actor, const FVector& Location3D, const bool bStaticActor)
 {
 	// Don't rebuild spatialization for denied actors. They will just get clamped to the grid.
@@ -485,7 +485,7 @@ void UReplicationGraphNode_GridSpatialization3D::HandleActorOutOfSpatialBounds(A
 	}
 }
 
-// 0x1451b8b90
+// 0x144aad4c0
 void UReplicationGraphNode_GridSpatialization3D::NotifyActorCullDistChange(AActor* Actor, FGlobalActorReplicationInfo& GlobalInfo, float OldDist)
 {
 	if (FCachedStaticActorInfo* StaticActorInfo = StaticSpatializedActors.Find(Actor))
@@ -517,7 +517,7 @@ void UReplicationGraphNode_GridSpatialization3D::NotifyActorCullDistChange(AActo
 	}
 }
 
-// 0x1451bde60
+// 0x144ab26e0
 void UReplicationGraphNode_GridSpatialization3D::PrepareForReplication()
 {
 	FGlobalActorReplicationInfoMap* GlobalRepMap = GraphGlobals.IsValid() ? GraphGlobals->GlobalActorReplicationInfoMap : nullptr;
@@ -690,7 +690,7 @@ void UReplicationGraphNode_GridSpatialization3D::PrepareForReplication()
 	}
 }
 
-// 0x1451b0430
+// 0x144aa4d30
 void UReplicationGraphNode_GridSpatialization3D::GatherActorListsForConnection(const FConnectionGatherActorListParameters& Params)
 {
 	struct FCellPair

@@ -1,6 +1,7 @@
 // @reconstructed
-// NOTE: Done: ctor 0x1453d8db0, GetLifetimeReplicatedProps 0x1453eac50, TickComponent 0x1454017a0, Server_Stun_Implementation
-// NOTE:   (slot 190, 0x1453f4ae0), Server_Activate_Implementation (slot 191, 0x1453f4ab0). BeginPlay is the shared Super thunk.
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 13 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=offsets).
+// NOTE: Done: ctor 0x14542fdf0, GetLifetimeReplicatedProps 0x145440460, TickComponent 0x14545a100, Server_Stun_Implementation
+// NOTE:   (slot 190, 0x14544fd30), Server_Activate_Implementation (slot 191, 0x14544fd10). BeginPlay is the shared Super thunk.
 // NOTE: OwnerStunnable (+0x258) / ActiveTimeRemaining (+0x260) have no other writer in shipping (see the header); complete.
 #include "UStunnerComponent.h"
 #include "UStunnableComponent.h"
@@ -16,14 +17,14 @@ UStunnerComponent::UStunnerComponent()
 	ActiveTimeRemaining = -1.f;
 }
 
-// slot 62, 0x1453eac50
+// slot 62, 0x145440460
 void UStunnerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(UStunnerComponent, stunnerActive);
 }
 
-// slot 121, 0x1454017a0
+// slot 121, 0x14545a100
 void UStunnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -38,13 +39,13 @@ void UStunnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAct
 	}
 }
 
-// native thunk 0x145342de0, slot 191 0x1453f4ab0
+// native thunk 0x14539c010, slot 191 0x14544fd10
 void UStunnerComponent::Server_Activate_Implementation(bool shouldActivate)
 {
 	stunnerActive = shouldActivate;
 }
 
-// native thunk 0x1452df1c0, slot 190 0x1453f4ae0
+// native thunk 0x145310180, slot 190 0x14544fd30
 void UStunnerComponent::Server_Stun_Implementation(AActor* actor)
 {
 	UStunnableComponent* Target = actor->FindComponentByClass<UStunnableComponent>();

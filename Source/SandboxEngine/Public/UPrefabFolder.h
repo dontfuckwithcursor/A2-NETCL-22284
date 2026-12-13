@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -9,7 +9,7 @@
 
 class UObjectPrefabDefinition;
 
-// shipping size 0xB0
+// shipping size 0xC0
 UCLASS(Blueprintable, BlueprintType)
 class SANDBOXENGINE_API UPrefabFolder : public UObject
 {
@@ -24,7 +24,7 @@ public:
 	TArray<TObjectPtr<UObjectPrefabDefinition>> PrefabDefinitions; // 0x0088
 
 	UFUNCTION()
-	UPrefabFolder* FindOrMakeSubFolder(const FString& Name); // thunk 0x1446a5e80
+	UPrefabFolder* FindOrMakeSubFolder(const FString& Name); // thunk 0x14472b390
 
 	UPrefabFolder* ParentFolder = nullptr; // shipping +0x98 (non-reflected)
 	FString FolderName;                    // shipping +0xA0 (non-reflected)

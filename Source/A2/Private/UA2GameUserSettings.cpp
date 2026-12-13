@@ -1,6 +1,7 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: done. UA2GameUserSettings has no native UFUNCTIONs and overrides no virtuals (only the dtor differs from
-// NOTE:   UGameUserSettings). Ctor is inlined in InternalConstructor 0x1452e1c20 (forwards the FObjectInitializer).
+// NOTE:   UGameUserSettings). Ctor is inlined in InternalConstructor 0x14531c500 (forwards the FObjectInitializer).
 // NOTE: finding: decomp/virtuals for this class shows UGameUserSettings' ctor/vtable (wrong resolution).
 #include "UA2GameUserSettings.h"
 

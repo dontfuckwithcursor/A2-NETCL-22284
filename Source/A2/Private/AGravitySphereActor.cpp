@@ -1,6 +1,7 @@
 // @reconstructed
-// NOTE: Done: ctor (0x145496200), BeginPlay (slot 114, 0x1454a0ab0), Tick (slot 158, 0x1454cc880), OnOverlapBegin/End.
-// NOTE: Done (bin1c): UpdateOverlappingPawns (0x14549ee40); mc #37 added the AVRPawn bSlidingAllowed/bEnableThrusters writes and
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 14 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=offsets).
+// NOTE: Done: ctor (0x14559e150), BeginPlay (slot 114, 0x1455a6f00), Tick (slot 158, 0x1455ccd70), OnOverlapBegin/End.
+// NOTE: Done (bin1c): UpdateOverlappingPawns (0x1455a5a00); mc #37 added the AVRPawn bSlidingAllowed/bEnableThrusters writes and
 // NOTE:   fixed the loop exits: shipping returns after the call on the two InvertGravity paths past TransitionZone, not elsewhere.
 // NOTE:   Zones use Ratio = clamp(dist / scaled radius); DisableReorientation and Cancel*Axis are not read there.
 // NOTE: Findings: OverlappingPawns (+0x2C8) is a non-reflected TArray<AVRPawn*>; the end-overlap removes this actor's
@@ -10,7 +11,7 @@
 #include "UA2GravityComponent.h"
 #include "Components/SphereComponent.h"
 
-// shipping 0x145496200
+// shipping 0x14559e150
 AGravitySphereActor::AGravitySphereActor()
 {
 	ArenaZone = 0.2f;
@@ -29,21 +30,21 @@ AGravitySphereActor::AGravitySphereActor()
 	SetTickGroup(TG_PostPhysics);
 }
 
-// slot 114, shipping 0x1454a0ab0
+// slot 114, shipping 0x1455a6f00
 void AGravitySphereActor::BeginPlay()
 {
 	Super::BeginPlay();
 	sphereTrigger->SetCollisionProfileName(CollisionProfileName, true);
 }
 
-// slot 158, shipping 0x1454cc880
+// slot 158, shipping 0x1455ccd70
 void AGravitySphereActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	UpdateOverlappingPawns();
 }
 
-// shipping 0x14549ee40
+// shipping 0x1455a5a00
 void AGravitySphereActor::UpdateOverlappingPawns()
 {
 	const FVector SphereCenter = sphereTrigger->GetComponentLocation();
@@ -84,14 +85,14 @@ void AGravitySphereActor::UpdateOverlappingPawns()
 		{
 			if (InvertGravity)
 			{
-				// 0x14549f3b0: this path leaves the loop after the call (falls through to the epilogue at 0x14549f519)
+				// 0x14549f3b0[22284]: this path leaves the loop after the call (falls through to the epilogue at 0x14549f519[22284])
 				if (Pawn->bSlidingAllowed != bSlidingAllowed) { Pawn->bSlidingAllowed = bSlidingAllowed; }
 				if (Pawn->bEnableThrusters != AllowThrustersInGravZones) { Pawn->bEnableThrusters = AllowThrustersInGravZones; }
 				Gravity.GravityScale = Strength;
 				Pawn->GravityComponent->SetGravityModifier(GetName(), Gravity);
 				return;
 			}
-			// 0x14549f1f2
+			// 0x14549f1f2[22284]
 			if (Pawn->bSlidingAllowed != bSlidingAllowed) { Pawn->bSlidingAllowed = bSlidingAllowed; }
 			if (!Pawn->bEnableThrusters) { Pawn->bEnableThrusters = true; }
 			Pawn->GravityComponent->SetGravityModifier(GetName(), Gravity);
@@ -99,13 +100,13 @@ void AGravitySphereActor::UpdateOverlappingPawns()
 		}
 		if (InvertGravity)
 		{
-			// 0x14549f461: this path also leaves the loop after the call
+			// 0x14549f461[22284]: this path also leaves the loop after the call
 			if (Pawn->bSlidingAllowed != bSlidingAllowed) { Pawn->bSlidingAllowed = bSlidingAllowed; }
 			if (!Pawn->bEnableThrusters) { Pawn->bEnableThrusters = true; }
 			Pawn->GravityComponent->SetGravityModifier(GetName(), Gravity);
 			return;
 		}
-		// 0x14549f2c4: loops back (0x14549f394)
+		// 0x14549f2c4[22284]: loops back (0x14549f394[22284])
 		if (Pawn->bSlidingAllowed != bSlidingAllowed) { Pawn->bSlidingAllowed = bSlidingAllowed; }
 		if (Pawn->bEnableThrusters != AllowThrustersInGravZones) { Pawn->bEnableThrusters = AllowThrustersInGravZones; }
 		Gravity.GravityScale = Strength;
@@ -113,7 +114,7 @@ void AGravitySphereActor::UpdateOverlappingPawns()
 	}
 }
 
-// native thunk 0x145326ed0
+// native thunk 0x14537f500
 void AGravitySphereActor::OnOverlapBegin(AActor* overlappedActor, AActor* otherActor)
 {
 	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))
@@ -122,7 +123,7 @@ void AGravitySphereActor::OnOverlapBegin(AActor* overlappedActor, AActor* otherA
 	}
 }
 
-// native thunk 0x145326fa0
+// native thunk 0x14537f900
 void AGravitySphereActor::OnOverlapEnd(AActor* overlappedActor, AActor* otherActor)
 {
 	if (AVRPawn* Pawn = Cast<AVRPawn>(otherActor))

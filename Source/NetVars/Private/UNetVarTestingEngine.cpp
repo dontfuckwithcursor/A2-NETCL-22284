@@ -1,17 +1,18 @@
-// @reconstructed
-// NOTE: Done: BeginDestroy (slot 22, 0x1446561e0) and its closing memory report (0x144664870 / 0x14466c780).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446e6a20): cited-game function CHANGED since CL 22284 (0x14466c780); re-reconstruct from the 31419 binary
+// NOTE: Done: BeginDestroy (slot 22, 0x1446d16c0) and its closing memory report (0x1446e0970 / 0x1446e6a20).
 #include "UNetVarTestingEngine.h"
 #include "UNetVarSystem.h"
 
-// 0x149C08320 "NetVarMemoryTrackerLog" (initializer 0x140e9fb60: default verbosity 7)
+// 0x149d237c8 "NetVarMemoryTrackerLog" (initializer 0x140e9fb60[22284]: default verbosity 7)
 DEFINE_LOG_CATEGORY_STATIC(NetVarMemoryTrackerLog, VeryVerbose, All);
 
-// slot 22, 0x1446561e0
+// slot 22, 0x1446d16c0
 void UNetVarTestingEngine::BeginDestroy()
 {
 	if (serverSystem != nullptr) // +0x28
 	{
-		serverSystem->ConditionalBeginDestroy(); // 0x1412cb070
+		serverSystem->ConditionalBeginDestroy(); // 0x1412e30d0
 		serverSystem = nullptr;
 	}
 	for (UNetVarSystem* Client : clientSystems) // +0x30 (no null check in shipping)
@@ -19,13 +20,13 @@ void UNetVarTestingEngine::BeginDestroy()
 		Client->ConditionalBeginDestroy();
 	}
 	clientSystems.Empty();
-	Super::BeginDestroy(); // UObject::BeginDestroy 0x1412ca8e0
-	LogMemoryDifferenceReport(MemoryBaseline); // 0x144664870(this + 0x40)
+	Super::BeginDestroy(); // UObject::BeginDestroy 0x1412e2940
+	LogMemoryDifferenceReport(MemoryBaseline); // 0x1446e0970(this + 0x40)
 }
 
 namespace
 {
-	// The inlined size formatter of 0x14466c780: "%.2f %hs" with {"B", "KB", "MB", "GB", "TB"} (0x14957CCB0), dividing by 1024
+	// The inlined size formatter of 0x1446e6a20: "%.2f %hs" with {"B", "KB", "MB", "GB", "TB"} (0x14968de30), dividing by 1024
 	// at most four times. The value is converted as unsigned (a negative difference prints as a huge size, as in shipping).
 	FString FormatStatBytes(int64 Value)
 	{
@@ -39,7 +40,7 @@ namespace
 		return FString::Printf(TEXT("%.2f %hs"), Size, Units[Unit]);
 	}
 
-	// 0x14466c780 (name INFERRED): appends one row for Name (Current against Baseline) then recurses into Current's children,
+	// 0x1446e6a20 (name INFERRED): appends one row for Name (Current against Baseline) then recurses into Current's children,
 	// diffing each against the baseline child of the same name (an empty node when the baseline lacks it). Returns true when
 	// this row differs or a child is missing from the baseline (the recursive results are otherwise ignored, as in shipping).
 	bool AppendMemoryDifferenceRows(const FNetVarMemoryStatNode& Baseline, FName Name, const FNetVarMemoryStatNode& Current, int32 Depth, FString& Out)
@@ -95,7 +96,7 @@ namespace
 	}
 }
 
-// 0x144664870
+// 0x1446e0970
 bool UNetVarTestingEngine::LogMemoryDifferenceReport(const FNetVarMemoryStatNode& Baseline)
 {
 	FString Report = TEXT("==== Net Var Memory Difference Report ====\n");
@@ -104,7 +105,7 @@ bool UNetVarTestingEngine::LogMemoryDifferenceReport(const FNetVarMemoryStatNode
 	Report += TEXT("|---------------------------------------------------------------------------------------------------------------|\n");
 	if (AppendMemoryDifferenceRows(Baseline, FName(TEXT("System")), NetVarMemoryStatsRoot(), 0, Report))
 	{
-		UE_LOG(NetVarMemoryTrackerLog, Warning, TEXT("%s"), *Report); // record 0x148023000
+		UE_LOG(NetVarMemoryTrackerLog, Warning, TEXT("%s"), *Report); // record 0x1480e1b40
 		return true;
 	}
 	return false;

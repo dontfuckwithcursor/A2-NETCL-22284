@@ -1,11 +1,28 @@
-// @reconstructed
-// NOTE: first pass. done: ctor (0x1453d5850, the component setup), IsGrabbed, OnGrabbed (0x1453f0420), OnReleased (0x1453f0f80),
-// NOTE: Server_SetGrabbed_Implementation (slot 227 -> 0x1453f4d80), OnRep_ReplicatedMovement (0x1453f11a0).
-// NOTE: done (IDA queue): BeginPlay (0x1453dd390), Tick dispatch + RTPC (0x1453f8db0, sub_145285b50 = UAkGameObject::SetRTPCValue),
-// NOTE: SetGrabbed (0x1453f4d80; +0x730 = SetCollisionEnabled, +0x298/+0x2A8 = grab/release event delegates).
-// NOTE: done (pass 2): ctor defaults, TickScaling 0x1454034e0, TickMatchPlayer 0x145402920, TickFollowPath 0x145403670, StartScaleOut
-// NOTE: 0x1453f49f0, mesh effects (0x145358600 / 0x14549d2b0), out-of-bounds binding 0x1453ed100, SetPathToFollow 0x1453e5c50.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14530a6c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14530a750); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145464700): owned function CHANGED since CL 22284 (0x1453d5850); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14546c3a0): owned function CHANGED since CL 22284 (0x1453dd390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ed100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f0420); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f0f80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547f8c0): owned function CHANGED since CL 22284 (0x1453f11a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f49f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f4d80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145486850): owned function CHANGED since CL 22284 (0x1453f8db0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145402920); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14537e4f0): cited-game function CHANGED since CL 22284 (0x1454034e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145403670); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145561630): cited-game function CHANGED since CL 22284 (0x14549d2b0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: first pass. done: ctor (0x145464700, the component setup), IsGrabbed, OnGrabbed (0x1453f0420[22284]), OnReleased (0x1453f0f80[22284]),
+// NOTE: Server_SetGrabbed_Implementation (slot 227 -> 0x1453f4d80[22284]), OnRep_ReplicatedMovement (0x14547f8c0).
+// NOTE: done (IDA queue): BeginPlay (0x14546c3a0), Tick dispatch + RTPC (0x145486850, sub_145285b50 = UAkGameObject::SetRTPCValue),
+// NOTE: SetGrabbed (0x1453f4d80[22284]; +0x730 = SetCollisionEnabled, +0x298/+0x2A8 = grab/release event delegates).
+// NOTE: done (pass 2): ctor defaults, TickScaling 0x14537e4f0, TickMatchPlayer 0x145402920[22284], TickFollowPath 0x145403670[22284], StartScaleOut
+// NOTE: 0x1453f49f0[22284], mesh effects (0x1453d7930 / 0x145561630), out-of-bounds binding 0x1453ed100[22284], SetPathToFollow 0x145473500.
 #include "AA2TowBot.h"
+#include "Net/UnrealNetwork.h"
 #include "AVRPawn.h"
 #include "UA2SoundComponent.h"
 #include "UGrabbableComponent.h"
@@ -26,7 +43,7 @@
 
 AA2TowBot::AA2TowBot()
 {
-	// 0x1453d5850 tuning defaults
+	// 0x145464700 tuning defaults
 	MatchPlayerAcceleration = 1000.f;                       // +0x370
 	MatchPlayerCloseAcceleration = 50.f;                    // +0x374
 	MatchPlayerDistanceFromOwner = 60.f;                    // +0x378
@@ -50,12 +67,12 @@ AA2TowBot::AA2TowBot()
 	SetReplicatingMovement(true);
 
 	SphereComponent = CreateDefaultSubobject<USphereComponent>(TEXT("Sphere"));
-	SphereComponent->SetHiddenInGame(true, true); // 0x1437ee370 = USceneComponent::SetHiddenInGame
+	SphereComponent->SetHiddenInGame(true, true); // 0x1437dd010 = USceneComponent::SetHiddenInGame
 	SetRootComponent(SphereComponent);
 
 	StaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StaticMesh"));
 	StaticMeshComponent->SetupAttachment(RootComponent);
-	StaticMeshComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // +0x738, FName global 0x149a00640 (pedis-verified)
+	StaticMeshComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // +0x738, FName global 0x149b1ac70 (pedis-verified)
 	StaticMeshComponent->SetGenerateOverlapEvents(false);
 
 	SplineComponent = CreateDefaultSubobject<USplineComponent>(TEXT("Path"));
@@ -64,8 +81,8 @@ AA2TowBot::AA2TowBot()
 	GrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("GrabbableComponent"));
 	GrabbableComponent->SetupAttachment(RootComponent);
 	GrabbableComponent->bIsClimbable = true;
-	GrabbableComponent->OnGrabbed.AddDynamic(this, &AA2TowBot::OnGrabbed);
-	GrabbableComponent->OnReleased.AddDynamic(this, &AA2TowBot::OnReleased);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GrabbableComponent->OnGrabbed.AddDynamic(this, &AA2TowBot::OnGrabbed);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GrabbableComponent->OnReleased.AddDynamic(this, &AA2TowBot::OnReleased);
 
 	TowBotSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("TowBotSoundComponent"));
 	TowBotSoundComponent->SetupAttachment(RootComponent);
@@ -75,7 +92,6 @@ AA2TowBot::AA2TowBot()
 	ProjectileMovementComponent->ProjectileGravityScale = 0.f;
 	ProjectileMovementComponent->bRotationFollowsVelocity = false;
 }
-
 void AA2TowBot::BeginPlay()
 {
 	Super::BeginPlay();
@@ -96,14 +112,13 @@ void AA2TowBot::BeginPlay()
 		TowBotSoundComponent->PostAkEvent(ApproachesPlayerAkEvent, 0, FOnAkPostEventCallback());
 		TowBotSoundComponent->PostAkEvent(StartMovementSFXAkEvent, 0, FOnAkPostEventCallback());
 		TowBotSoundComponent->PostAkEvent(SpawnSFXAkEvent, 0, FOnAkPostEventCallback());
-		if (UA2OutOfBoundsComponent* OutOfBounds = OwnerPawn->OutOfBoundsComponent) // +0x1F90, 0x1453ed100
+		if (UA2OutOfBoundsComponent* OutOfBounds = OwnerPawn->OutOfBoundsComponent) // +0x1F90, 0x1453ed100[22284]
 		{
 			OutOfBounds->BindTowBot(this);
 		}
 	}
 	SetActorTickEnabled(true);
 }
-
 void AA2TowBot::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -117,7 +132,6 @@ void AA2TowBot::Tick(float DeltaSeconds)
 	}
 	TowBotSoundComponent->SetRTPCValue(TowBotSpeedRTPC, SphereComponent->GetComponentVelocity().Size(), 0, FString());
 }
-
 void AA2TowBot::OnRep_ReplicatedMovement()
 {
 	// The locally controlled owner drives its own tow bot, so replicated movement is ignored for it.
@@ -130,7 +144,6 @@ void AA2TowBot::OnRep_ReplicatedMovement()
 	}
 	Super::OnRep_ReplicatedMovement();
 }
-
 void AA2TowBot::SetGrabbed(bool bNewGrabbed)
 {
 	if (GetLocalRole() != ROLE_Authority)
@@ -146,7 +159,7 @@ void AA2TowBot::SetGrabbed(bool bNewGrabbed)
 		OnTowBotGrabbed.Broadcast(this);
 		if (AVRPawn* GrabbingPawn = Cast<AVRPawn>(GetOwner()))
 		{
-			SetPathToFollow(GrabbingPawn->OutOfBoundsComponent->RecoveryPath); // 0x1453e5c50 (pawn +0x1F90, component +0x190)
+			SetPathToFollow(GrabbingPawn->OutOfBoundsComponent->RecoveryPath); // 0x145473500 (pawn +0x1F90, component +0x190)
 		}
 		return;
 	}
@@ -163,37 +176,38 @@ void AA2TowBot::SetGrabbed(bool bNewGrabbed)
 	}
 	OnTowBotReleased.Broadcast(this);
 }
+void AA2TowBot::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AA2TowBot, RepTransform);
+}
 
-// native thunk 0x14530a520
+// native thunk 0x1453532a0
 bool AA2TowBot::IsGrabbed() const
 {
 	return bGrabbed;
 }
 
-// native thunk 0x14530a6c0
-void AA2TowBot::OnGrabbed(UGrabComponent* GrabComponent)
+// native thunk 0x145353420
+void AA2TowBot::OnGrabbedLocally(UGrabComponent* GrabComponent)
 {
-	if (!bPlayedGrabSound)
-	{
-		TowBotSoundComponent->PostAkEvent(PlayerGrabsOnAkEvent, 0, FOnAkPostEventCallback());
-		bPlayedGrabSound = true;
-	}
-	SetGrabbed(true);
+	// TODO: reconstruct from IDA
 }
 
-// native thunk 0x14530a750
-void AA2TowBot::OnReleased(UGrabComponent* GrabComponent)
+// native thunk 0x145353cd0
+void AA2TowBot::OnReleasedLocally(UGrabComponent* GrabComponent)
 {
-	SetGrabbed(false);
+	// TODO: reconstruct from IDA
 }
 
-// native thunk 0x142f45250 (virtual slot 227 -> 0x1453f4ad0)
+// native thunk 0x142f40b10 (virtual slot 227 -> 0x145484020)
 void AA2TowBot::Server_SetGrabbed_Implementation(const bool bNewGrabbed)
 {
 	SetGrabbed(bNewGrabbed);
 }
 
-// 0x1453e5c50
+
+// 0x145473500
 void AA2TowBot::SetPathToFollow(const TArray<FVector>& Path)
 {
 	PathToFollow.Empty();                         // +0x388
@@ -223,19 +237,17 @@ void AA2TowBot::SetPathToFollow(const TArray<FVector>& Path)
 	SplineComponent->SetClosedLoop(false, true);
 	SplineComponent->UpdateSpline(); // vtable +0xA48
 }
-
 void AA2TowBot::AddScalingMeshEffect(const FA2VisualEffectsMeshProperties& EffectProperties)
 {
-	if (UA2VisualEffectsSubsystem* VFX = UWorld::GetSubsystem<UA2VisualEffectsSubsystem>(GetWorld())) // 0x145358600
+	if (UA2VisualEffectsSubsystem* VFX = UWorld::GetSubsystem<UA2VisualEffectsSubsystem>(GetWorld())) // 0x1453d7930
 	{
 		FA2VisualEffectsMeshProperties Properties = EffectProperties;
 		Properties.Transform = RootComponent != nullptr ? RootComponent->GetComponentTransform() : FTransform::Identity; // +0x1D0
 		Properties.Transform.SetScale3D(FVector(EffectProperties.InitialScale));
-		VFX->AddMeshEffect(Properties); // 0x14549D2B0
+		VFX->AddMeshEffect(Properties); // 0x145561630
 	}
 }
-
-// 0x1454034e0
+// 0x14537e4f0
 void AA2TowBot::TickScaling(float DeltaSeconds)
 {
 	const bool bScalingIn = MovementState == 0;
@@ -259,11 +271,100 @@ void AA2TowBot::TickScaling(float DeltaSeconds)
 	AddScalingMeshEffect(ScalingOutEffect); // +0x460
 	if (GetLocalRole() == ROLE_Authority)
 	{
-		Destroy(false, true); // 0x1434FB6E0
+		Destroy(false, true); // 0x1434eda20
 	}
 }
+// 0x145402920[22284]
+void AA2TowBot::TickMatchPlayer(float DeltaSeconds)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// 0x145403670[22284]
+void AA2TowBot::TickFollowPath(float DeltaSeconds)
+{
+	if (SplineComponent->GetNumberOfSplinePoints() <= 0)
+	{
+		return;
+	}
+	const FVector PathLocation = SplineComponent->GetLocationAtDistanceAlongSpline(DistanceAlongPath, ESplineCoordinateSpace::World); // +0x380
+	if (PathPointIndex < SplineComponent->GetNumberOfSplinePoints() - 1) // +0x384
+	{
+		const FVector NextPoint = SplineComponent->GetWorldLocationAtSplinePoint(PathPointIndex + 1);
+		if ((float)FVector::Dist(NextPoint, PathLocation) < PathDistanceAcceptanceRadius) // +0x39C
+		{
+			++PathPointIndex;
+		}
+	}
+	const FVector AimPoint = SplineComponent->GetWorldLocationAtSplinePoint(PathPointIndex + 1);
+	const double CurrentSpeed = SphereComponent->GetComponentVelocity().Size(); // +0x330
+	const FVector SphereLocation = SphereComponent->GetComponentLocation();
+	const FVector EndLocation = SplineComponent->GetLocationAtTime(1.0f, ESplineCoordinateSpace::World, false);
+	const double RemainingDistance = FVector::Dist(EndLocation, SphereLocation);
+	float Speed;
+	if (RemainingDistance > (float)(CurrentSpeed * CurrentSpeed) * (0.5f / SplineMovementDeceleration) || CurrentSpeed <= 0.0) // +0x3A4
+	{
+		Speed = (float)(DeltaSeconds * SplineMovementAcceleration + CurrentSpeed); // +0x3A0
+	}
+	else
+	{
+		Speed = (float)(CurrentSpeed - DeltaSeconds * SplineMovementDeceleration);
+	}
+	Speed = FMath::Max(FMath::Min(SplineMovementMaximumVelocity, Speed), 0.f); // +0x3A8
+	DistanceAlongPath = DeltaSeconds * Speed + DistanceAlongPath;
+	const FVector Direction = (PathLocation - SphereLocation).GetSafeNormal(1e-8);
+	const FQuat TargetRotation = (AimPoint - SphereLocation).ToOrientationQuat(); // 0x1410b2560
+	const FQuat CurrentRotation = RootComponent != nullptr ? RootComponent->GetComponentQuat() : FQuat::Identity;
+	SetActorRotation(FMath::QInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, SplineMovementRotationInterpolationSpeed), ETeleportType::None); // +0x3AC
+	ProjectileMovementComponent->SetVelocityInLocalSpace(GetActorTransform().InverseTransformVector(Direction) * Speed);
 
-// 0x145402920
+	if (SplineComponent->GetSplineLength() > DistanceAlongPath)
+	{
+		return;
+	}
+	// arrived: the player is delivered back to the station
+	OnTowBotPathCompleted.Broadcast(this); // +0x2B8
+	if (GrabbableComponent != nullptr)
+	{
+		GrabbableComponent->SetGrabbingDisabled(true);
+	}
+	SplineComponent->ClearSplinePoints(true);
+	PathToFollow.Empty();
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		GetWorld()->GetTimerManager().SetTimer(ScaleOutTimerHandle, this, &AA2TowBot::StartScaleOut, ScalingOutThenDestroyDuration, false, -1.f); // +0x3B8
+	}
+}
+// 0x1453f49f0[22284]
+void AA2TowBot::StartScaleOut()
+{
+	ScaleTimer = 0.f;  // +0x3C0
+	MovementState = 3; // +0x2CC
+	UAkGameplayStatics::PostEventAtLocation(DeSpawnSFXAkEvent, GetActorLocation(), FRotator::ZeroRotator, this); // +0x2F8
+}
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// native thunk 0x14530a6c0[22284]
+void AA2TowBot::OnGrabbed(UGrabComponent* GrabComponent)
+{
+	if (!bPlayedGrabSound)
+	{
+		TowBotSoundComponent->PostAkEvent(PlayerGrabsOnAkEvent, 0, FOnAkPostEventCallback());
+		bPlayedGrabSound = true;
+	}
+	SetGrabbed(true);
+}
+// native thunk 0x14530a750[22284]
+void AA2TowBot::OnReleased(UGrabComponent* GrabComponent)
+{
+	SetGrabbed(false);
+}
+#endif // CL 22284 reference
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x145402920[22284]
 void AA2TowBot::TickMatchPlayer(float DeltaSeconds)
 {
 	AVRPawn* OwnerPawn = Cast<AVRPawn>(GetOwner());
@@ -304,67 +405,4 @@ void AA2TowBot::TickMatchPlayer(float DeltaSeconds)
 	const FVector Velocity = ToTarget.GetSafeNormal(1e-8) * MatchPlayerSpeed + SmoothedOwnerVelocity;
 	ProjectileMovementComponent->SetVelocityInLocalSpace(GetActorTransform().InverseTransformVector(Velocity)); // +0x328, vtable +0x5A8
 }
-
-// 0x145403670
-void AA2TowBot::TickFollowPath(float DeltaSeconds)
-{
-	if (SplineComponent->GetNumberOfSplinePoints() <= 0)
-	{
-		return;
-	}
-	const FVector PathLocation = SplineComponent->GetLocationAtDistanceAlongSpline(DistanceAlongPath, ESplineCoordinateSpace::World); // +0x380
-	if (PathPointIndex < SplineComponent->GetNumberOfSplinePoints() - 1) // +0x384
-	{
-		const FVector NextPoint = SplineComponent->GetWorldLocationAtSplinePoint(PathPointIndex + 1);
-		if ((float)FVector::Dist(NextPoint, PathLocation) < PathDistanceAcceptanceRadius) // +0x39C
-		{
-			++PathPointIndex;
-		}
-	}
-	const FVector AimPoint = SplineComponent->GetWorldLocationAtSplinePoint(PathPointIndex + 1);
-	const double CurrentSpeed = SphereComponent->GetComponentVelocity().Size(); // +0x330
-	const FVector SphereLocation = SphereComponent->GetComponentLocation();
-	const FVector EndLocation = SplineComponent->GetLocationAtTime(1.0f, ESplineCoordinateSpace::World, false);
-	const double RemainingDistance = FVector::Dist(EndLocation, SphereLocation);
-	float Speed;
-	if (RemainingDistance > (float)(CurrentSpeed * CurrentSpeed) * (0.5f / SplineMovementDeceleration) || CurrentSpeed <= 0.0) // +0x3A4
-	{
-		Speed = (float)(DeltaSeconds * SplineMovementAcceleration + CurrentSpeed); // +0x3A0
-	}
-	else
-	{
-		Speed = (float)(CurrentSpeed - DeltaSeconds * SplineMovementDeceleration);
-	}
-	Speed = FMath::Max(FMath::Min(SplineMovementMaximumVelocity, Speed), 0.f); // +0x3A8
-	DistanceAlongPath = DeltaSeconds * Speed + DistanceAlongPath;
-	const FVector Direction = (PathLocation - SphereLocation).GetSafeNormal(1e-8);
-	const FQuat TargetRotation = (AimPoint - SphereLocation).ToOrientationQuat(); // 0x1410A22B0
-	const FQuat CurrentRotation = RootComponent != nullptr ? RootComponent->GetComponentQuat() : FQuat::Identity;
-	SetActorRotation(FMath::QInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, SplineMovementRotationInterpolationSpeed), ETeleportType::None); // +0x3AC
-	ProjectileMovementComponent->SetVelocityInLocalSpace(GetActorTransform().InverseTransformVector(Direction) * Speed);
-
-	if (SplineComponent->GetSplineLength() > DistanceAlongPath)
-	{
-		return;
-	}
-	// arrived: the player is delivered back to the station
-	OnTowBotPathCompleted.Broadcast(this); // +0x2B8
-	if (GrabbableComponent != nullptr)
-	{
-		GrabbableComponent->SetGrabbingDisabled(true);
-	}
-	SplineComponent->ClearSplinePoints(true);
-	PathToFollow.Empty();
-	if (GetLocalRole() == ROLE_Authority)
-	{
-		GetWorld()->GetTimerManager().SetTimer(ScaleOutTimerHandle, this, &AA2TowBot::StartScaleOut, ScalingOutThenDestroyDuration, false, -1.f); // +0x3B8
-	}
-}
-
-// 0x1453f49f0
-void AA2TowBot::StartScaleOut()
-{
-	ScaleTimer = 0.f;  // +0x3C0
-	MovementState = 3; // +0x2CC
-	UAkGameplayStatics::PostEventAtLocation(DeSpawnSFXAkEvent, GetActorLocation(), FRotator::ZeroRotator, this); // +0x2F8
-}
+#endif // CL 22284 reference (stubbed)

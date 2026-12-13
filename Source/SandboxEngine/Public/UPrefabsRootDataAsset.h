@@ -15,7 +15,7 @@ class SANDBOXENGINE_API UPrefabsRootDataAsset : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
-	// slot 58, 0x1446ddda0
+	// slot 58, 0x144760420
 	virtual FPrimaryAssetId GetPrimaryAssetId() const override;
 
 	UPROPERTY(EditAnywhere, Category="A2")

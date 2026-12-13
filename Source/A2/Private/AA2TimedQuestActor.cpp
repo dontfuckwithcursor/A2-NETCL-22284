@@ -1,14 +1,49 @@
-// @reconstructed
-// NOTE: Done: all 11 UFUNCTIONs, ctor 0x145453e60, BeginPlay 0x14545b280, Tick 0x145486350, GetLifetimeReplicatedProps 0x1454670f0
-// NOTE:   (push-based ActivePlayers), game virtuals 227-232 (see header), IA2OwningConnectionInterface +0x10 0x145472e00.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446915a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144691710); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b2f20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f8f00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14534c640): owned function CHANGED since CL 22284 (0x145303290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453034a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145303640); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453036d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145303f50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145304b40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145304bd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454e48e0): owned function CHANGED since CL 22284 (0x145453e60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14545b280); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545ed40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545f0c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145463be0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145464060); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454670f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145468420); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454fdd90): cited-game function CHANGED since CL 22284 (0x145470390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145470f70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145472e00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145477600); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547b210); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455c3f30): cited-game function CHANGED since CL 22284 (0x145484a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145407230): cited-game function CHANGED since CL 22284 (0x1454851b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1454851fd); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145485230); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455134b0): cited-game function CHANGED since CL 22284 (0x1454855c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145486350); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548a8a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548aee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548f760); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: all 11 UFUNCTIONs, ctor 0x1454e48e0, BeginPlay 0x14545b280[22284], Tick 0x145486350[22284], GetLifetimeReplicatedProps 0x1454670f0[22284]
+// NOTE:   (push-based ActivePlayers), game virtuals 227-232 (see header), IA2OwningConnectionInterface +0x10 0x145472e00[22284].
 // NOTE: Six UFUNCTIONs are virtual in shipping (exec thunks call them through vtable +0x718..+0x738), so they are declared virtual.
-// NOTE: Slot 227 0x145470390 is COMDAT-folded with AA2ProgressionButtonActor::OnLocalQuestUpdated; the 0x1446F8F00 prefab call is the
+// NOTE: Slot 227 0x1454fdd90 is COMDAT-folded with AA2ProgressionButtonActor::OnLocalQuestUpdated; the 0x1446F8F00[22284] prefab call is the
 // NOTE:   same UPrefabLODSystem::SetPrefabHidden call as there.
-// NOTE: 0x14548f760 / 0x145477600 are non-reflected UA2TimedQuestUserWidget members in shipping (only this class calls them); they are
+// NOTE: 0x14548f760[22284] / 0x145477600[22284] are non-reflected UA2TimedQuestUserWidget members in shipping (only this class calls them); they are
 // NOTE:   file-static helpers here (UpdateWidgetPlayerEntry / RemoveInvalidWidgetEntries) and only use the widget's public UPROPERTYs.
-// NOTE: 0x145484a40 = "net mode is Standalone or ListenServer": the server calls OnRep_ActivePlayers itself with the old array.
-// NOTE: Slot 84 0x1453034a0 is the UHT push-model rep-index FName init (generated, not reconstructed).
+// NOTE: 0x1455c3f30 = "net mode is Standalone or ListenServer": the server calls OnRep_ActivePlayers itself with the old array.
+// NOTE: Slot 84 0x1453034a0[22284] is the UHT push-model rep-index FName init (generated, not reconstructed).
 #include "AA2TimedQuestActor.h"
+#include "Net/Core/PushModel/PushModel.h"
 #include "USandboxEngine.h"
 #include "UPrefabLODSystem.h"
 #include "AAxPlayerState.h"
@@ -16,7 +51,7 @@
 #include "AVRPlayerController.h"
 #include "UA2GlyphMeshComponent.h"
 #include "UA2QuestProgressComponent.h"
-#include "UA2TimedQuestUserWidget.h"
+// #include "UA2TimedQuestUserWidget.h"  // CL 31419: UA2TimedQuestUserWidget removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "UPrefabComponent.h"
 #include "Components/ScrollBox.h"
 #include "Components/TextBlock.h"
@@ -24,12 +59,10 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 #include "Misc/ScopeLock.h"
-#include "Net/UnrealNetwork.h"
-#include "Net/Core/PushModel/PushModel.h"
 
 namespace
 {
-	// 0x145484a40
+	// 0x1455c3f30
 	bool IsStandaloneOrListenServer(const AActor* Actor)
 	{
 		if (Actor == nullptr)
@@ -40,69 +73,16 @@ namespace
 		return NetMode == NM_Standalone || NetMode == NM_ListenServer;
 	}
 
-	// 0x14548f760 (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
-	void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
-	{
-		if (!IsValid(Player.VRPawn))
-		{
-			return;
-		}
 
-		TObjectPtr<UTextBlock>* TextBlock = Widget->PlayerData.Find(Player.VRPawn);
-		if (TextBlock == nullptr || *TextBlock == nullptr)
-		{
-			// FStaticConstructObjectParameters flags = 0x40 (RF_Transient)
-			UTextBlock* NewTextBlock = NewObject<UTextBlock>(Widget, UTextBlock::StaticClass(), NAME_None, RF_Transient);
-			if (NewTextBlock == nullptr)
-			{
-				if (TextBlock == nullptr)
-				{
-					return;
-				}
-			}
-			else
-			{
-				Widget->PlayerData.Add(Player.VRPawn, NewTextBlock);
-				Widget->PlayerScrollBox->AddChild(NewTextBlock);
-				TextBlock = Widget->PlayerData.Find(Player.VRPawn);
-				if (TextBlock == nullptr)
-				{
-					return;
-				}
-			}
-		}
-
-		if (UTextBlock* Text = *TextBlock)
-		{
-			Text->SetText(FText::FromString(FString::Printf(TEXT("%s %f"), *Player.Name, Player.Time)));
-		}
-	}
-
-	// 0x145477600 (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
-	void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
-	{
-		for (auto It = Widget->PlayerData.CreateIterator(); It; ++It)
-		{
-			if (!IsValid(It->Key))
-			{
-				if (IsValid(It->Value))
-				{
-					Widget->PlayerScrollBox->RemoveChild(It->Value);
-				}
-				It.RemoveCurrent();
-			}
-		}
-	}
 }
-
-// 0x145453e60
+// 0x1454e48e0
 AA2TimedQuestActor::AA2TimedQuestActor(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	Widget = nullptr;
-	UniqueClient.Name = TEXT("Unknown Name");
-	UniqueClient.Time = 0.f;
-	UniqueClient.VRPawn = nullptr;
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): Widget = nullptr;
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): UniqueClient.Name = TEXT("Unknown Name");
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): UniqueClient.Time = 0.f;
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): UniqueClient.VRPawn = nullptr;
 
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
@@ -111,10 +91,10 @@ AA2TimedQuestActor::AA2TimedQuestActor(const FObjectInitializer& ObjectInitializ
 	RootComponent = RootSceneComponent;
 	RootSceneComponent->SetMobility(EComponentMobility::Movable);
 
-	WidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("Widget"));
-	WidgetComponent->SetupAttachment(RootComponent);
-	WidgetComponent->LDMaxDrawDistance = 2000.f;
-	WidgetComponent->SetTickMode(ETickMode::Automatic); // 0x1432c54a0
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): WidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("Widget"));
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): WidgetComponent->SetupAttachment(RootComponent);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): WidgetComponent->LDMaxDrawDistance = 2000.f;
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): WidgetComponent->SetTickMode(ETickMode::Automatic); // 0x1432bd700
 
 	QuestProgressComponent = CreateDefaultSubobject<UA2QuestProgressComponent>(TEXT("QuestProgress"));
 
@@ -125,27 +105,14 @@ AA2TimedQuestActor::AA2TimedQuestActor(const FObjectInitializer& ObjectInitializ
 
 	bReplicates = true;
 }
-
-// 0x1454670f0
-void AA2TimedQuestActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
-{
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-
-	FDoRepLifetimeParams Params;
-	Params.bIsPushBased = true;
-	DOREPLIFETIME_WITH_PARAMS_FAST(AA2TimedQuestActor, ActivePlayers, Params);
-}
-
-// slot 114, 0x14545b280
+// slot 114, 0x14545b280[22284]
 void AA2TimedQuestActor::BeginPlay()
 {
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::BeginPlay();
-
-	Widget = Cast<UA2TimedQuestUserWidget>(WidgetComponent->GetWidget());
-	QuestProgressComponent->OnLocalQuestUpdated.AddDynamic(this, &AA2TimedQuestActor::OnLocalQuestUpdated);
 }
-
-// slot 158, 0x145486350
+// slot 158, 0x145486350[22284]
 void AA2TimedQuestActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -163,72 +130,25 @@ void AA2TimedQuestActor::Tick(float DeltaSeconds)
 		SetActorTickEnabled(false);
 	}
 }
-
-// 0x14548a8a0
+// 0x14548a8a0[22284]
 void AA2TimedQuestActor::TickServerTimers(float DeltaSeconds)
 {
-	FScopeLock Lock(&ActivePlayersLock);
-
-	TArray<FA2TimedQuestActivePlayer> OldActivePlayers;
-	if (IsStandaloneOrListenServer(this))
-	{
-		OldActivePlayers = ActivePlayers;
-	}
-
-	bool bRemovedAny = false;
-	for (int32 Index = ActivePlayers.Num() - 1; Index >= 0; --Index)
-	{
-		if (!IsValid(ActivePlayers[Index].VRPawn))
-		{
-			ActivePlayers.RemoveAt(Index);
-			bRemovedAny = true;
-			MARK_PROPERTY_DIRTY_FROM_NAME(AA2TimedQuestActor, ActivePlayers, this);
-		}
-	}
-
-	if (ActivePlayers.Num() != 0)
-	{
-		for (FA2TimedQuestActivePlayer& Player : ActivePlayers)
-		{
-			Player.Time += DeltaSeconds;
-		}
-		if (IsStandaloneOrListenServer(this))
-		{
-			OnRep_ActivePlayers(OldActivePlayers);
-		}
-	}
-	else
-	{
-		if (bRemovedAny && IsStandaloneOrListenServer(this))
-		{
-			OnRep_ActivePlayers(OldActivePlayers);
-		}
-		bServerTimerRunning = false;
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// slot 232, 0x14548aee0
+// slot 232, 0x14548aee0[22284]
 void AA2TimedQuestActor::TickUniqueClientTimer(float DeltaSeconds)
 {
-	UniqueClient.Time += DeltaSeconds;
-	if (IsValid(Widget))
-	{
-		UpdateWidgetPlayerEntry(Widget, UniqueClient);
-		RefreshWidgetComponent();
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x14547b210
+// 0x14547b210[22284]
 void AA2TimedQuestActor::RefreshWidgetComponent()
 {
-	if (WidgetComponent != nullptr)
-	{
-		WidgetComponent->RequestRedraw();
-		WidgetComponent->TickComponent(GetWorld()->GetDeltaSeconds(), LEVELTICK_All, &WidgetComponent->PrimaryComponentTick);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x145468420
+// 0x145468420[22284]
 FString AA2TimedQuestActor::GetPlayerNameForPawn(AVRPawn* Pawn) const
 {
 	if (GetWorld() != nullptr)
@@ -246,8 +166,96 @@ FString AA2TimedQuestActor::GetPlayerNameForPawn(AVRPawn* Pawn) const
 	}
 	return TEXT("Unknown");
 }
+// native thunk 0x14349d700
+// native thunk 0x14349d720 -> vtable +0x728 (slot 229), 0x14545f0c0[22284]
+void AA2TimedQuestActor::CompleteQuestFromUniqueClientInteraction()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
 
-// native thunk 0x145303640, impl 0x14545ed40
+// native thunk 0x14349d720
+// native thunk 0x14349d740 -> vtable +0x730 (slot 230), 0x145464060[22284] (same body as StopTimerFromUniqueClient)
+void AA2TimedQuestActor::FailQuestFromUniqueClient()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x14534d480 -> vtable +0x718 (slot 227), 0x1454fdd90
+void AA2TimedQuestActor::OnLocalQuestUpdated(const FAARuntimeQuestState& Quest)
+{
+	const bool bQuestActive = Quest.State != EA2QuestState(0);
+	if (UPrefabComponent* PrefabComponent = FindComponentByClass<UPrefabComponent>())
+	{
+		// 0x1446b2f20[22284] = World->GetSubsystem<USandboxEngine>(); LODSystem (+0xD8)->SetPrefabHidden (0x1446f8f00[22284]); no null checks in shipping
+		GetWorld()->GetSubsystem<USandboxEngine>()->LODSystem->SetPrefabHidden(PrefabComponent, !bQuestActive);
+	}
+	else
+	{
+		SetActorHiddenInGame(!bQuestActive);
+	}
+	SetActorEnableCollision(bQuestActive);
+}
+
+// native thunk 0x14534e180, impl 0x1455134b0 (jumps to the interface I-vtable +0x10 with the same arguments)
+void AA2TimedQuestActor::StartTimerLocallyForUniqueClient(AVRPawn* Pawn, uint8 Argument)
+{
+	OnClientOwningConnectionInteraction(Pawn, Argument);
+}
+
+// I-vtable +0x10, 0x145472e00[22284]
+void AA2TimedQuestActor::OnClientOwningConnectionInteraction(AVRPawn* InstigatorPawn, uint8 Argument)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// native thunk 0x14349d740
+// native thunk 0x143d84c20 -> vtable +0x738 (slot 231), 0x145464060[22284]
+void AA2TimedQuestActor::StopTimerFromUniqueClient()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x14534e4f0, impl 0x1455137a0
+void AA2TimedQuestActor::TestUniqueClientInteraction()
+{
+	if (GetWorld() != nullptr)
+	{
+		if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
+		{
+			// 0x145485ffc[22284]: IsValid(PlayerController) after the Cast (RF_MirroredGarbage test)
+			AVRPlayerController* PlayerController = Cast<AVRPlayerController>(LocalPawn->GetController());
+			if (IsValid(PlayerController))
+			{
+				PlayerController->Client_OwningConnectionInteraction(this, 0);
+			}
+		}
+	}
+}
+
+// native thunk 0x144bfed90
+UA2CosmeticLoadout* AA2TimedQuestActor::GetCosmeticLoadout() const
+{
+	// TODO: reconstruct from IDA
+	return nullptr;
+}
+
+
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// 0x1454670f0[22284]
+void AA2TimedQuestActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(AA2TimedQuestActor, ActivePlayers, Params);
+}
+// native thunk 0x145303640[22284], impl 0x14545ed40[22284]
 void AA2TimedQuestActor::CompleteQuestFromServerInteraction(AVRPawn* Pawn)
 {
 	FScopeLock Lock(&ActivePlayersLock);
@@ -261,7 +269,7 @@ void AA2TimedQuestActor::CompleteQuestFromServerInteraction(AVRPawn* Pawn)
 	const int32 Index = ActivePlayers.IndexOfByPredicate([Pawn](const FA2TimedQuestActivePlayer& Player) { return Player.VRPawn == Pawn; });
 	if (Index != INDEX_NONE)
 	{
-		QuestProgressComponent->SetProgressFromServer(Pawn, 0); // out-of-line copy 0x144691710
+		QuestProgressComponent->SetProgressFromServer(Pawn, 0); // out-of-line copy 0x144691710[22284]
 		ActivePlayers.RemoveAt(Index);
 		MARK_PROPERTY_DIRTY_FROM_NAME(AA2TimedQuestActor, ActivePlayers, this);
 	}
@@ -271,19 +279,7 @@ void AA2TimedQuestActor::CompleteQuestFromServerInteraction(AVRPawn* Pawn)
 		OnRep_ActivePlayers(OldActivePlayers);
 	}
 }
-
-// native thunk 0x1434ab060 -> vtable +0x728 (slot 229), 0x14545f0c0
-void AA2TimedQuestActor::CompleteQuestFromUniqueClientInteraction()
-{
-	if (UniqueClient.VRPawn != nullptr)
-	{
-		bUniqueClientTimerRunning = false;
-		QuestProgressComponent->SetProgressFromLocalClient(UniqueClient.VRPawn, 0); // out-of-line copy 0x1446915a0
-		UniqueClient.VRPawn = nullptr;
-	}
-}
-
-// native thunk 0x1453036d0 -> vtable +0x720 (slot 228), 0x145463be0
+// native thunk 0x1453036d0[22284] -> vtable +0x720 (slot 228), 0x145463be0[22284]
 void AA2TimedQuestActor::FailQuestFromServer(AVRPawn* Pawn)
 {
 	FScopeLock Lock(&ActivePlayersLock);
@@ -306,31 +302,7 @@ void AA2TimedQuestActor::FailQuestFromServer(AVRPawn* Pawn)
 		OnRep_ActivePlayers(OldActivePlayers);
 	}
 }
-
-// native thunk 0x1434ab080 -> vtable +0x730 (slot 230), 0x145464060 (same body as StopTimerFromUniqueClient)
-void AA2TimedQuestActor::FailQuestFromUniqueClient()
-{
-	bUniqueClientTimerRunning = false;
-	UniqueClient.VRPawn = nullptr;
-}
-
-// native thunk 0x145303df0 -> vtable +0x718 (slot 227), 0x145470390
-void AA2TimedQuestActor::OnLocalQuestUpdated(const FAARuntimeQuestState& Quest)
-{
-	const bool bQuestActive = Quest.State != EA2QuestState(0);
-	if (UPrefabComponent* PrefabComponent = FindComponentByClass<UPrefabComponent>())
-	{
-		// 0x1446b2f20 = World->GetSubsystem<USandboxEngine>(); LODSystem (+0xD8)->SetPrefabHidden (0x1446f8f00); no null checks in shipping
-		GetWorld()->GetSubsystem<USandboxEngine>()->LODSystem->SetPrefabHidden(PrefabComponent, !bQuestActive);
-	}
-	else
-	{
-		SetActorHiddenInGame(!bQuestActive);
-	}
-	SetActorEnableCollision(bQuestActive);
-}
-
-// native thunk 0x145303f50, impl 0x145470f70 (the thunk passes a copy of the old array)
+// native thunk 0x145303f50[22284], impl 0x145470f70[22284] (the thunk passes a copy of the old array)
 void AA2TimedQuestActor::OnRep_ActivePlayers(const TArray<FA2TimedQuestActivePlayer>& OldActivePlayers)
 {
 	if (!IsValid(Widget))
@@ -385,22 +357,20 @@ void AA2TimedQuestActor::OnRep_ActivePlayers(const TArray<FA2TimedQuestActivePla
 
 	RefreshWidgetComponent(); // inlined in shipping
 }
-
-// native thunk 0x145304b40, impl 0x1454851b0
+// native thunk 0x145304b40[22284], impl 0x145407230
 void AA2TimedQuestActor::StartTimerFromServerForUniqueClientInteraction(AVRPawn* Pawn)
 {
 	if (IsValid(Pawn))
 	{
-		// 0x1454851fd: IsValid(PlayerController) after the Cast (RF_MirroredGarbage test)
+		// 0x1454851fd[22284]: IsValid(PlayerController) after the Cast (RF_MirroredGarbage test)
 		AVRPlayerController* PlayerController = Cast<AVRPlayerController>(Pawn->GetController());
 		if (IsValid(PlayerController))
 		{
-			PlayerController->Client_OwningConnectionInteraction(this, 0); // via 0x145511b80
+			PlayerController->Client_OwningConnectionInteraction(this, 0); // via 0x1455d5840
 		}
 	}
 }
-
-// native thunk 0x145304bd0, impl 0x145485230
+// native thunk 0x145304bd0[22284], impl 0x145485230[22284]
 void AA2TimedQuestActor::StartTimerFromServerInteraction(AVRPawn* Pawn)
 {
 	if (!IsValid(Pawn))
@@ -431,14 +401,150 @@ void AA2TimedQuestActor::StartTimerFromServerInteraction(AVRPawn* Pawn)
 	bServerTimerRunning = true;
 	SetActorTickEnabled(true);
 }
+#endif // CL 22284 reference
 
-// native thunk 0x145304c60, impl 0x1454855c0 (jumps to the interface I-vtable +0x10 with the same arguments)
-void AA2TimedQuestActor::StartTimerLocallyForUniqueClient(AVRPawn* Pawn, uint8 Argument)
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+	// 0x14548f760[22284] (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
+	void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
+	{
+		if (!IsValid(Player.VRPawn))
+		{
+			return;
+		}
+
+		TObjectPtr<UTextBlock>* TextBlock = Widget->PlayerData.Find(Player.VRPawn);
+		if (TextBlock == nullptr || *TextBlock == nullptr)
+		{
+			// FStaticConstructObjectParameters flags = 0x40 (RF_Transient)
+			UTextBlock* NewTextBlock = NewObject<UTextBlock>(Widget, UTextBlock::StaticClass(), NAME_None, RF_Transient);
+			if (NewTextBlock == nullptr)
+			{
+				if (TextBlock == nullptr)
+				{
+					return;
+				}
+			}
+			else
+			{
+				Widget->PlayerData.Add(Player.VRPawn, NewTextBlock);
+				Widget->PlayerScrollBox->AddChild(NewTextBlock);
+				TextBlock = Widget->PlayerData.Find(Player.VRPawn);
+				if (TextBlock == nullptr)
+				{
+					return;
+				}
+			}
+		}
+
+		if (UTextBlock* Text = *TextBlock)
+		{
+			Text->SetText(FText::FromString(FString::Printf(TEXT("%s %f"), *Player.Name, Player.Time)));
+		}
+	}
+	// 0x145477600[22284] (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
+	void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
+	{
+		for (auto It = Widget->PlayerData.CreateIterator(); It; ++It)
+		{
+			if (!IsValid(It->Key))
+			{
+				if (IsValid(It->Value))
+				{
+					Widget->PlayerScrollBox->RemoveChild(It->Value);
+				}
+				It.RemoveCurrent();
+			}
+		}
+	}
+// slot 114, 0x14545b280[22284]
+void AA2TimedQuestActor::BeginPlay()
 {
-	OnClientOwningConnectionInteraction(Pawn, Argument);
-}
+	Super::BeginPlay();
 
-// I-vtable +0x10, 0x145472e00
+	Widget = Cast<UA2TimedQuestUserWidget>(WidgetComponent->GetWidget());
+	QuestProgressComponent->OnLocalQuestUpdated.AddDynamic(this, &AA2TimedQuestActor::OnLocalQuestUpdated);
+}
+// 0x14548a8a0[22284]
+void AA2TimedQuestActor::TickServerTimers(float DeltaSeconds)
+{
+	FScopeLock Lock(&ActivePlayersLock);
+
+	TArray<FA2TimedQuestActivePlayer> OldActivePlayers;
+	if (IsStandaloneOrListenServer(this))
+	{
+		OldActivePlayers = ActivePlayers;
+	}
+
+	bool bRemovedAny = false;
+	for (int32 Index = ActivePlayers.Num() - 1; Index >= 0; --Index)
+	{
+		if (!IsValid(ActivePlayers[Index].VRPawn))
+		{
+			ActivePlayers.RemoveAt(Index);
+			bRemovedAny = true;
+			MARK_PROPERTY_DIRTY_FROM_NAME(AA2TimedQuestActor, ActivePlayers, this);
+		}
+	}
+
+	if (ActivePlayers.Num() != 0)
+	{
+		for (FA2TimedQuestActivePlayer& Player : ActivePlayers)
+		{
+			Player.Time += DeltaSeconds;
+		}
+		if (IsStandaloneOrListenServer(this))
+		{
+			OnRep_ActivePlayers(OldActivePlayers);
+		}
+	}
+	else
+	{
+		if (bRemovedAny && IsStandaloneOrListenServer(this))
+		{
+			OnRep_ActivePlayers(OldActivePlayers);
+		}
+		bServerTimerRunning = false;
+	}
+}
+// slot 232, 0x14548aee0[22284]
+void AA2TimedQuestActor::TickUniqueClientTimer(float DeltaSeconds)
+{
+	UniqueClient.Time += DeltaSeconds;
+	if (IsValid(Widget))
+	{
+		UpdateWidgetPlayerEntry(Widget, UniqueClient);
+		RefreshWidgetComponent();
+	}
+}
+// 0x14547b210[22284]
+void AA2TimedQuestActor::RefreshWidgetComponent()
+{
+	if (WidgetComponent != nullptr)
+	{
+		WidgetComponent->RequestRedraw();
+		WidgetComponent->TickComponent(GetWorld()->GetDeltaSeconds(), LEVELTICK_All, &WidgetComponent->PrimaryComponentTick);
+	}
+}
+// native thunk 0x14349d700
+// native thunk 0x14349d720 -> vtable +0x728 (slot 229), 0x14545f0c0[22284]
+void AA2TimedQuestActor::CompleteQuestFromUniqueClientInteraction()
+{
+	if (UniqueClient.VRPawn != nullptr)
+	{
+		bUniqueClientTimerRunning = false;
+		QuestProgressComponent->SetProgressFromLocalClient(UniqueClient.VRPawn, 0); // out-of-line copy 0x1446915a0[22284]
+		UniqueClient.VRPawn = nullptr;
+	}
+}
+// native thunk 0x14349d720
+// native thunk 0x14349d740 -> vtable +0x730 (slot 230), 0x145464060[22284] (same body as StopTimerFromUniqueClient)
+void AA2TimedQuestActor::FailQuestFromUniqueClient()
+{
+	bUniqueClientTimerRunning = false;
+	UniqueClient.VRPawn = nullptr;
+}
+// I-vtable +0x10, 0x145472e00[22284]
 void AA2TimedQuestActor::OnClientOwningConnectionInteraction(AVRPawn* InstigatorPawn, uint8 Argument)
 {
 	FA2TimedQuestActivePlayer NewClient;
@@ -456,27 +562,72 @@ void AA2TimedQuestActor::OnClientOwningConnectionInteraction(AVRPawn* Instigator
 		RefreshWidgetComponent();
 	}
 }
-
-// native thunk 0x143d94bf0 -> vtable +0x738 (slot 231), 0x145464060
+// native thunk 0x14349d740
+// native thunk 0x143d84c20 -> vtable +0x738 (slot 231), 0x145464060[22284]
 void AA2TimedQuestActor::StopTimerFromUniqueClient()
 {
 	bUniqueClientTimerRunning = false;
 	UniqueClient.VRPawn = nullptr;
 }
 
-// native thunk 0x1453056b0, impl 0x145485fa0
-void AA2TimedQuestActor::TestUniqueClientInteraction()
+	// 0x14548f760[22284] (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
+void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
 {
-	if (GetWorld() != nullptr)
-	{
-		if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
-		{
-			// 0x145485ffc: IsValid(PlayerController) after the Cast (RF_MirroredGarbage test)
-			AVRPlayerController* PlayerController = Cast<AVRPlayerController>(LocalPawn->GetController());
-			if (IsValid(PlayerController))
-			{
-				PlayerController->Client_OwningConnectionInteraction(this, 0);
-			}
-		}
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
+	// 0x145477600[22284] (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
+void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x14548f760[22284] (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
+void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x145477600[22284] (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
+void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x14548f760[22284] (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
+void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x145477600[22284] (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
+void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x14548f760[22284] (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
+void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x145477600[22284] (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
+void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x14548f760[22284] (UA2TimedQuestUserWidget member in shipping): create or update the text row of one player.
+void UpdateWidgetPlayerEntry(UA2TimedQuestUserWidget* Widget, const FA2TimedQuestActivePlayer& Player)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+	// 0x145477600[22284] (UA2TimedQuestUserWidget member in shipping): drop rows whose pawn is gone.
+void RemoveInvalidWidgetEntries(UA2TimedQuestUserWidget* Widget)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+#endif // CL 22284 reference (stubbed)

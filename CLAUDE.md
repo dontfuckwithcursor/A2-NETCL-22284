@@ -4,8 +4,9 @@ Context for AI agents working in this repository. Read this before changing code
 
 ## What this project is
 
-A **source reconstruction** of the game *A2*, rebuilt by reading
-`A2-Win64-Shipping.exe` (Unreal Engine 5.4.2, Meta/Oculus fork). The goal is
+A **source reconstruction** of the game *A2* at **changelist 31419**
+(`++A2+release-apr-2025-CL-31419`), rebuilt by reading that build's
+`A2-Win64-Shipping.exe` (Unreal Engine 5.4.2, Another Axiom engine fork). The goal is
 **1:1 parity**: the code here should compile to something that behaves like the
 shipping binary, with the same class layouts, the same member offsets and the
 same config.
@@ -42,6 +43,26 @@ bug: the next person cannot tell it apart from a reconstruction mistake.
 If you are about to work around a build error by changing behaviour, stop and
 log it instead.
 
+## CL 31419: what is carried, what is not
+
+This tree was forked from the CL 22284 reconstruction. The source of truth for each file is its first line:
+
+- `// @reconstructed` + `NOTE: CL 31419: carried ...`: every function the file owns or cites is unchanged in
+  31419. That was established by the offline function diff (`C:/RE/A2_31419/funcmap`), which matches 22284
+  and 31419 functions by name anchors, call graph and semantic fingerprints. Addresses are already rewritten
+  to 31419.
+- `// @wip (CL 31419 delta ...)`: the code is the 22284 version and a starting point only. Each
+  `TODO(ida31419 <31419 address>)` names a function that changed or has no match. Reconstruct it from the
+  31419 binary (IDA DB `C:/RE/A2_31419/rebuild/A2-Win64-Shipping.i64`), then remove the TODO. Only when
+  none are left does the marker go back to `@reconstructed`.
+- An address with a `[22284]` suffix has no 31419 counterpart. Do not trust it against the 31419 binary.
+- `TODO(31419 layout)` / `TODO(31419 merge)`: a layout assert or a hand declaration that the merge could not
+  re-derive automatically.
+- `#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart`: 22284 bodies whose
+  UFUNCTION or type was renamed or removed. They are reference only.
+
+The engine is still `UE_A2` (the CL 22284 fork). 31419's engine differs; see `CODE_DEVIATIONS.md` D-31419-ENGINE.
+
 ## Layout
 
 | Path | What |
@@ -51,11 +72,14 @@ log it instead.
 | `Source/AAProgression/` | Progression and quest state |
 | `Source/NetVars/` | Replicated variable system with its own JSON encoding |
 | `Source/Luau/` | Luau scripting bridge (`UnrealLuaBridge`) |
-| `Source/A2ImGui/` | Dear ImGui debug overlay integration |
-| `Source/AAMass/` | MassEntity crowd/agent code |
-| `Source/AAFileWatcher/`, `Source/AALevelEditor_Minimal/`, `Source/OculusUtils/` | Support modules |
+| `Source/AAItems/`, `Source/NetConfig/`, `Source/A2Async/` | Items, net config and async helpers (new since 22284) |
+| `Source/AAFileWatcher/`, `Source/AALevelEditor_Minimal/` | Support modules |
+| `Plugins/AxCore/` | Shipping `Engine/Plugins/AxCore` (core utilities) |
+| `SharedPlugins/AxImGui/`, `AxMass/`, `AxOnline/`, `OculusUtils/`, `OnlineSubsystemMothership/` | Shipping `SharedPlugins` game code (AxImGui = old A2ImGui, AxMass = old AAMass) |
+| `SharedPlugins/UnrealImGui/`, `Wwise/` | Third-party plugins (Wwise SDK `ThirdParty/` is gitignored, supply it locally) |
+| `SharedPlugins/MetaXRPlatform/`, `VivoxCore/` | Reflection stand-ins for vendor SDK plugins (`CODE_DEVIATIONS.md` D-31419-STANDIN-PLUGINS) |
 | `Source/ThirdParty/LuauLib/` | Vendored Luau — upstream code, do not reformat |
-| `Plugins/A2Stubs/` | Stand-ins for plugins not yet reconstructed (Wwise, Simplygon, MetaXR…) |
+| `Plugins/A2Stubs/` | Stand-ins not yet reconstructed (A2EngineFork, StandinActor, MetaXRHaptics, SimplygonUObjects) |
 | `Plugins/A2InstancedRendering/`, `A2Rendering/`, `A2Shaders/` | Renderer-side reconstruction |
 | `Plugins/A2DevTools/`, `A2ViewerAids/`, `A2ForkCompat/` | Tooling, not shipping code |
 | `Config/` | Project `.ini`, kept byte-identical to shipping except as logged |
@@ -86,7 +110,7 @@ Target: `A2Editor`.
   with `MothershipAuthEnabled=True` and `IsDevMode=False`; those are shipping
   values, not defaults to adjust.
 - **Credentials in `Config/DefaultEngine.ini` are redacted** (`<REDACTED>`). The
-  EOS `ClientSecret` values, `SecurityToken` and BugSplat secret belonged to the
+  `SecurityToken` and BugSplat secret (the 31419 config has no EOS secrets) belonged to the
   publisher and were removed before this repo went public. Do not restore them,
   do not commit replacements, and do not treat the redaction as a bug.
 - `.bak` files next to real sources are historical snapshots, not build inputs.

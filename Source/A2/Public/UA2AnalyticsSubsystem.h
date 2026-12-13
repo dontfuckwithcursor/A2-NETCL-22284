@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,7 +17,7 @@ class A2_API UA2AnalyticsSubsystem : public UGameInstanceSubsystem
 public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SendEvent(const FString& EventName, const TMap<FString, FString>& Parms); // thunk 0x1452df250
+	void SendEvent(const FString& EventName, const TMap<FString, FString>& Parms); // thunk 0x145310380
 
-	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x14542d9b0
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // slot 88, 0x1454c3fb0
 };

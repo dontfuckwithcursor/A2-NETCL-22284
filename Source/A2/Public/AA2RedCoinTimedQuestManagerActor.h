@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -11,34 +11,33 @@ class AA2ProgressionButtonActor;
 class AA2RedCoinTimedQuestActor;
 class AVRPawn;
 
-// shipping size 0x2B8
+// shipping size 0x2C0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2RedCoinTimedQuestManagerActor : public AActor
 {
 	GENERATED_BODY()
-
 public:
 	UPROPERTY(EditAnywhere, Category="A2")
-	TArray<FA2RedCoinTimedQuestArray> Groups; // 0x02A0
+	TArray<FA2RedCoinTimedQuestArray> Groups; // 0x02A8
 	UPROPERTY(EditAnywhere, Category="A2")
-	int32 NumberOfGroupCompletionsToComplete = 0; // 0x02B0
+	int32 NumberOfGroupCompletionsToComplete = 0; // 0x02B8
 	UPROPERTY(EditAnywhere, Category="A2")
-	EA2RedCoinTimedQuestManagerThrusterResponseType ThrusterResponseType; // 0x02B4
+	FA2PreventQuestCheatingParams PreventQuestCheatingParams; // 0x02BC
 
 	UFUNCTION()
-	void OnButtonPressedLocally(AA2ProgressionButtonActor* Button, AVRPawn* VRPawn); // thunk 0x1452f5f30
+	void OnButtonPressedLocally(AA2ProgressionButtonActor* Button, AVRPawn* VRPawn); // thunk 0x1453350f0
 	UFUNCTION()
-	void OnRedCoinTimedQuestEndedLocally(AA2RedCoinTimedQuestActor* RedCoinTimedQuestActor, const bool bCompleteNotFail, const AVRPawn* Pawn); // thunk 0x1452f6ac0
+	void OnCheated(); // thunk 0x1453351c0
 	UFUNCTION()
-	void OnThrustersStateChanged(const AVRPawn* Pawn, const bool bOn); // thunk 0x1452f6e30
+	void OnRedCoinTimedQuestEndedLocally(AA2RedCoinTimedQuestActor* RedCoinTimedQuestActor, const bool bCompleteNotFail, AVRPawn* Pawn); // thunk 0x1453358e0
 
 	AA2RedCoinTimedQuestManagerActor();
 	virtual void BeginPlay() override;
 
 private:
-	/** shipping 0x145463b70: fails the currently active quest (if any) and clears the active indices. */
+	/** shipping 0x1454f5480: fails the currently active quest (if any) and clears the active indices. */
 	bool FailActiveQuest();
-	/** shipping 0x14548d320: undoes the thruster response applied when the quest was started. */
+	/** shipping 0x14548d320[22284]: undoes the thruster response applied when the quest was started. */
 	void RemoveThrusterResponse(const AVRPawn* Pawn);
 
 	int32 ActiveGroupIndex = -1; // shipping +0x298

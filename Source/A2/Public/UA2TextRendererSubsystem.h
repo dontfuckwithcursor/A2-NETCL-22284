@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,7 +17,7 @@ class A2_API UA2TextRendererSubsystem : public UTickableWorldSubsystem
 	GENERATED_BODY()
 
 public:
-	// FTickableGameObject overrides (interface vtable at +0x30: slot 0 Tick 0x1453f9190, slot 4 GetStatId 0x140fb5b60)
+	// FTickableGameObject overrides (interface vtable at +0x30: slot 0 Tick 0x145458710, slot 4 GetStatId 0x140fc6070)
 	virtual void Tick(float DeltaTime) override;
 	virtual TStatId GetStatId() const override;
 

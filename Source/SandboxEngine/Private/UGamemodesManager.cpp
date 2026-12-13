@@ -1,11 +1,62 @@
-// @reconstructed
-// NOTE: Init 0x1446e1af0 (the "Gamemodes" store instance, its ready delegate, "loadedGamemodes" on the authority, the project net events),
-// NOTE:   OnGamemodesReady 0x1446c5ed0, the "loadedGamemodes" child handlers 0x1446eee90 (added) / 0x1446ec3b0 (removed), AddSlot 0x1446c9580,
-// NOTE:   the default gamemode load 0x1446d3c40 + continuation 0x1446c8870, the attach 0x1446ebe70, GetGamemode 0x1446dbec0,
-// NOTE:   GetModuleSlotFromID 0x1446dd9c0, BeginDestroy 0x1446caf10.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144600000); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14464b7d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446537d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144663d40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144667030); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e5630): cited-game function CHANGED since CL 22284 (0x14466a540); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e5fa0): cited-game function CHANGED since CL 22284 (0x14466ade0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446716c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14469a930); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469b680); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b14e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b2fa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446b4570); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446bad60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c5ed0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c74c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c8870); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14474f4a0): cited-game function CHANGED since CL 22284 (0x1446c9580); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446caf10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d2e90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d2ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d3c40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d5690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446da080); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14475e3a0): cited-game function CHANGED since CL 22284 (0x1446dbec0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e1af0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e2080); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e6a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e9920); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eb860); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ebe70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ec3b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee2e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eee90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fafd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144647dc0): cited-game function CHANGED since CL 22284 (0x144700000); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144700210); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447003a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144700c40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144701741); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144701fd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144718ca0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144729e50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1452d6b90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1452d6c40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145309250): cited-game function CHANGED since CL 22284 (0x1452d6d70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145490e90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b13d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c93c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454cab20); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Init 0x1446e1af0[22284] (the "Gamemodes" store instance, its ready delegate, "loadedGamemodes" on the authority, the project net events),
+// NOTE:   OnGamemodesReady 0x1446c5ed0[22284], the "loadedGamemodes" child handlers 0x1446eee90[22284] (added) / 0x1446ec3b0[22284] (removed), AddSlot 0x14474f4a0,
+// NOTE:   the default gamemode load 0x1446d3c40[22284] + continuation 0x1446c8870[22284], the attach 0x1446ebe70[22284], GetGamemode 0x14475e3a0,
+// NOTE:   GetModuleSlotFromID 0x14475fff0, BeginDestroy 0x1446caf10[22284].
 // NOTE: The gamemode entry is the level file's "value" object ({objects, settings, project, moduleState, running}) under
 // NOTE:   loadedGamemodes.<SlotID>: published by the authority, replicated by NetVars, and turned into a ULoadedGameMode on every peer.
-// NOTE: slots are also indexed by root location (TMap<FVector,...> at +0xD0); hash is GetTypeHash(FVector) = FCrc::MemCrc_DEPRECATED (0x1410EA140).
+// NOTE: slots are also indexed by root location (TMap<FVector,...> at +0xD0); hash is GetTypeHash(FVector) = FCrc::MemCrc_DEPRECATED (0x1410fa570).
 #include "UGamemodesManager.h"
 #include "AModuleSlot.h"
 #include "Dom/JsonObject.h"
@@ -49,7 +100,7 @@ namespace
 	}
 }
 
-// 0x1446e1af0
+// 0x1446e1af0[22284]
 void UGamemodesManager::Init(USandboxEngine* InSandboxEngine, UNetVarSystem* InNetVarSystem)
 {
 	SandboxEngine = InSandboxEngine; // +0x60
@@ -59,15 +110,15 @@ void UGamemodesManager::Init(USandboxEngine* InSandboxEngine, UNetVarSystem* InN
 		return;
 	}
 
-	GamemodesInstance = new FNetVarStoreInstance(); // Malloc 0x98 + 0x14464b7d0
+	GamemodesInstance = new FNetVarStoreInstance(); // Malloc 0x98 + 0x14464b7d0[22284]
 	GamemodesInstance->Name = TEXT("Gamemodes");
 	GamemodesInstance->Id = 1;
 	GamemodesInstance->Store->Data.bUnknown5C2 = 0; // store +0x5CA
 	GamemodesInstance->Store->Unknown00 = 10;       // store +0x00 (ordering key of the instance's ops)
-	NetVarSystem->AddStoreInstance(GamemodesInstance); // 0x1446537d0
+	NetVarSystem->AddStoreInstance(GamemodesInstance); // 0x1446537d0[22284]
 
 	TWeakObjectPtr<UGamemodesManager> WeakThis(this);
-	GamemodesInstance->OnReady.AddLambda([WeakThis]() // lambda 0x14804f638 -> 0x1446c5ed0
+	GamemodesInstance->OnReady.AddLambda([WeakThis]() // lambda 0x14804f638[22284] -> 0x1446c5ed0[22284]
 	{
 		if (UGamemodesManager* Self = WeakThis.Get())
 		{
@@ -78,18 +129,18 @@ void UGamemodesManager::Init(USandboxEngine* InSandboxEngine, UNetVarSystem* InN
 	UWorld* MyWorld = GetWorld();
 	if (NetVarSystem->bIsServer || MyWorld == nullptr || MyWorld->GetNetMode() != NM_Client) // U_Interface +0x38 (set by the endpoint; standalone has none)
 	{
-		FNetVarRef Root = NetVarSystem->MakeStoreRootRef(GamemodesInstance->Store); // 0x144667030
-		// "loadedGamemodes" queued as a new child of the store root, then committed (the instance-store add path of 0x14466a540)
-		FNetVarNodePtr Loaded(new FNetworkedObject(FName(LoadedGamemodesKey))); // 0x14464b970
-		NetVarTrackObjectAllocation(Loaded.Get());                             // 0x144648020
-		const FNetVarIndex Pending = Root.Id.StoreData->AddPendingNode(Loaded); // 0x144672d60
-		Root.Id.StoreData->QueuePendingAdd(Root.Id.Local.Index, Pending.Value); // 0x14467cca0
-		NetVarSystem->Commit();                                                // 0x1446716c0
+		FNetVarRef Root = NetVarSystem->MakeStoreRootRef(GamemodesInstance->Store); // 0x144667030[22284]
+		// "loadedGamemodes" queued as a new child of the store root, then committed (the instance-store add path of 0x1446e5630)
+		FNetVarNodePtr Loaded(new FNetworkedObject(FName(LoadedGamemodesKey))); // 0x1446c5500
+		NetVarTrackObjectAllocation(Loaded.Get());                             // 0x1446c1bf0
+		const FNetVarIndex Pending = Root.Id.StoreData->AddPendingNode(Loaded); // 0x1446ee760
+		Root.Id.StoreData->QueuePendingAdd(Root.Id.Local.Index, Pending.Value); // 0x1446f8ca0
+		NetVarSystem->Commit();                                                // 0x1446716c0[22284]
 		UE_LOG(LogGamemodes, Log, TEXT("Gamemodes store: loadedGamemodes %s after the commit (ready %d, server %d)"), Root.FindChild(FName(LoadedGamemodesKey)).IsSet() ? TEXT("present") : TEXT("MISSING"), NetVarSystem->bIsReady, NetVarSystem->bIsServer);
-		GamemodesInstance->MarkReady();                                             // 0x144663d40
+		GamemodesInstance->MarkReady();                                             // 0x144663d40[22284]
 	}
 
-	if (UNetEventsManager* NetEvents = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UNetEventsManager>() : nullptr) // 0x1446b2e20
+	if (UNetEventsManager* NetEvents = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UNetEventsManager>() : nullptr) // 0x14473bc00
 	{
 		NetEvents->AddServerListener<FString>(this, &UGamemodesManager::HandleRequestUploadProject, FString(TEXT("LevelEditor_GamemodesManager_RequestUploadProject")));
 		NetEvents->AddListener<FString, FString>(this, &UGamemodesManager::HandleLoadProject, FString(TEXT("SandboxEngine_LoadProject")));
@@ -106,14 +157,14 @@ TOptional<FNetVarRef> UGamemodesManager::GetLoadedGamemodesRef() const
 	return Root.FindChild(FName(LoadedGamemodesKey));
 }
 
-// 0x1446c5ed0
+// 0x1446c5ed0[22284]
 void UGamemodesManager::OnGamemodesReady()
 {
 	bGamemodesInitialized = true; // +0xB9
 	if (TOptional<FNetVarRef> Loaded = GetLoadedGamemodesRef())
 	{
 		TWeakObjectPtr<UGamemodesManager> WeakThis(this);
-		Loaded.GetValue().Holder->SubscriptionManager->SubscribeChildren(Loaded.GetValue(), this, // 0x144718ca0
+		Loaded.GetValue().Holder->SubscriptionManager->SubscribeChildren(Loaded.GetValue(), this, // 0x144718ca0[22284]
 			[WeakThis](const FNetVarRef& Entry) { if (UGamemodesManager* Self = WeakThis.Get()) { Self->OnGamemodeAdded(Entry); } },
 			[WeakThis](const FNetVarRef& Entry) { if (UGamemodesManager* Self = WeakThis.Get()) { Self->OnGamemodeRemoved(Entry); } },
 			GNetVarTypeId_Object, false);
@@ -126,7 +177,7 @@ void UGamemodesManager::OnGamemodesReady()
 	}
 }
 
-// 0x1446eee90
+// 0x1446eee90[22284]
 void UGamemodesManager::OnGamemodeAdded(const FNetVarRef& Entry)
 {
 	FNetworkedVariable* Node = GamemodesNodeOf(Entry);
@@ -136,9 +187,9 @@ void UGamemodesManager::OnGamemodeAdded(const FNetVarRef& Entry)
 	}
 	UE_LOG(LogGamemodes, Log, TEXT("Gamemode entry added: %s"), *Node->NameString);
 	const FString SlotID = Node->NameString;
-	ULoadedGameMode* Gamemode = NewObject<ULoadedGameMode>(GetTransientPackage()); // 0x1446b4570
+	ULoadedGameMode* Gamemode = NewObject<ULoadedGameMode>(GetTransientPackage()); // 0x1446b4570[22284]
 	Gamemode->World = GetWorld(); // +0x60
-	Gamemode->Init(Entry);         // 0x1446e6a00
+	Gamemode->Init(Entry);         // 0x1446e6a00[22284]
 	if (const FString* Folder = ProjectFoldersBySlot.Find(SlotID))
 	{
 		Gamemode->ProjectFolder = *Folder;
@@ -148,7 +199,7 @@ void UGamemodesManager::OnGamemodeAdded(const FNetVarRef& Entry)
 
 	if (const TObjectPtr<AModuleSlot>* Slot = loadedSlots.Find(SlotID)) // +0x310
 	{
-		AttachGamemode(*Slot, Gamemode); // 0x1446ebe70
+		AttachGamemode(*Slot, Gamemode); // 0x1446ebe70[22284]
 	}
 	else
 	{
@@ -156,7 +207,7 @@ void UGamemodesManager::OnGamemodeAdded(const FNetVarRef& Entry)
 	}
 }
 
-// 0x1446ec3b0
+// 0x1446ec3b0[22284]
 void UGamemodesManager::OnGamemodeRemoved(const FNetVarRef& Entry)
 {
 	FNetworkedVariable* Node = GamemodesNodeOf(Entry);
@@ -187,8 +238,8 @@ void UGamemodesManager::OnGamemodeRemoved(const FNetVarRef& Entry)
 	gamemodesWaitingForSlots.Remove(SlotID);
 }
 
-// native thunk 0x14469e530
-// impl 0x1446c9580
+// native thunk 0x144723bb0
+// impl 0x14474f4a0
 void UGamemodesManager::AddSlot(AModuleSlot* gamemodeSlot)
 {
 	if (gamemodeSlot == nullptr)
@@ -214,17 +265,17 @@ void UGamemodesManager::AddSlot(AModuleSlot* gamemodeSlot)
 	}
 
 	const FVector SlotLocation = gamemodeSlot->GetRootComponent() ? gamemodeSlot->GetRootComponent()->GetComponentLocation() : FVector::ZeroVector;
-	SlotsByLocation.FindOrAdd(SlotLocation).AddUnique(gamemodeSlot); // 0x1410f61e0 (AddUnique on the bucket)
+	SlotsByLocation.FindOrAdd(SlotLocation).AddUnique(gamemodeSlot); // 0x1411064a0 (AddUnique on the bucket)
 
 	// The slot's module state (+0x300, read without a null check in shipping; created by AModuleSlot::BeginPlay before AddSlot) relays its
 	// started / stopped events as this manager's per-slot events.
 	if (UModuleState* State = gamemodeSlot->ModuleState)
 	{
-		State->OnGameStartedNative.AddLambda([this, gamemodeSlot]() // functor vtable 0x14804f6a0, Execute 0x1446d2e90
+		State->OnGameStartedNative.AddLambda([this, gamemodeSlot]() // functor vtable 0x14804f6a0[22284], Execute 0x1446d2e90[22284]
 		{
 			OnGamemodeStarted.Broadcast(gamemodeSlot); // +0x3E8
 		});
-		State->OnGameStoppedNative.AddLambda([this, gamemodeSlot]() // functor vtable 0x14804f708, Execute 0x1446d2ee0
+		State->OnGameStoppedNative.AddLambda([this, gamemodeSlot]() // functor vtable 0x14804f708[22284], Execute 0x1446d2ee0[22284]
 		{
 			OnGamemodeStopped.Broadcast(gamemodeSlot); // +0x400
 		});
@@ -232,7 +283,7 @@ void UGamemodesManager::AddSlot(AModuleSlot* gamemodeSlot)
 
 	if (gamemodeSlot->DefaultGamemodePath.Len() > 0 && bIsServer)
 	{
-		// 0x1446d3c40 is asynchronous in shipping (continued by 0x1446c8870): the load runs from Tick, one slot per frame
+		// 0x1446d3c40[22284] is asynchronous in shipping (continued by 0x1446c8870[22284]): the load runs from Tick, one slot per frame
 		gamemodeSlot->LoadingState = 2;
 		PendingDefaultLoads.Add(gamemodeSlot);
 		return;
@@ -247,15 +298,15 @@ void UGamemodesManager::AddSlot(AModuleSlot* gamemodeSlot)
 	{
 		ULoadedGameMode* WaitingGamemode = gamemodesWaitingForSlots.FindRef(gamemodeSlot->SlotID);
 		gamemodesWaitingForSlots.Remove(gamemodeSlot->SlotID);
-		AttachGamemode(gamemodeSlot, WaitingGamemode); // 0x1446ebe70
+		AttachGamemode(gamemodeSlot, WaitingGamemode); // 0x1446ebe70[22284]
 	}
 }
 
-// 0x1446d3c40 + 0x1446c8870
+// 0x1446d3c40[22284] + 0x1446c8870[22284]
 void UGamemodesManager::LoadDefaultGamemode(AModuleSlot* Slot)
 {
 	Slot->LoadingState = 2; // +0x298
-	USandboxProjectManager* Projects = GetWorld()->GetSubsystem<USandboxProjectManager>(); // 0x1446b2fa0
+	USandboxProjectManager* Projects = GetWorld()->GetSubsystem<USandboxProjectManager>(); // 0x1446b2fa0[22284]
 	TSharedPtr<FJsonObject> Level;
 	FString ProjectFolder;
 	if (Projects == nullptr || !Projects->LoadLevelDefinition(Slot->DefaultGamemodePath, Level, ProjectFolder))
@@ -265,9 +316,9 @@ void UGamemodesManager::LoadDefaultGamemode(AModuleSlot* Slot)
 		return;
 	}
 
-	// continuation 0x1446c8870: the slot becomes known; a gamemode already published for it attaches now
+	// continuation 0x1446c8870[22284]: the slot becomes known; a gamemode already published for it attaches now
 	loadedSlots.Add(Slot->SlotID, Slot);
-	// The project loader 0x1446e2080 writes "running" from its argument, not from the file; the default-gamemode path (0x1446c74c0) passes 1.
+	// The project loader 0x1446e2080[22284] writes "running" from its argument, not from the file; the default-gamemode path (0x1446c74c0[22284]) passes 1.
 	if (TSharedPtr<FJsonObject> Value = Level->GetObjectField(TEXT("value")))
 	{
 		Value->SetBoolField(TEXT("running"), true);
@@ -285,8 +336,8 @@ void UGamemodesManager::LoadDefaultGamemode(AModuleSlot* Slot)
 	}
 }
 
-// The running branch of the project loader 0x1446e2080: for every object of the entry, every behavior class of its prefab type
-// (Settings->prefabComponents; for ULuauBlueprintComponent itself, the blueprint's ULuauBlueprintComponent templates 0x1446d50f0) gets slot 202
+// The running branch of the project loader 0x1446e2080[22284]: for every object of the entry, every behavior class of its prefab type
+// (Settings->prefabComponents; for ULuauBlueprintComponent itself, the blueprint's ULuauBlueprintComponent templates 0x144759850) gets slot 202
 // on its CDO / template with the object's serverData (+0x228) and gameData (+0x230): "default__X" values become gameData X.
 void UGamemodesManager::ApplyPrefabDefaults(FNetworkedVariable* EntryNode)
 {
@@ -362,9 +413,9 @@ void UGamemodesManager::ApplyPrefabDefaults(FNetworkedVariable* EntryNode)
 	}
 }
 
-// 0x1446d50f0: every component of ComponentClass on ActorClass's default actor: the CDO's own components (AActor::GetComponents 0x1434ea340 /
-// 0x1434ea660), then for each blueprint class up to AActor the construction-script nodes whose component class is a ComponentClass, as their
-// actual template for ActorClass (USCS_Node::GetActualComponentTemplate 0x143e1c3a0). Empty for a non-actor or garbage class. Name INFERRED.
+// 0x144759850: every component of ComponentClass on ActorClass's default actor: the CDO's own components (AActor::GetComponents 0x1434dc6b0 /
+// 0x1434dc9d0), then for each blueprint class up to AActor the construction-script nodes whose component class is a ComponentClass, as their
+// actual template for ActorClass (USCS_Node::GetActualComponentTemplate 0x143e0c350). Empty for a non-actor or garbage class. Name INFERRED.
 static TArray<UActorComponent*> GetPrefabDefaultComponents(UClass* ActorClass, UClass* ComponentClass)
 {
 	TArray<UActorComponent*> Components;
@@ -400,15 +451,15 @@ static TArray<UActorComponent*> GetPrefabDefaultComponents(UClass* ActorClass, U
 	return Components;
 }
 
-// 0x144700210, file-version loop (0x1447003a0..0x144700c40): from the file's version to the current one (global 0x14b5e0e24 = 9). For each
+// 0x144700210[22284], file-version loop (0x1447003a0[22284]..0x144700c40[22284]): from the file's version to the current one (global 0x14b5e0e24[22284] = 9). For each
 // step every "objects" entry's prefab definition is looked up (missing: "Object '%s' uses prefab type '%s' which does not exist" into the
 // load messages) and slot 192 of every ULuauBehavior template of its blueprint runs with (NewVersion, the entry's server data +0x228).
 // NOTE: the step-specific conversions of that loop (step 3: settings.DefaultLODSettings; step 4: the TicketManagerSpawner team settings
-// into moduleState.Config / DefaultConfig) and the pre-7 conversion 0x144729e50 are not reconstructed; every level file in the project
+// into moduleState.Config / DefaultConfig) and the pre-7 conversion 0x144729e50[22284] are not reconstructed; every level file in the project
 // is at version 8 or 9.
 void UGamemodesManager::ApplyObjectUpgrades(FNetworkedVariable* EntryNode, int32 FileVersion)
 {
-	constexpr int32 CurrentFileVersion = 9; // 0x14b5e0e24
+	constexpr int32 CurrentFileVersion = 9; // 0x14b5e0e24[22284]
 	if (SandboxEngine == nullptr || EntryNode == nullptr || FileVersion >= CurrentFileVersion || !GNetVarTypeHasChildren[EntryNode->Type - 1])
 	{
 		return;
@@ -462,7 +513,7 @@ void UGamemodesManager::ApplyObjectUpgrades(FNetworkedVariable* EntryNode, int32
 	}
 }
 
-// 0x144700210 (migrations pass, 0x144701741..0x144701fd0)
+// 0x144700210[22284] (migrations pass, 0x144701741[22284]..0x144701fd0[22284])
 void UGamemodesManager::ApplyMigrations(FNetworkedVariable* EntryNode, int32 FileMigrationVersion)
 {
 	if (SandboxEngine == nullptr || EntryNode == nullptr || !GNetVarTypeHasChildren[EntryNode->Type - 1])
@@ -500,11 +551,11 @@ void UGamemodesManager::ApplyMigrations(FNetworkedVariable* EntryNode, int32 Fil
 		{
 			continue;
 		}
-		const TMap<FName, uint16> NewVersions = History.MigrationChanges[StepIndex].BlueprintNewVersions; // copied (0x145013590)
+		const TMap<FName, uint16> NewVersions = History.MigrationChanges[StepIndex].BlueprintNewVersions; // copied (0x145013590[22284])
 		for (const TPair<FName, uint16>& NewVersion : NewVersions)
 		{
 			const FLuaBlueprintMigrationState* State = History.LatestState.LuaBlueprintMigrationStates.Find(NewVersion.Key);
-			const TFunction<void(FNetworkedObject*)>* Migration = State != nullptr ? State->Migrations.Find(NewVersion.Value) : nullptr; // 0x1446b14e0
+			const TFunction<void(FNetworkedObject*)>* Migration = State != nullptr ? State->Migrations.Find(NewVersion.Value) : nullptr; // 0x1446b14e0[22284]
 			if (Migration == nullptr)
 			{
 				continue;
@@ -516,7 +567,7 @@ void UGamemodesManager::ApplyMigrations(FNetworkedVariable* EntryNode, int32 Fil
 					continue;
 				}
 				FNetworkedObjectPrefab* Prefab = static_cast<FNetworkedObjectPrefab*>(Child.Get());
-				const FNetworkedObjectPrefabData* Data = Prefab->GetData(); // 0x1447836c0
+				const FNetworkedObjectPrefabData* Data = Prefab->GetData(); // 0x144b34ed0
 				if (Data == nullptr)
 				{
 					continue;
@@ -531,7 +582,7 @@ void UGamemodesManager::ApplyMigrations(FNetworkedVariable* EntryNode, int32 Fil
 				for (UActorComponent* Component : GetPrefabDefaultComponents((*Definition)->Blueprint.Get(), ULuauBehavior::StaticClass())) // def +0x30
 				{
 					const ULuauBehavior* Behavior = Cast<ULuauBehavior>(Component);
-					if (Behavior != nullptr && NewVersion.Key == FName(*Behavior->ComponentName, FNAME_Find)) // +0x360 (0x1431a13f0)
+					if (Behavior != nullptr && NewVersion.Key == FName(*Behavior->ComponentName, FNAME_Find)) // +0x360 (0x14319c4b0)
 					{
 						(*Migration)(ServerData);
 					}
@@ -553,7 +604,7 @@ bool UGamemodesManager::PublishGamemode(const FString& SlotID, const TSharedPtr<
 
 	bool bSuccess = true; // the read result (NetVarReadJsonFile), which NetVarJsonObjectToNode expects set
 	FString Message;
-	FNetVarNodePtr Entry = NetVarJsonObjectToNode(Level, bSuccess, Message, SlotID); // 0x14466ade0, entry named after the slot
+	FNetVarNodePtr Entry = NetVarJsonObjectToNode(Level, bSuccess, Message, SlotID); // 0x1446e5fa0, entry named after the slot
 	if (!Entry.IsValid())
 	{
 		UE_LOG(LogGamemodes, Error, TEXT("Slot %s: the gamemode level could not be decoded (%s)"), *SlotID, *Message);
@@ -581,14 +632,14 @@ bool UGamemodesManager::PublishGamemode(const FString& SlotID, const TSharedPtr<
 	ApplyObjectUpgrades(Entry.Get(), FileVersion);
 	ApplyMigrations(Entry.Get(), FileMigrationVersion);
 	ApplyPrefabDefaults(Entry.Get());
-	const FNetVarIndex Pending = Loaded.GetValue().Id.StoreData->AddPendingNode(Entry); // 0x144672d60
-	Loaded.GetValue().Id.StoreData->QueuePendingAdd(Loaded.GetValue().Id.Local.Index, Pending.Value); // 0x14467cca0
-	NetVarSystem->Commit(); // 0x1446716c0
+	const FNetVarIndex Pending = Loaded.GetValue().Id.StoreData->AddPendingNode(Entry); // 0x1446ee760
+	Loaded.GetValue().Id.StoreData->QueuePendingAdd(Loaded.GetValue().Id.Local.Index, Pending.Value); // 0x1446f8ca0
+	NetVarSystem->Commit(); // 0x1446716c0[22284]
 	UE_LOG(LogGamemodes, Log, TEXT("Slot %s: gamemode published (entry %s after the commit)"), *SlotID, Loaded.GetValue().FindChild(FName(*SlotID)).IsSet() ? TEXT("present") : TEXT("MISSING"));
 	return true;
 }
 
-// 0x1446ebe70
+// 0x1446ebe70[22284]
 void UGamemodesManager::AttachGamemode(AModuleSlot* Slot, ULoadedGameMode* Gamemode)
 {
 	if (Slot == nullptr || Gamemode == nullptr)
@@ -603,11 +654,11 @@ void UGamemodesManager::AttachGamemode(AModuleSlot* Slot, ULoadedGameMode* Gamem
 		}
 	}
 	Slot->LoadedGameMode = Gamemode; // +0x440
-	Gamemode->AttachToSlot(SandboxEngine, Slot); // 0x1446ee2e0
+	Gamemode->AttachToSlot(SandboxEngine, Slot); // 0x1446ee2e0[22284]
 }
 
-// native thunk 0x14469e880
-// impl 0x1446dbec0
+// native thunk 0x144723f00
+// impl 0x14475e3a0
 UModuleStateExternalLuaAPI* UGamemodesManager::GetGamemode(UWorld* World, const FString& SlotID)
 {
 	UGamemodesManager* Manager = World->GetSubsystem<UGamemodesManager>();
@@ -627,15 +678,15 @@ UModuleStateExternalLuaAPI* UGamemodesManager::GetGamemode(UWorld* World, const 
 		return State->ReadonlyExternalState;
 	}
 
-	UModuleStateExternalLuaAPI* ExternalState = NewObject<UModuleStateExternalLuaAPI>(Gamemode); // NewObject 0x1412cf6a0 with the gamemode as outer
+	UModuleStateExternalLuaAPI* ExternalState = NewObject<UModuleStateExternalLuaAPI>(Gamemode); // NewObject 0x1412e75f0 with the gamemode as outer
 	ExternalState->bReadonly = true; // +0x28
 	ExternalState->TargetGamemode = Gamemode;
 	State->ReadonlyExternalState = ExternalState;
 	return ExternalState;
 }
 
-// native thunk 0x14469ec80
-// impl 0x1446dd9c0
+// native thunk 0x144724330
+// impl 0x14475fff0
 AModuleSlot* UGamemodesManager::GetModuleSlotFromID(const UObject* WorldContextObject, const FString& ID)
 {
 	UGamemodesManager* Manager = WorldContextObject->GetWorld()->GetSubsystem<UGamemodesManager>();
@@ -646,7 +697,7 @@ AModuleSlot* UGamemodesManager::GetModuleSlotFromID(const UObject* WorldContextO
 	return Manager->loadedSlots.FindRef(ID);
 }
 
-// 0x144700000: the level editor asks the server to upload a slot's project. Without the cloud backend the request only re-publishes the
+// 0x144647dc0: the level editor asks the server to upload a slot's project. Without the cloud backend the request only re-publishes the
 // slot's current entry.
 void UGamemodesManager::HandleRequestUploadProject(FString SlotID)
 {
@@ -656,7 +707,7 @@ void UGamemodesManager::HandleRequestUploadProject(FString SlotID)
 	}
 }
 
-// 0x1446eb860: load ProjectPath into SlotID (replacing the current gamemode).
+// 0x1446eb860[22284]: load ProjectPath into SlotID (replacing the current gamemode).
 void UGamemodesManager::HandleLoadProject(FString SlotID, FString ProjectPath)
 {
 	if (NetVarSystem == nullptr || (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client))
@@ -681,7 +732,7 @@ void UGamemodesManager::HandleLoadProject(FString SlotID, FString ProjectPath)
 	PublishGamemode(SlotID, Level, ProjectFolder);
 }
 
-// 0x1446fafd0
+// 0x1446fafd0[22284]
 void UGamemodesManager::ApplyCustomGamemodes(TMap<FString, FString> CustomGamemodes)
 {
 	if (bPlayersInLevelEditor) // +0xC8
@@ -700,11 +751,11 @@ void UGamemodesManager::ApplyCustomGamemodes(TMap<FString, FString> CustomGamemo
 		const FString CloudIdentifier = Pair.Value;
 		UnvisitedSlots.Remove(SlotID);
 
-		// TODO(mothership 0x1446d5690 / 0x1446e9920 / 0x1446da080): shipping parses CloudIdentifier (";"-separated project source string,
-		// 0x1446d5690) into a TOptional<FProjectSource> that is only set for a Cloud source (0x1446e9920); unset -> Warning "Recieved mangled
+		// TODO(mothership 0x1446d5690[22284] / 0x1446e9920[22284] / 0x1446da080[22284]): shipping parses CloudIdentifier (";"-separated project source string,
+		// 0x1446d5690[22284]) into a TOptional<FProjectSource> that is only set for a Cloud source (0x1446e9920[22284]); unset -> Warning "Recieved mangled
 		// Cloud Identifier string \"%s\"" and the whole pass returns. A slot is then skipped when the project recorded for it (+0x210) is the
 		// same version, when it is not in loadedSlots (+0x310), or when its loadedGamemodesMap (+0x378) gamemode's project source (+0xA8) is
-		// equal; otherwise the cloud project is fetched through USandboxProjectManager (0x1446da080, futures continued by 0x1446bad60 with
+		// equal; otherwise the cloud project is fetched through USandboxProjectManager (0x1446da080[22284], futures continued by 0x1446bad60[22284] with
 		// [WeakThis, SlotID, WeakProjectManager]) and loaded into the slot. The fetch is the Mothership project service.
 		if (!loadedSlots.Contains(SlotID))
 		{
@@ -714,7 +765,7 @@ void UGamemodesManager::ApplyCustomGamemodes(TMap<FString, FString> CustomGamemo
 	}
 }
 
-// slot 22, 0x1446caf10
+// slot 22, 0x1446caf10[22284]
 void UGamemodesManager::BeginDestroy()
 {
 	Super::BeginDestroy();

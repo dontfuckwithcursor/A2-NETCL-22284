@@ -16,5 +16,5 @@ class A2_API UFReplaySpectator_LuauAPI : public UObject
 public:
 
 	UFUNCTION()
-	FString ToJson(FReplaySpectator& Spectator); // thunk 0x14531fa00
+	FString ToJson(FReplaySpectator& Spectator); // thunk 0x1453724b0
 };

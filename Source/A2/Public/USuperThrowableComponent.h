@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -9,7 +9,7 @@
 
 class UGrabComponent;
 
-// shipping size 0x250
+// shipping size 0x260
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API USuperThrowableComponent : public USceneComponent
 {
@@ -17,19 +17,19 @@ class A2_API USuperThrowableComponent : public USceneComponent
 
 public:
 	UPROPERTY(EditAnywhere, Category="A2")
-	float minimumSuperThrowVelocity = 0.f; // 0x0230
+	float minimumSuperThrowVelocity = 0.f; // 0x0240
 
 	UFUNCTION()
-	void ApplySuperThrowOnRelease(UGrabComponent* grabComponent); // thunk 0x1453425d0
+	void ApplySuperThrowOnRelease(UGrabComponent* grabComponent); // thunk 0x14539b3e0
 	UFUNCTION()
-	void SaveVelocityAndTimeOnGrab(UGrabComponent* grabComponent); // thunk 0x145342d50
+	void SaveVelocityAndTimeOnGrab(UGrabComponent* grabComponent); // thunk 0x14539be40
 
 
 	USuperThrowableComponent(const FObjectInitializer& ObjectInitializer);
 	virtual void BeginPlay() override;
 
 protected:
-	// non-reflected (shipping +0x234..+0x240); defaults from the ctor 0x1453418b0
+	// non-reflected (shipping +0x234..+0x240); defaults from the ctor 0x14539a5f0
 	float SuperThrowWindow = 0.5f; // +0x234 max seconds between grab and release
 	float GrabTime = 0.f;          // +0x238 world time at grab
 	float GrabSpeed = 0.f;         // +0x23C speed of the primitive at grab

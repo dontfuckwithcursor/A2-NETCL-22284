@@ -1,6 +1,6 @@
 // @reconstructed
-// Shared render-side pieces of the two instanced components (cluster F, Theo from Maya's decode + IDA 0x1451f2b70 / 0x1451f2fe0 /
-// 0x1451ec1d0). Not a shipping header: shipping inlines these into the two component .cpp files.
+// Shared render-side pieces of the two instanced components (cluster F, Theo from Maya's decode + IDA 0x144ae4f50 / 0x144ae53b0 /
+// 0x1451ec1d0[22284]). Not a shipping header: shipping inlines these into the two component .cpp files.
 #pragma once
 
 #include "CoreMinimal.h"
@@ -19,7 +19,7 @@ struct FA2InstancedTextureUpload
 
 // DEVIATION D-CODE-1 (see C:\RE\A2Project\CODE_DEVIATIONS.md): FSharedPoolPolicyData::GetPoolBucketIndex/GetPoolBucketSize are
 // not ENGINE_API-exported, so a modular (editor) build cannot link them from this module. Shipping is monolithic and calls the engine's
-// functions (inlined binary search over the table 0x1495C1AD0, identical to FSharedPoolPolicyData::BucketSizes). Monolithic builds use
+// functions (inlined binary search over the table 0x1496af660, identical to FSharedPoolPolicyData::BucketSizes). Monolithic builds use
 // the engine's functions; modular builds hide them with a module-local copy. Planned: export them in UE_A2 in Maya's next
 // engine-header window, then delete the copy.
 #if IS_MONOLITHIC
@@ -61,7 +61,7 @@ private:
 };
 #endif
 
-// Clones of the stock FBoneBufferPoolPolicy (same FSharedPoolPolicyData buckets, table 0x1495C1AD0, 18 sizes).
+// Clones of the stock FBoneBufferPoolPolicy (same FSharedPoolPolicyData buckets, table 0x1496af660, 18 sizes).
 class FA2MatrixBufferPoolPolicy : public FA2PoolPolicyBase
 {
 public:
@@ -106,13 +106,13 @@ public:
 	virtual TStatId GetStatId() const override;
 };
 
-// Global pools: static matrix pool 0x149C4E160, skinning matrix pool 0x149C4D770, bone-map pool 0x1495C1B50
-// (FRenderResource::ListIndex at pool +0x4D0, e.g. 0x149C4E630, is the IsInitialized() test inside Create/ReleasePooledResource).
+// Global pools: static matrix pool 0x149d31c50, skinning matrix pool 0x149d31260, bone-map pool 0x1496af6e0
+// (FRenderResource::ListIndex at pool +0x4D0, e.g. 0x149d32120, is the IsInitialized() test inside Create/ReleasePooledResource).
 extern TGlobalResource<FA2MatrixBufferPool> GA2MatrixBufferPool;
 extern TGlobalResource<FA2MatrixBufferPool> GA2SkinningMatrixBufferPool;
 extern TGlobalResource<FA2BoneMapPool> GA2BoneMapPool;
 
-// Upload scheme shared by every pooled buffer (0x1451f2b70, 0x1451f2230): bucket = smallest pool bucket >= Bytes; keep the current
+// Upload scheme shared by every pooled buffer (0x144ae4f50, 0x144ae4670): bucket = smallest pool bucket >= Bytes; keep the current
 // buffer when both RHI refs are valid and its size equals the bucket, otherwise release it to the pool (only when both refs are
 // valid) and create a new one. Then lock (write-only, offset 0, Bytes), memcpy, unlock. With bAlwaysUpload false (the skinning
 // ref-bases and bone-map buffers) a kept buffer is not rewritten.
@@ -137,8 +137,8 @@ void A2UploadPooledBuffer(PoolType& Pool, FRHICommandListBase& RHICmdList, FVert
 	RHICmdList.UnlockBuffer(Buffer.VertexBufferRHI);
 }
 
-// Global free list of count blocks, one instance per block type (static: data 0x149C4E128 / Num 0x149C4E130, critical section
-// 0x149C4E138, low water 0x149C4D658, pops 0x149C4D65C; skinning: 0x149C4D738 / 0x149C4D740 / 0x149C4D748 / 0x149C4EBB4 / 0x149C4EBB8).
+// Global free list of count blocks, one instance per block type (static: data 0x149d31c18 / Num 0x149d31c20, critical section
+// 0x149d31c28, low water 0x149d311c0, pops 0x149d311c4; skinning: 0x149d31228 / 0x149d31230 / 0x149d31238 / 0x149d326a4 / 0x149d326a8).
 // Pop: ++PopsSinceTrim, LowWater = Min(LowWater, Num), take [0] with RemoveAtSwap, or allocate (only the arrays zeroed, so the
 // block types have no initializers on their pointer tails). Push (render thread): Add; when PopsSinceTrim > 1000,
 // PopsSinceTrim = 0, delete LowWater blocks from the front (RemoveAtSwap(0) each), LowWater = Num.
@@ -185,8 +185,8 @@ struct TA2CountBlockPool
 	}
 };
 
-// Transposed 3x4 store of a float 4x4 matrix: row r = (M[0][r], M[1][r], M[2][r], M[3][r]) for r = 0..2 (ref bases 0x1451e9890,
-// bone worker 0x1451ea820).
+// Transposed 3x4 store of a float 4x4 matrix: row r = (M[0][r], M[1][r], M[2][r], M[3][r]) for r = 0..2 (ref bases 0x144adbdc0,
+// bone worker 0x144adcd60).
 inline void A2TransposeTo3x4(FMatrix3x4& Dest, const FMatrix44f& M)
 {
 	for (int32 Row = 0; Row < 3; ++Row)
@@ -212,7 +212,7 @@ struct FA2InstanceCountBlock
 	TArray<FA2InstanceLODCount> Counts;  // +0x00
 	TArray<FMatrix3x4> Matrices;         // +0x10 CPU instance transforms (3 x float4 each), uploaded to the matrix pool
 	uint8* CustomData;                   // +0x20 = the pending FA2InstancedTextureUpload's data (80 bytes per instance), or null
-	float LightingScale;                 // +0x28 = component +0x584, copied by UpdateDynamicData 0x1451f2080
+	float LightingScale;                 // +0x28 = component +0x584, copied by UpdateDynamicData 0x144ae44a0
 };
 
 extern TA2CountBlockPool<FA2InstanceCountBlock> GA2InstanceCountBlockPool;

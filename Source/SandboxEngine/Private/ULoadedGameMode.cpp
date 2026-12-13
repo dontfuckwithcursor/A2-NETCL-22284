@@ -1,6 +1,38 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446cca10): cited-game function CHANGED since CL 22284 (0x144651ef0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e24b0): cited-game function CHANGED since CL 22284 (0x1446666e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446ebe30): cited-game function CHANGED since CL 22284 (0x1446720f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14473c360): owned function CHANGED since CL 22284 (0x1446a9880); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446aa0d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144786310): owned function CHANGED since CL 22284 (0x1446acb90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144786380): owned function CHANGED since CL 22284 (0x1446acbb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447864c0): owned function CHANGED since CL 22284 (0x1446ad350); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14473aa40): cited-game function CHANGED since CL 22284 (0x1446b1ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1446cb180); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446cb2c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446de820); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e32a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e6a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e89b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ec3b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee2e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eea54); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ef420); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446efa50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446efce0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eff30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f01f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f0660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f1500); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144777950): cited-game function CHANGED since CL 22284 (0x1446f5980); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ff2f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447190a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1447193d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472a980); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145417ec0): cited-game function CHANGED since CL 22284 (0x1453c1580); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: done: EnterImportanceVolume, ExitImportanceVolume, GetSlotID (all inlined into their exec thunks).
-// NOTE: runtime: Init 0x1446e6a00, AttachToSlot 0x1446ee2e0, the objects child handlers 0x1446ef420 / 0x1446efa50, PushNetVars (CommitRef 0x1446720f0).
+// NOTE: runtime: Init 0x1446e6a00[22284], AttachToSlot 0x1446ee2e0[22284], the objects child handlers 0x1446ef420[22284] / 0x1446efa50[22284], PushNetVars (CommitRef 0x1446ebe30).
 // NOTE: finding: importance volume toggles a per-prefab flag in USandboxEngine::LODSystem's native LOD table (entry +0x19).
 // NOTE: finding: the NetVarsManager lookup has a global override (byte_149C08590 / qword_149C08598) used before GetSubsystem.
 #include "ULoadedGameMode.h"
@@ -20,7 +52,7 @@
 #include "UModuleStateLuaAPI.h"
 #include "GameFramework/Actor.h"
 
-// native thunk 0x1446acb90
+// native thunk 0x144786310
 void ULoadedGameMode::EnterImportanceVolume()
 {
 	UPrefabLODSystem* LODSystem = ObjectPrefabManagerSystem->LODSystem;
@@ -33,7 +65,7 @@ void ULoadedGameMode::EnterImportanceVolume()
 	}
 }
 
-// native thunk 0x1446acbb0
+// native thunk 0x144786380
 void ULoadedGameMode::ExitImportanceVolume()
 {
 	UPrefabLODSystem* LODSystem = ObjectPrefabManagerSystem->LODSystem;
@@ -46,13 +78,13 @@ void ULoadedGameMode::ExitImportanceVolume()
 	}
 }
 
-// native thunk 0x1446acc90
+// native thunk 0x1447863f0
 FString ULoadedGameMode::GetSlotID()
 {
 	return AttachedSlot->SlotID;
 }
 
-// native thunk 0x1446ad350
+// native thunk 0x1447864c0
 void ULoadedGameMode::PushNetVars()
 {
 	// Binary: GetWorld() (vtable +0x188), then a global override instance if set (byte_149C08590 / qword_149C08598),
@@ -61,7 +93,7 @@ void ULoadedGameMode::PushNetVars()
 	UNetVarSystem* NetVarSystem = NetVarsManager->netVarSystem;
 	if (NetVarSystem != nullptr && RootRef.Holder != nullptr)
 	{
-		NetVarSystem->CommitRef(RootRef); // 0x1446720f0 with the gamemode entry (+0x218)
+		NetVarSystem->CommitRef(RootRef); // 0x1446ebe30 with the gamemode entry (+0x218)
 	}
 }
 
@@ -98,7 +130,7 @@ namespace
 	}
 }
 
-// 0x1446e6a00
+// 0x1446e6a00[22284]
 void ULoadedGameMode::Init(const FNetVarRef& Entry)
 {
 	AssignRef(RootRef, Entry);
@@ -115,7 +147,7 @@ void ULoadedGameMode::Init(const FNetVarRef& Entry)
 	}
 }
 
-// 0x1446ee2e0
+// 0x1446ee2e0[22284]
 void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 {
 	ObjectPrefabManagerSystem = Engine; // +0x120
@@ -131,7 +163,7 @@ void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 	FNetVarSubscriptionManager* Subscriptions = RootRef.Holder->SubscriptionManager;
 	if (SettingsRef.Holder != nullptr)
 	{
-		Subscriptions->Subscribe(SettingsRef, this, &ULoadedGameMode::OnSettingsChanged); // 0x1447190a0 + immediate call
+		Subscriptions->Subscribe(SettingsRef, this, &ULoadedGameMode::OnSettingsChanged); // 0x1447190a0[22284] + immediate call
 	}
 	OnSettingsChanged();
 	if (TOptional<FNetVarRef> Project = RootRef.FindChild(FName(TEXT("project"))))
@@ -141,7 +173,7 @@ void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 	OnProjectChanged();
 	if (TOptional<FNetVarRef> Running = RootRef.FindLeaf(FName(TEXT("running"))))
 	{
-		Subscriptions->Subscribe(Running.GetValue(), this, &ULoadedGameMode::OnRunningChanged); // 0x1447193d0
+		Subscriptions->Subscribe(Running.GetValue(), this, &ULoadedGameMode::OnRunningChanged); // 0x1447193d0[22284]
 	}
 
 	SlotIDString = Slot->SlotID; // +0x88
@@ -154,7 +186,7 @@ void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 		State->Slot = Slot;                   // module state +0x210
 		if (TOptional<FNetVarRef> ModuleStateRef = RootRef.FindChild(FName(TEXT("moduleState"))))
 		{
-			State->InitNetVars(FNetVarRef(ModuleStateRef.GetValue())); // 0x1446e89b0
+			State->InitNetVars(FNetVarRef(ModuleStateRef.GetValue())); // 0x1446e89b0[22284]
 		}
 		State->LuaAPI = ModuleStateLuaAPI; // module state +0x90
 	}
@@ -166,7 +198,7 @@ void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 	OnScriptsChanged();
 
 	IsLoaded = true; // +0x11C: prefabs spawned from now on are activated right away
-	// "objects": every ObjectPrefab child is a prefab of this gamemode (added 0x1446ef420 / removed 0x1446efa50; existing children spawned now)
+	// "objects": every ObjectPrefab child is a prefab of this gamemode (added 0x1446ef420[22284] / removed 0x1446efa50[22284]; existing children spawned now)
 	if (TOptional<FNetVarRef> Objects = RootRef.FindChild(FName(TEXT("objects"))))
 	{
 		AssignRef(ObjectsRef, Objects.GetValue());
@@ -193,31 +225,31 @@ void ULoadedGameMode::AttachToSlot(USandboxEngine* Engine, AModuleSlot* Slot)
 			Prefab->ActivatePrefab();
 		}
 	}
-	// the "running" subscription fires with the current value: a running gamemode starts its prefabs now (0x1446cb2c0)
+	// the "running" subscription fires with the current value: a running gamemode starts its prefabs now (0x1446cb2c0[22284])
 	bUnknown_0x11D = false;
 	OnRunningChanged();
-	bAttachedToSlot = true; // +0x328 (0x1446eea54)
+	bAttachedToSlot = true; // +0x328 (0x1446eea54[22284])
 	UE_LOG(LogTemp, Log, TEXT("Gamemode %s attached to slot %s: %d prefabs"), *GamemodeName, *SlotIDString, loadedPrefabs.Num());
 	Slot->LoadingState = 7;
 }
 
-// 0x1446f0660
+// 0x1446f0660[22284]
 void ULoadedGameMode::OnSettingsChanged()
 {
 	GamemodeId = FCString::Atoi(*ChildString(SettingsRef, TEXT("id")));
 	GamemodeName = ChildString(SettingsRef, TEXT("name"));
 }
 
-// 0x1446efce0
+// 0x1446efce0[22284]
 void ULoadedGameMode::OnProjectChanged()
 {
 	if (TOptional<FNetVarRef> Project = RootRef.FindChild(FName(TEXT("project"))))
 	{
-		ProjectID = ChildString(Project.GetValue(), TEXT("projectID")); // +0x98 (Guid parse 0x14314b9a0 into +0x98)
+		ProjectID = ChildString(Project.GetValue(), TEXT("projectID")); // +0x98 (Guid parse 0x14314b9a0[22284] into +0x98)
 	}
 }
 
-// 0x1446eff30
+// 0x1446eff30[22284]
 void ULoadedGameMode::OnRunningChanged()
 {
 	bRunning = ChildBool(RootRef, TEXT("running"));
@@ -228,7 +260,7 @@ void ULoadedGameMode::OnRunningChanged()
 	const TArray<TObjectPtr<UPrefabComponent>> Prefabs = loadedPrefabs;
 	if (bRunning)
 	{
-		// 0x1446cb2c0 (the TicketManagerSettings / MaxTeamSizes push to the module state is done by UModuleState::InitNetVars here)
+		// 0x1446cb2c0[22284] (the TicketManagerSettings / MaxTeamSizes push to the module state is done by UModuleState::InitNetVars here)
 		// all prefabs' data first (+0x290 pass, +0x2A8 pass), then every script's BeginPlay
 		for (UPrefabComponent* Prefab : Prefabs)
 		{
@@ -266,13 +298,13 @@ void ULoadedGameMode::OnRunningChanged()
 	}
 }
 
-// 0x1446f01f0
+// 0x1446f01f0[22284]
 void ULoadedGameMode::OnScriptsChanged()
 {
 	// The scripts object only signals a reload of the gamemode's script components (live editing); nothing to do until one is attached.
 }
 
-// 0x1446ef420
+// 0x1446ef420[22284]
 void ULoadedGameMode::OnObjectAdded(const FNetVarRef& Child)
 {
 	FNetworkedVariable* Node = LoadedGameModeNodeOf(Child);
@@ -280,8 +312,8 @@ void ULoadedGameMode::OnObjectAdded(const FNetVarRef& Child)
 	{
 		return;
 	}
-	const FNetworkedObjectPrefabData Data = *static_cast<FNetworkedObjectPrefab*>(Node)->GetData(); // copy 0x14471ebc0
-	AActor* Actor = ObjectPrefabManagerSystem->SpawnPrefab(Data, Child, this); // 0x14472a980
+	const FNetworkedObjectPrefabData Data = *static_cast<FNetworkedObjectPrefab*>(Node)->GetData(); // copy 0x1447b7d20
+	AActor* Actor = ObjectPrefabManagerSystem->SpawnPrefab(Data, Child, this); // 0x14472a980[22284]
 	UWorld* MyWorld = GetWorld();
 	if (Actor == nullptr || (MyWorld != nullptr && MyWorld->bIsTearingDown))
 	{
@@ -289,7 +321,7 @@ void ULoadedGameMode::OnObjectAdded(const FNetVarRef& Child)
 	}
 	if (parentActor != nullptr)
 	{
-		Actor->AttachToActor(parentActor, FAttachmentTransformRules::KeepRelativeTransform); // rules 0x14BA672B4
+		Actor->AttachToActor(parentActor, FAttachmentTransformRules::KeepRelativeTransform); // rules 0x14BA672B4[22284]
 	}
 	UPrefabComponent* Prefab = Actor->FindComponentByClass<UPrefabComponent>(); // vtable +0x6F0
 	if (Prefab == nullptr)
@@ -299,7 +331,7 @@ void ULoadedGameMode::OnObjectAdded(const FNetVarRef& Child)
 	if (IsLoaded) // +0x11C
 	{
 		Prefab->Gamemode = this; // +0x440
-		Prefab->ActivatePrefab(); // state 1 -> 2 (+0x28C), LOD +0xCA = 1, 0x144759220 / 0x1446e32a0
+		Prefab->ActivatePrefab(); // state 1 -> 2 (+0x28C), LOD +0xCA = 1, 0x144b0b170 / 0x1446e32a0[22284]
 	}
 	if (bUnknown_0x11D) // +0x11D
 	{
@@ -307,7 +339,7 @@ void ULoadedGameMode::OnObjectAdded(const FNetVarRef& Child)
 	}
 }
 
-// 0x1446efa50
+// 0x1446efa50[22284]
 void ULoadedGameMode::OnObjectRemoved(const FNetVarRef& Child)
 {
 	FNetworkedVariable* Node = LoadedGameModeNodeOf(Child);
@@ -321,9 +353,75 @@ void ULoadedGameMode::OnObjectRemoved(const FNetVarRef& Child)
 
 void ULoadedGameMode::Unload()
 {
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// slot 22, 0x1446cb180[22284]
+void ULoadedGameMode::BeginDestroy()
+{
+	if (IsLoaded) // +0x11C
+	{
+		UnloadGamemode(); // 0x1446f1500[22284]
+	}
+	if (ModuleStateLuaAPI != nullptr) // +0x298
+	{
+		ModuleStateLuaAPI->ConditionalBeginDestroy(); // 0x1412e30d0
+	}
+	Super::BeginDestroy(); // UObject::BeginDestroy 0x1412e2940
+}
+
+// 0x1446f1500[22284]
+void ULoadedGameMode::UnloadGamemode()
+{
+	if (AttachedSlot != nullptr) // +0x320
+	{
+		AttachedSlot->LoadingState = 8; // slot +0x298
+	}
+	// (shipping also builds an FActorSpawnParameters named after GamemodeName (0x144016810) that is never used)
+	IsLoaded = false;        // word +0x11C = 0
+	bUnknown_0x11D = false;
+	// Deviation: shipping first runs the module state's own teardown 0x1446ff2f0[22284] (UModuleState: unregisters its subscriptions, releases
+	// its four handles +0x240..+0x258 and its two delegate holders +0x6D8 / +0x6E0); that UModuleState function is not reconstructed,
+	// only the LuaAPI clear that follows it. Shipping does not null-check the weak pointer.
+	if (UModuleState* State = ModuleState.Get()) // +0x28C
+	{
+		State->LuaAPI = nullptr; // +0x90
+	}
+
+	UNetVarsManager* Manager = UNetVarsManager::Get(GetWorld()); // 0x1446e0de0
+	if (Manager == nullptr || Manager->netVarSystem == nullptr)  // +0x58
+	{
+		return;
+	}
+	if (TOptional<FNetVarRef> Objects = RootRef.FindLeaf(FName(TEXT("objects")), false)) // +0x218, 0x14473aa40
+	{
+		for (const FNetVarId& ChildId : Objects->Id.GetChildIds()) // 0x1446de820[22284]
+		{
+			FNetVarRef Child(ChildId.GetParentId(false), ChildId, Objects->Holder, false); // 0x1446e24b0 / 0x1446cca10
+			OnObjectRemoved(Child); // 0x1446efa50[22284]
+		}
+	}
+	if (bAttachedToSlot && GetWorld() != nullptr) // +0x328
+	{
+		if (UNetVarSystem* System = UNetVarsManager::Get(GetWorld())->netVarSystem)
+		{
+			System->SubscriptionRegistry->UnregisterAll(this); // +0x80, 0x1446f7fe0
+		}
+	}
+	if (AttachedSlot != nullptr)
+	{
+		AttachedSlot->LoadingState = 1;
+	}
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+void ULoadedGameMode::Unload()
+{
 	if (RootRef.Holder != nullptr && RootRef.Holder->SubscriptionManager != nullptr)
 	{
-		RootRef.Holder->SubscriptionManager->Context->SubscriptionRegistry->UnregisterAll(this); // 0x14467be90
+		RootRef.Holder->SubscriptionManager->Context->SubscriptionRegistry->UnregisterAll(this); // 0x1446f7fe0
 	}
 	if (ObjectPrefabManagerSystem != nullptr)
 	{
@@ -339,61 +437,4 @@ void ULoadedGameMode::Unload()
 	loadedPrefabs.Empty();
 	IsLoaded = false;
 }
-
-// slot 22, 0x1446cb180
-void ULoadedGameMode::BeginDestroy()
-{
-	if (IsLoaded) // +0x11C
-	{
-		UnloadGamemode(); // 0x1446f1500
-	}
-	if (ModuleStateLuaAPI != nullptr) // +0x298
-	{
-		ModuleStateLuaAPI->ConditionalBeginDestroy(); // 0x1412cb070
-	}
-	Super::BeginDestroy(); // UObject::BeginDestroy 0x1412ca8e0
-}
-
-// 0x1446f1500
-void ULoadedGameMode::UnloadGamemode()
-{
-	if (AttachedSlot != nullptr) // +0x320
-	{
-		AttachedSlot->LoadingState = 8; // slot +0x298
-	}
-	// (shipping also builds an FActorSpawnParameters named after GamemodeName (0x1440299f0) that is never used)
-	IsLoaded = false;        // word +0x11C = 0
-	bUnknown_0x11D = false;
-	// Deviation: shipping first runs the module state's own teardown 0x1446ff2f0 (UModuleState: unregisters its subscriptions, releases
-	// its four handles +0x240..+0x258 and its two delegate holders +0x6D8 / +0x6E0); that UModuleState function is not reconstructed,
-	// only the LuaAPI clear that follows it. Shipping does not null-check the weak pointer.
-	if (UModuleState* State = ModuleState.Get()) // +0x28C
-	{
-		State->LuaAPI = nullptr; // +0x90
-	}
-
-	UNetVarsManager* Manager = UNetVarsManager::Get(GetWorld()); // 0x144664960
-	if (Manager == nullptr || Manager->netVarSystem == nullptr)  // +0x58
-	{
-		return;
-	}
-	if (TOptional<FNetVarRef> Objects = RootRef.FindLeaf(FName(TEXT("objects")), false)) // +0x218, 0x1446b1ee0
-	{
-		for (const FNetVarId& ChildId : Objects->Id.GetChildIds()) // 0x1446de820
-		{
-			FNetVarRef Child(ChildId.GetParentId(false), ChildId, Objects->Holder, false); // 0x1446666e0 / 0x144651ef0
-			OnObjectRemoved(Child); // 0x1446efa50
-		}
-	}
-	if (bAttachedToSlot && GetWorld() != nullptr) // +0x328
-	{
-		if (UNetVarSystem* System = UNetVarsManager::Get(GetWorld())->netVarSystem)
-		{
-			System->SubscriptionRegistry->UnregisterAll(this); // +0x80, 0x14467be90
-		}
-	}
-	if (AttachedSlot != nullptr)
-	{
-		AttachedSlot->LoadingState = 1;
-	}
-}
+#endif // CL 22284 reference (stubbed)

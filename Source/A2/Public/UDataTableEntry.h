@@ -28,5 +28,5 @@ public:
 	TObjectPtr<UImage> backgroundImage; // 0x02F8
 
 	UFUNCTION()
-	void SetText(const FString& Text); // thunk 0x14531a430
+	void SetText(const FString& Text); // thunk 0x14536c520
 };

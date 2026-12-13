@@ -19,8 +19,8 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UReactiveHitComponent>> Components; // 0x00A8
 
-	UReactiveHitManagerComponent(); // 0x1453d82c0 (ICF-shared with UHUDIndicatorManagerComponent)
+	UReactiveHitManagerComponent(); // 0x145466830 (ICF-shared with UHUDIndicatorManagerComponent)
 
-	virtual void BeginPlay() override; // slot 118, 0x1446cc040 (folded jmp Super)
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453fd290
+	virtual void BeginPlay() override; // slot 118, 0x144752a70 (folded jmp Super)
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14548c0b0
 };

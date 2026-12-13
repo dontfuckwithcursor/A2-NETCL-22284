@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -78,24 +78,22 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<AVRPawn>> StoredPawnList; // 0x03B8
 
+	UFUNCTION()
+	void OnReportButtonClicked0(); // thunk 0x145385060
+	UFUNCTION()
+	void OnReportButtonClicked1(); // thunk 0x145385080
+	UFUNCTION()
+	void OnReportButtonClicked2(); // thunk 0x1453850a0
+	UFUNCTION()
+	void OnReportButtonClicked3(); // thunk 0x1453850c0
+	UFUNCTION()
+	void OnReportButtonClicked4(); // thunk 0x1453850e0
+	UFUNCTION()
+	void OnReportButtonClicked5(); // thunk 0x145385100
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void InvalidateAndSetRepaint(UInvalidationBox* InvalidationBox); // thunk 0x145330a40
-	UFUNCTION()
-	void OnReportButtonClicked0(); // thunk 0x1453319f0
-	UFUNCTION()
-	void OnReportButtonClicked1(); // thunk 0x145331a10
-	UFUNCTION()
-	void OnReportButtonClicked2(); // thunk 0x145331a30
-	UFUNCTION()
-	void OnReportButtonClicked3(); // thunk 0x145331a50
-	UFUNCTION()
-	void OnReportButtonClicked4(); // thunk 0x145331a70
-	UFUNCTION()
-	void OnReportButtonClicked5(); // thunk 0x145331a90
+	void TestFunction(); // thunk 0x145385930
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void TestFunction(); // thunk 0x145332800
-	UFUNCTION(BlueprintCallable, Category="A2")
-	void UpdateTicketHoldersList(TArray<AVRPawn*>& PawnList, TArray<FString>& PlayerNameList); // thunk 0x145332840
+	void UpdateTicketHoldersList(TArray<AVRPawn*>& PawnList, TArray<FString>& PlayerNameList); // thunk 0x145385950
 
 protected:
 	virtual void NativeConstruct() override;

@@ -42,15 +42,15 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION()
-	void OnRep_IsBlocking(); // thunk 0x145342be0
+	void OnRep_IsBlocking(); // thunk 0x14539ba30
 	UFUNCTION()
-	void OnRep_IsStunned(); // thunk 0x145342c00
+	void OnRep_IsStunned(); // thunk 0x14539ba50
 	UFUNCTION(Server, Reliable)
-	void Server_SetBlocking(bool shouldBlock); // thunk 0x145342f00 (_Implementation = vtable slot 149, 0x1453f4ac0)
+	void Server_SetBlocking(bool shouldBlock); // thunk 0x14539c0a0 (_Implementation = vtable slot 149, 0x14544fd20)
 
-	UStunnableComponent(); // shipping 0x1453d8c70
-	virtual void BeginPlay() override; // slot 118, 0x1453e13f0
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x145401740
+	UStunnableComponent(); // shipping 0x14542fcb0
+	virtual void BeginPlay() override; // slot 118, 0x145437d80
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14545a0a0
 
 	// Non-reflected: counts down every server tick; a stun is allowed once it is <= -timeGracePeriod (set by UStunnerComponent::Server_Stun).
 	float StunTimer = -100.f; // shipping +0xDC

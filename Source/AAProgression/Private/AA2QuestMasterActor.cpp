@@ -1,7 +1,9 @@
-// @reconstructed
-// NOTE: Done: ctor, BeginPlay, the 3 Test* UFUNCTIONs (shared body 0x144693d10), SetupEndOfDayTimer 0x144693340, UpdateQuestsEndOfDay 0x144694320,
-// NOTE:   file-static IsSameWeek 0x14468c420. Original source: A2\Source\AAProgression\Private\Core\A2QuestMasterActor.cpp.
-// NOTE: The per-player reset itself is UServerProgression::UpdateQuests (0x144694270).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144715dc0): cited-game function CHANGED since CL 22284 (0x144693340); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144716ba0): cited-game function CHANGED since CL 22284 (0x144693d10); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor, BeginPlay, the 3 Test* UFUNCTIONs (shared body 0x144716ba0), SetupEndOfDayTimer 0x144715dc0, UpdateQuestsEndOfDay 0x1447177d0,
+// NOTE:   file-static IsSameWeek 0x14470c0a0. Original source: A2\Source\AAProgression\Private\Core\A2QuestMasterActor.cpp.
+// NOTE: The per-player reset itself is UServerProgression::UpdateQuests (0x144717720).
 #include "AA2QuestMasterActor.h"
 #include "AAProgressionTypes.h"
 #include "UServerProgression.h"
@@ -12,7 +14,7 @@
 
 namespace
 {
-	// 0x14468c420: both dates moved back to the start of their week (GetDayOfWeek days), then same year and same day of year.
+	// 0x14470c0a0: both dates moved back to the start of their week (GetDayOfWeek days), then same year and same day of year.
 	bool IsSameWeek(const FDateTime& A, const FDateTime& B)
 	{
 		const FDateTime WeekStartA = A - FTimespan(static_cast<int32>(A.GetDayOfWeek()), 0, 0, 0, 0);
@@ -21,7 +23,7 @@ namespace
 	}
 }
 
-// 0x144684d00
+// 0x144702ee0
 AA2QuestMasterActor::AA2QuestMasterActor(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -29,7 +31,7 @@ AA2QuestMasterActor::AA2QuestMasterActor(const FObjectInitializer& ObjectInitial
 	PrimaryActorTick.bStartWithTickEnabled = false;
 }
 
-// slot 114 0x144688250
+// slot 114 0x1447070c0
 void AA2QuestMasterActor::BeginPlay()
 {
 	Super::BeginPlay();
@@ -40,25 +42,25 @@ void AA2QuestMasterActor::BeginPlay()
 	}
 }
 
-// native thunk 0x1446971d0
+// native thunk 0x14471a920
 void AA2QuestMasterActor::TestUpdateQuestsDayRepetition()
 {
 	TestUpdateQuests(EA2QuestRepetition::Daily);
 }
 
-// native thunk 0x1446971f0
+// native thunk 0x14471a940
 void AA2QuestMasterActor::TestUpdateQuestsMonthRepetition()
 {
 	TestUpdateQuests(EA2QuestRepetition::Monthly);
 }
 
-// native thunk 0x144697210
+// native thunk 0x14471a960
 void AA2QuestMasterActor::TestUpdateQuestsWeekRepetition()
 {
 	TestUpdateQuests(EA2QuestRepetition::Weekly);
 }
 
-// 0x144693d10
+// 0x144716ba0
 void AA2QuestMasterActor::TestUpdateQuests(EA2QuestRepetition Repetition)
 {
 	FTimerManager& TimerManager = GetWorldTimerManager();
@@ -88,7 +90,7 @@ void AA2QuestMasterActor::TestUpdateQuests(EA2QuestRepetition Repetition)
 	UpdateQuestsEndOfDay();
 }
 
-// 0x144693340
+// 0x144715dc0
 void AA2QuestMasterActor::SetupEndOfDayTimer()
 {
 	LastUpdate = FDateTime::UtcNow();
@@ -104,7 +106,7 @@ void AA2QuestMasterActor::SetupEndOfDayTimer()
 		*GetName(), *LastUpdate.ToString(), *EndOfDay.ToString(), SecondsUntilTrigger);
 }
 
-// 0x144694320
+// 0x1447177d0
 void AA2QuestMasterActor::UpdateQuestsEndOfDay()
 {
 	UWorld* World = GetWorld();

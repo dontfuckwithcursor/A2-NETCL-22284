@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -14,7 +14,7 @@ class UAxTextRenderComponent;
 class UMaterial;
 class UStaticMesh;
 
-// shipping size 0x380
+// shipping size 0x388
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AServerBrowser : public AActor, public IImGuiDebuggable
 {
@@ -23,38 +23,38 @@ class A2_API AServerBrowser : public AActor, public IImGuiDebuggable
 public:
 	// +0x298..+0x2B7 = IImGuiDebuggable base (0x20 bytes, I-side state modelled in UImGuiDebuggable.h).
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
-	TObjectPtr<UAxTextRenderComponent> HeaderTextRenderer; // 0x02B8
+	TObjectPtr<UAxTextRenderComponent> HeaderTextRenderer; // 0x02C0
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
-	TObjectPtr<UAxTextRenderComponent> ClientNetCLTextRenderer; // 0x02C0
+	TObjectPtr<UAxTextRenderComponent> ClientNetCLTextRenderer; // 0x02C8
 	// Non-reflected (shipping offsets)
 	int32 SearchChangelist = 0;                            // shipping +0x2C8
 	bool bSearchSpecificChangelist = false;                // shipping +0x2CC
 	uint8 Pad_02CD[0x3] = {};
 	UPROPERTY(EditAnywhere, Category="A2")
-	TObjectPtr<UMaterial> OnMaterial; // 0x02D0
+	TObjectPtr<UMaterial> OnMaterial; // 0x02D8
 	UPROPERTY(EditAnywhere, Category="A2")
-	TObjectPtr<UMaterial> OffMaterial; // 0x02D8
+	TObjectPtr<UMaterial> OffMaterial; // 0x02E0
 	UPROPERTY(EditAnywhere, Category="A2")
-	TObjectPtr<UStaticMesh> buttonBaseMesh; // 0x02E0
+	TObjectPtr<UStaticMesh> buttonBaseMesh; // 0x02E8
 	UPROPERTY(VisibleAnywhere, Category="A2")
-	TArray<TObjectPtr<AKeypadButton>> Keys; // 0x02E8
+	TArray<TObjectPtr<AKeypadButton>> Keys; // 0x02F0
 	UPROPERTY(EditAnywhere, Category="A2")
-	float stepDistance = 0.f; // 0x02F8
+	float stepDistance = 0.f; // 0x0300
 	uint8 Pad_02FC[0x4] = {};
 	UPROPERTY()
-	FTimerHandle SearchTimerHandle; // 0x0300
-	FDelegateHandle AuthDelegateHandleA;                   // shipping +0x308 (UA2AuthSubsystem native delegate at +0x90 -> 0x145436d00)
-	FDelegateHandle AuthDelegateHandleB;                   // shipping +0x310 (UA2AuthSubsystem native delegate at +0x40 -> 0x145434750)
-	FDelegateHandle SessionSearchDelegateHandle;           // shipping +0x318 (UA2SessionSubsystem native delegate at +0x48 -> 0x14542bd70)
+	FTimerHandle SearchTimerHandle; // 0x0308
+	FDelegateHandle AuthDelegateHandleA;                   // shipping +0x308 (UA2AuthSubsystem native delegate at +0x90 -> 0x145436d00[22284])
+	FDelegateHandle AuthDelegateHandleB;                   // shipping +0x310 (UA2AuthSubsystem native delegate at +0x40 -> 0x145434750[22284])
+	FDelegateHandle SessionSearchDelegateHandle;           // shipping +0x318 (UA2SessionSubsystem native delegate at +0x48 -> 0x14542bd70[22284])
 	TMap<FString, FA2SessionSearchResult> SessionsByButtonValue; // shipping +0x320
 	float RefreshAccumulator = 0.f;                        // shipping +0x370
 	UPROPERTY(EditAnywhere, Category="A2")
-	float RefreshTiming = 0.f; // 0x0374
+	float RefreshTiming = 0.f; // 0x037C
 
 	UFUNCTION()
-	void GetSearchResults(); // thunk 0x14533db70
+	void GetSearchResults(); // thunk 0x145397400
 	UFUNCTION()
-	void HandleButtonPressed(const FString& buttonVal); // thunk 0x14533dcd0
+	void HandleButtonPressed(const FString& buttonVal); // thunk 0x145397560
 
 	AServerBrowser();
 
@@ -65,8 +65,8 @@ public:
 	bool bReadyToSearch = false;                           // shipping +0x378
 	bool bSearchInProgress = false;                        // shipping +0x379
 
-	void OnPlatformLoginComplete(bool bWasSuccess, const FString& Error); // 0x145436d00
-	void OnEOSLoginComplete(bool bWasSuccess, const FString& Error);      // 0x145434750
-	void OnSessionSearchComplete(bool bWasSuccessful, const TArray<FA2SessionSearchResult>& SearchResults); // 0x14542bd70
+	void OnPlatformLoginComplete(bool bWasSuccess, const FString& Error); // 0x145436d00[22284]
+	void OnEOSLoginComplete(bool bWasSuccess, const FString& Error);      // 0x145434750[22284]
+	void OnSessionSearchComplete(bool bWasSuccessful, const TArray<FA2SessionSearchResult>& SearchResults); // 0x14542bd70[22284]
 	uint8 Pad_037A[0x6] = {};
 };

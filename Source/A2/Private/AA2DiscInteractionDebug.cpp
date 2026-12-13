@@ -1,6 +1,7 @@
 // @reconstructed
-// NOTE: done: ctor (0x14535d3c0), BeginPlay (slot 114, 0x143033410) and Tick (slot 158, 0x14303e6e0): both are jmp thunks to the
-// NOTE:   AActor versions. The vtable 0x148478788 is ICF-folded with AForcefield's (IDA names it AAxTransitHandle_VFT).
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 7 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=offsets).
+// NOTE: done: ctor (0x1453df4c0), BeginPlay (slot 114, 0x14302f0a0) and Tick (slot 158, 0x143039f30): both are jmp thunks to the
+// NOTE:   AActor versions. The vtable 0x148535740 is ICF-folded with AForcefield's (IDA names it AAxTransitHandle_VFT).
 #include "AA2DiscInteractionDebug.h"
 #include "Components/SceneComponent.h"
 #include "Components/TextRenderComponent.h"
@@ -16,13 +17,13 @@ AA2DiscInteractionDebug::AA2DiscInteractionDebug()
 	text->SetupAttachment(RootComponent);
 }
 
-// slot 114, 0x143033410 (jmp AActor::BeginPlay 0x1434f65a0)
+// slot 114, 0x14302f0a0 (jmp AActor::BeginPlay 0x1434e8890)
 void AA2DiscInteractionDebug::BeginPlay()
 {
 	Super::BeginPlay();
 }
 
-// slot 158, 0x14303e6e0 (jmp AActor::Tick 0x14351f760)
+// slot 158, 0x143039f30 (jmp AActor::Tick 0x143511db0)
 void AA2DiscInteractionDebug::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);

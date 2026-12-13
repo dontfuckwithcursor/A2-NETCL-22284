@@ -1,8 +1,10 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
+#include "UGoalComponent.h"
 #include "UGoalieTrainingComponent.h"
 #include "ULuauBehavior.h"
 #include "ULuauPlugin.h"
@@ -20,9 +22,9 @@ class A2_API UShootingTrainingComponent : public ULuauBehavior, public ILuauPlug
 	GENERATED_BODY()
 
 public:
-	UShootingTrainingComponent(); // ctor 0x145499f10
-	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1454b6c90
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1454b49f0 (Super first)
+	UShootingTrainingComponent(); // ctor 0x145520930
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1454b6c90[22284]
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1454b49f0[22284] (Super first)
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBlueprintAction);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FBlueprintDiscAction, ADiscEntity*, Disc);
 	UPROPERTY(BlueprintAssignable)
@@ -65,23 +67,23 @@ public:
 	FBlueprintAction SpawnNextBall; // 0x0520
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void EndBecausePlayerLeft(); // thunk 0x14533d970
+	void EndBecausePlayerLeft(); // thunk 0x145397200
 	UFUNCTION(BlueprintCallable, Category="A2")
-	AVRPawn* GetRelevantPawn(); // thunk 0x14533db40
+	AVRPawn* GetRelevantPawn(); // thunk 0x1453973d0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void GetSlot(); // thunk 0x14533db90
+	void GetSlot(); // thunk 0x145397420
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void LuaDisable(); // thunk 0x14533e300
+	void LuaDisable(); // thunk 0x145397bd0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void LuaEnable(); // thunk 0x14533e320
+	void LuaEnable(); // thunk 0x145397bf0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PlayerHasJoined(); // thunk 0x14533e340
+	void PlayerHasJoined(); // thunk 0x145397c10
 	UFUNCTION(BlueprintCallable, Category="A2")
-	ADiscEntity* RequestTrainingBallAtLocation(const FVector& Location, const FVector& Rotation); // thunk 0x1453234c0
+	ADiscEntity* RequestTrainingBallAtLocation(const FVector& Location, const FVector& Rotation); // thunk 0x1453765d0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetDifficulty(int32 NewDifficulty); // thunk 0x14533efe0
+	void SetDifficulty(int32 NewDifficulty); // thunk 0x145398290
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMostGoalsOnDifficulty(int32 Difficulty, int32 NewMostGoals, const FString& PlayerName); // thunk 0x14533fb10
+	void SetMostGoalsOnDifficulty(int32 Difficulty, int32 NewMostGoals, const FString& PlayerName); // thunk 0x145398830
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SpawnNextBallOnServer(); // thunk 0x14533ff20
+	void SpawnNextBallOnServer(); // thunk 0x145398c00
 };

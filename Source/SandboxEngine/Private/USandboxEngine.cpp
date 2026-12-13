@@ -1,8 +1,41 @@
-// @reconstructed
-// NOTE: done (first pass): ctor, Initialize, OnWorldBeginPlay, BeginPlay (vtable slot 95, impl 0x14471a620) structure, BeginDestroy.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1446c4f10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d4e40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144759c50): cited-game function CHANGED since CL 22284 (0x1446d54b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446da420); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e1af0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446e3340); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eb6d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446eee50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446efa50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f3690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f6ab0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fc140); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1446fc4a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fe2f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470d900); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470da20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454e2190): cited-game function CHANGED since CL 22284 (0x14470dde0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470e370); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470e4f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470e940); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144710ff0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c6820): cited-game function CHANGED since CL 22284 (0x14471a620); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471af90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471f8b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447c6730): owned function CHANGED since CL 22284 (0x144724e50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144725100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144726f80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d1200): owned function CHANGED since CL 22284 (0x144729180); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447d6200): cited-game function CHANGED since CL 22284 (0x14472a460); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472a980); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472c6f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472d020); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done (first pass): ctor, Initialize, OnWorldBeginPlay, BeginPlay (vtable slot 95, impl 0x1447c6820) structure, BeginDestroy.
 // NOTE: helpers identified after the IDA DB rebuild are named at their call sites:
 // NOTE:   the 0x168-byte native sandbox runtime object (+0x298), SandboxMigrations.json parsing, prefab/collection loading
-// NOTE:   (0x14472C6F0, 0x144726F80, 0x144725100), the "Recompile_Script" net event registration and the recompile timer lambda.
+// NOTE:   (0x14472C6F0[22284], 0x144726F80[22284], 0x144725100[22284]), the "Recompile_Script" net event registration and the recompile timer lambda.
 // NOTE: finding: original source file is A2/Source/SandboxEngine/Private/SandboxEngine.cpp (log records).
 // NOTE: finding: BeginPlay is a virtual UFUNCTION (exec thunk dispatches through vtable slot 95).
 // NOTE: finding: DoesSupportWorldType / ShouldCreateSubsystem / GetWorld slots in the dump are the stock UWorldSubsystem bodies (not overridden).
@@ -49,15 +82,15 @@
 #include "UObject/UObjectIterator.h"
 #include "UObject/Package.h"
 
-// ctor 0x144717f80: default constructor (parent constructed without a forwarded FObjectInitializer); besides zero-inits it sets the values below.
+// ctor 0x1447a4ef0: default constructor (parent constructed without a forwarded FObjectInitializer); besides zero-inits it sets the values below.
 USandboxEngine::USandboxEngine()
 {
-	// ctor 0x144717f80 (shipping; UWorldSubsystem() first)
+	// ctor 0x1447a4ef0 (shipping; UWorldSubsystem() first)
 	MigrationHistory.CurrentMigrationVersion = 1; // +0xA8 (MigrationHistory +0x58, +0x50)
 	// NOTE: shipping also stores dword +0x301 = 0x01000000, i.e. byte +0x304 = 1 (between bUnknown303 and bLocalSpectatorMode); no member models it.
 }
 
-// slot 88, 0x144724e50
+// slot 88, 0x1447c6730
 // Consumes the parameters of a call to an unbound native function and returns defaults.
 static void SandboxUnboundNativeThunk(UObject* Context, FFrame& Stack, RESULT_DECL)
 {
@@ -104,13 +137,13 @@ void USandboxEngine::Initialize(FSubsystemCollectionBase& Collection)
 	static bool bStaticInitDone = false; // byte_149C09FDC
 	if (!bStaticInitDone)
 	{
-		// 0x14470e940 ("ObjectPrefab") + 0x14470e4f0 ("ObjectMetaData"): the net var types of the prefab nodes
+		// 0x14470e940[22284] ("ObjectPrefab") + 0x14470e4f0[22284] ("ObjectMetaData"): the net var types of the prefab nodes
 		RegisterNetworkedObjectPrefabTypes();
 		bStaticInitDone = true;
 	}
 }
 
-// slot 91, 0x144729180
+// slot 91, 0x1447d1200
 void USandboxEngine::OnWorldBeginPlay(UWorld& InWorld)
 {
 	UGameInstance* GameInstance = GetWorld()->GetGameInstance();
@@ -120,8 +153,8 @@ void USandboxEngine::OnWorldBeginPlay(UWorld& InWorld)
 	}
 	// sub_14470DC80(GameInstance) = GetSubsystem<UNetVarsManager>() (with global override, see NOTE)
 	UNetVarsManager* NetVarsManager = GameInstance->GetSubsystem<UNetVarsManager>();
-	// lambda functor 0x148050a18 (Execute 0x14471f8b0) on the manager's one-shot creation event (+0x38): once the system exists, a UFunction
-	// delegate to this subsystem's BeginPlay is queued on the system's +0x60 event (AddUFunction 0x1446c4f10), which the authority path of
+	// lambda functor 0x148050a18[22284] (Execute 0x14471f8b0[22284]) on the manager's one-shot creation event (+0x38): once the system exists, a UFunction
+	// delegate to this subsystem's BeginPlay is queued on the system's +0x60 event (AddUFunction 0x1446c4f10[22284]), which the authority path of
 	// InitNetVarSystem broadcasts right after.
 	NetVarsReadyHandle = NetVarsManager->OnNetVarSystemCreated.AddLambda([NetVarsManager, this]()
 	{
@@ -129,7 +162,7 @@ void USandboxEngine::OnWorldBeginPlay(UWorld& InWorld)
 	}); // handle -> +0x240
 }
 
-// 0x1446d4e40: the component template of ComponentClass on ActorClass: the CDO's components first, then the blueprint construction
+// 0x1446d4e40[22284]: the component template of ComponentClass on ActorClass: the CDO's components first, then the blueprint construction
 // scripts up the class chain (null for a non-actor or pending-kill class). Name INFERRED.
 static UActorComponent* FindPrefabDefaultComponent(UClass* ActorClass, UClass* ComponentClass)
 {
@@ -162,7 +195,7 @@ static UActorComponent* FindPrefabDefaultComponent(UClass* ActorClass, UClass* C
 	return nullptr;
 }
 
-// 0x14472c6f0
+// 0x14472c6f0[22284]
 void USandboxEngine::UpdateMigrationState()
 {
 	// the save path is built in shipping but only the stripped editor branch uses it
@@ -182,7 +215,7 @@ void USandboxEngine::UpdateMigrationState()
 		const FLuauBehaviorMigrations Migrations = DefaultBehavior->LuauSlot191_GetMigrations(); // vtable +0x5F8
 		FLuaBlueprintMigrationState State;
 		State.LatestVersion = (uint16)Migrations.Version;
-		State.Migrations = Migrations.Migrations; // 0x1446fc140
+		State.Migrations = Migrations.Migrations; // 0x1446fc140[22284]
 		NewStates.Add(Key, State);
 		const FLuaBlueprintMigrationState* Previous = MigrationHistory.LatestState.LuaBlueprintMigrationStates.Find(Key);
 		if (Previous == nullptr || Previous->LatestVersion != State.LatestVersion)
@@ -190,10 +223,82 @@ void USandboxEngine::UpdateMigrationState()
 			ChangedVersions.Add(Key, State.LatestVersion);
 		}
 	}
-	MigrationHistory.LatestState.LuaBlueprintMigrationStates = MoveTemp(NewStates); // 0x1446fc4a0 (+0x58)
+	MigrationHistory.LatestState.LuaBlueprintMigrationStates = MoveTemp(NewStates); // 0x1446fc4a0[22284] (+0x58)
 }
 
-// 0x144726f80
+// 0x144726f80[22284]
+void USandboxEngine::LoadPrefabCollections()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// slot 95 (NEW game virtual), 0x1447c6820
+void USandboxEngine::BeginPlay()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// slot 22, 0x1447afc30
+void USandboxEngine::BeginDestroy()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::BeginDestroy();
+}
+
+TMap<FName, UClass*> USandboxEngine::LuauBehaviorClassesByName; // shipping 0x149581180[22284]
+
+namespace
+{
+	// shipping 0x1446f6ab0[22284]: parent links down the collection tree; children without an AssetTexture inherit their parent's.
+void A2SetCollectionParent(UObjectPrefabCollection* Collection, UObjectPrefabCollection* Parent)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+}
+
+// shipping 0x14472d020[22284]
+void USandboxEngine::ValidateUniquePrefabIDs()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// shipping 0x144725100[22284]
+void USandboxEngine::SetupPrefabTypes()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// 0x14472a980[22284]
+AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, const FNetVarRef& Ref, ULoadedGameMode* Gamemode)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return nullptr;
+}
+
+// 0x1446efa50[22284] (body)
+void USandboxEngine::DespawnPrefab(const FString& Idx, ULoadedGameMode* Gamemode)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// "Recompile_Script" (0x144710ff0[22284])
+void USandboxEngine::HandleRecompileScript()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x144726f80[22284]
 void USandboxEngine::LoadPrefabCollections()
 {
 	const FString PrefabsPath(TEXT("/Game/A2/Prefabs/"));
@@ -205,11 +310,11 @@ void USandboxEngine::LoadPrefabCollections()
 	prefabCollections.SetNum(1);
 	prefabCollections[0] = Cast<UObjectPrefabCollection>(CoreObjectsData.GetAsset());
 
-	UObjectLibrary* DefinitionLibrary = UObjectLibrary::CreateLibrary(UObjectPrefabDefinition::StaticClass(), false, false); // 0x143c15eb0
+	UObjectLibrary* DefinitionLibrary = UObjectLibrary::CreateLibrary(UObjectPrefabDefinition::StaticClass(), false, false); // 0x143c15eb0[22284]
 	DefinitionLibrary->LoadAssetsFromPath(PrefabsPath); // vtable +0x2E8
 	RawPrefabs.Reset();
 	TArray<UObjectPrefabDefinition*> LoadedDefinitions;
-	DefinitionLibrary->GetObjects<UObjectPrefabDefinition>(LoadedDefinitions); // 0x14470da20
+	DefinitionLibrary->GetObjects<UObjectPrefabDefinition>(LoadedDefinitions); // 0x14470da20[22284]
 	RawPrefabs.Append(LoadedDefinitions);
 
 	RootFolder = NewObject<UPrefabFolder>(this, FName(TEXT("Root"))); // +0xE0
@@ -233,7 +338,7 @@ void USandboxEngine::LoadPrefabCollections()
 		UPrefabFolder* Folder = RootFolder;
 		for (const FString& FolderName : Folders)
 		{
-			Folder = Folder->FindOrMakeSubFolder(FolderName); // 0x1446d54b0
+			Folder = Folder->FindOrMakeSubFolder(FolderName); // 0x144759c50
 		}
 		Folder->PrefabDefinitions.Add(Definition); // +0x88
 		return true;
@@ -252,7 +357,7 @@ void USandboxEngine::LoadPrefabCollections()
 	TArray<UBlueprintGeneratedClass*> Blueprints;
 	UObjectLibrary* BlueprintLibrary = UObjectLibrary::CreateLibrary(AActor::StaticClass(), true, false);
 	BlueprintLibrary->LoadBlueprintsFromPath(PrefabsPath); // vtable +0x2F8
-	BlueprintLibrary->GetObjects<UBlueprintGeneratedClass>(Blueprints); // 0x14470d900
+	BlueprintLibrary->GetObjects<UBlueprintGeneratedClass>(Blueprints); // 0x14470d900[22284]
 	for (UBlueprintGeneratedClass* BlueprintClass : Blueprints)
 	{
 		const FString ClassName = BlueprintClass->GetName();
@@ -265,7 +370,7 @@ void USandboxEngine::LoadPrefabCollections()
 		if (PrefabTemplate == nullptr)
 		{
 			OnContentError.Broadcast(FString(TEXT("None")), /* GetPathName(nullptr) */ TEXT("There was an issue loading the level editor asset"),
-				TEXT("Failed to load Level Editor Asset")); // 0x14470e370 on +0x338
+				TEXT("Failed to load Level Editor Asset")); // 0x14470e370[22284] on +0x338
 			continue;
 		}
 		Definition->Blueprint = BlueprintClass;
@@ -276,7 +381,7 @@ void USandboxEngine::LoadPrefabCollections()
 		}
 	}
 
-	// 0x1446da420: UPrefabsRootDataAsset (primary asset type "PrefabsRoot") -> PrefabCollection (+0x30)
+	// 0x1446da420[22284]: UPrefabsRootDataAsset (primary asset type "PrefabsRoot") -> PrefabCollection (+0x30)
 	UObjectPrefabCollection* RootCollection = nullptr;
 	if (UAssetManager* AssetManager = UAssetManager::GetIfInitialized())
 	{
@@ -292,11 +397,10 @@ void USandboxEngine::LoadPrefabCollections()
 	prefabCollections.SetNum(1);
 	prefabCollections[0] = RootCollection;
 }
-
-// slot 95 (NEW game virtual), 0x14471a620
+// slot 95 (NEW game virtual), 0x1447c6820
 void USandboxEngine::BeginPlay()
 {
-	// (0x1413726E0 is the inlined NewObject outer/name check)
+	// (0x141388b90 is the inlined NewObject outer/name check)
 	LODSystem = NewObject<UPrefabLODSystem>(this);
 	LODSystem->SandboxEngine = this;
 
@@ -312,22 +416,22 @@ void USandboxEngine::BeginPlay()
 	ULuauVM* LuauVM = GetWorld()->GetSubsystem<ULuauVM>();
 	(void)LuauVM;
 
-	const FString MigrationsPath = FPaths::Combine(FPaths::ProjectContentDir() /* 0x1411131a0 */, TEXT("SandboxEngine"), TEXT("SandboxMigrations.json"));
+	const FString MigrationsPath = FPaths::Combine(FPaths::ProjectContentDir() /* 0x1411234e0 */, TEXT("SandboxEngine"), TEXT("SandboxMigrations.json"));
 	FString MigrationsJson(TEXT(""));
-	if (!FFileHelper::LoadFileToString(MigrationsJson, *MigrationsPath)) // 0x1410e81f0 (FFileHelper::LoadFileToString)
+	if (!FFileHelper::LoadFileToString(MigrationsJson, *MigrationsPath)) // 0x1410f8670 (FFileHelper::LoadFileToString)
 	{
 		UE_LOG(LogTemp, Fatal, TEXT("Migrations failed to load, MigrationsLocation = \"%s\""), *MigrationsPath); // SandboxEngine.cpp:423
 		return;
 	}
 
-	// 0x14470dde0 = FJsonObjectConverter::JsonObjectStringToUStruct<FMigrationHistoryFullState> (0x14400b1b0) into +0x58
+	// 0x1454e2190 = FJsonObjectConverter::JsonObjectStringToUStruct<FMigrationHistoryFullState> (0x143ff7fb0) into +0x58
 	if (!FJsonObjectConverter::JsonObjectStringToUStruct(MigrationsJson, &MigrationHistory, 0, 0))
 	{
 		UE_LOG(LogTemp, Fatal, TEXT("Migrations failed to parse, MigrationsLocation = \"%s\""), *MigrationsPath); // SandboxEngine.cpp:430
 		return;
 	}
-	UpdateMigrationState(); // 0x14472c6f0
-	LoadPrefabCollections(); // 0x144726f80
+	UpdateMigrationState(); // 0x14472c6f0[22284]
+	LoadPrefabCollections(); // 0x144726f80[22284]
 
 	if (prefabCollections.Num() != 0 && prefabCollections[0] != nullptr)
 	{
@@ -340,8 +444,8 @@ void USandboxEngine::BeginPlay()
 		isAuthority = MyWorld == nullptr || MyWorld->GetNetMode() != NM_Client;
 		// (the native runtime's authority flag at +0x159 receives the same value)
 
-		SetupPrefabTypes(); // 0x144725100
-		Gamemodes->Init(this, NetVarSystem); // 0x1446e1af0
+		SetupPrefabTypes(); // 0x144725100[22284]
+		Gamemodes->Init(this, NetVarSystem); // 0x1446e1af0[22284]
 		world = GetWorld(); // (runtime +0xF0)
 		bEngineStarted = true;
 		// (++global sandbox engine counter dword_149C09ACC)
@@ -349,30 +453,29 @@ void USandboxEngine::BeginPlay()
 		UNetEventsManager* NetEvents = GetWorld()->GetSubsystem<UNetEventsManager>();
 		if (NetEvents != nullptr)
 		{
-			NetEvents->AddServerListener(this, &USandboxEngine::HandleRecompileScript, FString(TEXT("Recompile_Script"))); // 0x144710ff0
+			NetEvents->AddServerListener(this, &USandboxEngine::HandleRecompileScript, FString(TEXT("Recompile_Script"))); // 0x144710ff0[22284]
 		}
 
-		// lambda 0x14471af90: the first player's view location drives the prefab LOD (60 Hz, rate 0x14939d7e4 = 1/60)
+		// lambda 0x14471af90[22284]: the first player's view location drives the prefab LOD (60 Hz, rate 0x14939d7e4[22284] = 1/60)
 		FTimerDelegate LODDelegate = FTimerDelegate::CreateWeakLambda(this, [this]()
 		{
 			APlayerController* Controller = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
 			if (Controller != nullptr && Controller->PlayerCameraManager != nullptr && LODSystem != nullptr)
 			{
-				LODSystem->UpdateViewLocation(Controller->PlayerCameraManager->GetCameraLocation()); // 0x1446fe2f0
+				LODSystem->UpdateViewLocation(Controller->PlayerCameraManager->GetCameraLocation()); // 0x1446fe2f0[22284]
 			}
 		});
-		GetWorld()->GetTimerManager().SetTimer(RecompileTimerHandle, LODDelegate, 1.0f / 60.0f, true, -1.0f); // 0x143fcc4a0
+		GetWorld()->GetTimerManager().SetTimer(RecompileTimerHandle, LODDelegate, 1.0f / 60.0f, true, -1.0f); // 0x143fb9430
 		return;
 	}
 
 	prefabCollections.Empty();
 	bHasContentErrors = true; // +0x50: no prefab collection
 }
-
-// slot 22, 0x14471a540
+// slot 22, 0x1447afc30
 void USandboxEngine::BeginDestroy()
 {
-	// 0x14472a460: the LOD timer is cleared, the engine counter released, the runtime destroyed
+	// 0x1447d6200: the LOD timer is cleared, the engine counter released, the runtime destroyed
 	if (UWorld* MyWorld = GetWorld())
 	{
 		MyWorld->GetTimerManager().ClearTimer(RecompileTimerHandle);
@@ -380,12 +483,7 @@ void USandboxEngine::BeginDestroy()
 	objectMap.Empty();
 	Super::BeginDestroy();
 }
-
-TMap<FName, UClass*> USandboxEngine::LuauBehaviorClassesByName; // shipping 0x149581180
-
-namespace
-{
-	// shipping 0x1446f6ab0: parent links down the collection tree; children without an AssetTexture inherit their parent's.
+	// shipping 0x1446f6ab0[22284]: parent links down the collection tree; children without an AssetTexture inherit their parent's.
 	void A2SetCollectionParent(UObjectPrefabCollection* Collection, UObjectPrefabCollection* Parent)
 	{
 		Collection->parentCollection = Parent; // +0x60
@@ -398,9 +496,7 @@ namespace
 			A2SetCollectionParent(Child, Collection);
 		}
 	}
-}
-
-// shipping 0x14472d020
+// shipping 0x14472d020[22284]
 void USandboxEngine::ValidateUniquePrefabIDs()
 {
 	TMap<FName, TArray<UObjectPrefabDefinition*>> ById;
@@ -422,8 +518,7 @@ void USandboxEngine::ValidateUniquePrefabIDs()
 		bHasContentErrors = true; // +0x50
 	}
 }
-
-// shipping 0x144725100
+// shipping 0x144725100[22284]
 void USandboxEngine::SetupPrefabTypes()
 {
 	if (bPrefabTypesSetUp) // +0x2F0
@@ -433,12 +528,12 @@ void USandboxEngine::SetupPrefabTypes()
 	bPrefabTypesSetUp = true;
 	for (UObjectPrefabCollection* Collection : prefabCollections) // +0xE8
 	{
-		A2SetCollectionParent(Collection, nullptr); // 0x1446f6ab0
+		A2SetCollectionParent(Collection, nullptr); // 0x1446f6ab0[22284]
 		// PLUGIN(imgui): shipping then registers every sub-collection's AssetTexture with the vendor ImGui module ("LE_Asset_" + folderName,
 		// module vtable +0x70) into +0x1E0 for the level editor UI, and keeps the root's handle at +0x230; the vendor ImGui plugin source
 		// is not staged in this project (Plugins/UnrealImGui/README_VENDOR_A2.txt).
 	}
-	ValidateUniquePrefabIDs(); // 0x14472d020
+	ValidateUniquePrefabIDs(); // 0x14472d020[22284]
 
 	for (UObjectPrefabDefinition* Definition : RawPrefabs)
 	{
@@ -449,8 +544,8 @@ void USandboxEngine::SetupPrefabTypes()
 		// PLUGIN(imgui): AssetTexture thumbnails ("LE_Asset_" + UniqueID) into +0x190, as above.
 		if (Definition->Blueprint != nullptr && Definition->Blueprint->IsChildOf(AActor::StaticClass()))
 		{
-			// Shipping builds (and discards) messages for prefab blueprints without a ULuauBlueprintComponent / UPrefabComponent (0x1446d4e40).
-			prefabTypes.Add(Definition->Settings->UniqueID, Definition); // 0x1410a7360, key settings +0xF0
+			// Shipping builds (and discards) messages for prefab blueprints without a ULuauBlueprintComponent / UPrefabComponent (0x1446d4e40[22284]).
+			prefabTypes.Add(Definition->Settings->UniqueID, Definition); // 0x1410b75a0, key settings +0xF0
 		}
 	}
 
@@ -461,14 +556,14 @@ void USandboxEngine::SetupPrefabTypes()
 		{
 			if (ComponentClass != nullptr)
 			{
-				ComponentClass->GetDefaultObject(); // 0x14122a080
+				ComponentClass->GetDefaultObject(); // 0x141239bd0
 			}
 		}
 	}
 
 	// Every ULuauBehavior subclass by its ComponentName (Luau component lookup).
 	TArray<UClass*> BehaviorClasses;
-	GetDerivedClasses(ULuauBehavior::StaticClass(), BehaviorClasses, true); // 0x1412c7040
+	GetDerivedClasses(ULuauBehavior::StaticClass(), BehaviorClasses, true); // 0x1412df040
 	for (UClass* BehaviorClass : BehaviorClasses)
 	{
 		if (const ULuauBehavior* Default = Cast<ULuauBehavior>(BehaviorClass->GetDefaultObject()))
@@ -477,8 +572,7 @@ void USandboxEngine::SetupPrefabTypes()
 		}
 	}
 }
-
-// 0x14472a980
+// 0x14472a980[22284]
 AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, const FNetVarRef& Ref, ULoadedGameMode* Gamemode)
 {
 	if (Data.bServerOnly && isAuthority) // +0x78 / +0x300
@@ -504,7 +598,7 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 	Params.NameMode = FActorSpawnParameters::ESpawnActorNameMode::Requested;
 	Params.Owner = Gamemode->AttachedSlot; // +0x320
 	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; // 3
-	AActor* Actor = MyWorld->SpawnActor<AActor>(ActorClass, Data.Position, Data.Rotation, Params); // 0x143b1c570
+	AActor* Actor = MyWorld->SpawnActor<AActor>(ActorClass, Data.Position, Data.Rotation, Params); // 0x143b1c570[22284]
 	if (Actor == nullptr)
 	{
 		return nullptr;
@@ -523,7 +617,7 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 	}
 
 	UE_LOG(LogTemp, Verbose, TEXT("SpawnPrefab %s (%s) spawned"), *Data.Name, *Data.PrefabType.ToString());
-	UPrefabComponent* Prefab = Actor->FindComponentByClass<UPrefabComponent>(); // 0x14476d790
+	UPrefabComponent* Prefab = Actor->FindComponentByClass<UPrefabComponent>(); // 0x14476d790[22284]
 	if (Prefab == nullptr)
 	{
 		UE_LOG(LogTemp, Error, TEXT("Prefab %s (%s) has no UPrefabComponent"), *Data.Name, *Data.PrefabType.ToString());
@@ -562,7 +656,7 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 			Behavior->ComponentName = Name;
 		}
 		Prefab->CComponentsIDTable.Add(Behavior->ComponentName, Behavior);              // +0x2F0
-		Prefab->CComponentsNameTable.Add(Behavior->ComponentName.ToLower(), Behavior);  // +0x340 (0x14471bb90)
+		Prefab->CComponentsNameTable.Add(Behavior->ComponentName.ToLower(), Behavior);  // +0x340 (0x1447b31f0)
 	}
 
 	Prefab->actor = Actor;                  // +0x3E8
@@ -570,7 +664,7 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 	Prefab->RootRef = FNetVarRef(Ref);      // +0x3A0
 	Prefab->Gamemode = Gamemode;            // +0x440
 	Prefab->scriptComponent = Script;       // +0x280
-	Prefab->SetupBehaviors(this);           // 0x1446e05d0
+	Prefab->SetupBehaviors(this);           // 0x144763430
 	for (ULuauBehavior* Behavior : Behaviors)
 	{
 		Behavior->LuauComp = Script;
@@ -579,20 +673,20 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 		Behavior->ModuleSlot = Gamemode->AttachedSlot;      // +0x448
 		Behavior->LuauSlot193_BindPrefab();                 // slot 193
 	}
-	Prefab->ApplyData(Data);           // 0x1446e3340
+	Prefab->ApplyData(Data);           // 0x1446e3340[22284]
 	Prefab->NetworkGUId = Data.Idx;    // +0x248
 
 	objectMap.Add(Data.Idx, Prefab);   // +0x2A0
 	if (LODSystem != nullptr)
 	{
-		LODSystem->RegisterPrefab(Prefab); // 0x1446f3690
+		LODSystem->RegisterPrefab(Prefab); // 0x1446f3690[22284]
 	}
 	if (Script != nullptr)
 	{
 		Script->LoadPrefabScripts(Prefab);
 	}
 
-	// node subscriptions: the prefab data (0x1446eb6d0) and its serverData (0x1446eee50), both run once now
+	// node subscriptions: the prefab data (0x1446eb6d0[22284]) and its serverData (0x1446eee50[22284]), both run once now
 	if (Ref.Holder != nullptr && Ref.Holder->SubscriptionManager != nullptr)
 	{
 		Ref.Holder->SubscriptionManager->Subscribe(Ref, Prefab, &UPrefabComponent::OnPrefabDataChanged);
@@ -603,8 +697,7 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 	Gamemode->loadedPrefabs.Add(Prefab); // +0x2C0
 	return Actor;
 }
-
-// 0x1446efa50 (body)
+// 0x1446efa50[22284] (body)
 void USandboxEngine::DespawnPrefab(const FString& Idx, ULoadedGameMode* Gamemode)
 {
 	const TObjectPtr<UPrefabComponent>* Found = objectMap.Find(Idx);
@@ -625,8 +718,7 @@ void USandboxEngine::DespawnPrefab(const FString& Idx, ULoadedGameMode* Gamemode
 	objectMap.Remove(Idx);
 	Prefab->DespawnPrefab();
 }
-
-// "Recompile_Script" (0x144710ff0)
+// "Recompile_Script" (0x144710ff0[22284])
 void USandboxEngine::HandleRecompileScript()
 {
 	for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : objectMap)
@@ -645,3 +737,12 @@ void USandboxEngine::HandleRecompileScript()
 		}
 	}
 }
+
+	// shipping 0x1446f6ab0[22284]: parent links down the collection tree; children without an AssetTexture inherit their parent's.
+void A2SetCollectionParent(UObjectPrefabCollection* Collection, UObjectPrefabCollection* Parent)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::BeginDestroy();
+}
+#endif // CL 22284 reference (stubbed)

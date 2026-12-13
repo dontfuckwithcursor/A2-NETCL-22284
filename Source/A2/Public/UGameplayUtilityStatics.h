@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -21,11 +22,11 @@ class A2_API UGameplayUtilityStatics : public UBlueprintFunctionLibrary
 public:
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	static void FindCanvasEdgeLocationForWorldLocation(UObject* worldContextObject, const FVector& mainActorPos, const FVector& mainActorForward, const FVector& inLocation, const FBox2D& canvasRect, const float edgePercent, FVector2D& outScreenPosition, float& outRotationAngleDegrees, bool& isOnCanvas); // thunk 0x14531e110
+	static void FindCanvasEdgeLocationForWorldLocation(UObject* worldContextObject, const FVector& mainActorPos, const FVector& mainActorForward, const FVector& inLocation, const FBox2D& canvasRect, const float edgePercent, FVector2D& outScreenPosition, float& outRotationAngleDegrees, bool& isOnCanvas); // thunk 0x145375300
 	UFUNCTION(BlueprintPure, Category="A2")
-	static int32 GetMinDesiredSkeletalMeshLODLevel(APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius); // thunk 0x14531e540
+	static int32 GetMinDesiredSkeletalMeshLODLevel(APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius); // thunk 0x1453757a0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static int32 GetMinDesiredSkeletalMeshLODLevelWithGameInstance(UA2GameInstance* GameInstance, APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius); // thunk 0x14531e660
+	static int32 GetMinDesiredSkeletalMeshLODLevelWithGameInstance(UA2GameInstance* GameInstance, APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius); // thunk 0x1453758c0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static bool IsRunningSimulate(UWorld* World); // thunk 0x14531ef40
+	static bool IsRunningSimulate(UWorld* World); // thunk 0x145375af0
 };

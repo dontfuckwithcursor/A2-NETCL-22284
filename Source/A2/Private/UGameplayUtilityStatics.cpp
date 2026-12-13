@@ -1,7 +1,8 @@
-// @reconstructed
-// NOTE: Done: GetMinDesiredSkeletalMeshLODLevel (0x1454af0b0), ...WithGameInstance (0x1454af110), IsRunningSimulate
-// NOTE:   (impl folded to the shared "return false" stub 0x140f9a580; editor-only in shipping).
-// NOTE: FindCanvasEdgeLocationForWorldLocation 0x1454ab860: on-screen points map into canvasRect; off-screen / behind points (mirrored
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14556b360): cited-game function CHANGED since CL 22284 (0x1454ab860); re-reconstruct from the 31419 binary
+// NOTE: Done: GetMinDesiredSkeletalMeshLODLevel (0x14556eb40), ...WithGameInstance (0x14556eba0), IsRunningSimulate
+// NOTE:   (impl folded to the shared "return false" stub 0x140faaeb0; editor-only in shipping).
+// NOTE: FindCanvasEdgeLocationForWorldLocation 0x14556b360: on-screen points map into canvasRect; off-screen / behind points (mirrored
 // NOTE:   across the forward plane) clamp to the edge box scaled by edgePercent along atan2, with the angle in degrees.
 // NOTE: Findings: sub_1453EA4E0(World) = Cast<UA2GameInstance>(World->GetGameInstance()) with a null-world check.
 #include "UGameplayUtilityStatics.h"
@@ -19,7 +20,7 @@
 #include "Rendering/SkeletalMeshRenderData.h"
 #include "HAL/IConsoleManager.h"
 
-// native thunk 0x14531e110, impl 0x1454ab860
+// native thunk 0x145375300, impl 0x14556b360
 void UGameplayUtilityStatics::FindCanvasEdgeLocationForWorldLocation(UObject* worldContextObject, const FVector& mainActorPos, const FVector& mainActorForward, const FVector& inLocation, const FBox2D& canvasRect, const float edgePercent, FVector2D& outScreenPosition, float& outRotationAngleDegrees, bool& isOnCanvas)
 {
 	isOnCanvas = false;
@@ -28,7 +29,7 @@ void UGameplayUtilityStatics::FindCanvasEdgeLocationForWorldLocation(UObject* wo
 	{
 		return;
 	}
-	APlayerController* PC = UGameplayStatics::GetPlayerController(worldContextObject, 0); // 0x14391f0e0
+	APlayerController* PC = UGameplayStatics::GetPlayerController(worldContextObject, 0); // 0x14390c440
 	if (PC == nullptr || PC->Player == nullptr || GEngine == nullptr || GEngine->GameViewport == nullptr || GEngine->GameViewport->Viewport == nullptr) // PC +0x2D8
 	{
 		return;
@@ -46,7 +47,7 @@ void UGameplayUtilityStatics::FindCanvasEdgeLocationForWorldLocation(UObject* wo
 	FVector2D Screen;
 	if (!bBehind)
 	{
-		PC->ProjectWorldLocationToScreen(inLocation, Screen, false); // 0x143d30150
+		PC->ProjectWorldLocationToScreen(inLocation, Screen, false); // 0x143d20bf0
 		Screen -= FVector2D(HalfX, HalfY);
 		if (Screen.X >= canvasRect.Min.X - canvasRect.Max.X && Screen.X <= CanvasW && Screen.Y >= canvasRect.Min.Y - canvasRect.Max.Y && Screen.Y <= CanvasH)
 		{
@@ -65,7 +66,7 @@ void UGameplayUtilityStatics::FindCanvasEdgeLocationForWorldLocation(UObject* wo
 		Screen -= FVector2D(HalfX, HalfY);
 	}
 	// off screen: clamp the direction to the edge box (EdgeX, EdgeY)
-	const float Angle = FMath::Atan2((float)Screen.Y, (float)Screen.X); // 0x14303a3f0
+	const float Angle = FMath::Atan2((float)Screen.Y, (float)Screen.X); // 0x143035fb0
 	outRotationAngleDegrees = Angle * 57.295776f;
 	const float Sin = FMath::Sin(Angle);
 	const float Cos = FMath::Cos(Angle);
@@ -90,7 +91,7 @@ void UGameplayUtilityStatics::FindCanvasEdgeLocationForWorldLocation(UObject* wo
 	outScreenPosition.Y = CanvasH * V;
 }
 
-// native thunk 0x14531e540, impl 0x1454af0b0
+// native thunk 0x1453757a0, impl 0x14556eb40
 int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevel(APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius)
 {
 	UWorld* World = PlayerRenderer->GetWorld();
@@ -101,7 +102,23 @@ int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevel(APlayerRenderer
 	return 0;
 }
 
-// native thunk 0x14531e660, impl 0x1454af110
+// native thunk 0x1453758c0, impl 0x14556eba0
+int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance(UA2GameInstance* GameInstance, APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return {};
+}
+
+// native thunk 0x145375af0 (impl = shared "return false" stub 0x140faaeb0)
+bool UGameplayUtilityStatics::IsRunningSimulate(UWorld* World)
+{
+	return false;
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x1453758c0, impl 0x14556eba0
 int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance(UA2GameInstance* GameInstance, APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius)
 {
 	static const TConsoleVariableData<float>* CVarSkeletalMeshLODRadiusScale =
@@ -129,9 +146,4 @@ int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance
 	}
 	return 0;
 }
-
-// native thunk 0x14531ef40 (impl = shared "return false" stub 0x140f9a580)
-bool UGameplayUtilityStatics::IsRunningSimulate(UWorld* World)
-{
-	return false;
-}
+#endif // CL 22284 reference (stubbed)

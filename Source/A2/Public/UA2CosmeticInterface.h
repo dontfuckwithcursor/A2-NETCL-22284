@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -21,5 +22,5 @@ class A2_API IA2CosmeticInterface
 
 public:
 	UFUNCTION(BlueprintCallable, Category="A2")
-	virtual UA2CosmeticLoadout* GetCosmeticLoadout(); // thunk 0x14484ce80
+	virtual UA2CosmeticLoadout* GetCosmeticLoadout() const; // thunk 0x144bfed90
 };

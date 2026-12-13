@@ -1,7 +1,18 @@
-// @reconstructed
-// NOTE: the ictor 0x1445d7bb0 forwards its FObjectInitializer to UObject and only default-constructs members, so the
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445eb3b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14465d160): cited-game function CHANGED since CL 22284 (0x1445f75d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ffa80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144607ce0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14460a420); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446789e0): cited-game function CHANGED since CL 22284 (0x14460f090); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14467e8c0): cited-game function CHANGED since CL 22284 (0x1446124b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144612f00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144618fe0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144621bb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144634dd0); re-reconstruct from the 31419 binary
+// NOTE: the ictor 0x144638680 forwards its FObjectInitializer to UObject and only default-constructs members, so the
 //       UHT-generated ctor is kept.
-// NOTE: built-in types: shipping allocates one LuaType leaf per built-in (vftables 0x14801A810.. listed in RegisterBuiltinTypes);
+// NOTE: built-in types: shipping allocates one LuaType leaf per built-in (vftables 0x14801A810[22284].. listed in RegisterBuiltinTypes);
 //       their conversion code lives in the binding layer (LuauBinding.cpp / LuauValueTypes.cpp), so the leaves here only carry
 //       the kind name, size and alignment.
 #include "UTypeContainer.h"
@@ -40,7 +51,7 @@ namespace
 	};
 }
 
-// 0x1445ffa80
+// 0x1445ffa80[22284]
 void UTypeContainer::AddType(const FName& Name, LuaType* Type)
 {
 	Type->Unknown08 = this;
@@ -48,7 +59,7 @@ void UTypeContainer::AddType(const FName& Name, LuaType* Type)
 	OwnedTypes.Add(Type);
 }
 
-// 0x144607ce0
+// 0x144607ce0[22284]
 void UTypeContainer::AddAlias(const FName& Alias, const FName& Existing)
 {
 	if (LuaType* const* Found = Types.Find(Existing))
@@ -57,7 +68,7 @@ void UTypeContainer::AddAlias(const FName& Alias, const FName& Existing)
 	}
 }
 
-// 0x1446124b0
+// 0x14467e8c0
 void UTypeContainer::RegisterBuiltinTypes()
 {
 	struct FBuiltin { const TCHAR* Name; int32 Size; int32 Alignment; };
@@ -83,7 +94,7 @@ void UTypeContainer::RegisterBuiltinTypes()
 	AddAlias(FName(TEXT("Quat")), FName(TEXT("New_Quat")));
 }
 
-// 0x144612f00
+// 0x144612f00[22284]
 void UTypeContainer::LoadTypeData(const FLuauBridgeTypeData& TypeData)
 {
 	for (const TPair<FString, LuaEnumType>& Pair : TypeData.EnumTypes)
@@ -111,7 +122,7 @@ void UTypeContainer::LoadTypeData(const FLuauBridgeTypeData& TypeData)
 	}
 }
 
-// 0x144621bb0
+// 0x144621bb0[22284]
 void UTypeContainer::MigrateTo(UTypeContainer* NewContainer)
 {
 	// Shipping maps every old type to the new type of the same name and re-points the live Lua values. The binding layer
@@ -120,7 +131,7 @@ void UTypeContainer::MigrateTo(UTypeContainer* NewContainer)
 	LuauBinding::RebuildTypeMaps(NewContainer);
 }
 
-// slot 24, 0x144609c60
+// slot 24, 0x144672420
 void UTypeContainer::FinishDestroy()
 {
 	Types.Empty();
@@ -137,24 +148,24 @@ void UTypeContainer::FinishDestroy()
 // LuaType virtual bodies that are not inline (LuauBridgeTypeData.h)
 // ---------------------------------------------------------------------------------------------------------------------
 
-// slot 10, 0x14460f090: a new, empty FJsonObject (shared object Malloc 0x60, 0x14116eca0); the by-value Context is only freed.
+// slot 10, 0x1446789e0: a new, empty FJsonObject (shared object Malloc 0x60, 0x14117e910); the by-value Context is only freed.
 TSharedPtr<FJsonObject> LuaType::DescribeTypeJson(FString Context) const
 {
 	return MakeShared<FJsonObject>();
 }
 
-// LuaEnumType slot 6, 0x144607250
+// LuaEnumType slot 6, 0x14466e310
 void LuaEnumType::ConvertLuaValueToCpp(lua_State* L, int32 Index, void* OutValue) const
 {
-	*static_cast<int64*>(OutValue) = *static_cast<const int64*>(lua_touserdatatagged(L, Index, Unknown50)); // 0x146e40bf0, tag +0x50
+	*static_cast<int64*>(OutValue) = *static_cast<const int64*>(lua_touserdatatagged(L, Index, Unknown50)); // 0x146ec7ce0, tag +0x50
 }
 
-// LuaEnumType slot 7, 0x144605d50
+// LuaEnumType slot 7, 0x14466ccb0
 void LuaEnumType::ConvertCppToLuaValue(const void* Value, lua_State* L) const
 {
 	// Shipping asks for 4 bytes and stores 8 (Luau rounds userdata blocks to 8 bytes, so the store stays inside the allocation).
-	void* Data = lua_newuserdatatagged(L, 4, Unknown50);       // 0x146e3f0f0
-	lua_getfield(L, LUA_REGISTRYINDEX, TCHAR_TO_UTF8(*Name58)); // 0x146e3ea30 (-10000): the metatable named after the enum
-	lua_setmetatable(L, -2);                                   // 0x146e40310
+	void* Data = lua_newuserdatatagged(L, 4, Unknown50);       // 0x146ec2730
+	lua_getfield(L, LUA_REGISTRYINDEX, TCHAR_TO_UTF8(*Name58)); // 0x146ec1570 (-10000): the metatable named after the enum
+	lua_setmetatable(L, -2);                                   // 0x146ec6400
 	*static_cast<int64*>(Data) = *static_cast<const int64*>(Value);
 }

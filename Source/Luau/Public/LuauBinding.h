@@ -1,6 +1,6 @@
-// @reconstructed
-// Luau <-> Unreal binding layer. Shipping implements this through the LuaType hierarchy (vtable 0x1480129b8; per-type
-// RegisterWithLua slot 4: LuaClassType 0x144617680, LuaEnumType 0x144617c30, LuaStructType 0x144618290) driven by the cooked
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// Luau <-> Unreal binding layer. Shipping implements this through the LuaType hierarchy (vtable 0x1480c93e8; per-type
+// RegisterWithLua slot 4: LuaClassType 0x144685430, LuaEnumType 0x1446859c0, LuaStructType 0x144685f80) driven by the cooked
 // FLuauBridgeTypeData (Content/Config/UnrealLuaBridgeData). Lua names, native names and class paths come from that data;
 // marshalling goes through UE reflection (UFunction / FProperty), which is what the cooked data references.
 #pragma once
@@ -19,8 +19,8 @@ struct FLuaRef;
 
 namespace LuauBinding
 {
-	// Userdata tags (shipping: 68 = static class object (0x144617680 lua_newuserdatatagged(L, 680, 68)), 69 = object instance
-	// (lua_setuserdatadtor(L, 69, 0x1446317c0))). The value-type tags are this reconstruction's.
+	// Userdata tags (shipping: 68 = static class object (0x144685430 lua_newuserdatatagged(L, 680, 68)), 69 = object instance
+	// (lua_setuserdatadtor(L, 69, 0x1446317c0[22284]))). The value-type tags are this reconstruction's.
 	enum ETag : int
 	{
 		TagStaticClass = 68,
@@ -38,7 +38,7 @@ namespace LuauBinding
 	LUAU_API UWorld* GetWorld(lua_State* L);
 	LUAU_API UTypeContainer* GetTypeContainer();
 
-	/** Registers every cooked type of the container on L (UUnrealLuaBridge 0x144611960 + LuaType slot 4). */
+	/** Registers every cooked type of the container on L (UUnrealLuaBridge 0x14467db30 + LuaType slot 4). */
 	LUAU_API void RegisterTypes(lua_State* L, UTypeContainer* Container);
 	/** Registers the built-in value types (Vector, Vector2, New_Quat/Quat, Transform, DateTime, LinearColor). */
 	LUAU_API void RegisterBuiltinValueTypes(lua_State* L);
@@ -100,7 +100,7 @@ namespace LuauBinding
 	LUAU_API void EnsureGlobalClassTable(lua_State* L, const char* ClassName);
 	// A struct constructor global (shipping LuaBridge beginClass<Struct> with a __call constructor): Name.new{...} and Name{...}.
 	LUAU_API void RegisterStructGlobal(lua_State* L, const char* Name, const UScriptStruct* Struct);
-	// Lua value <-> bytes (shipping 0x14460cd40, used by the net events that carry an FLuaRef payload: UEventComponent's *_Data events).
+	// Lua value <-> bytes (shipping 0x14460cd40[22284], used by the net events that carry an FLuaRef payload: UEventComponent's *_Data events).
 	// nil, booleans, numbers, strings, vectors and tables (recursively); other values travel as nil.
 	LUAU_API void SerializeValue(lua_State* L, int Index, TArray<uint8>& Out);
 	LUAU_API bool DeserializeValue(lua_State* L, const TArray<uint8>& In); // pushes one value
@@ -108,7 +108,7 @@ namespace LuauBinding
 	/** Creates a script environment table that falls back to the globals (setmetatable({}, {__index = _G})). Leaves it on the stack. */
 	LUAU_API void NewEnvironment(lua_State* L);
 
-	/** The "External Definitions" rewrite SandboxEngine applies before compiling a script (shipping 0x1446f21d0): top-level
+	/** The "External Definitions" rewrite SandboxEngine applies before compiling a script (shipping 0x1446f21d0[22284]): top-level
 	 *  "local Name: T = nil" / "= {}" statements become global assignments; OutNames lists those names. Returns Source unchanged on a parse error. */
 	LUAU_API FString RewriteExternalDefinitions(const FString& Source, TArray<FString>& OutNames);
 

@@ -1,0 +1,77 @@
+// Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "A2Types.h"
+#include "Components/ContentWidget.h"
+#include "Styling/SlateTypes.h"
+#include "Types/SlateEnums.h"
+#include "UObject/NoExportTypes.h"
+#include "UA2Button.generated.h"
+
+
+// shipping size 0x620
+UCLASS(Blueprintable, BlueprintType)
+class A2_API UA2Button : public UContentWidget
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	FButtonStyle WidgetStyle; // 0x0190
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	FLinearColor ColorAndOpacity; // 0x0580
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	FLinearColor BackgroundColor; // 0x0590
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	TEnumAsByte<EButtonClickMethod::Type> ClickMethod; // 0x05A0
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	TEnumAsByte<EButtonTouchMethod::Type> TouchMethod; // 0x05A1
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	TEnumAsByte<EButtonPressMethod::Type> PressMethod; // 0x05A2
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool IsFocusable = false; // 0x05A3
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool UseHoverStyle = false; // 0x05A4
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool IsSelected = false; // 0x05A5
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool UseSelectedColorForContents = false; // 0x05A6
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FLinearColor SelectedBackgroundColor; // 0x05A8
+	UPROPERTY(BlueprintAssignable)
+	FOnA2ButtonClickedEvent OnClicked; // 0x05B8
+	UPROPERTY(BlueprintAssignable)
+	FOnA2ButtonPressedEvent OnPressed; // 0x05C8
+	UPROPERTY(BlueprintAssignable)
+	FOnA2ButtonReleasedEvent OnReleased; // 0x05D8
+	UPROPERTY(BlueprintAssignable)
+	FOnA2ButtonHoverEvent OnHovered; // 0x05E8
+	UPROPERTY(BlueprintAssignable)
+	FOnA2ButtonHoverEvent OnUnhovered; // 0x05F8
+
+	UFUNCTION(BlueprintPure, Category="A2")
+	bool GetIsSelected() const; // thunk 0x145598cd0
+	UFUNCTION(BlueprintPure, Category="A2")
+	bool GetUseSelectedColorForContents() const; // thunk 0x145598cf0
+	UFUNCTION(BlueprintPure, Category="A2")
+	bool IsPressed() const; // thunk 0x145598d10
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetBackgroundColor(const FLinearColor& InBackgroundColor); // thunk 0x145598d60
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetClickMethod(EButtonClickMethod::Type InClickMethod); // thunk 0x145598e20
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetColorAndOpacity(const FLinearColor& InColorAndOpacity); // thunk 0x145598eb0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetIsSelected(bool InIsSelected); // thunk 0x145598f60
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetPressMethod(EButtonPressMethod::Type InPressMethod); // thunk 0x145598ff0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetSelectedBackgroundColor(const FLinearColor& InSelectedBackgroundColor); // thunk 0x145599080
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetStyle(const FButtonStyle& InStyle); // thunk 0x145599160
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetTouchMethod(EButtonTouchMethod::Type InTouchMethod); // thunk 0x145599230
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetUseSelectedColorForContents(bool InUseSelectedColorForContents); // thunk 0x1455992c0
+};

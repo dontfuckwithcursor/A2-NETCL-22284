@@ -8,7 +8,7 @@
 
 class UPerforceItem;
 
-// shipping size 0xE0
+// shipping size 0xF0
 UCLASS(Blueprintable, BlueprintType)
 class SANDBOXENGINE_API UPerforceIntegration : public UWorldSubsystem
 {

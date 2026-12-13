@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -25,7 +25,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
 	FString Text; // 0x0468
 
-	UTextComponent(); // 0x145456470
+	UTextComponent(); // 0x1454e6a10
 
-	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x145471ca0
+	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x145500630
 };

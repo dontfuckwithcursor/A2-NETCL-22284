@@ -1,10 +1,64 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14477d6c0): cited-game function CHANGED since CL 22284 (0x1446cb640); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e7ca0): cited-game function CHANGED since CL 22284 (0x1446cd5e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1446dc440); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447718a0): cited-game function CHANGED since CL 22284 (0x1446fa440); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14535ccb0): owned function CHANGED since CL 22284 (0x14530e5d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14535e880): owned function CHANGED since CL 22284 (0x1453101d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453162b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144a32730): cited-game function CHANGED since CL 22284 (0x145316850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14536b1f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453801a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145381c70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145382b10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145382d60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145383d80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e2660): owned function CHANGED since CL 22284 (0x14538aa70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145418530): cited-game function CHANGED since CL 22284 (0x145390550); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145391120); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e9a80): cited-game function CHANGED since CL 22284 (0x1453934f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e7cb0): owned function CHANGED since CL 22284 (0x145398150); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453f3700): cited-game function CHANGED since CL 22284 (0x14539a9e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539ab20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453f7f10): owned function CHANGED since CL 22284 (0x14539eda0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fbdd0): cited-game function CHANGED since CL 22284 (0x1453a2690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a3330); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e7560): cited-game function CHANGED since CL 22284 (0x1453a36b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fdba0): cited-game function CHANGED since CL 22284 (0x1453a3af0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fde10): cited-game function CHANGED since CL 22284 (0x1453a3cb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a66a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453aa250); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453aba10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540bce0): cited-game function CHANGED since CL 22284 (0x1453b2ff0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540c0e0): cited-game function CHANGED since CL 22284 (0x1453b3400); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453b3b10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145413c60): cited-game function CHANGED since CL 22284 (0x1453ba3a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145413db0): cited-game function CHANGED since CL 22284 (0x1453ba490); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ba850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453c0dc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541a5f0): cited-game function CHANGED since CL 22284 (0x1453c1c30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145414380): cited-game function CHANGED since CL 22284 (0x1453c2170); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453c23f5); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454194f0): cited-game function CHANGED since CL 22284 (0x1453c2710); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453c29b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453c2b60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145418df0): cited-game function CHANGED since CL 22284 (0x1453c2c30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145419b10): cited-game function CHANGED since CL 22284 (0x1453c3530); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541b7a0): cited-game function CHANGED since CL 22284 (0x1453c43c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541e1d0): owned function CHANGED since CL 22284 (0x1453c85e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453e3d80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453e40b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453e8ff0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14541bde0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454410f0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: first pass. Done: ctor, EndPlay, TickComponent (non-Iris path), all simple UFUNCTIONs, ResetHeartBall_Server_Implementation (slot 209),
 // NOTE: SpawnBall (slot 210), SmoothResetBall (213), AddSmoothOffset (214), KillBall (215), KillPersonalBall, KillPersonalBallUsingDisc, Place*/Reset*.
 // NOTE: Findings: DiscWasHit and ProcessQueuedGrounding share one folded body (bBallWasGrounded = true; OnBallGrounded.Broadcast()).
 // NOTE: UFUNCTIONs AddSmoothOffset/KillBall/SmoothResetBall/SpawnBall/SpawnPersonalBall/SpawnSinglePersonalBall are virtual in shipping (slots 214/215/213/210/211/212);
 // NOTE: SetCollisionEnabled in SpawnBall = UPrimitiveComponent vtable +0x730 call (args 1 then 3), name assumed.
-// NOTE: Original source: A2/Private/GameModeComponents/BallSpawnerComponent.cpp. 0x14536b1f0 = ADiscEntity::DisableSimulation.
+// NOTE: Original source: A2/Private/GameModeComponents/BallSpawnerComponent.cpp. 0x14536b1f0[22284] = ADiscEntity::DisableSimulation.
 // NOTE: `virtual` was added to their declarations (reflection unchanged).
 #include "UBallSpawnerComponent.h"
 #if UE_WITH_IRIS
@@ -30,9 +84,8 @@ FArchive& operator<<(FArchive& Ar, FBallSpawnParameters& Parameters); // net eve
 #include "Engine/PackageMapClient.h"
 #include "Kismet/KismetSystemLibrary.h"
 
-// shipping category global 0x149c5c200 (pedis logcat)
+// shipping category global 0x149d7b0a8 (pedis logcat)
 #include "A2Log.h"
-
 UBallSpawnerComponent::UBallSpawnerComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -40,8 +93,7 @@ UBallSpawnerComponent::UBallSpawnerComponent()
 	bUseAttachParentBound = true;
 	ComponentName = FString("ballSpawner"); // ULuauBehavior +0x360 (the Luau component type name)
 }
-
-// vtable slot 119, shipping 0x14539eda0
+// vtable slot 119, shipping 0x1453f7f10
 void UBallSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -57,8 +109,7 @@ void UBallSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		SpawnedBalls.Empty();
 	}
 }
-
-// vtable slot 121, shipping 0x1453c85e0
+// vtable slot 121, shipping 0x14541e1d0
 void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -94,7 +145,7 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 			const FVector Target = GetComponentLocation();
 			if (Current != Target)
 			{
-				// 0x1410a4350 = UKismetMathLibrary::VInterpTo_Constant (FMath::VInterpConstantTo); speed 300 (float 0x1494d6a18)
+				// 0x1410b4600 = UKismetMathLibrary::VInterpTo_Constant (FMath::VInterpConstantTo); speed 300 (float 0x1494d6a18[22284])
 				Disc->SetActorLocation(FMath::VInterpConstantTo(Current, Target, DeltaTime, 300.f));
 				return;
 			}
@@ -118,7 +169,7 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 			const FVector Current = Disc->GetActorLocation();
 			if (Current != SmoothOffsetDestination)
 			{
-				// 0x1410a4350 = FMath::VInterpConstantTo
+				// 0x1410b4600 = FMath::VInterpConstantTo
 				Disc->SetActorLocation(FMath::VInterpConstantTo(Current, SmoothOffsetDestination, DeltaTime, 300.f));
 				return;
 			}
@@ -143,7 +194,7 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	if (NetDriver && NetDriver->IsUsingIrisReplication())
 	{
 #if UE_WITH_IRIS
-		// Iris path (0x141e7dfc0): the actor bridge's ref handle; ready once valid and the ball waited more than 0.25 s
+		// Iris path (0x141e79e60): the actor bridge's ref handle; ready once valid and the ball waited more than 0.25 s
 		if (UE::Net::FReplicationSystemUtil::GetActorReplicationBridge(Disc) != nullptr)
 		{
 			const UE::Net::FNetHandle Handle = UE::Net::FReplicationSystemUtil::GetNetHandle(Disc);
@@ -169,8 +220,7 @@ void UBallSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	}
 	WaitingForBallNetGUIDTime += DeltaTime;
 }
-
-// native thunk 0x14530e840 (virtual slot 214, 0x145390550)
+// native thunk 0x14535cf60 (virtual slot 214, 0x145418530)
 void UBallSpawnerComponent::AddSmoothOffset(const FVector& Offset)
 {
 	if (SpawnedBalls.Num() != 0 && SpawnedBalls[0])
@@ -183,8 +233,26 @@ void UBallSpawnerComponent::AddSmoothOffset(const FVector& Offset)
 	}
 }
 
-// native thunk 0x14530ed80
-// impl 0x1453934f0
+// native thunk 0x14535cff0
+void UBallSpawnerComponent::AddSmoothOffsetFromClient(ADiscEntity* LocalDisc, const FVector& Offset)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14535d0d0
+void UBallSpawnerComponent::AddSmoothOffsetOverTime(const FVector& Offset, float Seconds)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14535d1b0
+void UBallSpawnerComponent::AddSmoothSpinOverTime(float SpinSpeed, float Seconds)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14535d2b0
+// impl 0x1453e9a80
 void UBallSpawnerComponent::BeginListeningForBallGrounded()
 {
 	ListenForBallGrounded = true;
@@ -207,8 +275,8 @@ void UBallSpawnerComponent::BeginListeningForBallGrounded()
 	}
 }
 
-// native thunk 0x14530eee0
-// impl 0x145397a20
+// native thunk 0x14535d2d0
+// impl 0x1453ef350
 void UBallSpawnerComponent::CheckForDeletedBalls()
 {
 	for (int32 i = 0; i < SpawnedBalls.Num(); ++i)
@@ -220,8 +288,8 @@ void UBallSpawnerComponent::CheckForDeletedBalls()
 	}
 }
 
-// native thunk 0x14530ef00
-// impl 0x145397b60
+// native thunk 0x14535d2f0
+// impl 0x1453ef580
 void UBallSpawnerComponent::CheckIfBallGroundedUponHit(const FHitResult& Hit, const FVector& OldVelocity)
 {
 	UWorld* World = GetWorld();
@@ -253,58 +321,51 @@ void UBallSpawnerComponent::CheckIfBallGroundedUponHit(const FHitResult& Hit, co
 	}
 }
 
-// native thunk 0x14530f050
-// impl 0x14539a9e0
+// native thunk 0x14535d530
+// impl 0x1453f3700
 void UBallSpawnerComponent::DestroyBall(ADiscEntity* Entity)
 {
-	if (!Entity)
-	{
-		return;
-	}
-	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
-	{
-		if (UNetEventsManager* NetEventsManager = World->GetSubsystem<UNetEventsManager>())
-		{
-			NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_DestroyBall_Server"), FGuid(), Entity); // 0x145383d80
-		}
-	}
-	else
-	{
-		HandleDestroyBallServer(FGuid(), Entity); // 0x14539ab20
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14530f0e0 (same folded body as ProcessQueuedGrounding)
+// native thunk 0x14535d5e0 (same folded body as ProcessQueuedGrounding)
 void UBallSpawnerComponent::DiscWasHit()
 {
 	bBallWasGrounded = true;
 	OnBallGrounded.Broadcast();
 }
 
-// native thunk 0x1434b8c70 (thunk calls USceneComponent::K2_GetComponentLocation directly)
+// native thunk 0x1434ab1c0 (thunk calls USceneComponent::K2_GetComponentLocation directly)
 FVector UBallSpawnerComponent::GetActorLocationLuau()
 {
 	return GetComponentLocation();
 }
 
-// native thunk 0x14530f190
-// impl 0x1453a0a70
+// native thunk 0x14535d6c0
+// impl 0x1453fa020
 FVector UBallSpawnerComponent::GetForwardVectorLuau()
 {
 	return GetForwardVector();
 }
 
-// native thunk 0x14530f2f0
-// impl 0x1453a1250
+// native thunk 0x14535d780
+// impl 0x1453fb280
 ADiscEntity* UBallSpawnerComponent::GetSpawnedBall()
 {
 	CheckForDeletedBalls();
 	return SpawnedBalls.Num() != 0 ? static_cast<ADiscEntity*>(SpawnedBalls[0].Get()) : nullptr;
 }
 
-// native thunk 0x14530f3d0
-// impl 0x1453a2690
+// native thunk 0x14535d7b0
+FVector UBallSpawnerComponent::GetUpVectorLuau()
+{
+	// TODO: reconstruct from IDA
+	return FVector();
+}
+
+// native thunk 0x14535d870
+// impl 0x1453fbdd0
 void UBallSpawnerComponent::GravitateBall()
 {
 	if (SpawnedBalls.Num() != 0)
@@ -318,7 +379,7 @@ void UBallSpawnerComponent::GravitateBall()
 	}
 }
 
-// native thunk 0x14530f4b0 (virtual slot 215, 0x1453a36b0)
+// native thunk 0x14535d890 (virtual slot 215, 0x1453e7560)
 void UBallSpawnerComponent::KillBall(int32 Index)
 {
 	if (SpawnedBalls.Num() != 0)
@@ -359,8 +420,8 @@ void UBallSpawnerComponent::KillBall(int32 Index)
 	}
 }
 
-// native thunk 0x14530f540
-// impl 0x1453a3af0
+// native thunk 0x14535d920
+// impl 0x1453fdba0
 void UBallSpawnerComponent::KillPersonalBall(int32 PlayerIndex)
 {
 	if (TArray<TWeakObjectPtr<AActor>>* Balls = PersonalBalls.Find(PlayerIndex))
@@ -382,8 +443,8 @@ void UBallSpawnerComponent::KillPersonalBall(int32 PlayerIndex)
 	}
 }
 
-// native thunk 0x14530f5d0
-// impl 0x1453a3cb0
+// native thunk 0x14535d9b0
+// impl 0x1453fde10
 void UBallSpawnerComponent::KillPersonalBallUsingDisc(ADiscEntity* DiscToDestroy)
 {
 	if (!SpawnedBalls.Contains(DiscToDestroy))
@@ -425,31 +486,16 @@ void UBallSpawnerComponent::KillPersonalBallUsingDisc(ADiscEntity* DiscToDestroy
 	}
 }
 
-// native thunk 0x14530f810
-// impl 0x1453b3400
+// native thunk 0x14535dbb0
+// impl 0x14540c0e0
 void UBallSpawnerComponent::PlaceBallOneUnitAboveFloor()
 {
-	TArray<AActor*> ActorsToIgnore;
-	ActorsToIgnore.Add(Disc);
-	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
-	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
-
-	const FVector End = Disc->GetActorLocation() + Disc->gravityComponent->GetGravityDir() * 5000.0;
-	FHitResult Hit;
-	// trace colors 0x14735cb90 = (1,0,0,1) and 0x14735cba0 = (0,1,0,1): FLinearColor::Red / Green
-	if (UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), Disc->GetActorLocation(), End, ObjectTypes, true, ActorsToIgnore,
-		EDrawDebugTrace::None, Hit, true, FLinearColor::Red, FLinearColor::Green, 5.0f))
-	{
-		const FVector GravityDir = Disc->gravityComponent->GetGravityDir();
-		const float Radius = Disc->sphereComponent->GetScaledSphereRadius();
-		Disc->SetActorLocation(Hit.Location - GravityDir * Radius);
-		Disc->SetVelocity(FVector::ZeroVector);
-		Disc->Freeze(true);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14530f7f0
-// impl 0x1453b2ff0
+// native thunk 0x14535db90
+// impl 0x14540bce0
 void UBallSpawnerComponent::PlaceBallOnFloor()
 {
 	TArray<AActor*> ActorsToIgnore;
@@ -459,7 +505,7 @@ void UBallSpawnerComponent::PlaceBallOnFloor()
 
 	const FVector End = Disc->GetActorLocation() + Disc->gravityComponent->GetGravityDir() * 5000.0;
 	FHitResult Hit;
-	// trace colors 0x14735cb90 = (1,0,0,1) and 0x14735cba0 = (0,1,0,1): FLinearColor::Red / Green
+	// trace colors 0x147408c90 = (1,0,0,1) and 0x147408ca0 = (0,1,0,1): FLinearColor::Red / Green
 	if (UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), Disc->GetActorLocation(), End, ObjectTypes, true, ActorsToIgnore,
 		EDrawDebugTrace::None, Hit, true, FLinearColor::Red, FLinearColor::Green, 5.0f))
 	{
@@ -470,78 +516,50 @@ void UBallSpawnerComponent::PlaceBallOnFloor()
 	}
 }
 
-// native thunk 0x14530f0e0 (same folded body as DiscWasHit)
+// native thunk 0x14535d5e0 (same folded body as DiscWasHit)
 void UBallSpawnerComponent::ProcessQueuedGrounding()
 {
 	bBallWasGrounded = true;
 	OnBallGrounded.Broadcast();
 }
 
-// native thunk 0x14530f920
-// impl 0x1453ba3a0
+// native thunk 0x14535dea0
+// impl 0x145413c60
 void UBallSpawnerComponent::ResetBall()
 {
-	if (Disc)
-	{
-		Disc->SetOwnerServer();
-		if (bShouldFreezeBallUponReset)
-		{
-			Disc->Freeze(true);
-		}
-		Disc->TeleportTo(GetComponentLocation(), GetComponentQuat().Rotator(), false, true);
-		Disc->SetVelocity(FVector::ZeroVector);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14530f940
-// impl 0x1453ba490
+// native thunk 0x14535dec0
+// impl 0x145413db0
 void UBallSpawnerComponent::ResetBallTo(const FVector& Position)
 {
-	if (Disc)
-	{
-		Disc->SetOwnerServer();
-		if (bShouldFreezeBallUponReset)
-		{
-			Disc->Freeze(true);
-		}
-		USceneComponent* SlotRoot = ObjectPrefabComponent->Gamemode->AttachedSlot->GetRootComponent();
-		const FTransform& SlotTransform = SlotRoot ? SlotRoot->GetComponentTransform() : FTransform::Identity;
-		Disc->SetActorLocation(SlotTransform.TransformPosition(Position));
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14530f9d0 (virtual slot 209, 0x1453ba850)
+// native thunk 0x14535df50
+void UBallSpawnerComponent::ResetHeartBall()
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14535df70 (virtual slot 209, 0x1453ba850[22284])
 void UBallSpawnerComponent::ResetHeartBall_Server_Implementation()
 {
-	if (Disc)
-	{
-		Disc->physicsSync->SleepTimer = 0.f;
-		Disc->DisableSimulation();
-		Disc->SetVelocity(FVector::ZeroVector);
-		if (!Disc->TeleportTo(GetComponentLocation(), GetComponentQuat().Rotator(), false, true))
-		{
-			UE_LOG(LogTemp, Warning, TEXT("Heartball failed to teleport during reset."));
-		}
-		Disc->Freeze(true);
-		if (Disc->NewGrabbableComponent)
-		{
-			Disc->NewGrabbableComponent->bDisableGrabbing = false;
-		}
-		if (AVRPawn* Pawn = Cast<AVRPawn>(GetOwner()))
-		{
-			Pawn->Client_OnHeartBallReset();
-		}
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14530fc50
-// impl 0x1453bf120
+// native thunk 0x14535dfb0
+// impl 0x145416280
 void UBallSpawnerComponent::SetIfShouldFreezeBallUponReset(bool bShould)
 {
 	bShouldFreezeBallUponReset = bShould;
 }
 
-// native thunk 0x14530fe90 (virtual slot 213, 0x1453c1c30)
+// native thunk 0x14535e400 (virtual slot 213, 0x14541a5f0)
 void UBallSpawnerComponent::SmoothResetBall()
 {
 	if (SpawnedBalls.Num() != 0 && SpawnedBalls[0])
@@ -553,7 +571,13 @@ void UBallSpawnerComponent::SmoothResetBall()
 	}
 }
 
-// native thunk 0x14530feb0 (virtual slot 210, 0x1453c2170)
+// native thunk 0x14535e420
+void UBallSpawnerComponent::SmoothResetBallOverTime(float Seconds)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14535e560 (virtual slot 210, 0x145414380)
 void UBallSpawnerComponent::SpawnBall(bool CanSpawnMany, const FVector& OverrideSpawnLocation)
 {
 	if (SpawnedBalls.Num() != 0)
@@ -604,7 +628,7 @@ void UBallSpawnerComponent::SpawnBall(bool CanSpawnMany, const FVector& Override
 		Disc = Ball;
 		Ball->Spawner = this;
 		Disc->ModuleSlot = ModuleSlot;
-		// 0x1453801a0 = FindComponentByClass<UA2PhysicsSync>; a non-heart ball has its ownership cleared (SetOwnershipData 0x1454410f0)
+		// 0x1453801a0[22284] = FindComponentByClass<UA2PhysicsSync>; a non-heart ball has its ownership cleared (SetOwnershipData 0x1454410f0[22284])
 		if (UA2PhysicsSync* Sync = Disc->FindComponentByClass<UA2PhysicsSync>())
 		{
 			if (!Disc->bIsHeartBall) // disc +0x518
@@ -619,12 +643,12 @@ void UBallSpawnerComponent::SpawnBall(bool CanSpawnMany, const FVector& Override
 			UE_LOG(LogA2, Warning, TEXT("UBallSpawnerComponent::SpawnBall: Ball %s failed to teleport."), *GetNameSafe(Disc));
 		}
 		Disc->sphereComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		Disc->UnFreeze(true); // 0x1453c23f5: dl = 1 (re-enable simulation)
+		Disc->UnFreeze(true); // 0x1453c23f5[22284]: dl = 1 (re-enable simulation)
 	}
 }
 
-// native thunk 0x14530ffa0
-// impl 0x14530cd10
+// native thunk 0x14535e650
+// impl 0x14535b370
 void UBallSpawnerComponent::SpawnBallTest(const TArray<FBallSpawnParameters>& Parameters)
 {
 	// Inline in BallSpawnerComponent.h:196 in shipping: copies the parameters and logs.
@@ -632,35 +656,17 @@ void UBallSpawnerComponent::SpawnBallTest(const TArray<FBallSpawnParameters>& Pa
 	UE_LOG(LogTemp, Error, TEXT("SpawnedMany"));
 }
 
-// native thunk 0x1453100c0
-// impl 0x1453c2710
+// native thunk 0x14535e770
+// impl 0x1454194f0
 ADiscEntity* UBallSpawnerComponent::SpawnBallWithParameters(const FBallSpawnParameters& Parameters)
 {
-	FBallSpawnParameters Request = Parameters;
-	if (Request.TargetPlayerIndex == -1)
-	{
-		// the first local player's index (0x14403b580); none: the promise resolves to null right away
-		if (GetWorld() == nullptr || GetWorld()->GetFirstPlayerController() == nullptr)
-		{
-			return nullptr;
-		}
-		Request.TargetPlayerIndex = AVRPawn::GetLocalPlayerIndex(GetWorld());
-	}
-	const FGuid RequestId = FGuid::NewGuid(); // 0x1453e8ff0 promise stored under it (+0x5F8)
-	SpawnRequests.Add(RequestId, nullptr);
-	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
-	if (NetEventsManager != nullptr && ObjectPrefabComponent != nullptr)
-	{
-		NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_SpawnBallWithParameters_Server"), RequestId, Request); // 0x1453e40b0
-	}
-	// the future's value (0x14541bde0)
-	TWeakObjectPtr<ADiscEntity> Result;
-	SpawnRequests.RemoveAndCopyValue(RequestId, Result);
-	return Result.Get();
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return nullptr;
 }
 
-// native thunk 0x1453101d0
-// impl 0x1453c2b60
+// native thunk 0x14535e880
+// impl 0x1453c2b60[22284]
 ADiscEntity* UBallSpawnerComponent::SpawnHeartBall(const FVector& HandLocation)
 {
 	SpawnBall(false, HandLocation);
@@ -674,7 +680,7 @@ ADiscEntity* UBallSpawnerComponent::SpawnHeartBall(const FVector& HandLocation)
 	return nullptr;
 }
 
-// native thunk 0x145310270 (virtual slot 211, 0x1453c2c30)
+// native thunk 0x14535e920 (virtual slot 211, 0x145418df0)
 // Reuses the player's existing personal ball (teleported back here and unfrozen) unless bCanSpawnMany; otherwise spawns one (an
 // AlternateDiscClasses entry when Parameters.Type is set), registers it as that player's personal ball and hands its ownership to the
 // player. With bShouldKillOtherPersonalBalls, another spawner's personal ball of the player is killed first.
@@ -711,15 +717,15 @@ ADiscEntity* UBallSpawnerComponent::SpawnPersonalBall(const FBallSpawnParameters
 			}
 			Ball->Spawner = this;
 			Ball->ModuleSlot = ModuleSlot; // +0x448
-			UA2PhysicsSync* Sync = Ball->FindComponentByClass<UA2PhysicsSync>(); // 0x1453801a0
+			UA2PhysicsSync* Sync = Ball->FindComponentByClass<UA2PhysicsSync>(); // 0x1453801a0[22284]
 			Ball->bIsPersonalBall = true; // +0x2DA
 			Ball->SetPlayerWhoSpawnedThisBall(Pawn);
 			ClaimPlayer(Pawn);
 			if (Sync != nullptr)
 			{
-				Sync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds); // 0x1454410f0
+				Sync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds); // 0x1454410f0[22284]
 			}
-			Ball->SetVelocity(FVector::ZeroVector); // 0x145378b30
+			Ball->SetVelocity(FVector::ZeroVector); // 0x145415910
 			Ball->SetActorLocationAndRotation(GetComponentLocation(), GetComponentQuat(), false, nullptr, ETeleportType::TeleportPhysics);
 			Ball->UnFreeze(true);
 			return Disc;
@@ -766,12 +772,12 @@ ADiscEntity* UBallSpawnerComponent::SpawnPersonalBall(const FBallSpawnParameters
 	Disc->SpawnerIndex = SpawnedBalls.Num() - 1; // +0x330
 	Disc->SetVelocity(FVector::ZeroVector);
 	Disc->ModuleSlot = ModuleSlot;
-	Disc->SetVisibilityOfDiscComponents(false); // 0x145316850
+	Disc->SetVisibilityOfDiscComponents(false); // 0x144a32730
 	if (ModuleSlot)
 	{
-		Disc->GetGameSoundManagerEvent(FName(*ModuleSlot->SlotID)); // 0x1453162b0 (SlotID +0x390)
+		Disc->GetGameSoundManagerEvent(FName(*ModuleSlot->SlotID)); // 0x1453162b0[22284] (SlotID +0x390)
 	}
-	if (GetWorld() == nullptr || GetWorld()->GetNetMode() != NM_Standalone) // 0x1440a0990
+	if (GetWorld() == nullptr || GetWorld()->GetNetMode() != NM_Standalone) // 0x1440a0990[22284]
 	{
 		SetComponentTickEnabled(true);
 		bWaitingForBallNetGUID = true; // +0x5A8
@@ -779,7 +785,7 @@ ADiscEntity* UBallSpawnerComponent::SpawnPersonalBall(const FBallSpawnParameters
 	return Disc;
 }
 
-// native thunk 0x145310410 (virtual slot 212, 0x1453c3530)
+// native thunk 0x14535eac0 (virtual slot 212, 0x145419b10)
 // Same as SpawnPersonalBall with bShouldKillOtherPersonalBalls and without bCanSpawnMany, Type or the ownership hand-over for new balls.
 void UBallSpawnerComponent::SpawnSinglePersonalBall(int32 PlayerIndex)
 {
@@ -866,8 +872,8 @@ void UBallSpawnerComponent::SpawnSinglePersonalBall(int32 PlayerIndex)
 	}
 }
 
-// native thunk 0x1453104a0
-// impl 0x1453c43c0
+// native thunk 0x14535eb50
+// impl 0x14541b7a0
 void UBallSpawnerComponent::StopListeningForBallGrounded()
 {
 	ListenForBallGrounded = false;
@@ -881,6 +887,7 @@ void UBallSpawnerComponent::StopListeningForBallGrounded()
 	}
 }
 
+
 // Registers Ball with this behavior's module slot (AModuleSlot::DiscEntities +0x2A0, unique) and its sound-manager event, as slots 195
 // and 199 inline it.
 static void RegisterBallWithSlot(AModuleSlot* Slot, AActor* Ball, ADiscEntity* Disc)
@@ -888,11 +895,10 @@ static void RegisterBallWithSlot(AModuleSlot* Slot, AActor* Ball, ADiscEntity* D
 	Slot->DiscEntities.AddUnique(Ball); // +0x2A0
 	if (Disc != nullptr)
 	{
-		Disc->GetGameSoundManagerEvent(FName(*Slot->SlotID)); // 0x1453162b0, SlotID +0x390
+		Disc->GetGameSoundManagerEvent(FName(*Slot->SlotID)); // 0x1453162b0[22284], SlotID +0x390
 	}
 }
-
-// slot 195, 0x1453aa250 (no Super call): every spawned ball is re-announced (DiscWasSpawned) and re-attached to the module slot.
+// slot 195, 0x1453aa250[22284] (no Super call): every spawned ball is re-announced (DiscWasSpawned) and re-attached to the module slot.
 void UBallSpawnerComponent::LuauSlot195_OnGameDataChanged()
 {
 	for (AActor* Ball : SpawnedBalls) // +0x4F0
@@ -910,12 +916,11 @@ void UBallSpawnerComponent::LuauSlot195_OnGameDataChanged()
 		}
 	}
 }
-
-// slot 197, 0x1453c0dc0: Super, cache the gamemode's slot ID, then (not on a client) spawn the ball now when "spawnOnStart" is set
+// slot 197, 0x1453c0dc0[22284]: Super, cache the gamemode's slot ID, then (not on a client) spawn the ball now when "spawnOnStart" is set
 // and park it (simulation off) until it is used.
 void UBallSpawnerComponent::LuauSlot197_BindServerData()
 {
-	Super::LuauSlot197_BindServerData(); // 0x1446fa440
+	Super::LuauSlot197_BindServerData(); // 0x1447718a0
 	TOptional<FNetVarRef> SpawnOnStartRef = ServerDataRef.FindLeaf(FName("spawnOnStart"), false); // +0x2D0
 	if (AttachedSlotID.Len() == 0) // Num <= 1
 	{
@@ -929,50 +934,29 @@ void UBallSpawnerComponent::LuauSlot197_BindServerData()
 		if (bSpawnOnStart && (World == nullptr || World->GetNetMode() != NM_Client))
 		{
 			SpawnBall(false, FVector::ZeroVector); // vtable +0x690 (slot 210)
-			Disc->DisableSimulation();             // 0x14536b1f0
+			Disc->DisableSimulation();             // 0x14536b1f0[22284]
 		}
 	}
 }
-
-// slot 199, 0x145391120: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
+// slot 199, 0x145391120[22284]: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
 // existing ball is re-bound to this spawner and its slot and forced to update.
-// The three listeners: SpawnBallWithParameters_Server 0x1453c29b0 (0x145382d60), DestroyBall_Server 0x14539ab20 (0x145382b10), both off
-// clients, and AfterSpawnBall 0x1453b3b10 (0x145381c70).
+// The three listeners: SpawnBallWithParameters_Server 0x1453c29b0[22284] (0x145382d60[22284]), DestroyBall_Server 0x14539ab20[22284] (0x145382b10[22284]), both off
+// clients, and AfterSpawnBall 0x1453b3b10[22284] (0x145381c70[22284]).
 void UBallSpawnerComponent::LuauSlot199_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x1446cb640
-	AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID;
-	if (UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>())
-	{
-		const FString Prefix = ObjectPrefabComponent->NetworkGUId; // +0x438 -> +0x248
-		if (GetWorld()->GetNetMode() != NM_Client)
-		{
-			NetEventsManager->AddListener<FGuid, FBallSpawnParameters>(this, &UBallSpawnerComponent::HandleSpawnBallWithParametersServer, Prefix + TEXT("_BallSpawner_SpawnBallWithParameters_Server")); // 0x145382d60
-			NetEventsManager->AddListener<FGuid, ADiscEntity*>(this, &UBallSpawnerComponent::HandleDestroyBallServer, Prefix + TEXT("_BallSpawner_DestroyBall_Server")); // 0x145382b10
-		}
-		NetEventsManager->AddListener<FGuid, ADiscEntity*>(this, &UBallSpawnerComponent::HandleAfterSpawnBall, Prefix + TEXT("_BallSpawner_AfterSpawnBall")); // 0x145381c70
-	}
-	if (Disc != nullptr) // +0x580
-	{
-		Disc->Spawner = this; // +0x328
-		if (ModuleSlot != nullptr)
-		{
-			Disc->ModuleSlot = ModuleSlot;
-			ModuleSlot->DiscEntities.AddUnique(Disc);
-		}
-		Disc->ForceUpdate(); // ADiscEntity::ForceUpdate (IDA name at the call)
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
 }
-
-// slot 200, 0x145398150: Super, drop this object's net-event listeners, destroy the current ball (when it is not one of the spawned
+// slot 200, 0x1453e7cb0: Super, drop this object's net-event listeners, destroy the current ball (when it is not one of the spawned
 // balls) and every spawned ball, then forget them all.
 void UBallSpawnerComponent::LuauSlot200_UnbindNetVars()
 {
-	Super::LuauSlot200_UnbindNetVars(); // 0x1446cd5e0
-	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440
+	Super::LuauSlot200_UnbindNetVars(); // 0x1453e7ca0
+	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // 0x1446dc440[22284]
 	if (Disc != nullptr && !SpawnedBalls.Contains(Disc))
 	{
-		Disc->Destroy(false, true); // 0x1434fb6e0
+		Disc->Destroy(false, true); // 0x1434eda20
 	}
 	for (AActor* Ball : SpawnedBalls)
 	{
@@ -985,8 +969,7 @@ void UBallSpawnerComponent::LuauSlot200_UnbindNetVars()
 	PersonalBalls.Empty(); // +0x500 (shrinks to the inline hash when it had more than one bucket)
 	Disc = nullptr;
 }
-
-// slot 203, 0x1453a66a0 (no Super call): the "spawnOnStart" default (no "default__" prefix in shipping) = true.
+// slot 203, 0x1453a66a0[22284] (no Super call): the "spawnOnStart" default (no "default__" prefix in shipping) = true.
 void UBallSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 {
 	FNetworkedBool* SpawnOnStartNode = new FNetworkedBool(FName("spawnOnStart"), true); // Malloc 0x40, type 2
@@ -994,15 +977,229 @@ void UBallSpawnerComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults
 	const int32 Index = Defaults->Children.Add(FNetVarNodePtr(SpawnOnStartNode));
 	Defaults->ChildIndices.Add(SpawnOnStartNode->Name, Index);
 }
-
 // Net event payload of the spawn request (fields in declaration order).
 FArchive& operator<<(FArchive& Ar, FBallSpawnParameters& Parameters)
 {
 	Ar << Parameters.IsPersonalBall << Parameters.TargetPlayerIndex << Parameters.Position << Parameters.Type;
 	return Ar;
 }
+// 0x1453c29b0[22284]: off clients the ball is spawned (personal: slot 211 with kill-others; else slot 210 and the spawner's current ball), then
+// "<prefab GUID>_BallSpawner_AfterSpawnBall" carries (RequestId, ball) back to every instance.
+void UBallSpawnerComponent::HandleSpawnBallWithParametersServer(FGuid RequestId, FBallSpawnParameters Parameters)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// 0x1453b3b10[22284]: resolves a pending request with the spawned ball (registered with the module slot, owned by this spawner)
+void UBallSpawnerComponent::HandleAfterSpawnBall(FGuid RequestId, ADiscEntity* Entity)
+{
+	TWeakObjectPtr<ADiscEntity>* Pending = SpawnRequests.Find(RequestId); // +0x5F8
+	if (Pending == nullptr)
+	{
+		return;
+	}
+	if (ModuleSlot != nullptr && Entity != nullptr) // +0x448
+	{
+		ModuleSlot->DiscEntities.AddUnique(Entity); // slot +0x2A0
+	}
+	if (Entity != nullptr)
+	{
+		Entity->Spawner = this; // +0x328
+	}
+	*Pending = Entity; // the promise is set and removed by the requester
+}
+// 0x14539ab20[22284]: off clients, the ball leaves this spawner (DiscBeingDestroyed, spawned list, module slot, personal ball lists) and is destroyed
+void UBallSpawnerComponent::HandleDestroyBallServer(FGuid RequestId, ADiscEntity* Entity)
+{
+	UWorld* World = GetWorld();
+	if (World == nullptr || World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	DiscBeingDestroyed.Broadcast(Entity); // +0x5C8
+	if (!SpawnedBalls.Contains(Entity)) // +0x4F0
+	{
+		return;
+	}
+	SpawnedBalls.Remove(Entity);
+	if (ObjectPrefabComponent != nullptr && ObjectPrefabComponent->Gamemode != nullptr && ObjectPrefabComponent->Gamemode->AttachedSlot != nullptr)
+	{
+		ObjectPrefabComponent->Gamemode->AttachedSlot->DiscEntities.Remove(Entity); // +0x438 -> +0x440 -> slot +0x2A0
+	}
+	if (Entity != nullptr)
+	{
+		Entity->Destroy(false, true); // 0x14355b6e0[22284]
+	}
+	TArray<int32> EmptiedPlayers;
+	for (TPair<int32, TArray<TWeakObjectPtr<AActor>>>& Pair : PersonalBalls) // +0x500
+	{
+		const int32 Before = Pair.Value.Num();
+		Pair.Value.RemoveAll([Entity](const TWeakObjectPtr<AActor>& Ball) { return Ball.Get() == Entity; });
+		if (Pair.Value.Num() != Before)
+		{
+			EmptiedPlayers.Add(Pair.Key);
+		}
+	}
+	for (const int32 Player : EmptiedPlayers)
+	{
+		PersonalBalls.Remove(Player); // 0x1453aba10[22284]
+	}
+}
 
-// 0x1453c29b0: off clients the ball is spawned (personal: slot 211 with kill-others; else slot 210 and the spawner's current ball), then
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x14535d530
+// impl 0x1453f3700
+void UBallSpawnerComponent::DestroyBall(ADiscEntity* Entity)
+{
+	if (!Entity)
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() == NM_Client)
+	{
+		if (UNetEventsManager* NetEventsManager = World->GetSubsystem<UNetEventsManager>())
+		{
+			NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_DestroyBall_Server"), FGuid(), Entity); // 0x145383d80[22284]
+		}
+	}
+	else
+	{
+		HandleDestroyBallServer(FGuid(), Entity); // 0x14539ab20[22284]
+	}
+}
+// native thunk 0x14535dbb0
+// impl 0x14540c0e0
+void UBallSpawnerComponent::PlaceBallOneUnitAboveFloor()
+{
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Add(Disc);
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
+
+	const FVector End = Disc->GetActorLocation() + Disc->gravityComponent->GetGravityDir() * 5000.0;
+	FHitResult Hit;
+	// trace colors 0x147408c90 = (1,0,0,1) and 0x147408ca0 = (0,1,0,1): FLinearColor::Red / Green
+	if (UKismetSystemLibrary::LineTraceSingleForObjects(GetWorld(), Disc->GetActorLocation(), End, ObjectTypes, true, ActorsToIgnore,
+		EDrawDebugTrace::None, Hit, true, FLinearColor::Red, FLinearColor::Green, 5.0f))
+	{
+		const FVector GravityDir = Disc->gravityComponent->GetGravityDir();
+		const float Radius = Disc->sphereComponent->GetScaledSphereRadius();
+		Disc->SetActorLocation(Hit.Location - GravityDir * Radius);
+		Disc->SetVelocity(FVector::ZeroVector);
+		Disc->Freeze(true);
+	}
+}
+// native thunk 0x14535dea0
+// impl 0x145413c60
+void UBallSpawnerComponent::ResetBall()
+{
+	if (Disc)
+	{
+		Disc->SetOwnerServer();
+		if (bShouldFreezeBallUponReset)
+		{
+			Disc->Freeze(true);
+		}
+		Disc->TeleportTo(GetComponentLocation(), GetComponentQuat().Rotator(), false, true);
+		Disc->SetVelocity(FVector::ZeroVector);
+	}
+}
+// native thunk 0x14535dec0
+// impl 0x145413db0
+void UBallSpawnerComponent::ResetBallTo(const FVector& Position)
+{
+	if (Disc)
+	{
+		Disc->SetOwnerServer();
+		if (bShouldFreezeBallUponReset)
+		{
+			Disc->Freeze(true);
+		}
+		USceneComponent* SlotRoot = ObjectPrefabComponent->Gamemode->AttachedSlot->GetRootComponent();
+		const FTransform& SlotTransform = SlotRoot ? SlotRoot->GetComponentTransform() : FTransform::Identity;
+		Disc->SetActorLocation(SlotTransform.TransformPosition(Position));
+	}
+}
+// native thunk 0x14535df70 (virtual slot 209, 0x1453ba850[22284])
+void UBallSpawnerComponent::ResetHeartBall_Server_Implementation()
+{
+	if (Disc)
+	{
+		Disc->physicsSync->SleepTimer = 0.f;
+		Disc->DisableSimulation();
+		Disc->SetVelocity(FVector::ZeroVector);
+		if (!Disc->TeleportTo(GetComponentLocation(), GetComponentQuat().Rotator(), false, true))
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Heartball failed to teleport during reset."));
+		}
+		Disc->Freeze(true);
+		if (Disc->NewGrabbableComponent)
+		{
+			Disc->NewGrabbableComponent->bDisableGrabbing = false;
+		}
+		if (AVRPawn* Pawn = Cast<AVRPawn>(GetOwner()))
+		{
+			Pawn->Client_OnHeartBallReset();
+		}
+	}
+}
+// native thunk 0x14535e770
+// impl 0x1454194f0
+ADiscEntity* UBallSpawnerComponent::SpawnBallWithParameters(const FBallSpawnParameters& Parameters)
+{
+	FBallSpawnParameters Request = Parameters;
+	if (Request.TargetPlayerIndex == -1)
+	{
+		// the first local player's index (0x144027d40); none: the promise resolves to null right away
+		if (GetWorld() == nullptr || GetWorld()->GetFirstPlayerController() == nullptr)
+		{
+			return nullptr;
+		}
+		Request.TargetPlayerIndex = AVRPawn::GetLocalPlayerIndex(GetWorld());
+	}
+	const FGuid RequestId = FGuid::NewGuid(); // 0x1453e8ff0[22284] promise stored under it (+0x5F8)
+	SpawnRequests.Add(RequestId, nullptr);
+	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
+	if (NetEventsManager != nullptr && ObjectPrefabComponent != nullptr)
+	{
+		NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_SpawnBallWithParameters_Server"), RequestId, Request); // 0x1453e40b0[22284]
+	}
+	// the future's value (0x14541bde0[22284])
+	TWeakObjectPtr<ADiscEntity> Result;
+	SpawnRequests.RemoveAndCopyValue(RequestId, Result);
+	return Result.Get();
+}
+// slot 199, 0x145391120[22284]: Super; off clients the spawn / destroy request listeners; the after-spawn listener; the slot ID cache; then an
+// existing ball is re-bound to this spawner and its slot and forced to update.
+// The three listeners: SpawnBallWithParameters_Server 0x1453c29b0[22284] (0x145382d60[22284]), DestroyBall_Server 0x14539ab20[22284] (0x145382b10[22284]), both off
+// clients, and AfterSpawnBall 0x1453b3b10[22284] (0x145381c70[22284]).
+void UBallSpawnerComponent::LuauSlot199_BindGameData()
+{
+	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
+	AttachedSlotID = ObjectPrefabComponent->Gamemode->AttachedSlot->SlotID;
+	if (UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>())
+	{
+		const FString Prefix = ObjectPrefabComponent->NetworkGUId; // +0x438 -> +0x248
+		if (GetWorld()->GetNetMode() != NM_Client)
+		{
+			NetEventsManager->AddListener<FGuid, FBallSpawnParameters>(this, &UBallSpawnerComponent::HandleSpawnBallWithParametersServer, Prefix + TEXT("_BallSpawner_SpawnBallWithParameters_Server")); // 0x145382d60[22284]
+			NetEventsManager->AddListener<FGuid, ADiscEntity*>(this, &UBallSpawnerComponent::HandleDestroyBallServer, Prefix + TEXT("_BallSpawner_DestroyBall_Server")); // 0x145382b10[22284]
+		}
+		NetEventsManager->AddListener<FGuid, ADiscEntity*>(this, &UBallSpawnerComponent::HandleAfterSpawnBall, Prefix + TEXT("_BallSpawner_AfterSpawnBall")); // 0x145381c70[22284]
+	}
+	if (Disc != nullptr) // +0x580
+	{
+		Disc->Spawner = this; // +0x328
+		if (ModuleSlot != nullptr)
+		{
+			Disc->ModuleSlot = ModuleSlot;
+			ModuleSlot->DiscEntities.AddUnique(Disc);
+		}
+		Disc->ForceUpdate(); // ADiscEntity::ForceUpdate (IDA name at the call)
+	}
+}
+// 0x1453c29b0[22284]: off clients the ball is spawned (personal: slot 211 with kill-others; else slot 210 and the spawner's current ball), then
 // "<prefab GUID>_BallSpawner_AfterSpawnBall" carries (RequestId, ball) back to every instance.
 void UBallSpawnerComponent::HandleSpawnBallWithParametersServer(FGuid RequestId, FBallSpawnParameters Parameters)
 {
@@ -1023,63 +1220,7 @@ void UBallSpawnerComponent::HandleSpawnBallWithParametersServer(FGuid RequestId,
 	}
 	if (UNetEventsManager* NetEventsManager = World->GetSubsystem<UNetEventsManager>())
 	{
-		NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_AfterSpawnBall"), RequestId, Ball); // 0x1453e3d80
+		NetEventsManager->SendEvent(ObjectPrefabComponent->NetworkGUId + TEXT("_BallSpawner_AfterSpawnBall"), RequestId, Ball); // 0x1453e3d80[22284]
 	}
 }
-
-// 0x1453b3b10: resolves a pending request with the spawned ball (registered with the module slot, owned by this spawner)
-void UBallSpawnerComponent::HandleAfterSpawnBall(FGuid RequestId, ADiscEntity* Entity)
-{
-	TWeakObjectPtr<ADiscEntity>* Pending = SpawnRequests.Find(RequestId); // +0x5F8
-	if (Pending == nullptr)
-	{
-		return;
-	}
-	if (ModuleSlot != nullptr && Entity != nullptr) // +0x448
-	{
-		ModuleSlot->DiscEntities.AddUnique(Entity); // slot +0x2A0
-	}
-	if (Entity != nullptr)
-	{
-		Entity->Spawner = this; // +0x328
-	}
-	*Pending = Entity; // the promise is set and removed by the requester
-}
-
-// 0x14539ab20: off clients, the ball leaves this spawner (DiscBeingDestroyed, spawned list, module slot, personal ball lists) and is destroyed
-void UBallSpawnerComponent::HandleDestroyBallServer(FGuid RequestId, ADiscEntity* Entity)
-{
-	UWorld* World = GetWorld();
-	if (World == nullptr || World->GetNetMode() == NM_Client)
-	{
-		return;
-	}
-	DiscBeingDestroyed.Broadcast(Entity); // +0x5C8
-	if (!SpawnedBalls.Contains(Entity)) // +0x4F0
-	{
-		return;
-	}
-	SpawnedBalls.Remove(Entity);
-	if (ObjectPrefabComponent != nullptr && ObjectPrefabComponent->Gamemode != nullptr && ObjectPrefabComponent->Gamemode->AttachedSlot != nullptr)
-	{
-		ObjectPrefabComponent->Gamemode->AttachedSlot->DiscEntities.Remove(Entity); // +0x438 -> +0x440 -> slot +0x2A0
-	}
-	if (Entity != nullptr)
-	{
-		Entity->Destroy(false, true); // 0x14355b6e0
-	}
-	TArray<int32> EmptiedPlayers;
-	for (TPair<int32, TArray<TWeakObjectPtr<AActor>>>& Pair : PersonalBalls) // +0x500
-	{
-		const int32 Before = Pair.Value.Num();
-		Pair.Value.RemoveAll([Entity](const TWeakObjectPtr<AActor>& Ball) { return Ball.Get() == Entity; });
-		if (Pair.Value.Num() != Before)
-		{
-			EmptiedPlayers.Add(Pair.Key);
-		}
-	}
-	for (const int32 Player : EmptiedPlayers)
-	{
-		PersonalBalls.Remove(Player); // 0x1453aba10
-	}
-}
+#endif // CL 22284 reference (stubbed)

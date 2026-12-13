@@ -1,4 +1,8 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b6aa0): cited-game function CHANGED since CL 22284 (0x14463cd80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446fbd30): owned function CHANGED since CL 22284 (0x14467ef00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446fc860): owned function CHANGED since CL 22284 (0x14467f9c0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // Detached value first (+0x78), then the bound node (+0x28, set +0x70), else the default. See UNetVar.h.
 #include "UNumberNetVar.h"
 #include "NetVarStore.h"
@@ -10,7 +14,7 @@
 UNumberNetVar* UNumberNetVar::Clone()
 {
 	FNetworkedVariable* Node = GetValueNode();
-	return MakeNumber(Node != nullptr ? Node->Name : NAME_None, GetValue()); // 0x14463cd80 family: Make + copy of the value node
+	return MakeNumber(Node != nullptr ? Node->Name : NAME_None, GetValue()); // 0x1446b6aa0 family: Make + copy of the value node
 }
 
 float UNumberNetVar::GetValue()
@@ -40,7 +44,7 @@ void UNumberNetVar::SetValue(float Value)
 	}
 }
 
-void UNumberNetVar::Subscribe(FUpdateEvent Event)
+void UNumberNetVar::Subscribe(const FString& Label, FUpdateEvent Event)
 {
 	if (!Ref.IsSet() || Ref.GetValue().Holder == nullptr || Ref.GetValue().Holder->SubscriptionManager == nullptr)
 	{
@@ -49,3 +53,4 @@ void UNumberNetVar::Subscribe(FUpdateEvent Event)
 	Ref.GetValue().Holder->SubscriptionManager->SubscribeValue<FNetworkedNumber, float>(Ref.GetValue(), this, GNetVarTypeId_Number,
 		[Event](const float& Value) { Event.ExecuteIfBound(Value); });
 }
+

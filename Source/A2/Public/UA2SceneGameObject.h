@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // NOTE: hand-edited (mc #60); see UA2SceneGameObject.cpp for what is left.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
@@ -13,21 +14,21 @@ class UA2BatchableStaticMeshComponent;
 class UA2SceneGameObjectRenderer;
 class UStaticMeshComponent;
 
-// 0x1453db840: UA2BatchableStaticMeshComponent member (undeclared there) returning its batch matrix; defined in UA2SceneGameObject.cpp.
+// 0x1453db840[22284]: UA2BatchableStaticMeshComponent member (undeclared there) returning its batch matrix; defined in UA2SceneGameObject.cpp.
 FMatrix A2GetBatchableStaticMeshMatrix(UA2BatchableStaticMeshComponent* Component);
 
 // shipping size 0x58
-// NOTE: (mc #60) One registered static mesh of UA2GameObjectSceneManagerComponent (filled by RegisterGameObject 0x1453f33a0).
-// NOTE: Ctor 0x1453d7d40 (ictor 0x1452e1cd0); the vtable is shared (no own virtuals, destructor 0x141771400 is the ICF'd default).
+// NOTE: (mc #60) One registered static mesh of UA2GameObjectSceneManagerComponent (filled by RegisterGameObject 0x145482220).
+// NOTE: Ctor 0x1454664a0 (ictor 0x145317cf0); the vtable is shared (no own virtuals, destructor 0x141779630 is the ICF'd default).
 UCLASS(Blueprintable, BlueprintType)
 class A2_API UA2SceneGameObject : public UObject
 {
 	GENERATED_BODY()
 
 public:
-	UA2SceneGameObject(); // 0x1453d7d40
+	UA2SceneGameObject(); // 0x1454664a0
 
-	// 0x1453eacd0: the instance's world matrix (batchable mesh: its batch matrix 0x1453db840; else ComponentToWorld with scale).
+	// 0x1453eacd0[22284]: the instance's world matrix (batchable mesh: its batch matrix 0x1453db840[22284]; else ComponentToWorld with scale).
 	FMatrix44f GetInstanceTransform() const;
 
 	// Non-reflected members (shipping offsets asserted in the .cpp).

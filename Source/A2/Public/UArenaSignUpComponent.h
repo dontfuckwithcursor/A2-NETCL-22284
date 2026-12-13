@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -20,7 +21,7 @@ class A2_API UArenaSignUpComponent : public ULuauBehavior, public ILuauPlugin, p
 	GENERATED_BODY()
 
 public:
-	UArenaSignUpComponent(); // ctor 0x14538a930
+	UArenaSignUpComponent(); // ctor 0x1453e23e0
 	UPROPERTY()
 	TObjectPtr<AModuleSlot> Slot; // 0x0480
 	UPROPERTY()
@@ -31,5 +32,5 @@ public:
 	TObjectPtr<ATeamDisplay> ArenaSignUpDisplay; // 0x0498
 
 	UFUNCTION()
-	void GetTicketManager(); // thunk 0x14530a140
+	void GetTicketManager(); // thunk 0x145357630
 };

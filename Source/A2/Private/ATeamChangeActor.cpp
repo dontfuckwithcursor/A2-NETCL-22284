@@ -1,6 +1,23 @@
-// @reconstructed
-// NOTE: done: CreateDynamicMaterial (0x14539a990), HandleGamemodeBegun (0x1453a2be0), HandleGamemodeStopped (thunk), InteriorColliderEndOverlapped
-// NOTE: (0x1453a34a0), InteriorColliderOverlapped (0x1453a3540), SetDynamicMaterialColor (0x1453be8b0).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471b130); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447236c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14539af80): owned function CHANGED since CL 22284 (0x1453422c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145383720); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14542e260): owned function CHANGED since CL 22284 (0x145389c60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145436bc0): owned function CHANGED since CL 22284 (0x145394d20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a2210); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145442e10): cited-game function CHANGED since CL 22284 (0x1453a34a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145442ee0): cited-game function CHANGED since CL 22284 (0x1453a3540); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453aaa00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145455840): cited-game function CHANGED since CL 22284 (0x1453c45a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145455a60): cited-game function CHANGED since CL 22284 (0x1453c4770); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145455f20): cited-game function CHANGED since CL 22284 (0x1453c48b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145456110): cited-game function CHANGED since CL 22284 (0x1453c4a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e3b57); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e4658); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: CreateDynamicMaterial (0x14543c940), HandleGamemodeBegun (0x145441a50), HandleGamemodeStopped (thunk), InteriorColliderEndOverlapped
+// NOTE: (0x145442e10), InteriorColliderOverlapped (0x145442ee0), SetDynamicMaterialColor (0x145450290).
 #include "ATeamChangeActor.h"
 #include "UA2GameInstance.h"
 #include "UAxTextRenderComponent.h"
@@ -26,15 +43,14 @@ bool ATeamChangeActor::IsValidLocalPlayerBody(AActor* OtherActor, UPrimitiveComp
 		&& OtherComp == Pawn->rootCollision
 		&& (uint8)Pawn->GetPawnTeamIndex() != 0xFF;
 }
-
-// native thunk 0x145342680
+// native thunk 0x14539b490
 void ATeamChangeActor::CreateDynamicMaterial()
 {
 	TeamChangeDynamicMaterial = UMaterialInstanceDynamic::Create(ParentMaterial, this);
 	TeamSwitcherMesh->SetMaterial(0, TeamChangeDynamicMaterial);
 }
 
-// native thunk 0x145342720
+// native thunk 0x14539b530
 void ATeamChangeActor::HandleGamemodeBegun()
 {
 	if (bUseTeamChangerEntranceDelay)
@@ -44,7 +60,7 @@ void ATeamChangeActor::HandleGamemodeBegun()
 	}
 }
 
-// native thunk 0x145342740
+// native thunk 0x14539b550
 void ATeamChangeActor::HandleGamemodeStopped()
 {
 	if (bUseTeamChangerEntranceDelay)
@@ -54,7 +70,7 @@ void ATeamChangeActor::HandleGamemodeStopped()
 	}
 }
 
-// native thunk 0x145342760
+// native thunk 0x14539b570
 void ATeamChangeActor::InteriorColliderEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	if (bUseTeamChangerEntranceDelay && bInteriorCheckEnabled && bGamemodeActive && OtherActor)
@@ -66,7 +82,7 @@ void ATeamChangeActor::InteriorColliderEndOverlapped(UPrimitiveComponent* Overla
 	}
 }
 
-// native thunk 0x1453428c0
+// native thunk 0x14539b6d0
 void ATeamChangeActor::InteriorColliderOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (bUseTeamChangerEntranceDelay && bInteriorCheckEnabled && bGamemodeActive && OtherActor)
@@ -79,7 +95,7 @@ void ATeamChangeActor::InteriorColliderOverlapped(UPrimitiveComponent* Overlappe
 	}
 }
 
-// native thunk 0x145343720
+// native thunk 0x14539c940
 void ATeamChangeActor::SetDynamicMaterialColor(const FLinearColor& NewColor) const
 {
 	if (TeamChangeDynamicMaterial)
@@ -88,7 +104,7 @@ void ATeamChangeActor::SetDynamicMaterialColor(const FLinearColor& NewColor) con
 	}
 }
 
-// 0x145389c60
+// 0x14542e260
 ATeamChangeActor::ATeamChangeActor()
 {
 	bPadlockLocked = false;              // word +0x2B0 = 0
@@ -101,7 +117,7 @@ ATeamChangeActor::ATeamChangeActor()
 	SavedPawn = nullptr;                 // +0x2C8 (+0x2D0 = 3, unnamed)
 
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("objectPrefabComponent")); // +0x2D8
-	SetRootComponent(ObjectPrefabComp); // 0x14351e670
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp); // 0x143510cc0
 	TeamChangeComp = CreateDefaultSubobject<UTeamChangeComponent>(TEXT("TeamChangeComponent")); // +0x318
 	TeamChangeComp->SetupAttachment(RootComponent);
 	TeamSwitcherMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TeamSwitcherMesh")); // +0x310
@@ -127,17 +143,16 @@ ATeamChangeActor::ATeamChangeActor()
 	PrimaryActorTick.bCanEverTick = true;           // +0x3A = (+0x3A & 0xF9) | 2
 	PrimaryActorTick.bStartWithTickEnabled = false;
 }
-
-// slot 114, 0x145394d20
+// slot 114, 0x145436bc0
 void ATeamChangeActor::BeginPlay()
 {
-	Super::BeginPlay(); // 0x1434f65a0
-	GameInstance = GetWorld() != nullptr ? Cast<UA2GameInstance>(GetWorld()->GetGameInstance()) : nullptr; // +0x2A8, 0x1453ea4e0
+	Super::BeginPlay(); // 0x1434e8890
+	GameInstance = GetWorld() != nullptr ? Cast<UA2GameInstance>(GetWorld()->GetGameInstance()) : nullptr; // +0x2A8, 0x14543fc30
 	if (TeamClearerCollider != nullptr) // +0x300 and every box below it
 	{
 		TeamClearerCollider->OnComponentBeginOverlap.AddUniqueDynamic(this, &ATeamChangeActor::TeamClearerOverlapped);
 		TArray<USceneComponent*> Children;
-		TeamClearerCollider->GetChildrenComponents(true, Children); // 0x1437db1e0
+		TeamClearerCollider->GetChildrenComponents(true, Children); // 0x1437c9c50
 		for (USceneComponent* Child : Children)
 		{
 			if (UBoxComponent* Box = Cast<UBoxComponent>(Child))
@@ -156,15 +171,13 @@ void ATeamChangeActor::BeginPlay()
 		InteriorOverlapCollider->OnComponentEndOverlap.AddUniqueDynamic(this, &ATeamChangeActor::InteriorColliderEndOverlapped);
 	}
 }
-
-
 namespace
 {
-	// "<prefab idx><Suffix>" sent with the pawn's player index (TeamChangeComp +0x260/+0x268 -> 0x1447236c0, SendEvent<int32> 0x145383720)
+	// "<prefab idx><Suffix>" sent with the pawn's player index (TeamChangeComp +0x260/+0x268 -> 0x1447236c0[22284], SendEvent<int32> 0x145383720[22284])
 	void SendTeamChangeEvent(UTeamChangeComponent* Component, const TCHAR* Suffix, int32 PlayerIndex)
 	{
 		UWorld* World = Component != nullptr ? Component->GetWorld() : nullptr;
-		UNetEventsManager* NetEventsManager = World != nullptr ? World->GetSubsystem<UNetEventsManager>() : nullptr; // 0x146712e20
+		UNetEventsManager* NetEventsManager = World != nullptr ? World->GetSubsystem<UNetEventsManager>() : nullptr; // 0x146712e20[22284]
 		if (NetEventsManager != nullptr && Component->RootRef.Id.Store != nullptr)
 		{
 			NetEventsManager->SendEvent(GetPrefabNode(Component->RootRef.Id)->GetData()->Idx + FString(Suffix), PlayerIndex);
@@ -179,8 +192,7 @@ namespace
 			&& OtherComp == Pawn->rootCollision; // +0x5D8
 	}
 }
-
-// 0x1453c7bc0
+// 0x145458180
 void ATeamChangeActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -241,8 +253,7 @@ void ATeamChangeActor::Tick(float DeltaSeconds)
 	bSwitcherEnabled = true;
 	SetActorTickEnabled(false);
 }
-
-// native thunk 0x145344200, impl 0x1453c45a0
+// native thunk 0x14539d270, impl 0x145455840
 void ATeamChangeActor::TeamClearerOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!IsLocalBodyOverlap(OtherActor, OtherComp, true))
@@ -251,14 +262,60 @@ void ATeamChangeActor::TeamClearerOverlapped(UPrimitiveComponent* OverlappedComp
 	}
 	if (TeamChangeDynamicMaterial != nullptr)
 	{
-		TeamChangeDynamicMaterial->SetScalarParameterValue(FName("OpacityMul"), 0.f); // 0x145b87c70
+		TeamChangeDynamicMaterial->SetScalarParameterValue(FName("OpacityMul"), 0.f); // 0x145b87c70[22284]
 	}
 	TeamSwitcherMesh->SetCollisionProfileName(FName("OverlapAll"), true);
 	SetActorTickEnabled(false);
 	SendTeamChangeEvent(TeamChangeComp, TEXT("_TeamChangeActor_ClearerOverlap_OnServer"), Cast<AVRPawn>(OtherActor)->PlayerIndex); // pawn +0x1C22
 }
 
-// native thunk 0x145344460, impl 0x1453c4770
+// native thunk 0x14539d4d0, impl 0x145455a60
+void ATeamChangeActor::TeamClearerOverlappedOnServer(int32 PlayerIndex)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x14539d560
+void ATeamChangeActor::TeamSwitcherEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14539d6c0, impl 0x145455f20
+void ATeamChangeActor::TeamSwitcherOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	if (!bSwitcherEnabled || !IsLocalBodyOverlap(OtherActor, OtherComp, false))
+	{
+		return;
+	}
+	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
+	SavedPawn = Pawn; // +0x2C8
+	SendTeamChangeEvent(TeamChangeComp, TEXT("_TeamChangeActor_SwitcherOverlap_OnServer"), Pawn->PlayerIndex);
+}
+
+// native thunk 0x14539d920, impl 0x145456110
+void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+
+// ITeamChangeActorInterface slot 2: 0x14126a410 (COMDAT-folded `mov rax,[rcx+0x70]`; the I-side sits at +0x2A0, so +0x310)
+UPrimitiveComponent* ATeamChangeActor::GetTeamChangeOverlapComponent()
+{
+	return TeamSwitcherMesh;
+}
+// ITeamChangeActorInterface slot 3: 0x14539ae70 (TeamChangeComp +0x318; null -> null, else GetInterfaceAddress 0x14138fc60 with
+// UTeamChangeComponentInterface::StaticClass 0x14472cee0). Cast<> UObject->interface is exactly that runtime GetInterfaceAddress call.
+ITeamChangeComponentInterface* ATeamChangeActor::GetTeamChangeComponentInterface()
+{
+	return Cast<ITeamChangeComponentInterface>(TeamChangeComp);
+}
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x14539d4d0, impl 0x145455a60
 void ATeamChangeActor::TeamClearerOverlappedOnServer(int32 PlayerIndex)
 {
 	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
@@ -277,20 +334,7 @@ void ATeamChangeActor::TeamClearerOverlappedOnServer(int32 PlayerIndex)
 		Pawn->GameModeSlot = nullptr; // +0x1D18
 	}
 }
-
-// native thunk 0x1453444f0, impl 0x1453c48b0
-void ATeamChangeActor::TeamSwitcherOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
-{
-	if (!bSwitcherEnabled || !IsLocalBodyOverlap(OtherActor, OtherComp, false))
-	{
-		return;
-	}
-	AVRPawn* Pawn = Cast<AVRPawn>(OtherActor);
-	SavedPawn = Pawn; // +0x2C8
-	SendTeamChangeEvent(TeamChangeComp, TEXT("_TeamChangeActor_SwitcherOverlap_OnServer"), Pawn->PlayerIndex);
-}
-
-// native thunk 0x145344750, impl 0x1453c4a00
+// native thunk 0x14539d920, impl 0x145456110
 void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
 {
 	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
@@ -314,7 +358,7 @@ void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
 	}
 	const TScriptInterface<ITicketHolder> Holder(Pawn);
 	const bool bGiven = (Manager->bUsingArenaSignUp || Pawn->bArenaSignUpAlertReceived) // TM +0x300, pawn +0x1C86
-		? Manager->CheckTicket(Holder, Team, false, false) // 0x14471b130
+		? Manager->CheckTicket(Holder, Team, false, false) // 0x14471b130[22284]
 		: Manager->GiveAndCheckTicket(Holder, Team, false, false);
 	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // +0x148
 	if (Slot == nullptr)
@@ -326,18 +370,6 @@ void ATeamChangeActor::TeamSwitcherOverlappedOnServer(int32 PlayerIndex)
 		Pawn->SlotID = Slot->SlotID;  // +0x1D80 = slot +0x390
 		Pawn->GameModeSlot = Slot;    // +0x1D18
 	}
-	// else: 0x1453aaa00(Pawn, Team, Slot->SlotID, Slot), the refusal feedback; its body was not isolated by IDA (mid-function address).
+	// else: 0x1453aaa00[22284](Pawn, Team, Slot->SlotID, Slot), the refusal feedback; its body was not isolated by IDA (mid-function address).
 }
-
-// ITeamChangeActorInterface slot 2: 0x14125a960 (COMDAT-folded `mov rax,[rcx+0x70]`; the I-side sits at +0x2A0, so +0x310)
-UPrimitiveComponent* ATeamChangeActor::GetTeamChangeOverlapComponent()
-{
-	return TeamSwitcherMesh;
-}
-
-// ITeamChangeActorInterface slot 3: 0x1453421e0 (TeamChangeComp +0x318; null -> null, else GetInterfaceAddress 0x1413797C0 with
-// UTeamChangeComponentInterface::StaticClass 0x1446a8370). Cast<> UObject->interface is exactly that runtime GetInterfaceAddress call.
-ITeamChangeComponentInterface* ATeamChangeActor::GetTeamChangeComponentInterface()
-{
-	return Cast<ITeamChangeComponentInterface>(TeamChangeComp);
-}
+#endif // CL 22284 reference (stubbed)

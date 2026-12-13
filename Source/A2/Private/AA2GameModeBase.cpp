@@ -1,25 +1,59 @@
-// @reconstructed
-// NOTE: Done: ExitLoadingPawn (0x1453e95c0); ctor 0x1453d4130; overrides BeginPlay 0x1453dc730, EndPlay 0x1453e8050, Tick 0x1453f8d90,
-// NOTE:   InitGame 0x1453ed9e0, PreLogin 0x1453f2470, PostLogin 0x1453f20b0 (partial), Logout 0x1453efc50 (partial),
-// NOTE:   SpawnPlayerController 0x1453f7d60, InitNewPlayer 0x1453edeb0; delegate handlers 0x1453ec380 / 0x1453ec130.
-// NOTE: Done (bin1 #4): SetupPlayerAfterLogin 0x1453f8340, InitializePlayerStarts 0x1453e1de0, ChoosePlayerStart 0x1453eb210.
-// NOTE: Done (bin1 #5): PostLogin's UA2SessionSubsystem::DestroyJoinedSession (0x14541ac10).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14463ca90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144c66940): cited-game function CHANGED since CL 22284 (0x14463cb20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144652260); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446558d7); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144670150); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144675540); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144678060); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453bbe90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ced10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14542a560): owned function CHANGED since CL 22284 (0x1453d4130); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453dc730); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e1de0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453e8050); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14543ea90): cited-game function CHANGED since CL 22284 (0x1453e95c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453eb210); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ec130); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ec380); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453ed9e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453efc50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453efcb7); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f1c90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f20b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f2157); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f244f); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f2470); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145bb37d0): cited-game function CHANGED since CL 22284 (0x1453f3b10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f7d60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f8340); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453f8d90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14541ac10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145479970): cited-game function CHANGED since CL 22284 (0x145427660); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145480400): cited-game function CHANGED since CL 22284 (0x1454387b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454808d0): cited-game function CHANGED since CL 22284 (0x145438cb0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: ExitLoadingPawn (0x14543ea90); ctor 0x14542a560; overrides BeginPlay 0x1453dc730[22284], EndPlay 0x1453e8050[22284], Tick 0x1453f8d90[22284],
+// NOTE:   InitGame 0x1453ed9e0[22284], PreLogin 0x1453f2470[22284], PostLogin 0x1453f20b0[22284] (partial), Logout 0x1453efc50[22284] (partial),
+// NOTE:   SpawnPlayerController 0x1453f7d60[22284], InitNewPlayer 0x145442410; delegate handlers 0x1453ec380[22284] / 0x1453ec130[22284].
+// NOTE: Done (bin1 #4): SetupPlayerAfterLogin 0x1453f8340[22284], InitializePlayerStarts 0x1453e1de0[22284], ChoosePlayerStart 0x1453eb210[22284].
+// NOTE: Done (bin1 #5): PostLogin's UA2SessionSubsystem::DestroyJoinedSession (0x14541ac10[22284]).
 // NOTE: Done (gm helper #1): PostLogin's NetVars control flow (NetConnection, GetSubsystem<UNetVarsManager>, netVarSystem branch,
 // NOTE:   Cast<UNetVarDataChannel>(Channels[2000])), pedis-verified.
 // NOTE: Done (gm helper #1): PostLogin creates the per-player FNetVarConnection, binds it to the data channel and hands it to the server
-// NOTE:   endpoint (AddConnection 0x144652260) or queues it in UNetVarsManager::PendingConnections; Logout calls RemoveConnection 0x144675540.
-// NOTE: Findings: vtable 0x14847bc10. GameSessionClass = A2EOSGameSession. Original source A2\Private\Game\A2GameModeBase.cpp.
+// NOTE:   endpoint (AddConnection 0x144652260[22284]) or queues it in UNetVarsManager::PendingConnections; Logout calls RemoveConnection 0x144675540[22284].
+// NOTE: Findings: vtable 0x14847bc10[22284]. GameSessionClass = A2EOSGameSession. Original source A2\Private\Game\A2GameModeBase.cpp.
 // NOTE:   Shipping EndPlay does NOT call Super::EndPlay. Tick only calls Super::Tick on authority. The ctor's 0x1FF-based array is a
-// NOTE:   TCircularBuffer<float>(256, 0.011f). qword_149A35970 = GEngine. 0x140f9a450 is an empty (folded) function.
-// NOTE:   0x143924180 / 0x14392c8e0 / 0x14392bcf0 / 0x143927440 = AGameModeBase::InitGame / PreLogin / PostLogin / Logout.
-// NOTE:   0x143abc570 = UWorld::SpawnActor(UClass*, const FVector*, const FRotator*, const FActorSpawnParameters&).
+// NOTE:   TCircularBuffer<float>(256, 0.011f). qword_149A35970 = GEngine. 0x140faad80 is an empty (folded) function.
+// NOTE:   0x143911690 / 0x143919b70 / 0x143918f40 / 0x143914810 = AGameModeBase::InitGame / PreLogin / PostLogin / Logout.
+// NOTE:   0x143aabd40 = UWorld::SpawnActor(UClass*, const FVector*, const FRotator*, const FActorSpawnParameters&).
 // NOTE: Uncertain: InitNewPlayer's PC vfunc +0xEB0 is taken as StartSpectatingOnly (stock flow; vtlayout names slot 470 differently).
 #include "AA2GameModeBase.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "ABallSimManager.h"
 #include "ADiscEntity.h"
-#include "A2EOSGameSession.h"
+// #include "A2EOSGameSession.h"  // CL 31419: EOS online subsystem removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "UA2SessionSubsystem.h"
 #include "UA2AuthSubsystem.h"
 #include "UA2FeatureFlagSubsystem.h"
@@ -43,7 +77,7 @@
 
 namespace
 {
-	// shipping 0x1453f1c90: parses "x,y,z" (comma separated, at most 255 chars per field) with _wtof.
+	// shipping 0x1453f1c90[22284]: parses "x,y,z" (comma separated, at most 255 chars per field) with _wtof.
 	bool ParseVectorString(const TCHAR* Str, int32 MaxLen, FVector& OutVector)
 	{
 		if (!Str)
@@ -65,25 +99,25 @@ namespace
 			Values[Component] = FCString::Atof(Field);
 			Cursor += Len + 1;
 		}
-		// verified against 0x1453f1c90: every field advances Len + 1 (past the separator, or past the terminator on short input)
+		// verified against 0x1453f1c90[22284]: every field advances Len + 1 (past the separator, or past the terminator on short input)
 		OutVector = FVector(Values[0], Values[1], Values[2]);
 		return true;
 	}
 }
 
-// 0x149c5c880: set by BeginPlay on listen/standalone hosts; read by the Iris sphere prioritizer (0x1454387b0 / 0x145438cb0 / 0x145427660)
-// as the world for its config lookups (0x1453d03d0).
+// 0x149d7b840: set by BeginPlay on listen/standalone hosts; read by the Iris sphere prioritizer (0x145480400 / 0x1454808d0 / 0x145479970)
+// as the world for its config lookups (0x145425a10).
 UWorld* GA2PrioritizationWorld = nullptr;
 
-// shipping 0x1453d4130
+// shipping 0x14542a560
 AA2GameModeBase::AA2GameModeBase()
 {
-	GameSessionClass = A2EOSGameSession::StaticClass();
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GameSessionClass = A2EOSGameSession::StaticClass();
 	PrimaryActorTick.bCanEverTick = true;       // +0x3A |= 2
 	PrimaryActorTick.TickGroup = TG_PrePhysics; // +0x38 = 0
 }
 
-// slot 114, shipping 0x1453dc730
+// slot 114, shipping 0x1453dc730[22284]
 void AA2GameModeBase::BeginPlay()
 {
 	Super::BeginPlay();
@@ -95,15 +129,15 @@ void AA2GameModeBase::BeginPlay()
 		const FVector Location(-541.0, 12167.0, -24688.0);
 		const FRotator Rotation(0.0, -90.0, 0.0);
 		GetWorld()->SpawnActor(ABallSimManager::StaticClass(), &Location, &Rotation, SpawnParams);
-		GA2PrioritizationWorld = GetWorld(); // global 0x149c5c880: the config world of UA2IrisSpherePrioritizer (0x1454387b0 / 0x145438cb0)
+		GA2PrioritizationWorld = GetWorld(); // global 0x149d7b840: the config world of UA2IrisSpherePrioritizer (0x145480400 / 0x1454808d0)
 	}
 }
 
-// slot 115, shipping 0x1453e8050 (no Super::EndPlay call in shipping)
+// slot 115, shipping 0x1453e8050[22284] (no Super::EndPlay call in shipping)
 void AA2GameModeBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// Shipping fetches GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>() (0x1453cf6c0) and passes it to an empty (folded)
-	// function 0x140f9a450; nothing observable.
+	// Shipping fetches GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>() (0x1454254a0) and passes it to an empty (folded)
+	// function 0x140faad80; nothing observable.
 	if (bOnlineDelegatesBound)
 	{
 		UGameInstance* GameInstance = GetGameInstance();
@@ -121,7 +155,7 @@ void AA2GameModeBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
-// slot 158, shipping 0x1453f8d90
+// slot 158, shipping 0x1453f8d90[22284]
 void AA2GameModeBase::Tick(float DeltaSeconds)
 {
 	if (GetLocalRole() == ROLE_Authority)
@@ -130,7 +164,7 @@ void AA2GameModeBase::Tick(float DeltaSeconds)
 	}
 }
 
-// slot 239, shipping 0x1453ed9e0
+// slot 239, shipping 0x1453ed9e0[22284]
 void AA2GameModeBase::InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage)
 {
 	Super::InitGame(MapName, Options, ErrorMessage);
@@ -156,7 +190,7 @@ void AA2GameModeBase::InitGame(const FString& MapName, const FString& Options, F
 		UClass* BallClass = FCString::Strcmp(*BallType, TEXT("golf")) != 0 ? tackleBallClass.Get() : golfBallClass.Get();
 
 		const FString Message = FString::Printf(TEXT("Spawning %d test balls at (%.0f,%.0f,%.0f)."), TestSpawnBallCount, Origin.X, Origin.Y, Origin.Z);
-		// Shipping passes Message (with GEngine) to an empty folded function 0x140f9a450 (stripped debug output).
+		// Shipping passes Message (with GEngine) to an empty folded function 0x140faad80 (stripped debug output).
 
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButAlwaysSpawn;
@@ -180,7 +214,7 @@ void AA2GameModeBase::InitGame(const FString& MapName, const FString& Options, F
 	}
 }
 
-// slot 262, shipping 0x1453f2470
+// slot 262, shipping 0x1453f2470[22284]
 void AA2GameModeBase::PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& UniqueId, FString& ErrorMessage)
 {
 	UE_LOG(LogTemp, Display, TEXT("LOGIN: PreLogin connect request recieved from: %s"), *Address);
@@ -188,7 +222,7 @@ void AA2GameModeBase::PreLogin(const FString& Options, const FString& Address, c
 	UE_LOG(LogTemp, Display, TEXT("LOGIN: Processed login, result: %s"), *ErrorMessage);
 }
 
-// slot 265, shipping 0x1453f20b0
+// slot 265, shipping 0x1453f20b0[22284]
 void AA2GameModeBase::PostLogin(APlayerController* NewPlayer)
 {
 	Super::PostLogin(NewPlayer);
@@ -201,13 +235,13 @@ void AA2GameModeBase::PostLogin(APlayerController* NewPlayer)
 		{
 			if (UA2SessionSubsystem* SessionSubsystem = GameInstance->GetSubsystem<UA2SessionSubsystem>())
 			{
-				SessionSubsystem->DestroyJoinedSession(); // 0x14541ac10
+				SessionSubsystem->DestroyJoinedSession(); // 0x14541ac10[22284]
 			}
 		}
 	}
-	// NetVars hookup (0x1453f2157..0x1453f244f, pedis-verified). No null checks on GetGameInstance() / the manager (0x14470dc80 = the inlined
+	// NetVars hookup (0x1453f2157[22284]..0x1453f244f[22284], pedis-verified). No null checks on GetGameInstance() / the manager (0x144794cd0 = the inlined
 	// GetSubsystem<UNetVarsManager>, GameInstance +0x100). The data channel is Connection->Channels[2000] (UNetConnection +0x13C0 = Channels, read
-	// at element offset 0x3E80 without a bounds check), cast through the TObjectPtr IsA 0x1412d0300 with UNetVarDataChannel::StaticClass 0x14463a680.
+	// at element offset 0x3E80 without a bounds check), cast through the TObjectPtr IsA 0x1412e8140 with UNetVarDataChannel::StaticClass 0x1446b4960.
 	if (UNetConnection* Connection = NewPlayer->NetConnection) // APlayerController +0x520
 	{
 		UNetVarsManager* NetVarsManager = GetGameInstance()->GetSubsystem<UNetVarsManager>();
@@ -215,38 +249,38 @@ void AA2GameModeBase::PostLogin(APlayerController* NewPlayer)
 		{
 			if (UNetVarDataChannel* DataChannel = Cast<UNetVarDataChannel>(Connection->Channels[2000]))
 			{
-				FNetVarConnection* NetVarConnection = new FNetVarConnection(); // operator new 0xA0 (0x145361530), fields zeroed inline
+				FNetVarConnection* NetVarConnection = new FNetVarConnection(); // operator new 0xA0 (0x1453b8840), fields zeroed inline
 				NetVarConnection->PlayerController = NewPlayer;
-				NetVarConnection->SendData.BindUObject(DataChannel, &UNetVarDataChannel::SendData); // 0x14463cb20, 0x144678060
-				DataChannel->OnDataReceived.BindRaw(NetVarConnection, &FNetVarConnection::ReceiveData); // 0x14463ca90, 0x144670150
-				NetVarsManager->netVarSystem->ServerEndpoint->AddConnection(NetVarConnection); // netVarSystem +0x1A0, 0x144652260
+				NetVarConnection->SendData.BindUObject(DataChannel, &UNetVarDataChannel::SendData); // 0x144c66940, 0x144678060[22284]
+				DataChannel->OnDataReceived.BindRaw(NetVarConnection, &FNetVarConnection::ReceiveData); // 0x14463ca90[22284], 0x144670150[22284]
+				NetVarsManager->netVarSystem->ServerEndpoint->AddConnection(NetVarConnection); // netVarSystem +0x1A0, 0x144652260[22284]
 			}
 		}
 		else if (UNetVarDataChannel* DataChannel = Cast<UNetVarDataChannel>(Connection->Channels[2000]))
 		{
-			// No system yet: same connection and binds (the BindUObject is inlined here), queued for InitNetVarSystem (0x1446558d7).
+			// No system yet: same connection and binds (the BindUObject is inlined here), queued for InitNetVarSystem (0x1446558d7[22284]).
 			FNetVarConnection* NetVarConnection = new FNetVarConnection();
 			NetVarConnection->PlayerController = NewPlayer;
 			NetVarConnection->SendData.BindUObject(DataChannel, &UNetVarDataChannel::SendData);
 			DataChannel->OnDataReceived.BindRaw(NetVarConnection, &FNetVarConnection::ReceiveData);
-			NetVarsManager->PendingConnections.Add(NetVarConnection); // +0x78, TArray8 grow 0x140fb4ea0
+			NetVarsManager->PendingConnections.Add(NetVarConnection); // +0x78, TArray8 grow 0x140fc53b0
 		}
 	}
 }
 
-// slot 267, shipping 0x1453efc50
+// slot 267, shipping 0x1453efc50[22284]
 void AA2GameModeBase::Logout(AController* Exiting)
 {
 	Super::Logout(Exiting);
 	UNetVarsManager* NetVars = GetGameInstance()->GetSubsystem<UNetVarsManager>();
 	if (NetVars && NetVars->netVarSystem && Cast<APlayerController>(Exiting))
 	{
-		// netVarSystem +0x1A0; the Cast is evaluated again (0x1453efcb7).
-		NetVars->netVarSystem->ServerEndpoint->RemoveConnection(Cast<APlayerController>(Exiting)); // 0x144675540
+		// netVarSystem +0x1A0; the Cast is evaluated again (0x1453efcb7[22284]).
+		NetVars->netVarSystem->ServerEndpoint->RemoveConnection(Cast<APlayerController>(Exiting)); // 0x144675540[22284]
 	}
 }
 
-// slot 269, shipping 0x1453f7d60
+// slot 269, shipping 0x1453f7d60[22284]
 APlayerController* AA2GameModeBase::SpawnPlayerController(ENetRole InRemoteRole, const FString& Options)
 {
 	const bool bSpectatorOnly = Options.Contains(TEXT("SpectatorOnly=1")) && ReplaySpectatorPlayerControllerClass.Get() != nullptr;
@@ -261,7 +295,7 @@ APlayerController* AA2GameModeBase::SpawnPlayerController(ENetRole InRemoteRole,
 	return SpawnPlayerControllerCommon(InRemoteRole, FVector::ZeroVector, FRotator::ZeroRotator, PlayerControllerClass);
 }
 
-// slot 282, shipping 0x1453edeb0 (stock flow without the player-start lookup)
+// slot 282, shipping 0x145442410 (stock flow without the player-start lookup)
 FString AA2GameModeBase::InitNewPlayer(APlayerController* NewPlayerController, const FUniqueNetIdRepl& UniqueId, const FString& Options, const FString& Portal)
 {
 	if (NewPlayerController->PlayerState == nullptr)
@@ -285,7 +319,7 @@ FString AA2GameModeBase::InitNewPlayer(APlayerController* NewPlayerController, c
 	return FString();
 }
 
-// shipping 0x1453ec380
+// shipping 0x1453ec380[22284]
 void AA2GameModeBase::HandleSessionJoinComplete(bool bWasSuccessful, const FA2SessionSearchResult& JoinedSession)
 {
 	if (!bWasSuccessful)
@@ -300,14 +334,14 @@ void AA2GameModeBase::HandleSessionJoinComplete(bool bWasSuccessful, const FA2Se
 	}
 }
 
-// shipping 0x1453ec130
+// shipping 0x1453ec130[22284]
 void AA2GameModeBase::HandleDisplayNameChanged(const FString& NewName)
 {
 	// Shipping passes NewName as an argument, but the format string has no %s.
 	UE_LOG(LogTemp, Display, TEXT("My new display name is"));
 }
 
-// shipping 0x1453f8340
+// shipping 0x1453f8340[22284]
 void AA2GameModeBase::SetupPlayerAfterLogin(APlayerController* NewPlayer)
 {
 	// Shipping evaluates Cast<AVRPlayerController>(NewPlayer) here and discards the result.
@@ -322,7 +356,7 @@ void AA2GameModeBase::SetupPlayerAfterLogin(APlayerController* NewPlayer)
 			DesiredTransform.SetRotation(PlayerStart->GetActorQuat());
 		}
 	}
-	ControllerDesiredPosition.Add(NewPlayer, DesiredTransform); // 0x1453ced10
+	ControllerDesiredPosition.Add(NewPlayer, DesiredTransform); // 0x1453ced10[22284]
 
 	// The pawn is spawned (deferred) far outside the station, then finished at the desired transform.
 	const FTransform SpawnTransform(FRotator::ZeroRotator, FVector(100000.0, 100000.0, -100000.0));
@@ -331,7 +365,7 @@ void AA2GameModeBase::SetupPlayerAfterLogin(APlayerController* NewPlayer)
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	SpawnParams.TransformScaleMethod = ESpawnActorScaleMethod::MultiplyWithRoot;
 	SpawnParams.bDeferConstruction = true;
-	APawn* NewPawn = SpawnClass ? Cast<APawn>(GetWorld()->SpawnActor(SpawnClass, &SpawnTransform, SpawnParams)) : nullptr; // 0x143abb120
+	APawn* NewPawn = SpawnClass ? Cast<APawn>(GetWorld()->SpawnActor(SpawnClass, &SpawnTransform, SpawnParams)) : nullptr; // 0x143aaa9a0
 	AVRPawn* VRPawn = Cast<AVRPawn>(NewPawn); // shipping does not null-check below
 	VRPawn->OwningController = NewPlayer;
 
@@ -344,7 +378,7 @@ void AA2GameModeBase::SetupPlayerAfterLogin(APlayerController* NewPlayer)
 		{
 			PlayerIndexCounter = 1;
 		}
-		if (AVRPawn::GetPlayerByID(GetWorld(), PlayerIndexCounter) == nullptr) // 0x1454eb5e0
+		if (AVRPawn::GetPlayerByID(GetWorld(), PlayerIndexCounter) == nullptr) // 0x1455b26f0
 		{
 			bFoundFreeIndex = true;
 		}
@@ -363,12 +397,12 @@ void AA2GameModeBase::SetupPlayerAfterLogin(APlayerController* NewPlayer)
 	// The controller is temporarily visible on the pawn while it finishes spawning.
 	AController* PreviousController = VRPawn->Controller;
 	VRPawn->Controller = NewPlayer;
-	UGameplayStatics::FinishSpawningActor(NewPawn, DesiredTransform, ESpawnActorScaleMethod::MultiplyWithRoot); // 0x14391bd10
+	UGameplayStatics::FinishSpawningActor(NewPawn, DesiredTransform, ESpawnActorScaleMethod::MultiplyWithRoot); // 0x1439092f0
 	VRPawn->Controller = PreviousController;
-	NewPlayer->Possess(VRPawn); // 0x1438303d0
+	NewPlayer->Possess(VRPawn); // 0x14381f5b0
 }
 
-// (mc #55) shipping 0x1453EB5C0, the out-of-line copy of SetupPlayerAfterLogin's index loop (same log record, A2GameModeBase.cpp:328).
+// (mc #55) shipping 0x145440ea0, the out-of-line copy of SetupPlayerAfterLogin's index loop (same log record, A2GameModeBase.cpp:328).
 uint8 AA2GameModeBase::GetNextFreePlayerIndex()
 {
 	bool bFoundFreeIndex = false;
@@ -379,7 +413,7 @@ uint8 AA2GameModeBase::GetNextFreePlayerIndex()
 		{
 			PlayerIndexCounter = 1;
 		}
-		if (AVRPawn::GetPlayerByID(GetWorld(), PlayerIndexCounter) == nullptr) // 0x1454eb5e0
+		if (AVRPawn::GetPlayerByID(GetWorld(), PlayerIndexCounter) == nullptr) // 0x1455b26f0
 		{
 			bFoundFreeIndex = true;
 		}
@@ -396,7 +430,7 @@ uint8 AA2GameModeBase::GetNextFreePlayerIndex()
 	return (uint8)PlayerIndexCounter;
 }
 
-// shipping 0x1453e1de0
+// shipping 0x1453e1de0[22284]
 void AA2GameModeBase::InitializePlayerStarts()
 {
 	for (TActorIterator<APlayerStart> It(GetWorld()); It; ++It)
@@ -410,7 +444,7 @@ void AA2GameModeBase::InitializePlayerStarts()
 	{
 		return;
 	}
-	// Shipping inlines TArray::SetNum(0): Num > 0 -> Num = 0 + ResizeShrink (0x140fb56b0); Num < 0 -> AddZeroed branch.
+	// Shipping inlines TArray::SetNum(0): Num > 0 -> Num = 0 + ResizeShrink (0x140fc5bc0); Num < 0 -> AddZeroed branch.
 	NormalPlayerStarts.SetNum(0);
 	StressTestPlayerStarts.SetNum(0);
 	const FString StressTestTag(TEXT("StressTest"));
@@ -430,7 +464,7 @@ void AA2GameModeBase::InitializePlayerStarts()
 	bPlayerStartsInitialized = true;
 }
 
-// shipping 0x1453eb210
+// shipping 0x1453eb210[22284]
 AActor* AA2GameModeBase::ChoosePlayerStart(const TArray<TObjectPtr<AActor>>& PlayerStarts, int32& InOutIndex) const
 {
 	if (PlayerStarts.Num() == 0)
@@ -441,18 +475,20 @@ AActor* AA2GameModeBase::ChoosePlayerStart(const TArray<TObjectPtr<AActor>>& Pla
 	return Cast<APlayerStart>(PlayerStart);
 }
 
-// native thunk 0x1452e3440
-// impl 0x1453e95c0
+// native thunk 0x145319450
+// impl 0x14543ea90
 void AA2GameModeBase::ExitLoadingPawn(APlayerController* PlayerController)
 {
 	if (const FTransform* DesiredTransform = ControllerDesiredPosition.Find(PlayerController))
 	{
 		// AActor vtable slot 185 = TeleportTo(DestLocation, DestRotation, bIsATest=false, bNoCheck=true)
 		PlayerController->GetPawn()->TeleportTo(DesiredTransform->GetTranslation(), DesiredTransform->GetRotation().Rotator(), false, true);
-		ControllerDesiredPosition.Remove(PlayerController); // 0x1453f3b10
+		ControllerDesiredPosition.Remove(PlayerController); // 0x145bb37d0
 	}
 	if (AVRPawn* VRPawn = Cast<AVRPawn>(PlayerController->GetPawn()))
 	{
 		VRPawn->Client_ExitLoadingScreen();
 	}
 }
+
+

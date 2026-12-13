@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -36,28 +36,28 @@ public:
 	FDelegateReactiveHit OnReactionActivated; // 0x00F8
 
 	UFUNCTION(NetMulticast, Reliable, BlueprintCallable, Category="A2")
-	void ActivateReaction(); // thunk 0x14401eba0
+	void ActivateReaction(); // thunk 0x14400b6b0
 	UFUNCTION(BlueprintPure, Category="A2")
-	UMaterialInstanceDynamic* GetMaterial() const; // thunk 0x1453396a0
+	UMaterialInstanceDynamic* GetMaterial() const; // thunk 0x14538e0b0
 	UFUNCTION()
-	void ReceiveReactionActivated(); // thunk 0x145339ea0
+	void ReceiveReactionActivated(); // thunk 0x14538e4e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ResetColor(); // thunk 0x145339fb0
+	void ResetColor(); // thunk 0x14538e540
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMaterial(UMaterialInstanceDynamic* _material); // thunk 0x14533a480
+	void SetMaterial(UMaterialInstanceDynamic* _material); // thunk 0x14538e990
 
-	UReactiveHitComponent(); // 0x14538c170
+	UReactiveHitComponent(); // 0x1453e3df0
 
-	virtual void BeginPlay() override; // slot 118, 0x1453960f0
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453c9bd0
-	virtual void OnComponentDestroyed(bool bDestroyingHierarchy) override; // slot 141, 0x1453a9560
+	virtual void BeginPlay() override; // slot 118, 0x1453ed580
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14541f6a0
+	virtual void OnComponentDestroyed(bool bDestroyingHierarchy) override; // slot 141, 0x145402470
 
 protected:
 	UMaterialInstanceDynamic* Material = nullptr; // shipping +0x0B0 (non-reflected)
 	float FadeTimeRemaining = 0.f; // shipping +0x0B8 (set to materialFadeDuration by ReceiveReactionActivated)
 	float CooldownRemaining = -1.f; // shipping +0x0BC (set to activationCooldown by ActivateReaction, counted down by TickComponent)
 
-	// 0x1453f32e0 / 0x1454046b0: add to / remove from AAxGameState::ReactiveHitManagerComponent->Components.
+	// 0x1454821a0 / 0x145492a60: add to / remove from AAxGameState::ReactiveHitManagerComponent->Components.
 	bool RegisterWithManager();
 	bool UnregisterFromManager();
 };

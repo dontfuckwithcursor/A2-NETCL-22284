@@ -1,6 +1,9 @@
-// @reconstructed
-// NOTE: ctor/vtable: no own code (shared ictor 0x1411b2cf0 = UObject ctor; slot 0 is the ICF-folded dtor 0x1411b9cd0).
-// NOTE: CreateTimer's Callable is by value in shipping (the exec thunk 0x144624d50 copy-constructs it and the impl moves out
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14466f380): cited-game function CHANGED since CL 22284 (0x144608010); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144620890); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144692710): cited-game function CHANGED since CL 22284 (0x144620ff0); re-reconstruct from the 31419 binary
+// NOTE: ctor/vtable: no own code (shared ictor 0x1411c1c90 = UObject ctor; slot 0 is the ICF-folded dtor 0x1411c8ec0).
+// NOTE: CreateTimer's Callable is by value in shipping (the exec thunk 0x144696d90 copy-constructs it and the impl moves out
 //       of it); the generated declaration says const&, so the copy happens here instead.
 #include "ULuauClock.h"
 #include "Engine/World.h"
@@ -15,7 +18,7 @@ static_assert(sizeof(ULuauClock) == 0x28, "ULuauClock shipping size is 0x28");
 
 namespace
 {
-	// 48-byte element of the global TMap<UWorld*, TArray<Timer>> 0x14957c590.
+	// 48-byte element of the global TMap<UWorld*, TArray<Timer>> 0x14957c590[22284].
 	struct FLuauTimer
 	{
 		int32 Unknown00 = 1000; // +0x00 (always 1000)
@@ -24,11 +27,11 @@ namespace
 		FLuaCallable Callable;  // +0x10
 	};
 
-	TMap<UWorld*, TArray<FLuauTimer>> GLuauTimers;                         // 0x14957c590
-	TMap<UWorld*, TArray<TSharedPtr<FLuauTimeoutWaiter>>> GLuauTimeouts;   // 0x14957c540
+	TMap<UWorld*, TArray<FLuauTimer>> GLuauTimers;                         // 0x14957c590[22284]
+	TMap<UWorld*, TArray<TSharedPtr<FLuauTimeoutWaiter>>> GLuauTimeouts;   // 0x14957c540[22284]
 }
 
-// native thunk 0x144624d50, impl 0x144608010
+// native thunk 0x144696d90, impl 0x14466f380
 int32 ULuauClock::CreateTimer(UWorld* World, float BetweenTime, const FLuaCallable& Callable)
 {
 	FLuauTimer& Timer = GLuauTimers.FindOrAdd(World).AddDefaulted_GetRef();
@@ -38,24 +41,24 @@ int32 ULuauClock::CreateTimer(UWorld* World, float BetweenTime, const FLuaCallab
 	return 0; // the impl always returns 0
 }
 
-// native thunk 0x144624f90 (body inlined in the thunk): no null check, TimeSeconds narrowed to float.
+// native thunk 0x144696fc0 (body inlined in the thunk): no null check, TimeSeconds narrowed to float.
 float ULuauClock::GetTime(UWorld* World)
 {
 	return (float)World->TimeSeconds;
 }
 
-// native thunk 0x1446254c0, impl 0x144620ff0
+// native thunk 0x1446974f0, impl 0x144692710
 float ULuauClock::Timeout(UWorld* World, float seconds)
 {
 	TSharedPtr<FLuauTimeoutWaiter> Waiter = MakeShared<FLuauTimeoutWaiter>();
 	Waiter->Seconds = seconds;
 	GLuauTimeouts.FindOrAdd(World).Add(Waiter);
-	// the binding layer turns this call's result into a Promise that ProcessTimers resolves (holder 0x149c07d40)
+	// the binding layer turns this call's result into a Promise that ProcessTimers resolves (holder 0x149c07d40[22284])
 	GLuauPendingTimeout = Waiter;
 	return 0.f;
 }
 
-// 0x144620890
+// 0x144620890[22284]
 void ULuauClock::ProcessTimers(UWorld* World, float DeltaTime)
 {
 	if (TArray<FLuauTimer>* Timers = GLuauTimers.Find(World))

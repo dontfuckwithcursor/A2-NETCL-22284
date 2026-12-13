@@ -1,5 +1,12 @@
-// @reconstructed
-// NOTE: BeginPlay (slot 114, 0x145362d90), EndPlay (slot 115, 0x14536ed00), Tick (slot 158, 0x14537ac50) and the speed listener 0x1453d4d30.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144640660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446c4960); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145358f60); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453ea9c0): owned function CHANGED since CL 22284 (0x145362d90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541d4e0): owned function CHANGED since CL 22284 (0x14537ac50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453d4d30); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: BeginPlay (slot 114, 0x1453ea9c0), EndPlay (slot 115, 0x1453f77f0), Tick (slot 158, 0x14541d4e0) and the speed listener 0x1453d4d30[22284].
 #include "ADebugMovingActor.h"
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
@@ -10,13 +17,13 @@
 #include "U_Interface_NetVarSystem.h"
 #include "Engine/World.h"
 
-// slot 114, 0x145362d90: Super; the start location is stored and the number config.debugMovingActorSpeed (object / leaf created when
-// missing, 0x144640660) is subscribed (0x145358f60; listener = this).
+// slot 114, 0x1453ea9c0: Super; the start location is stored and the number config.debugMovingActorSpeed (object / leaf created when
+// missing, 0x144640660[22284]) is subscribed (0x145358f60[22284]; listener = this).
 void ADebugMovingActor::BeginPlay()
 {
 	Super::BeginPlay();
 	StartLocation = GetActorLocation(); // +0x2C0
-	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem; // 0x1446c4960, +0x58
+	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem; // 0x1446c4960[22284], +0x58
 	static const FName NAME_Config(TEXT("config"));
 	static const FName NAME_DebugMovingActorSpeed(TEXT("debugMovingActorSpeed"));
 	const FNetVarRef Config = FNetVarRef::FindOrAddObject(NetVarSystem->GetRootRef(), NAME_Config);
@@ -32,7 +39,7 @@ void ADebugMovingActor::BeginPlay()
 		});
 }
 
-// 0x1453d4d30
+// 0x1453d4d30[22284]
 void ADebugMovingActor::OnSpeedChanged(const float& NewSpeed)
 {
 	if (speed < 1.0f) // +0x2B8
@@ -42,7 +49,7 @@ void ADebugMovingActor::OnSpeedChanged(const float& NewSpeed)
 	speed = NewSpeed;
 }
 
-// slot 115, 0x14536ed00: Super; unless quitting, every NetVars subscription of this actor is dropped (0x14467be90).
+// slot 115, 0x1453f77f0: Super; unless quitting, every NetVars subscription of this actor is dropped (0x1446f7fe0).
 void ADebugMovingActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -55,8 +62,8 @@ void ADebugMovingActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
-// slot 158, 0x14537ac50: on the authority the actor ping-pongs along X (speed flips once maxDistance from the start is reached) and
-// spins 50 deg/s around Z (AddActorWorldRotation 0x1434f40c0).
+// slot 158, 0x14541d4e0: on the authority the actor ping-pongs along X (speed flips once maxDistance from the start is reached) and
+// spins 50 deg/s around Z (AddActorWorldRotation 0x1434e63b0).
 void ADebugMovingActor::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -75,12 +82,12 @@ void ADebugMovingActor::Tick(float DeltaSeconds)
 	AddActorWorldRotation(FRotator(0.0, (double)(DeltaSeconds * 50.0f), 0.0), false, nullptr, ETeleportType::None);
 }
 
-// ctor 0x14535dc80 (shipping; AActor() first)
+// ctor 0x1453e0610 (shipping; AActor() first)
 ADebugMovingActor::ADebugMovingActor()
 {
 	PrimaryActorTick.bCanEverTick = true; // byte +0x3A |= 2
 	bReplicates = true;                   // byte +0x63 |= 8
 	speed = 20.f;                         // +0x2B8
 	maxDistance = 500.f;                  // +0x2BC
-	SetReplicatingMovement(true);         // 0x14351e480: +0x60 bit 0x10
+	SetReplicatingMovement(true);         // 0x143510ad0: +0x60 bit 0x10
 }

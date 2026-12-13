@@ -15,7 +15,7 @@ class SANDBOXENGINE_API UTeamColors : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	UTeamColors(); // ctor 0x144718280
+	UTeamColors(); // ctor 0x1447a5340
 	UPROPERTY(VisibleAnywhere, Category="A2")
 	TArray<FLinearColor> primaryColors; // 0x00A8
 	UPROPERTY(VisibleAnywhere, Category="A2")

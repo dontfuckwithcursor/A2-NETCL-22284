@@ -1,7 +1,11 @@
-// @reconstructed
-// NOTE: Done: ctor defaults (inlined into the ictor), OnWorldBeginPlay 0x1454ba8c0, Tick 0x1454cd820 (FTickableGameObject slot 0 of the
-// NOTE:   secondary vtable 0x1484919f0), UpdateLODComponent 0x1454a47a0, the a2.SpectatorForceCodeLODsOff CVar (static init 0x140f0ad90).
-// NOTE: 0x1454ce3e0 / 0x1454ce9b0 (listed in the bin2 #4 handoff) are NOT LOD code (they lock a critical section; gravity-related).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1455678b0): cited-game function CHANGED since CL 22284 (0x1454a47a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145590be0): cited-game function CHANGED since CL 22284 (0x1454cd820); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145591b80): cited-game function CHANGED since CL 22284 (0x1454ce3e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145592150): cited-game function CHANGED since CL 22284 (0x1454ce9b0); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor defaults (inlined into the ictor), OnWorldBeginPlay 0x145578d40, Tick 0x145590be0 (FTickableGameObject slot 0 of the
+// NOTE:   secondary vtable 0x14854f650), UpdateLODComponent 0x1455678b0, the a2.SpectatorForceCodeLODsOff CVar (static init 0x140f0ad90[22284]).
+// NOTE: 0x145591b80 / 0x145592150 (listed in the bin2 #4 handoff) are NOT LOD code (they lock a critical section; gravity-related).
 #include "UA2LODSubsystem.h"
 #include "AVRPawn.h"
 #include "UA2GameInstance.h"
@@ -17,7 +21,7 @@ static TAutoConsoleVariable<bool> CVarSpectatorForceCodeLODsOff(
 	TEXT("false: (default) LODs are enabled (fastest)\n")
 	TEXT("true: LODs are disabled (slowest)\n"));
 
-// slot 91, 0x1454ba8c0
+// slot 91, 0x145578d40
 void UA2LODSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 {
 	LODEntries.Reserve(100);
@@ -30,7 +34,7 @@ TStatId UA2LODSubsystem::GetStatId() const
 	RETURN_QUICK_DECLARE_CYCLE_STAT(UA2LODSubsystem, STATGROUP_Tickables);
 }
 
-// FTickableGameObject slot 0, 0x1454cd820
+// FTickableGameObject slot 0, 0x145590be0
 void UA2LODSubsystem::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
@@ -83,7 +87,7 @@ void UA2LODSubsystem::Tick(float DeltaTime)
 	}
 }
 
-// 0x1454a47a0
+// 0x1455678b0
 void UA2LODSubsystem::UpdateLODComponent(FA2LODSubsystemEntry& Entry, const FVector& ViewerLocation, bool bForceVisible)
 {
 	UA2LODComponent* Component = Entry.Component;

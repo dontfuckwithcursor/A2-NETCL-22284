@@ -1,9 +1,29 @@
-// @reconstructed
-// NOTE: Done: ctor (0x145497e40), GLRP (push-based, 0x1454aefa0), Activate/Deactivate/EndPlay/TickComponent, OnRep_SpawnedTool,
-// NOTE:   ClientResetTool_Implementation (slot 322, 0x1454a41c0), ServerResetTool_Implementation/_Validate (slots 324/323),
-// NOTE:   IsPointInside (slot 325), ResetTool (slot 326, 0x1454c0ea0), SpawnTool (0x1454ca690), tick helper (0x1454a3730).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145303580); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145303620); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145304110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145304580); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14555f150): owned function CHANGED since CL 22284 (0x145497e40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14549d1a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145563370): cited-game function CHANGED since CL 22284 (0x1454a02e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a2910); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a3730); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a41c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454a6a90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454aa1e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454aefa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c0ea0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c1d80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ca690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454cde50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455b1db0): cited-game function CHANGED since CL 22284 (0x1454ea890); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455b3570): cited-game function CHANGED since CL 22284 (0x1454ec050); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: ctor (0x14555f150), GLRP (push-based, 0x1454aefa0[22284]), Activate/Deactivate/EndPlay/TickComponent, OnRep_SpawnedTool,
+// NOTE:   ClientResetTool_Implementation (slot 322, 0x1454a41c0[22284]), ServerResetTool_Implementation/_Validate (slots 324/323),
+// NOTE:   IsPointInside (slot 325), ResetTool (slot 326, 0x1454c0ea0[22284]), SpawnTool (0x1454ca690[22284]), tick helper (0x1454a3730[22284]).
 // NOTE: Uncertain: exact FActorSpawnParameters fields in SpawnTool (Owner = GetOwner(), one flag byte = 1 -> AlwaysSpawn assumed),
-// NOTE:   and that the post-spawn timer (0x143fcc4a0, lambda 0x1454a2910) is SetTimerForNextTick.
+// NOTE:   and that the post-spawn timer (0x143fb9430, lambda 0x1454a2910[22284]) is SetTimerForNextTick.
 #include "UA2ToolSpawnerComponent.h"
 #include "AA2ToolBase.h"
 #include "AVRPawn.h"
@@ -24,8 +44,7 @@ namespace
 		return (Owner && Owner->GetLocalRole() == ROLE_Authority) ? TEXT("Server") : TEXT("Client");
 	}
 }
-
-// shipping 0x145497e40
+// shipping 0x14555f150
 UA2ToolSpawnerComponent::UA2ToolSpawnerComponent()
 {
 	bUseAttachParentBound = true;
@@ -33,20 +52,131 @@ UA2ToolSpawnerComponent::UA2ToolSpawnerComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	SetIsReplicatedByDefault(true);
 	SetCollisionProfileName(TEXT("NoCollision"));
-	ToolToSpawn = nullptr;
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ToolToSpawn = nullptr;
 	bPendingReset = false;
 }
+// slot 62, shipping 0x1454aefa0[22284]
+void UA2ToolSpawnerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+}
 
-// slot 62, shipping 0x1454aefa0
+// slot 88, shipping 0x14549d1a0[22284]
+void UA2ToolSpawnerComponent::Activate(bool bReset)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::Activate(bReset);
+}
+// slot 89, shipping 0x1454a6a90[22284]
+void UA2ToolSpawnerComponent::Deactivate()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::Deactivate();
+}
+// slot 119, shipping 0x1454aa1e0[22284]
+void UA2ToolSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::EndPlay(EndPlayReason);
+}
+// slot 121, shipping 0x1454cde50[22284]
+void UA2ToolSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	CheckToolLeftSpawner();
+}
+// shipping 0x1454a3730[22284]
+void UA2ToolSpawnerComponent::CheckToolLeftSpawner()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// slot 325, shipping 0x145571c10
+bool UA2ToolSpawnerComponent::IsPointInside(const FVector& Point) const
+{
+	const float Radius = GetScaledSphereRadius();
+	return FVector::DistSquared(GetComponentLocation(), Point) < static_cast<double>(Radius * Radius);
+}
+// slot 326, shipping 0x1454c0ea0[22284]
+void UA2ToolSpawnerComponent::ResetTool()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// shipping 0x1454ca690[22284]
+void UA2ToolSpawnerComponent::SpawnTool()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// native thunk 0x14534cd60
+void UA2ToolSpawnerComponent::Client_ResetTool_Implementation()
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14534d600
+void UA2ToolSpawnerComponent::OnRep_Tool() const
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14534db40
+void UA2ToolSpawnerComponent::Server_ResetTool_Implementation()
+{
+	// TODO: reconstruct from IDA
+}
+
+
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// native thunk 0x145304580[22284], slot 324 impl 0x1454c1d80[22284]
+void UA2ToolSpawnerComponent::ServerResetTool_Implementation()
+{
+	ResetTool();
+}
+// slot 323
+bool UA2ToolSpawnerComponent::ServerResetTool_Validate()
+{
+	return true;
+}
+// native thunk 0x145304110[22284]
+void UA2ToolSpawnerComponent::OnRep_SpawnedTool()
+{
+	if (IsValid(SpawnedTool))
+	{
+		SpawnedTool->AttachToPawn(); // slot 229 (0x145563370)
+	}
+}
+// native thunk 0x145303620[22284], slot 322 impl 0x1454a41c0[22284]
+void UA2ToolSpawnerComponent::ClientResetTool_Implementation()
+{
+	bPendingReset = false;
+	if (IsValid(SpawnedTool))
+	{
+		SpawnedTool->AttachToPawn(); // slot 229 (0x145563370)
+	}
+}
+#endif // CL 22284 reference
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// slot 62, shipping 0x1454aefa0[22284]
 void UA2ToolSpawnerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(UA2ToolSpawnerComponent, Tool);
 	FDoRepLifetimeParams Params;
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(UA2ToolSpawnerComponent, SpawnedTool, Params);
 }
-
-// slot 88, shipping 0x14549d1a0
+// slot 88, shipping 0x14549d1a0[22284]
 void UA2ToolSpawnerComponent::Activate(bool bReset)
 {
 	Super::Activate(bReset);
@@ -62,8 +192,7 @@ void UA2ToolSpawnerComponent::Activate(bool bReset)
 		}
 	}
 }
-
-// slot 89, shipping 0x1454a6a90
+// slot 89, shipping 0x1454a6a90[22284]
 void UA2ToolSpawnerComponent::Deactivate()
 {
 	Super::Deactivate();
@@ -74,8 +203,7 @@ void UA2ToolSpawnerComponent::Deactivate()
 		MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, SpawnedTool, this);
 	}
 }
-
-// slot 119, shipping 0x1454aa1e0
+// slot 119, shipping 0x1454aa1e0[22284]
 void UA2ToolSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);
@@ -86,15 +214,7 @@ void UA2ToolSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, SpawnedTool, this);
 	}
 }
-
-// slot 121, shipping 0x1454cde50
-void UA2ToolSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	CheckToolLeftSpawner();
-}
-
-// shipping 0x1454a3730
+// shipping 0x1454a3730[22284]
 void UA2ToolSpawnerComponent::CheckToolLeftSpawner()
 {
 	AVRPawn* Pawn = Cast<AVRPawn>(GetOwner());
@@ -111,7 +231,7 @@ void UA2ToolSpawnerComponent::CheckToolLeftSpawner()
 		return;
 	}
 	// The tool has left the spawner volume while not held: a free hand gripping inside the spawner resets it (controller state +0xBC8 /
-	// +0xBD8 bit 0 = grip; hand locations from the entity fragment 0x1454ea890 / 0x1454ec050).
+	// +0xBD8 bit 0 = grip; hand locations from the entity fragment 0x1455b1db0 / 0x1455b3570).
 	if (const AVRPlayerController* Controller = Cast<AVRPlayerController>(Pawn->GetController()))
 	{
 		if (Pawn->LeftGrabber->currentGrabbable == nullptr && Controller->ControllerState.bLeftGrip
@@ -126,46 +246,7 @@ void UA2ToolSpawnerComponent::CheckToolLeftSpawner()
 		}
 	}
 }
-
-// native thunk 0x145303620, slot 322 impl 0x1454a41c0
-void UA2ToolSpawnerComponent::ClientResetTool_Implementation()
-{
-	bPendingReset = false;
-	if (IsValid(SpawnedTool))
-	{
-		SpawnedTool->AttachToPawn(); // slot 229 (0x1454a02e0)
-	}
-}
-
-// native thunk 0x145304110
-void UA2ToolSpawnerComponent::OnRep_SpawnedTool()
-{
-	if (IsValid(SpawnedTool))
-	{
-		SpawnedTool->AttachToPawn(); // slot 229 (0x1454a02e0)
-	}
-}
-
-// native thunk 0x145304580, slot 324 impl 0x1454c1d80
-void UA2ToolSpawnerComponent::ServerResetTool_Implementation()
-{
-	ResetTool();
-}
-
-// slot 323
-bool UA2ToolSpawnerComponent::ServerResetTool_Validate()
-{
-	return true;
-}
-
-// slot 325, shipping 0x1454b3d20
-bool UA2ToolSpawnerComponent::IsPointInside(const FVector& Point) const
-{
-	const float Radius = GetScaledSphereRadius();
-	return FVector::DistSquared(GetComponentLocation(), Point) < static_cast<double>(Radius * Radius);
-}
-
-// slot 326, shipping 0x1454c0ea0
+// slot 326, shipping 0x1454c0ea0[22284]
 void UA2ToolSpawnerComponent::ResetTool()
 {
 	if (GetOwner()->GetLocalRole() == ROLE_Authority)
@@ -182,8 +263,7 @@ void UA2ToolSpawnerComponent::ResetTool()
 		ServerResetTool();
 	}
 }
-
-// shipping 0x1454ca690
+// shipping 0x1454ca690[22284]
 void UA2ToolSpawnerComponent::SpawnTool()
 {
 	UClass* ToolClass = ToolToSpawn.Get();
@@ -206,7 +286,7 @@ void UA2ToolSpawnerComponent::SpawnTool()
 		{
 			if (IsValid(NewTool))
 			{
-				NewTool->AttachToPawn(); // lambda 0x1454a2910, vtable +0x728
+				NewTool->AttachToPawn(); // lambda 0x1454a2910[22284], vtable +0x728
 			}
 		});
 	}
@@ -223,3 +303,4 @@ void UA2ToolSpawnerComponent::SpawnTool()
 	SpawnedTool->ForceNetUpdate();
 	MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, SpawnedTool, this);
 }
+#endif // CL 22284 reference (stubbed)

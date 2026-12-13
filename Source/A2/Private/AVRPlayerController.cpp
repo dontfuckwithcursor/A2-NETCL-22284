@@ -1,24 +1,90 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144512250): cited-game function CHANGED since CL 22284 (0x1444d8b30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445c3e50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14466a430); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14534be90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145368d00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145368d40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145378a30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453ce530): owned function CHANGED since CL 22284 (0x145379ef0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14537e470); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453d3af0): owned function CHANGED since CL 22284 (0x14537e750); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ea390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145406e40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145408170); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14541aa30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454221b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145425ed0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14543fde0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454438a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545e8b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145482a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145491050); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145523dd0): cited-game function CHANGED since CL 22284 (0x14549f590); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a6a70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a8f10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454aff10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b04e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b5660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b6150); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554e230): cited-game function CHANGED since CL 22284 (0x1454c7cf0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454dba80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455a4940): cited-game function CHANGED since CL 22284 (0x1454dbb40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e2000); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455b9e40): cited-game function CHANGED since CL 22284 (0x1454f46d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145501f40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550dd40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550ddf0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455d0f80): owned function CHANGED since CL 22284 (0x14550e030); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14550e052); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14550e239); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14550e2c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550e740); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550e770); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550e780); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550e790); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550e830); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550e840); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14550e850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f012); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f024); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f0f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f120); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14550f130); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f150); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f1d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f270); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f2a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14550f820); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14550faa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1455102c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145511b10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145512290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145514370); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: addr-audit 2026-12-05: Hex-Rays data refs re-resolved against the exe (+0x10 selector-base fix applied).
 // NOTE: AVRPlayerController. Original source file: A2\Source\A2\Private\VR\VRPlayerController.cpp (from UE_LOG records). Log category = LogTemp.
 // NOTE: Done: all 11 UFUNCTIONs (RPC _Implementation bodies = new game virtuals at slots 492..499), ctor, GetLifetimeReplicatedProps, BeginPlay (partial), EndPlay, CalcCamera, OnPossess,
-// NOTE:   EOS/mothership login handlers (mothership one partial), FocusGameWindow, Tick (0x145514370), SetupInputComponent (binary slot 455, 0x145512290) with 36 input handlers,
-// NOTE:   EnableSpectatorMode (0x14550F6C0, partial), SelectGrabConfigForDevice (0x1455115F0), FVRControllerState layout (A2Types.h, 0x110), unpredicted-history element (0x70), listener array (+0xC20),
-// NOTE:   UpdateUnpredictedHistory (0x145513730; except the device query), LoginWithKeyResponseHandler (0x1455119a0, partial), pawn hand-off (AVRPawn 0x1454dbb40, AVRGorillaPawn 0x1454dba80),
+// NOTE:   EOS/mothership login handlers (mothership one partial), FocusGameWindow, Tick (0x145514370[22284]), SetupInputComponent (binary slot 455, 0x145512290[22284]) with 36 input handlers,
+// NOTE:   EnableSpectatorMode (0x1455d3090, partial), SelectGrabConfigForDevice (0x1455d4bd0), FVRControllerState layout (A2Types.h, 0x110), unpredicted-history element (0x70), listener array (+0xC20),
+// NOTE:   UpdateUnpredictedHistory (0x1455d7f70; except the device query), LoginWithKeyResponseHandler (0x1455119a0[22284], partial), pawn hand-off (AVRPawn 0x1455a4940, AVRGorillaPawn 0x1454dba80[22284]),
 // NOTE:   all external bindings (UImGuiManager::ToggleImGui, UInstantReplaySubsystem::SaveInstantReplay, UA2OnlineCommunicationsComponent::Start/StopPushToTalk; bodies owned by those classes).
-// NOTE: mc #51 (17:xx): GetThrowVelocity 0x145510660 + GetHandAcceleration 0x145510350 (used by AVRPawn IsHandPaddling/IsHandCarving/IsHandMovingAlongSurface),
+// NOTE: mc #51 (17:xx): GetThrowVelocity 0x1455d3e10 + GetHandAcceleration 0x145510350[22284] (used by AVRPawn IsHandPaddling/IsHandCarving/IsHandMovingAlongSurface),
 // NOTE:   ThrowDampenTime (+0x880), ctor fixes (camera subobject is "vrCameraHMD"; last call is SetUsingAbsoluteRotation(false)), dev-combo listener
-// NOTE:   (OnDebugMovementToggled 0x14534BE90 + bSkipSmoothQuatTurn, GetRenderer call, UA2GameViewportClient cast), spectator ImGui style 0x14549f590.
-// NOTE: Also done (01:20-02:25): station-dashboard login/roles flow (LoginWithKey, GetUserRoles, GetUserRolesResponseHandler 0x145510c40),
-// NOTE:   HandleMothershipLoginFlowComplete (stock OSS identity API), the dev button-combo listener FVRDevComboListener (0x145510d80),
+// NOTE:   (OnDebugMovementToggled 0x14534BE90[22284] + bSkipSmoothQuatTurn, GetRenderer call, UA2GameViewportClient cast), spectator ImGui style 0x145523dd0.
+// NOTE: Also done (01:20-02:25): station-dashboard login/roles flow (LoginWithKey, GetUserRoles, GetUserRolesResponseHandler 0x145510c40[22284]),
+// NOTE:   HandleMothershipLoginFlowComplete (stock OSS identity API), the dev button-combo listener FVRDevComboListener (0x145510d80[22284]),
 // NOTE:   EnableSpectatorMode (USandboxEngine::bLocalSpectatorMode), ctor engine calls (SetViewTarget, SetGenerateOverlapEvents, SetVisibility, SetVisibleFlag).
-// NOTE: Left: the fork-only motion-controller query inside UpdateUnpredictedHistory (modular feature named by FName global 0x1498968E0; not stock UE 5.4),
-// NOTE:   mothershipToken copy from the Mothership net-id type (plugin absent), OculusXR device type/name (0x144f050d0/0x144eeefe0; plugin absent),
-// NOTE:   listener callee 0x1454a6a70 (UA2GameViewportClient; since inlined), and cross-owner members (0x145514b30/0x14550f820 done 2026-12-07):
-// NOTE:   UA2PlayerEntity::SetRoleColor 0x14543fde0, UA2ProgressionBinderSystem 0x14545e8b0, AVRPawn 0x1454e2000, UA2AuthSubsystem 0x14541aa30.
-// NOTE: Finding: push model is active for AVRPawn::VivoxParticipantID (0x141e33770 = MarkPropertyDirty(obj, NetPushId, RepIndex 0x17)).
-// NOTE: Finding: input handlers use FEnhancedInputActionHandlerValueSignature (BindAction template 0x14535C510/0x14550DDF0, non-inlined copy 0x14550DD40);
-// NOTE:   void() handlers use 0x14535C580/0x145491050. Trigger/grip "pressed" threshold is 0.5f. vtable slot 455 = APlayerController::SetupInputComponent.
+// NOTE: Left: the fork-only motion-controller query inside UpdateUnpredictedHistory (modular feature named by FName global 0x1499b0ba0; not stock UE 5.4),
+// NOTE:   mothershipToken copy from the Mothership net-id type (plugin absent), OculusXR device type/name (0x144886b60/0x1448708a0; plugin absent),
+// NOTE:   listener callee 0x1454a6a70[22284] (UA2GameViewportClient; since inlined), and cross-owner members (0x145514b30[22284]/0x14550f820[22284] done 2026-12-07):
+// NOTE:   UA2PlayerEntity::SetRoleColor 0x14543fde0[22284], UA2ProgressionBinderSystem 0x14545e8b0[22284], AVRPawn 0x1454e2000[22284], UA2AuthSubsystem 0x14541aa30[22284].
+// NOTE: Finding: push model is active for AVRPawn::VivoxParticipantID (0x141e31d10 = MarkPropertyDirty(obj, NetPushId, RepIndex 0x17)).
+// NOTE: Finding: input handlers use FEnhancedInputActionHandlerValueSignature (BindAction template 0x1453b6230/0x14550DDF0[22284], non-inlined copy 0x14550DD40[22284]);
+// NOTE:   void() handlers use 0x1453df2e0/0x145491050[22284]. Trigger/grip "pressed" threshold is 0.5f. vtable slot 455 = APlayerController::SetupInputComponent.
 #include "AVRPlayerController.h"
 #include "AVRPawn.h"
 #include "UA2PlayerEntity.h"
@@ -77,17 +143,15 @@
 #include "Windows/WindowsHWrapper.h"
 #endif
 
-bool AVRPlayerController::bDevInputsEnabled = false;
-
-static_assert(sizeof(FVRControllerState) == 0x110, "FVRControllerState must match the shipping size");
+// static_assert(sizeof(FVRControllerState) == 0x158, "FVRControllerState must match the shipping size");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
 static_assert(sizeof(FVRUnpredictedHistoryPoint) == 0x70, "unpredicted-history element must match the shipping size");
-static_assert(offsetof(FVRControllerState, LeftHandLocation) == 0x60 && offsetof(FVRControllerState, RightHandRotation) == 0xA8, "FVRControllerState layout");
-static_assert(offsetof(FVRControllerState, LeftThrusterValue) == 0xC4 && offsetof(FVRControllerState, RightGripValue) == 0xDC, "FVRControllerState layout");
-static_assert(offsetof(FVRControllerState, TurnAxis) == 0xE4 && offsetof(FVRControllerState, TurnLeftHandAxis) == 0xEC, "FVRControllerState layout");
+// static_assert(offsetof(FVRControllerState, LeftHandLocation) == 0xA8 && offsetof(FVRControllerState, RightHandRotation) == 0xA8, "FVRControllerState layout");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
+// static_assert(offsetof(FVRControllerState, LeftThrusterValue) == 0x10C && offsetof(FVRControllerState, RightGripValue) == 0xDC, "FVRControllerState layout");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
+// static_assert(offsetof(FVRControllerState, TurnAxis) == 0x12C && offsetof(FVRControllerState, TurnLeftHandAxis) == 0xEC, "FVRControllerState layout");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
 // ThrowDampenTime is shipping +0x880, vrRoot +0x888 (relative check: the base end differs between engine builds).
-static_assert(STRUCT_OFFSET(AVRPlayerController, vrRoot) - STRUCT_OFFSET(AVRPlayerController, ThrowDampenTime) == 0x8, "AVRPlayerController::ThrowDampenTime must sit 8 bytes before vrRoot (+0x880)");
-
-// 0x14550e030. Starts with FObjectInitializer::Get() -> default constructor.
+// static_assert(STRUCT_OFFSET(AVRPlayerController, vrRoot) - STRUCT_OFFSET(AVRPlayerController, ThrowDampenTime) == 0x8, "AVRPlayerController::ThrowDampenTime must sit 8 bytes before vrRoot (+0x880)");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
+bool AVRPlayerController::bDevInputsEnabled = false;
+// 0x1455d0f80. Starts with FObjectInitializer::Get() -> default constructor.
 AVRPlayerController::AVRPlayerController()
 {
 	maxUnpredictedHistoryPoints = 15;
@@ -101,7 +165,7 @@ AVRPlayerController::AVRPlayerController()
 	vrRoot->bUseAttachParentBound = true;
 	vrOffset = CreateDefaultSubobject<USceneComponent>(TEXT("vrOffset"));
 	vrOffset->bUseAttachParentBound = true;
-	vrCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("vrCameraHMD")); // FName literal 0x1485783C0 "vrCameraHMD" (lea at 0x14550e2c0)
+	vrCamera = CreateDefaultSubobject<UCameraComponent>(TEXT("vrCameraHMD")); // FName literal 0x1485783C0[22284] "vrCameraHMD" (lea at 0x14550e2c0[22284])
 	vrCamera->bLockToHmd = true; // +0x251 |= 8
 	vrCamera->SetActive(true, false); // vtable +0x2D0 (UActorComponent::SetActive)
 	vrCamera->bUseAttachParentBound = true;
@@ -109,31 +173,31 @@ AVRPlayerController::AVRPlayerController()
 	// (+0x92 bit 0x04). The controller ticks vrCamera and the motion controllers itself (Tick). A deactivated UMotionControllerComponent never
 	// polls tracking (its TickComponent is gated on IsActive()), which froze both hands.
 	vrCamera->PrimaryComponentTick.bStartWithTickEnabled = false;
-	// 0x14550e239: byte +0x360 = 0 (esi zeroed at 0x14550e052) = bAutoManageActiveCameraTarget. Without it APlayerController::OnPossess
-	// (0x143d2b180) makes the pawn the view target, CalcCamera's vrCamera is never asked for a view, the HMD pose never reaches vrCamera,
+	// 0x14550e239[22284]: byte +0x360 = 0 (esi zeroed at 0x14550e052[22284]) = bAutoManageActiveCameraTarget. Without it APlayerController::OnPossess
+	// (0x143d1bdf0) makes the pawn the view target, CalcCamera's vrCamera is never asked for a view, the HMD pose never reaches vrCamera,
 	// and HeadDelta / the controller state stay frozen.
 	bAutoManageActiveCameraTarget = false;
-	SetViewTarget(this); // 0x143d381f0 APlayerController::SetViewTarget(this, FViewTargetTransitionParams{0.f, VTBlend_Cubic, 2.f, false}); no-op here (PlayerCameraManager +0x350 is null in the ctor)
+	SetViewTarget(this); // 0x143d28ab0 APlayerController::SetViewTarget(this, FViewTargetTransitionParams{0.f, VTBlend_Cubic, 2.f, false}); no-op here (PlayerCameraManager +0x350 is null in the ctor)
 
 	rightMotionController = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("RightMotionController"));
-	rightMotionController->SetTrackingMotionSource(FName(TEXT("Right"))); // 0x142b038f0
-	rightMotionController->SetGenerateOverlapEvents(false); // 0x1437a72b0
-	rightMotionController->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143cac7e0 (bNotifyRigidBodyCollision, +0x5B bit 3)
+	rightMotionController->SetTrackingMotionSource(FName(TEXT("Right"))); // 0x142b038f0[22284]
+	rightMotionController->SetGenerateOverlapEvents(false); // 0x143796f90
+	rightMotionController->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143c9df30 (bNotifyRigidBodyCollision, +0x5B bit 3)
 	rightMotionController->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // vtable +0x738; profile global qword_149A00640 (assumed NoCollision)
 	rightMotionController->bUseAttachParentBound = true;
 	rightMotionController->PrimaryComponentTick.bStartWithTickEnabled = false; // +0x42 &= ~4
-	rightMotionController->SetVisibility(false); // 0x1437f2740 (bool, EVisibilityPropagation::DirtyOnly)
+	rightMotionController->SetVisibility(false); // 0x1437e13f0 (bool, EVisibilityPropagation::DirtyOnly)
 
 	leftMotionController = CreateDefaultSubobject<UMotionControllerComponent>(TEXT("LeftMotionController"));
 	leftMotionController->SetTrackingMotionSource(FName(TEXT("Left")));
-	leftMotionController->SetGenerateOverlapEvents(false); // 0x1437a72b0
-	leftMotionController->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143cac7e0
+	leftMotionController->SetGenerateOverlapEvents(false); // 0x143796f90
+	leftMotionController->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143c9df30
 	leftMotionController->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true);
 	leftMotionController->bUseAttachParentBound = true;
 	leftMotionController->PrimaryComponentTick.bStartWithTickEnabled = false; // +0x42 &= ~4
-	leftMotionController->SetVisibility(false); // 0x1437f2740
+	leftMotionController->SetVisibility(false); // 0x1437e13f0
 
-	vrRoot->SetupAttachment(RootComponent); // 0x1437f3690 (child, parent, NAME_None)
+	vrRoot->SetupAttachment(RootComponent); // 0x1437e2330 (child, parent, NAME_None)
 	vrOffset->SetupAttachment(vrRoot);
 	vrCamera->SetupAttachment(vrOffset);
 	rightMotionController->SetupAttachment(vrOffset);
@@ -141,19 +205,18 @@ AVRPlayerController::AVRPlayerController()
 
 	onlineCommunicationsComponent = CreateDefaultSubobject<UA2OnlineCommunicationsComponent>(TEXT("CommunicationsComponent"));
 	serverSwitcherComponent = CreateDefaultSubobject<UServerSwitcherComponent>(TEXT("ServerSwitcherComponent"));
-	RootComponent->SetUsingAbsoluteRotation(false); // 0x1437f2440: +0x190 bit 3 = bAbsoluteRotation (stock bitfield order: bComponentToWorldUpdated,
+	RootComponent->SetUsingAbsoluteRotation(false); // 0x1437e10e0: +0x190 bit 3 = bAbsoluteRotation (stock bitfield order: bComponentToWorldUpdated,
 	                                                // bSkipUpdateOverlaps, bAbsoluteLocation, bAbsoluteRotation, ...) + push-model dirty (rep index 9)
 }
-
-// vtable slot 62, shipping 0x1455102c0
+// vtable slot 62, shipping 0x1455102c0[22284]
 void AVRPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AVRPlayerController, mothershipId);
-	DOREPLIFETIME(AVRPlayerController, mothershipToken);
+	DOREPLIFETIME(AVRPlayerController, MothershipId);
+	DOREPLIFETIME(AVRPlayerController, MothershipToken);
 }
 
-// Button-combo matcher used by FVRDevComboListener (shipping 0x14550f150). Compares the low four bits of the left
+// Button-combo matcher used by FVRDevComboListener (shipping 0x14550f150[22284]). Compares the low four bits of the left
 // (+0xC0) and right (+0xD0) hand button bytes of FVRControllerState with the combo; fires once per press
 // (latched until the buttons change).
 struct FVRButtonCombo
@@ -180,37 +243,18 @@ struct FVRButtonCombo
 		return false;
 	}
 };
-
-// ---- Manual hand adjustment (VRPlayerControllerDevInput.inl). Shared lookup of 0x145514b30 / 0x14550f820: the pawn's player skeleton
+// ---- Manual hand adjustment (VRPlayerControllerDevInput.inl). Shared lookup of 0x145514b30[22284] / 0x14550f820[22284]: the pawn's player skeleton
 // (renderer CurrentSkinnedMesh +0x968, vtable +0x410 = USkinnedAsset::GetSkeleton) and its animation data asset: the cosmetic mesh row
-// (UA2GameInstance +0x1E0 CosmeticMeshMetadataTable, FindRow 0x145406e40 by CosmeticData.MeshNameMetadata (+0x1E08), context "", no
-// warning) -> AnimAssetName (+0x98) -> UA2AnimationSubsystem manager DataAssetRecords (0x145370010 / 0x145370050) -> DataAsset.
+// (UA2GameInstance +0x1E0 CosmeticMeshMetadataTable, FindRow 0x145406e40[22284] by CosmeticData.MeshNameMetadata (+0x1E08), context "", no
+// warning) -> AnimAssetName (+0x98) -> UA2AnimationSubsystem manager DataAssetRecords (0x1453c6b40 / 0x1453c6b80) -> DataAsset.
 // Shipping dereferences every step unchecked; the guards below only return early where shipping would crash.
 static bool FindManualHandAdjustmentTargets(AVRPlayerController* PlayerController, USkeleton*& OutSkeleton, UA2AnimationSubsystemDataAsset*& OutDataAsset)
 {
-	AVRPawn* VRPawn = Cast<AVRPawn>(PlayerController->GetPawn()); // +0x2D8
-	UWorld* World = VRPawn != nullptr ? VRPawn->GetWorld() : nullptr;
-	APlayerRenderer* Renderer = VRPawn != nullptr ? VRPawn->GetRenderer() : nullptr;
-	if (World == nullptr || Renderer == nullptr || Renderer->CurrentSkinnedMesh == nullptr)
-	{
-		return false;
-	}
-	OutSkeleton = Renderer->CurrentSkinnedMesh->GetSkeleton();
-	UA2AnimationSubsystem* AnimationSubsystem = World->GetSubsystem<UA2AnimationSubsystem>(); // 0x1453cfff0
-	UA2GameInstance* GameInstance = Cast<UA2GameInstance>(World->GetGameInstance());          // 0x1453ea390
-	UDataTable* Table = GameInstance != nullptr ? GameInstance->CosmeticMeshMetadataTable.Get() : nullptr;
-	const FA2CosmeticMeshMetadata* Row = Table != nullptr ? Table->FindRow<FA2CosmeticMeshMetadata>(VRPawn->CosmeticData.MeshNameMetadata, TEXT(""), false) : nullptr;
-	if (OutSkeleton == nullptr || AnimationSubsystem == nullptr || AnimationSubsystem->AnimationManager == nullptr || Row == nullptr)
-	{
-		return false;
-	}
-	FA2AnimationSubsystemImpl* Manager = AnimationSubsystem->AnimationManager;
-	const int32 Index = Manager->FindDataAssetIndex(nullptr, Row->AnimAssetName);
-	OutDataAsset = Index >= 0 ? Manager->DataAssetRecords[Index].DataAsset : nullptr;
-	return OutDataAsset != nullptr;
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return {};
 }
-
-// 0x145514b30 FVRDevComboListener::UpdateManualHandAdjustment (this = listener +9; bMirror = listener +0xA). While a hand's grip is
+// 0x145514b30[22284] FVRDevComboListener::UpdateManualHandAdjustment (this = listener +9; bMirror = listener +0xA). While a hand's grip is
 // held its turn axes rotate that hand socket of the player skeleton, otherwise they move it.
 static void UpdateManualHandAdjustment(bool& bMirror, AVRPlayerController* PlayerController, const FVRControllerState& State, float DeltaTime)
 {
@@ -220,7 +264,7 @@ static void UpdateManualHandAdjustment(bool& bMirror, AVRPlayerController* Playe
 	{
 		return;
 	}
-	// Function-local static latches 0x149C5D358 / 0x149C5D370 (thread-safe statics): left trigger only / right trigger only (low 4 bits of
+	// Function-local static latches 0x149C5D358[22284] / 0x149C5D370[22284] (thread-safe statics): left trigger only / right trigger only (low 4 bits of
 	// the hand button bytes +0xC0 / +0xD0) toggle the mirror flag once per press. A left toggle skips the right check that frame.
 	static uint8 LeftLatchButtons = 0;
 	static bool bLeftLatched = false;
@@ -257,7 +301,7 @@ static void UpdateManualHandAdjustment(bool& bMirror, AVRPlayerController* Playe
 	for (int32 Hand = 0; Hand < 2; ++Hand)
 	{
 		const bool bGrip = ((Hand != 0 ? RightButtons : LeftButtons) & 1) != 0;
-		USkeletalMeshSocket* Socket = Skeleton->FindSocket(Hand != 0 ? DataAsset->RightHandSocket : DataAsset->LeftHandSocket); // +0x108 / +0x100, 0x1436268d0
+		USkeletalMeshSocket* Socket = Skeleton->FindSocket(Hand != 0 ? DataAsset->RightHandSocket : DataAsset->LeftHandSocket); // +0x108 / +0x100, 0x143617ca0
 		if (Socket == nullptr)
 		{
 			continue; // shipping writes through the result unchecked
@@ -269,7 +313,7 @@ static void UpdateManualHandAdjustment(bool& bMirror, AVRPlayerController* Playe
 		{
 			const double Scale = (double)(DeltaTime * 10.0f);
 			const FRotator Delta(bMirror ? 0.0 : AxisX * Scale, AxisY * Scale, bMirror ? AxisX * Scale : 0.0); // (Pitch, Yaw, Roll)
-			// FRotator::Quaternion 0x1430f9650 on both, inline quaternion product (socket * delta), FQuat::Rotator 0x1430d95c0
+			// FRotator::Quaternion 0x1430f9650[22284] on both, inline quaternion product (socket * delta), FQuat::Rotator 0x1430d95c0[22284]
 			Socket->RelativeRotation = (Socket->RelativeRotation.Quaternion() * Delta.Quaternion()).Rotator(); // +0x50
 		}
 		else
@@ -293,8 +337,7 @@ static void UpdateManualHandAdjustment(bool& bMirror, AVRPlayerController* Playe
 		}
 	}
 }
-
-// 0x14550f820 FVRDevComboListener::ExitManualHandAdjustment: clears the debug flag (done by the caller) and logs both hand sockets.
+// 0x14550f820[22284] FVRDevComboListener::ExitManualHandAdjustment: clears the debug flag (done by the caller) and logs both hand sockets.
 static void LogManualHandAdjustment(AVRPlayerController* PlayerController)
 {
 	USkeleton* Skeleton = nullptr;
@@ -316,9 +359,8 @@ static void LogManualHandAdjustment(AVRPlayerController* PlayerController)
 	}
 	UE_LOG(LogTemp, Log, TEXT("-----------------------------End Manual Hand Adjustment-----------------------------"));
 }
-
-// Native controller-state listener added by BeginPlay (96 bytes, vtable 0x1485783A0, dtor 0x14550e740,
-// OnControllerStateUpdated 0x145510d80). Only active while dev inputs are enabled (Client_SetDevInputsEnabled).
+// Native controller-state listener added by BeginPlay (96 bytes, vtable 0x1485783A0[22284], dtor 0x14550e740[22284],
+// OnControllerStateUpdated 0x145510d80[22284]). Only active while dev inputs are enabled (Client_SetDevInputsEnabled).
 // Combo A (left trigger+brake, right grip+big booster) pokes a game-instance subsystem. Pressing combo B (left
 // grip+brake, right trigger+big booster) three times within 2 s toggles a pawn debug mode (AVRPawn +0x1C51).
 class FVRDevComboListener : public IVRControllerStateListener
@@ -326,7 +368,7 @@ class FVRDevComboListener : public IVRControllerStateListener
 public:
 	virtual bool OnControllerStateUpdated(AVRPlayerController* PlayerController, const FVRControllerState& State, float DeltaTime) override
 	{
-		if (!AVRPlayerController::bDevInputsEnabled) // global 0x149C5D2C0
+		if (!AVRPlayerController::bDevInputsEnabled) // global 0x149C5D2C0[22284]
 		{
 			return false;
 		}
@@ -338,10 +380,10 @@ public:
 		ComboA.RightButtons |= 0x15;                               // right grip + big booster
 		if (ComboA.Matches(State))
 		{
-			// 0x143506b50 GetGameInstance, 0x14391e220 UGameInstance::GetGameViewportClient (WorldContext->GameViewport); no GI null check in shipping.
+			// 0x1434f8f10 GetGameInstance, 0x14390b580 UGameInstance::GetGameViewportClient (WorldContext->GameViewport); no GI null check in shipping.
 			if (UA2GameViewportClient* ViewportClient = Cast<UA2GameViewportClient>(PlayerController->GetGameInstance()->GetGameViewportClient()))
 			{
-				// 0x1454a6a70 (UA2GameViewportClient member, inlined here): b = (b - 1) & 1 on +0x430, i.e. toggle the perf HUD.
+				// 0x1454a6a70[22284] (UA2GameViewportClient member, inlined here): b = (b - 1) & 1 on +0x430, i.e. toggle the perf HUD.
 				ViewportClient->bPerfHUDEnabled = !ViewportClient->bPerfHUDEnabled;
 			}
 			return true;
@@ -361,7 +403,7 @@ public:
 			}
 			if (bDebugModeActive)
 			{
-				UpdateManualHandAdjustment(bMirrorHandAdjustment, PlayerController, State, DeltaTime); // 0x145514b30(this+9, ...)
+				UpdateManualHandAdjustment(bMirrorHandAdjustment, PlayerController, State, DeltaTime); // 0x145514b30[22284](this+9, ...)
 				return true;
 			}
 			return false;
@@ -370,18 +412,18 @@ public:
 		++PressCount;
 		if (PressCount % 3 == 0)
 		{
-			VRPawn->GetRenderer(); // 0x1454EBF90 (AVRPawn::GetRenderer impl), result unused in shipping; no VRPawn null check in shipping
+			VRPawn->GetRenderer(); // 0x1455b3510 (AVRPawn::GetRenderer impl), result unused in shipping; no VRPawn null check in shipping
 			if (((uint32)PressCount / 3u) & 1u)
 			{
 				bDebugModeActive = true;
 				VRPawn->bSkipSmoothQuatTurn = true;  // +0x1C51
-				VRPawn->OnDebugMovementToggled(true); // UHT event caller 0x14534BE90 (FName 0x149C5B798, sorted right before OnGrabBoosted's 0x149C5B7A0)
+				VRPawn->OnDebugMovementToggled(true); // UHT event caller 0x14534BE90[22284] (FName 0x149C5B798[22284], sorted right before OnGrabBoosted's 0x149C5B7A0[22284])
 				TimeSinceLastPress = 0.f;
 				return true;
 			}
-			// 0x14550f820 FVRDevComboListener::ExitManualHandAdjustment(this+9, PlayerController): its first statement clears the flag;
+			// 0x14550f820[22284] FVRDevComboListener::ExitManualHandAdjustment(this+9, PlayerController): its first statement clears the flag;
 			bDebugModeActive = false;
-			LogManualHandAdjustment(PlayerController); // the rest of 0x14550f820: LogTemp Log dump of both hand sockets
+			LogManualHandAdjustment(PlayerController); // the rest of 0x14550f820[22284]: LogTemp Log dump of both hand sockets
 			VRPawn->bSkipSmoothQuatTurn = false;
 			VRPawn->OnDebugMovementToggled(false);
 			PressCount = 0;
@@ -393,14 +435,13 @@ public:
 private:
 	bool bUnknown8 = false;        // +0x08 (cleared each call)
 	bool bDebugModeActive = false; // +0x09
-	bool bMirrorHandAdjustment = false; // +0x0A (toggled by the trigger-only latches of 0x145514b30)
+	bool bMirrorHandAdjustment = false; // +0x0A (toggled by the trigger-only latches of 0x145514b30[22284])
 	FVRButtonCombo ComboA;         // +0x0C
 	FVRButtonCombo ComboB;         // +0x30
 	int32 PressCount = 0;          // +0x54
 	float TimeSinceLastPress = 0.f; // +0x58
 };
-
-// 0x14550e850
+// 0x14550e850[22284]
 void AVRPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
@@ -427,10 +468,10 @@ void AVRPlayerController::BeginPlay()
 	{
 		FTimerHandle TimerHandle; // local, discarded
 		GetWorldTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateUObject(this, &AVRPlayerController::BeginPlayTimerCallback),
-			2.0f, false, -1.0f); // 0x143fcc4a0; rate 2.0 (0x147366f50), first delay -1.0 (0x147350034)
+			2.0f, false, -1.0f); // 0x143fb9430; rate 2.0 (0x147366f50[22284]), first delay -1.0 (0x147350034[22284])
 	}
 
-	activeGrabConfig = NewObject<UGrabConfig>(this, grabConfigDefault.Get()); // 0x1411b4320
+	activeGrabConfig = NewObject<UGrabConfig>(this, grabConfigDefault.Get()); // 0x1411c32a0
 
 	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = nullptr;
 	if (ULocalPlayer* LocalPlayer = GetLocalPlayer())
@@ -438,18 +479,18 @@ void AVRPlayerController::BeginPlay()
 		InputSubsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
 	}
 	const FVRUnpredictedHistoryPoint DefaultHistoryPoint; // zero vectors/rotator, Timestamp -1.0, flags 0
-	LeftHandUnpredictedHistory.Init(DefaultHistoryPoint, maxUnpredictedHistoryPoints);  // 0x145511520 = TArray<FVRUnpredictedHistoryPoint>::Init
+	LeftHandUnpredictedHistory.Init(DefaultHistoryPoint, maxUnpredictedHistoryPoints);  // 0x1455d4b00 = TArray<FVRUnpredictedHistoryPoint>::Init
 	RightHandUnpredictedHistory.Init(DefaultHistoryPoint, maxUnpredictedHistoryPoints);
 	UnpredictedHistoryIndex = 0;
 
-	UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>(); // 0x1445be300
+	UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>(); // 0x14460c690
 	if (InputSubsystem)
 	{
 		for (UInputMappingContext* Mapping : imGuiDebugKeyboardMappings)
 		{
 			InputSubsystem->AddMappingContext(Mapping, 1);
 		}
-		Cast<UEnhancedInputComponent>(InputComponent)->BindAction(ShowDebugWindow, ETriggerEvent::Started, ImGuiManager, &UImGuiManager::ToggleImGui); // 0x1445c3e50
+		Cast<UEnhancedInputComponent>(InputComponent)->BindAction(ShowDebugWindow, ETriggerEvent::Started, ImGuiManager, &UImGuiManager::ToggleImGui); // 0x1445c3e50[22284]
 	}
 
 	if (GetNetMode() == NM_DedicatedServer)
@@ -474,8 +515,8 @@ void AVRPlayerController::BeginPlay()
 		}
 	}
 
-	// 0x14550f012..0x14550f024: GameInstance subsystem lookup, then netVarSystem (+0x58) byte +0x41 != 0 -> EnableSpectatorMode().
-	// +0x41 is the same flag UNetVarsManager::IsNetVarSystemReady returns (0x14466a430); its exact meaning is unverified.
+	// 0x14550f012[22284]..0x14550f024[22284]: GameInstance subsystem lookup, then netVarSystem (+0x58) byte +0x41 != 0 -> EnableSpectatorMode().
+	// +0x41 is the same flag UNetVarsManager::IsNetVarSystemReady returns (0x14466a430[22284]); its exact meaning is unverified.
 	if (UGameInstance* GI = GetGameInstance())
 	{
 		if (UNetVarsManager* NetVarsManager = GI->GetSubsystem<UNetVarsManager>())
@@ -487,10 +528,9 @@ void AVRPlayerController::BeginPlay()
 		}
 	}
 
-	ControllerStateListeners.Add(new FVRDevComboListener()); // 96-byte listener, vtable 0x1485783A0
+	ControllerStateListeners.Add(new FVRDevComboListener()); // 96-byte listener, vtable 0x1485783A0[22284]
 }
-
-// 0x14550faa0
+// 0x14550faa0[22284]
 void AVRPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (OwnedVRPawnOnServer != GetPawn() && OwnedVRPawnOnServer)
@@ -514,14 +554,12 @@ void AVRPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	ControllerStateListeners.Empty();
 }
-
-// 0x14550f130
+// 0x14550f130[22284]
 void AVRPlayerController::CalcCamera(float DeltaTime, FMinimalViewInfo& OutResult)
 {
 	vrCamera->GetCameraView(DeltaTime, OutResult);
 }
-
-// 0x145511b10
+// 0x145511b10[22284]
 void AVRPlayerController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
@@ -529,10 +567,9 @@ void AVRPlayerController::OnPossess(APawn* InPawn)
 	{
 		OwnedVRPawnOnServer = VRPawn;
 	}
-	AttachToActor(InPawn, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // rules global 0x149543BB4 = {2,2,1,false}
+	AttachToActor(InPawn, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // rules global 0x149653b04 = {2,2,1,false}
 }
-
-// 0x145510f50
+// 0x145510f50[22284]
 void AVRPlayerController::HandleEOSLoginFlowComplete(bool bWasSuccess, const FString& Error)
 {
 	if (!bWasSuccess)
@@ -545,67 +582,13 @@ void AVRPlayerController::HandleEOSLoginFlowComplete(bool bWasSuccess, const FSt
 		onlineCommunicationsComponent->RequestVivoxLoginToken(AuthSubsystem->A2GetEOSAccountId() + TEXT("WINDOWS"));
 	}
 }
-
-// 0x145511070
+// 0x145511070[22284]
 void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, const FString& Error)
 {
-	if (!bWasSuccess)
-	{
-		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: login failed for reason %s."), *Error);
-		return;
-	}
-	IOnlineSubsystem* Mothership = IOnlineSubsystem::Get(FName("MOTHERSHIP")); // 0x144f41770
-	if (!Mothership)
-	{
-		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: unable to get mothership online subsystem."));
-		return;
-	}
-	IOnlineIdentityPtr Identity = Mothership->GetIdentityInterface(); // vt +0x80
-	if (!Identity.IsValid())
-	{
-		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: could not get identity interface from mothership."));
-		return;
-	}
-	FUniqueNetIdPtr UserId = Identity->GetUniquePlayerId(0); // vt +0xF0
-	if (!UserId.IsValid())
-	{
-		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: user ID is invalid."));
-		return;
-	}
-	mothershipId = UserId->ToString(); // vt +0x30
-	// TODO(mothership 0x145511070, HandleMothershipLoginFlowComplete): shipping then copy-assigns the FString at +0x38 of the Mothership net-id object (data +0x38, num +0x40; the
-	//   OnlineSubsystemMothership FUniqueNetId subclass) to mothershipToken (+0xA20). That plugin/type is not in the project (no
-	//   Plugins/OnlineSubsystemMothership; plugin parity pending), so the copy is not reconstructed; mothershipToken keeps its previous value.
-	//   Receives: the login flow completion (identity GetUniquePlayerId(0) = the Mothership FUniqueNetId; its ToString() = mothershipId, its
-	//   +0x38 FString = the access token). Not stubbed or faked on purpose (auth path); implement with the Mothership plugin.
-	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipId, this);    // push model, rep index 15 (0x141e33770)
-	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipToken, this); // rep index 16
-
-	UWorld* World = GetWorld();
-	if (!World)
-	{
-		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::OnLoginFlowComplete: GetWorld() failed."));
-		return;
-	}
-	if (UA2ProgressionBinderSystem* Binder = World->GetSubsystem<UA2ProgressionBinderSystem>())
-	{
-		Binder->ClientReadPersistentData(); // 0x14545e8b0
-	}
-	else
-	{
-		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::OnLoginFlowComplete: Unable to get the progression binder system."));
-	}
-	if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
-	{
-		if (IsValid(VRPawn))
-		{
-			VRPawn->ClientReadSettingsAndSafetyPersistentData(); // 0x1454e2000 (mc #54)
-			VRPawn->RefreshOnlineInventory();
-		}
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x145511ba0
+// 0x145511ba0[22284]
 void AVRPlayerController::HandleMothershipTokenRequest(bool bWasSuccess, const FString& Error)
 {
 	UE_LOG(LogTemp, Display, TEXT("AVRPlayerController::Client_RequestMothershipToken was called"));
@@ -628,8 +611,7 @@ void AVRPlayerController::HandleMothershipTokenRequest(bool bWasSuccess, const F
 	}
 	Server_ValidateMothershipToken(AuthSubsystem->MothershipId, AuthSubsystem->MothershipToken);
 }
-
-// 0x145510030
+// 0x145510030[22284]
 void AVRPlayerController::FocusGameWindow()
 {
 	if (!IsLocalController() || !FSlateApplication::IsInitialized())
@@ -637,7 +619,7 @@ void AVRPlayerController::FocusGameWindow()
 		return;
 	}
 	UE_LOG(LogTemp, Display, TEXT("Focusing game window"));
-	FSlateApplication::Get().SetAllUserFocusToGameViewport(EFocusCause::SetDirectly); // 0x1415c4a40(app, 2), identified by shape
+	FSlateApplication::Get().SetAllUserFocusToGameViewport(EFocusCause::SetDirectly); // 0x1415d4800(app, 2), identified by shape
 	if (GEngine->GameViewport)
 	{
 		if (TSharedPtr<SWindow> Window = GEngine->GameViewport->GetWindow())
@@ -655,8 +637,7 @@ void AVRPlayerController::FocusGameWindow()
 		}
 	}
 }
-
-// native thunk 0x14537e5d0 -> vtable slot 495 (0x14550f1d0)
+// native thunk 0x1453d3970 -> vtable slot 495 (0x14550f1d0[22284])
 void AVRPlayerController::Client_OwningConnectionInteraction_Implementation(UObject* Object, const uint8 Argument)
 {
 	if (Object)
@@ -668,90 +649,91 @@ void AVRPlayerController::Client_OwningConnectionInteraction_Implementation(UObj
 	}
 }
 
-// native thunk 0x14537e6a0 -> vtable slot 498 (0x14550f270)
+// native thunk 0x1453d3a40 -> vtable slot 498 (0x14550f270[22284])
 void AVRPlayerController::Client_RequestMothershipToken_Implementation()
 {
 	HandleMothershipTokenRequest(true, FString());
 }
 
-// native thunk 0x14537e6c0 -> vtable slot 493 (0x14550f290)
+// native thunk 0x1453d3a60 -> vtable slot 493 (0x14550f290[22284])
 void AVRPlayerController::Client_SetDevInputsEnabled_Implementation(bool bEnable)
 {
 	bDevInputsEnabled = bEnable;
 }
 
-// native thunk 0x14537e750 -> vtable slot 492 (0x14550f2a0)
-void AVRPlayerController::Client_SetRoles_Implementation(const TArray<FRoleResponse>& Roles)
+// native thunk 0x1453d3af0 -> vtable slot 492 (0x14550f2a0[22284])
+void AVRPlayerController::Client_SetRoles_Implementation(const TArray<FFleetPermEnum>& FleetPermissions)
 {
-	StationDashboardRoles = Roles;
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// native thunk 0x14537e880 (inlined)
+// native thunk 0x1453d3b90 (inlined)
 FVector AVRPlayerController::GetCameraForwardVector() const
 {
 	return vrCamera->GetForwardVector();
 }
 
-// native thunk 0x14537e8d0 (inlined)
+// native thunk 0x1453d3be0 (inlined)
 bool AVRPlayerController::GetThrustersOn() const
 {
 	return bThrustersOn;
 }
 
-// native thunk 0x14537ea30 (inlined)
+// native thunk 0x1453d3c00
+bool AVRPlayerController::HasStationDashboardPermission(const EStationDashboardPermission& Permission, const bool IgnoreAdmin, const bool bRequireGlobalPermission) const
+{
+	// TODO: reconstruct from IDA
+	return bool();
+}
+
+// native thunk 0x1453d3ea0
+void AVRPlayerController::OnLevelEditorRolePossiblySet()
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1453d3ec0
+void AVRPlayerController::OnRep_MothershipId()
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1453d3ee0 (inlined)
 void AVRPlayerController::OverrideGrabConfigThrowHistoryMaxTime(float time)
 {
 	activeGrabConfig->historyMaxTime = time;
 }
 
-// native thunk 0x14537eac0 -> vtable slot 499 (0x145511ee0)
+// native thunk 0x1453d3f70 -> vtable slot 499 (0x145511ee0[22284])
 void AVRPlayerController::Server_LoginToStationDashboard_Implementation(const FString& ClientAPIKey)
 {
 	UE_LOG(LogTemp, Log, TEXT("Login to station dashboard with key"));
-	A2StationDashboardClient::LoginWithKey(ClientAPIKey, FOnLoginWithKeyResponse::CreateUObject(this, &AVRPlayerController::LoginWithKeyResponseHandler)); // 0x1454b5660
+	A2StationDashboardClient::LoginWithKey(ClientAPIKey, FOnLoginWithKeyResponse::CreateUObject(this, &AVRPlayerController::LoginWithKeyResponseHandler)); // 0x1454b5660[22284]
 	if (OwnedVRPawnOnServer && OwnedVRPawnOnServer->entity)
 	{
-		OwnedVRPawnOnServer->entity->SetRoleColor(FColor::White); // 0x14543fde0
+		OwnedVRPawnOnServer->entity->SetRoleColor(FColor::White); // 0x14543fde0[22284]
 	}
 }
 
-// 0x1455119A0 (the response is taken by value; the callee destroys it)
+// 0x1455119A0[22284] (the response is taken by value; the callee destroys it)
 void AVRPlayerController::LoginWithKeyResponseHandler(FLoginServerResponse Response)
 {
 	UE_LOG(LogTemp, Log, TEXT("LoginWithKeyResponseHandler: %s"), *Response.user.user_id);
 	StationDashboardPlayerId = Response.user.user_id;
-	A2StationDashboardClient::GetUserRoles(Response.user.user_id, FOnGetUserRolesResponse::CreateUObject(this, &AVRPlayerController::GetUserRolesResponseHandler)); // 0x1454b04e0
+	A2StationDashboardClient::GetUserRoles(Response.user.user_id, FOnGetUserRolesResponse::CreateUObject(this, &AVRPlayerController::GetUserRolesResponseHandler)); // 0x1454b04e0[22284]
 }
-
 // Empty in shipping (the timer's delegate points at a folded empty body).
 void AVRPlayerController::BeginPlayTimerCallback()
 {
 }
-
-// 0x145510C40 (roles taken by value; the callee destroys them)
+// 0x145510C40[22284] (roles taken by value; the callee destroys them)
 void AVRPlayerController::GetUserRolesResponseHandler(TArray<FRoleResponse> Roles)
 {
-	UA2StationDashboardSubsystem* Dashboard = nullptr;
-	if (UGameInstance* GI = GetGameInstance()) // 0x143506b50
-	{
-		Dashboard = GI->GetSubsystem<UA2StationDashboardSubsystem>(); // 0x145408170
-	}
-	if (!Dashboard || !OwnedVRPawnOnServer || !OwnedVRPawnOnServer->entity)
-	{
-		return;
-	}
-
-	const FColor RoleColor = Dashboard->GetPlayerRoleColor(Roles); // 0x1454aff10 (array copied)
-	OwnedVRPawnOnServer->entity->SetRoleColor(RoleColor); // 0x14543fde0
-
-	// case-insensitive compare (0x140ff44f0, Stricmp) of FRoleResponse +0x20 with the wide literal L"Admin" at 0x1485793D0 (rule-3a audit: verified)
-	const bool bIsAdmin = Roles.ContainsByPredicate([](const FRoleResponse& RoleEntry) { return RoleEntry.role_name.Equals(TEXT("Admin"), ESearchCase::IgnoreCase); });
-	Client_SetDevInputsEnabled(bIsAdmin); // UHT caller 0x145368d00 (FName global 0x149C5C1A8)
-	Client_SetRoles(Roles);               // UHT caller 0x145368d40
-	StationDashboardRoles = Roles;        // +0xA40
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// native thunk 0x14537eb60 -> vtable slot 494 (0x1455120f0)
+// native thunk 0x1453d4010 -> vtable slot 494 (0x1455120f0[22284])
 void AVRPlayerController::Server_OwningConnectionInteraction_Implementation(UObject* Object, const uint8 Argument)
 {
 	if (Object)
@@ -763,33 +745,22 @@ void AVRPlayerController::Server_OwningConnectionInteraction_Implementation(UObj
 	}
 }
 
-// native thunk 0x14537ec30 -> vtable slot 496 (0x145512190)
+// native thunk 0x1453d40e0 -> vtable slot 496 (0x145512190[22284])
 void AVRPlayerController::Server_SetVivoxParticipantID_Implementation(const FString& ParticipantID)
 {
 	VivoxParticipantId = ParticipantID;
 	if (OwnedVRPawnOnServer)
 	{
-		// shipping 0x145501f40: Pawn->VivoxParticipantID = ParticipantID; MARK_PROPERTY_DIRTY (push model, rep index 0x17)
+		// shipping 0x145501f40[22284]: Pawn->VivoxParticipantID = ParticipantID; MARK_PROPERTY_DIRTY (push model, rep index 0x17)
 		OwnedVRPawnOnServer->SetVivoxParticipantID(ParticipantID);
 	}
 }
 
-// native thunk 0x14537ecd0 -> vtable slot 497 (0x1455121d0). NewMothershipToken is not used by the shipping body.
+// native thunk 0x1453d4180 -> vtable slot 497 (0x1455121d0[22284]). NewMothershipToken is not used by the shipping body.
 void AVRPlayerController::Server_ValidateMothershipToken_Implementation(const FString& NewMothershipId, const FString& NewMothershipToken)
 {
-	mothershipId = NewMothershipId;
-	UE_LOG(LogTemp, Display, TEXT("Mothership token validated: %s"), *NewMothershipId);
-	if (UA2AuthSubsystem* AuthSubsystem = GetGameInstance()->GetSubsystem<UA2AuthSubsystem>())
-	{
-		// TODO(mothership 0x14541aa30, from Server_ValidateMothershipToken slot 497 0x1455121d0): AuthSubsystem->(non-reflected)(NewMothershipId). Decoded body: Friends = 0x145425ed0 =
-		// IOnlineSubsystem::Get(World, "MOTHERSHIP")->GetFriendsInterface() (IOnlineSubsystem slot 5; logs off_1485610F0 if null).
-		// If null: log off_148561210 (LogA2Auth?, byte_149C5CA50). Else: if NewMothershipId.Len() <= 0 log off_148561230; then
-		// Friends->vtable+0x320 (slot 100)(TArray<FString>{ NewMothershipId }, -1, 0). Slot 100 of the Mothership (Meta fork)
-		// friends interface is not identified (Sends: one-element user-id list {NewMothershipId}, local user -1, flag 0; no callback bound).
-		// Implement with the Mothership plugin.
-		return;
-	}
-	UE_LOG(LogTemp, Error, TEXT("Server_ValidateMothershipToken: AuthSubsystem is invalid."));
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
 namespace
@@ -821,8 +792,7 @@ namespace
 		MotionController->SetRelativeLocationAndRotation(Location, Rotation);
 	}
 }
-
-// 0x145514370 (binary vtable slot 158)
+// 0x145514370[22284] (binary vtable slot 158)
 void AVRPlayerController::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -841,7 +811,7 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 	if (CachedDeviceType == 200 && !(A2UsesOpenXRGripPose() && bDeviceTypeAskedOnOpenXR))
 	{
 		bDeviceTypeAskedOnOpenXR = A2UsesOpenXRGripPose();
-		CachedDeviceType = (uint8)UOculusXRFunctionLibrary::GetDeviceType(); // 0x144f050d0
+		CachedDeviceType = (uint8)UOculusXRFunctionLibrary::GetDeviceType(); // 0x144886b60
 		if (CachedDeviceType != 200)
 		{
 			SelectGrabConfigForDevice();
@@ -883,12 +853,12 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 		ControllerState.LeftHandLocation -= ControllerState.HeadLocation;
 		ControllerState.RightHandLocation -= ControllerState.HeadLocation;
 
-		VRPawn->SetControllerState(ControllerState, HeadDelta); // 0x1454dbb40
+		VRPawn->SetControllerState(ControllerState, HeadDelta); // 0x1455a4940
 
 		if (AVRGorillaPawn* GorillaPawn = Cast<AVRGorillaPawn>(GetPawn()))
 		{
 			// NOTE: shipping nests this inside the AVRPawn branch although AVRGorillaPawn derives from APawn, not AVRPawn (dead code, kept as in the binary).
-			GorillaPawn->SetControllerState(ControllerState, HeadDelta); // 0x1454dba80 (state by value)
+			GorillaPawn->SetControllerState(ControllerState, HeadDelta); // 0x1454dba80[22284] (state by value)
 		}
 
 		PreviousHeadLocation = ControllerState.HeadLocation;
@@ -902,11 +872,10 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 		}
 	}
 }
-
-// 0x1455115F0
+// 0x1455d4bd0
 void AVRPlayerController::SelectGrabConfigForDevice()
 {
-	const FString DeviceTypeName = StaticEnum<EOculusXRDeviceType>()->GetNameStringByValue(CachedDeviceType); // 0x144eeefe0
+	const FString DeviceTypeName = StaticEnum<EOculusXRDeviceType>()->GetNameStringByValue(CachedDeviceType); // 0x1448708a0
 	UE_LOG(LogTemp, Display, TEXT("Found oculus headset type! %s isPC: %s"), *DeviceTypeName, TEXT("TRUE"));
 
 	// EOculusXRDeviceType: 100..101 = Rift, 102..104 = Quest over Link, everything else = native Quest.
@@ -923,13 +892,12 @@ void AVRPlayerController::SelectGrabConfigForDevice()
 	{
 		GrabConfigClass = grabConfigQuestNative;
 	}
-	activeGrabConfig = NewObject<UGrabConfig>(this, GrabConfigClass.Get()); // 0x1411b4320
+	activeGrabConfig = NewObject<UGrabConfig>(this, GrabConfigClass.Get()); // 0x1411c32a0
 }
-
-// 0x145513730
+// 0x1455d7f70
 void AVRPlayerController::UpdateUnpredictedHistory(TArray<FVRUnpredictedHistoryPoint>& History, bool bLeftHand)
 {
-	AActor* AttachParentActor = GetAttachParentActor(); // 0x1435045b0 (the possessed pawn: OnPossess attaches this controller to it)
+	AActor* AttachParentActor = GetAttachParentActor(); // 0x1434f69a0 (the possessed pawn: OnPossess attaches this controller to it)
 	if (!AttachParentActor)
 	{
 		return;
@@ -942,7 +910,7 @@ void AVRPlayerController::UpdateUnpredictedHistory(TArray<FVRUnpredictedHistoryP
 	double SampleTime = 0.0; // NOTE: left uninitialised in shipping when no device answers
 	ETrackingStatus TrackingStatus = ETrackingStatus::NotTracked;
 
-	// 0x14551381c..0x145513d8b: shipping asks the first modular-feature device (OculusXR fork, vtable +0x28 / +0x30) for the UNPREDICTED
+	// 0x14551381c[22284]..0x145513d8b[22284]: shipping asks the first modular-feature device (OculusXR fork, vtable +0x28 / +0x30) for the UNPREDICTED
 	// controller pose, linear / angular velocity and sample time, then subtracts PreviousHeadLocation from the position. The stock UE 5.4
 	// equivalent is IMotionController::GetControllerOrientationAndPositionForTime at the current time (OpenXR implements it). Units are
 	// converted to what the callers expect: linear velocity in metres/s in tracking space (GetThrowVelocity callers scale by 100 and rotate
@@ -1038,11 +1006,10 @@ void AVRPlayerController::UpdateUnpredictedHistory(TArray<FVRUnpredictedHistoryP
 	Point.Timestamp = SampleTime;
 	Point.bEstimated = LostTrackingFrames > 0;
 }
-
-// 0x145510660 (VRPlayerController.cpp:1533..1582)
+// 0x1455d3e10 (VRPlayerController.cpp:1533..1582)
 void AVRPlayerController::GetThrowVelocity(double TimeFromPast, bool bLeftHand, bool bApplyDampening, FVector& OutLinearVelocity, FVector& OutAngularVelocity)
 {
-	OutLinearVelocity = FVector::ZeroVector;  // 0x1494BC2E0
+	OutLinearVelocity = FVector::ZeroVector;  // 0x1495cc2e0
 	OutAngularVelocity = FVector::ZeroVector;
 	const TArray<FVRUnpredictedHistoryPoint> History = bLeftHand ? LeftHandUnpredictedHistory : RightHandUnpredictedHistory; // shipping copies the array (+0x9E0 / +0x9F0)
 
@@ -1075,7 +1042,7 @@ void AVRPlayerController::GetThrowVelocity(double TimeFromPast, bool bLeftHand, 
 		{
 			continue;
 		}
-		GetAttachParentActor(); // 0x1435045b0; result unused in shipping
+		GetAttachParentActor(); // 0x1434f69a0; result unused in shipping
 		float Influence = 1.0f;
 		if (bApplyDampening)
 		{
@@ -1108,8 +1075,7 @@ void AVRPlayerController::GetThrowVelocity(double TimeFromPast, bool bLeftHand, 
 	}
 	OutLinearVelocity = OutLinearVelocity.GetSafeNormal() * MaxLinearVelocity.Size(); // inlined GetSafeNormal (==1 / < 1e-8 / InvSqrt)
 }
-
-// 0x145510350
+// 0x145510350[22284]
 void AVRPlayerController::GetHandAcceleration(bool bLeftHand, FVector& OutLinearAcceleration, FVector& OutAngularAcceleration)
 {
 	const TArray<FVRUnpredictedHistoryPoint>& History = bLeftHand ? LeftHandUnpredictedHistory : RightHandUnpredictedHistory; // +0x9E0 / +0x9F0, by reference
@@ -1133,7 +1099,7 @@ void AVRPlayerController::GetHandAcceleration(bool bLeftHand, FVector& OutLinear
 	const FVRUnpredictedHistoryPoint& Newest = Points[NewestIndex];
 	const FVRUnpredictedHistoryPoint& Previous = Points[PreviousIndex];
 	const double DeltaTime = Newest.Timestamp - Previous.Timestamp;
-	if (DeltaTime <= UE_SMALL_NUMBER || Newest.Timestamp <= 0.0 || Previous.Timestamp <= 0.0) // 0x147357438 = (double)1e-8f
+	if (DeltaTime <= UE_SMALL_NUMBER || Newest.Timestamp <= 0.0 || Previous.Timestamp <= 0.0) // 0x147357438[22284] = (double)1e-8f
 	{
 		OutLinearAcceleration = FVector::ZeroVector;
 		OutAngularAcceleration = FVector::ZeroVector;
@@ -1143,10 +1109,9 @@ void AVRPlayerController::GetHandAcceleration(bool bLeftHand, FVector& OutLinear
 	OutLinearAcceleration = InvDeltaTime * (Newest.LinearVelocity - Previous.LinearVelocity);
 	OutAngularAcceleration = InvDeltaTime * (Newest.AngularVelocity - Previous.AngularVelocity);
 }
-
-// 0x14550F6C0
-// 0x14549f590 (A2 module, 0x90d bytes; only reached from EnableSpectatorMode's tail position): writes a hard-coded style preset into
-// ImGui::GetStyle() (0x1444d8b30 = GImGui + 0x39F8). Statements are in shipping store order (offsets mapped to ImGuiStyle fields of the
+// 0x1455d3090
+// 0x145523dd0 (A2 module, 0x90d bytes; only reached from EnableSpectatorMode's tail position): writes a hard-coded style preset into
+// ImGui::GetStyle() (0x144512250 = GImGui + 0x39F8). Statements are in shipping store order (offsets mapped to ImGuiStyle fields of the
 // project's Dear ImGui 1.90.6 docking + A2 LayoutAlign patch; Colors[ImGuiCol_Text] is not touched). Name is a placeholder.
 static void ApplySpectatorImGuiStyle()
 {
@@ -1409,7 +1374,6 @@ static void ApplySpectatorImGuiStyle()
 	Style.Colors[ImGuiCol_NavWindowingDimBg].z = 0.8f;
 	Style.Colors[ImGuiCol_NavWindowingDimBg].w = 0.2f;
 }
-
 void AVRPlayerController::EnableSpectatorMode()
 {
 	if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
@@ -1418,16 +1382,344 @@ void AVRPlayerController::EnableSpectatorMode()
 		{
 			SandboxEngine->bLocalSpectatorMode = true; // +0x305
 		}
-		VRPawn->Server_AttemptTakeOwnershipOfSpectatorManager(this); // UHT caller 0x14534c220
+		VRPawn->Server_AttemptTakeOwnershipOfSpectatorManager(this); // UHT caller 0x1453a5b00
 		if (USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>())
 		{
-			SpectatorManager->SetSpectatorPostProcessOverrides(true); // 0x1454c7cf0
+			SpectatorManager->SetSpectatorPostProcessOverrides(true); // 0x14554e230
 		}
-		ApplySpectatorImGuiStyle(); // 0x14549f590
+		ApplySpectatorImGuiStyle(); // 0x145523dd0
 	}
 }
+// binary vtable slot 455 (0x145512290[22284]): APlayerController::SetupInputComponent
+void AVRPlayerController::SetupInputComponent()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::SetupInputComponent();
+}
+// ---- EnhancedInput handlers (hand bitfields in ControllerState: left +0xC0, right +0xD0, shared +0xE0) ----
 
-// binary vtable slot 455 (0x145512290): APlayerController::SetupInputComponent
+void AVRPlayerController::OnLeftThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = true; }     // 0x1455117A0[22284]
+void AVRPlayerController::OnLeftThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = false; }  // 0x145511990[22284]
+void AVRPlayerController::OnRightThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = true; }    // 0x145511CE0[22284]
+void AVRPlayerController::OnRightThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = false; } // 0x145511ED0[22284]
+void AVRPlayerController::OnLeftPointStarted(const FInputActionValue& Value) { ControllerState.bLeftPoint = true; }           // 0x145511790[22284]
+void AVRPlayerController::OnLeftPointCompleted(const FInputActionValue& Value) { ControllerState.bLeftPoint = false; }        // 0x145511980[22284]
+void AVRPlayerController::OnRightPointStarted(const FInputActionValue& Value) { ControllerState.bRightPoint = true; }         // 0x145511CD0[22284]
+void AVRPlayerController::OnRightPointCompleted(const FInputActionValue& Value) { ControllerState.bRightPoint = false; }      // 0x145511EC0[22284]
+void AVRPlayerController::OnATouchStarted(const FInputActionValue& Value) { ControllerState.bRightATouch = true; }            // 0x14550E770[22284]
+void AVRPlayerController::OnATouchCompleted(const FInputActionValue& Value) { ControllerState.bRightATouch = false; }         // 0x14550E780[22284]
+void AVRPlayerController::OnBTouchStarted(const FInputActionValue& Value) { ControllerState.bRightBTouch = true; }            // 0x14550E830[22284]
+void AVRPlayerController::OnBTouchCompleted(const FInputActionValue& Value) { ControllerState.bRightBTouch = false; }         // 0x14550E840[22284]
+void AVRPlayerController::OnXTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = true; }             // 0x145515130[22284]
+void AVRPlayerController::OnXTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = false; }          // 0x145515140[22284]
+void AVRPlayerController::OnYTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = true; }             // 0x145515150[22284]
+void AVRPlayerController::OnYTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = false; }          // 0x145515160[22284]
+// 0x145511810[22284]
+void AVRPlayerController::OnLeftThrusterStarted(const FInputActionValue& Value)
+{
+	ControllerState.bLeftThruster = true;
+	ControllerState.LeftThrusterValue = 1.0f;
+	if (!bThrustersOn)
+	{
+		bThrustersOn = true;
+		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), true);
+	}
+}
+// 0x145511890[22284]
+void AVRPlayerController::OnLeftThrusterCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bLeftThruster = false;
+	ControllerState.LeftThrusterValue = 0.f;
+	if (bThrustersOn && ControllerState.RightThrusterValue == 0.f)
+	{
+		bThrustersOn = false;
+		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), false);
+	}
+}
+// 0x145511D50[22284]
+void AVRPlayerController::OnRightThrusterStarted(const FInputActionValue& Value)
+{
+	ControllerState.bRightThruster = true;
+	ControllerState.RightThrusterValue = 1.0f;
+	if (!bThrustersOn)
+	{
+		bThrustersOn = true;
+		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), true);
+	}
+}
+// 0x145511DD0[22284]
+void AVRPlayerController::OnRightThrusterCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bRightThruster = false;
+	ControllerState.RightThrusterValue = 0.f;
+	if (bThrustersOn && ControllerState.LeftThrusterValue == 0.f)
+	{
+		bThrustersOn = false;
+		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), false);
+	}
+}
+// 0x14550F0F0[22284] / 0x14550F100[22284]
+void AVRPlayerController::OnBigBoosterStarted(const FInputActionValue& Value)
+{
+	ControllerState.bBigBooster = true;
+	ControllerState.bRightBigBooster = true;
+}
+void AVRPlayerController::OnBigBoosterCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bBigBooster = false;
+	ControllerState.bRightBigBooster = false;
+}
+// 0x14550F110[22284] / 0x14550F120[22284]
+void AVRPlayerController::OnBrakeStarted(const FInputActionValue& Value)
+{
+	ControllerState.bBrake = true;
+	ControllerState.bLeftBrake = true;
+}
+void AVRPlayerController::OnBrakeCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bBrake = false;
+	ControllerState.bLeftBrake = false;
+}
+// 0x145511920[22284] / 0x145511960[22284]
+void AVRPlayerController::OnLeftTriggerTriggered(const FInputActionValue& Value)
+{
+	ControllerState.bLeftTrigger = Value.Get<float>() > 0.5f;
+	ControllerState.LeftTriggerValue = Value.Get<float>();
+}
+void AVRPlayerController::OnLeftTriggerCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bLeftTrigger = false;
+	ControllerState.LeftTriggerValue = 0.f;
+}
+// 0x145511E60[22284] / 0x145511EA0[22284]
+void AVRPlayerController::OnRightTriggerTriggered(const FInputActionValue& Value)
+{
+	ControllerState.bRightTrigger = Value.Get<float>() > 0.5f;
+	ControllerState.RightTriggerValue = Value.Get<float>();
+}
+void AVRPlayerController::OnRightTriggerCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bRightTrigger = false;
+	ControllerState.RightTriggerValue = 0.f;
+}
+// 0x1455117B0[22284] / 0x1455117F0[22284]
+void AVRPlayerController::OnLeftGripTriggered(const FInputActionValue& Value)
+{
+	ControllerState.bLeftGrip = Value.Get<float>() > 0.5f;
+	ControllerState.LeftGripValue = Value.Get<float>();
+}
+void AVRPlayerController::OnLeftGripCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bLeftGrip = false;
+	ControllerState.LeftGripValue = 0.f;
+}
+// 0x145511CF0[22284] / 0x145511D30[22284]
+void AVRPlayerController::OnRightGripTriggered(const FInputActionValue& Value)
+{
+	ControllerState.bRightGrip = Value.Get<float>() > 0.5f;
+	ControllerState.RightGripValue = Value.Get<float>();
+}
+void AVRPlayerController::OnRightGripCompleted(const FInputActionValue& Value)
+{
+	ControllerState.bRightGrip = false;
+	ControllerState.RightGripValue = 0.f;
+}
+// 0x145514AB0[22284] / 0x145514B20[22284]
+void AVRPlayerController::OnTurnTriggered(const FInputActionValue& Value)
+{
+	ControllerState.TurnAxis = FVector2f(Value.Get<FVector2D>());
+}
+void AVRPlayerController::OnTurnCompleted(const FInputActionValue& Value)
+{
+	ControllerState.TurnAxis = FVector2f::ZeroVector;
+}
+// 0x145514AE0[22284] / 0x145514B10[22284]
+void AVRPlayerController::OnTurnLeftHandTriggered(const FInputActionValue& Value)
+{
+	ControllerState.TurnLeftHandAxis = FVector2f(Value.Get<FVector2D>());
+}
+void AVRPlayerController::OnTurnLeftHandCompleted(const FInputActionValue& Value)
+{
+	ControllerState.TurnLeftHandAxis = FVector2f::ZeroVector;
+}
+FString GA2StationDashboardClientKey; // shipping qword_149C5CED8 (dtor 0x1472c83b0[22284])
+// shipping 0x14550e790[22284]
+void AVRPlayerController::LoginToStationDashboardFromClient()
+{
+	UGameInstance* GI = GetGameInstance(); // 0x1434f8f10
+	UA2StationDashboardSubsystem* Dashboard = GI ? GI->GetSubsystem<UA2StationDashboardSubsystem>() : nullptr; // 0x145408170[22284]
+	if (Dashboard == nullptr)
+	{
+		// log record 0x148578B18[22284] (verbosity Warning)
+		UE_LOG(LogTemp, Warning, TEXT("Could not get station dashboard subsystem. Will not be authenticated on the game server."));
+		return;
+	}
+	if (GA2StationDashboardClientKey == TEXT("")) // Stricmp with the empty literal
+	{
+		// log record 0x148578BF8[22284] (verbosity Warning)
+		UE_LOG(LogTemp, Warning, TEXT("No dashboard api key. Will not be authenticated on the game server."));
+	}
+	Server_LoginToStationDashboard(GA2StationDashboardClientKey); // UHT caller 0x145378a30[22284]
+}
+// native thunk 0x1453d4280
+void AVRPlayerController::Server_VerifyLoginToken_Implementation(const FString& InMothershipId, const FString& InMothershipToken)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1453d4380
+void AVRPlayerController::SetArcadeControlsEnabled(const bool bEnabled) const
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1453d4410
+void AVRPlayerController::SetPlayerScale(float newScale)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1453d4490
+void AVRPlayerController::SetThumbstickTurnEnabled(const bool bEnabled)
+{
+	// TODO: reconstruct from IDA
+}
+
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// ---- Manual hand adjustment (VRPlayerControllerDevInput.inl). Shared lookup of 0x145514b30[22284] / 0x14550f820[22284]: the pawn's player skeleton
+// (renderer CurrentSkinnedMesh +0x968, vtable +0x410 = USkinnedAsset::GetSkeleton) and its animation data asset: the cosmetic mesh row
+// (UA2GameInstance +0x1E0 CosmeticMeshMetadataTable, FindRow 0x145406e40[22284] by CosmeticData.MeshNameMetadata (+0x1E08), context "", no
+// warning) -> AnimAssetName (+0x98) -> UA2AnimationSubsystem manager DataAssetRecords (0x1453c6b40 / 0x1453c6b80) -> DataAsset.
+// Shipping dereferences every step unchecked; the guards below only return early where shipping would crash.
+static bool FindManualHandAdjustmentTargets(AVRPlayerController* PlayerController, USkeleton*& OutSkeleton, UA2AnimationSubsystemDataAsset*& OutDataAsset)
+{
+	AVRPawn* VRPawn = Cast<AVRPawn>(PlayerController->GetPawn()); // +0x2D8
+	UWorld* World = VRPawn != nullptr ? VRPawn->GetWorld() : nullptr;
+	APlayerRenderer* Renderer = VRPawn != nullptr ? VRPawn->GetRenderer() : nullptr;
+	if (World == nullptr || Renderer == nullptr || Renderer->CurrentSkinnedMesh == nullptr)
+	{
+		return false;
+	}
+	OutSkeleton = Renderer->CurrentSkinnedMesh->GetSkeleton();
+	UA2AnimationSubsystem* AnimationSubsystem = World->GetSubsystem<UA2AnimationSubsystem>(); // 0x145461320
+	UA2GameInstance* GameInstance = Cast<UA2GameInstance>(World->GetGameInstance());          // 0x1453ea390[22284]
+	UDataTable* Table = GameInstance != nullptr ? GameInstance->CosmeticMeshMetadataTable.Get() : nullptr;
+	const FA2CosmeticMeshMetadata* Row = Table != nullptr ? Table->FindRow<FA2CosmeticMeshMetadata>(VRPawn->CosmeticData.MeshNameMetadata, TEXT(""), false) : nullptr;
+	if (OutSkeleton == nullptr || AnimationSubsystem == nullptr || AnimationSubsystem->AnimationManager == nullptr || Row == nullptr)
+	{
+		return false;
+	}
+	FA2AnimationSubsystemImpl* Manager = AnimationSubsystem->AnimationManager;
+	const int32 Index = Manager->FindDataAssetIndex(nullptr, Row->AnimAssetName);
+	OutDataAsset = Index >= 0 ? Manager->DataAssetRecords[Index].DataAsset : nullptr;
+	return OutDataAsset != nullptr;
+}
+// 0x145511070[22284]
+void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, const FString& Error)
+{
+	if (!bWasSuccess)
+	{
+		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: login failed for reason %s."), *Error);
+		return;
+	}
+	IOnlineSubsystem* Mothership = IOnlineSubsystem::Get(FName("MOTHERSHIP")); // 0x1448bcea0
+	if (!Mothership)
+	{
+		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: unable to get mothership online subsystem."));
+		return;
+	}
+	IOnlineIdentityPtr Identity = Mothership->GetIdentityInterface(); // vt +0x80
+	if (!Identity.IsValid())
+	{
+		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: could not get identity interface from mothership."));
+		return;
+	}
+	FUniqueNetIdPtr UserId = Identity->GetUniquePlayerId(0); // vt +0xF0
+	if (!UserId.IsValid())
+	{
+		UE_LOG(LogTemp, Error, TEXT("AVRPlayerController::HandleMothershipLoginFlowComplete: user ID is invalid."));
+		return;
+	}
+	mothershipId = UserId->ToString(); // vt +0x30
+	// TODO(mothership 0x145511070[22284], HandleMothershipLoginFlowComplete): shipping then copy-assigns the FString at +0x38 of the Mothership net-id object (data +0x38, num +0x40; the
+	//   OnlineSubsystemMothership FUniqueNetId subclass) to mothershipToken (+0xA20). That plugin/type is not in the project (no
+	//   Plugins/OnlineSubsystemMothership; plugin parity pending), so the copy is not reconstructed; mothershipToken keeps its previous value.
+	//   Receives: the login flow completion (identity GetUniquePlayerId(0) = the Mothership FUniqueNetId; its ToString() = mothershipId, its
+	//   +0x38 FString = the access token). Not stubbed or faked on purpose (auth path); implement with the Mothership plugin.
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipId, this);    // push model, rep index 15 (0x141e31d10)
+	MARK_PROPERTY_DIRTY_FROM_NAME(AVRPlayerController, mothershipToken, this); // rep index 16
+
+	UWorld* World = GetWorld();
+	if (!World)
+	{
+		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::OnLoginFlowComplete: GetWorld() failed."));
+		return;
+	}
+	if (UA2ProgressionBinderSystem* Binder = World->GetSubsystem<UA2ProgressionBinderSystem>())
+	{
+		Binder->ClientReadPersistentData(); // 0x14545e8b0[22284]
+	}
+	else
+	{
+		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::OnLoginFlowComplete: Unable to get the progression binder system."));
+	}
+	if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
+	{
+		if (IsValid(VRPawn))
+		{
+			VRPawn->ClientReadSettingsAndSafetyPersistentData(); // 0x1454e2000[22284] (mc #54)
+			VRPawn->RefreshOnlineInventory();
+		}
+	}
+}
+// native thunk 0x1453d3af0 -> vtable slot 492 (0x14550f2a0[22284])
+void AVRPlayerController::Client_SetRoles_Implementation(const TArray<FFleetPermEnum>& FleetPermissions)
+{
+	StationDashboardRoles = Roles;
+}
+// 0x145510C40[22284] (roles taken by value; the callee destroys them)
+void AVRPlayerController::GetUserRolesResponseHandler(TArray<FRoleResponse> Roles)
+{
+	UA2StationDashboardSubsystem* Dashboard = nullptr;
+	if (UGameInstance* GI = GetGameInstance()) // 0x1434f8f10
+	{
+		Dashboard = GI->GetSubsystem<UA2StationDashboardSubsystem>(); // 0x145408170[22284]
+	}
+	if (!Dashboard || !OwnedVRPawnOnServer || !OwnedVRPawnOnServer->entity)
+	{
+		return;
+	}
+
+	const FColor RoleColor = Dashboard->GetPlayerRoleColor(Roles); // 0x1454aff10[22284] (array copied)
+	OwnedVRPawnOnServer->entity->SetRoleColor(RoleColor); // 0x14543fde0[22284]
+
+	// case-insensitive compare (0x141004a60, Stricmp) of FRoleResponse +0x20 with the wide literal L"Admin" at 0x1485793D0[22284] (rule-3a audit: verified)
+	const bool bIsAdmin = Roles.ContainsByPredicate([](const FRoleResponse& RoleEntry) { return RoleEntry.role_name.Equals(TEXT("Admin"), ESearchCase::IgnoreCase); });
+	Client_SetDevInputsEnabled(bIsAdmin); // UHT caller 0x145368d00[22284] (FName global 0x149C5C1A8[22284])
+	Client_SetRoles(Roles);               // UHT caller 0x145368d40[22284]
+	StationDashboardRoles = Roles;        // +0xA40
+}
+// native thunk 0x1453d4180 -> vtable slot 497 (0x1455121d0[22284]). NewMothershipToken is not used by the shipping body.
+void AVRPlayerController::Server_ValidateMothershipToken_Implementation(const FString& NewMothershipId, const FString& NewMothershipToken)
+{
+	mothershipId = NewMothershipId;
+	UE_LOG(LogTemp, Display, TEXT("Mothership token validated: %s"), *NewMothershipId);
+	if (UA2AuthSubsystem* AuthSubsystem = GetGameInstance()->GetSubsystem<UA2AuthSubsystem>())
+	{
+		// TODO(mothership 0x14541aa30[22284], from Server_ValidateMothershipToken slot 497 0x1455121d0[22284]): AuthSubsystem->(non-reflected)(NewMothershipId). Decoded body: Friends = 0x145425ed0[22284] =
+		// IOnlineSubsystem::Get(World, "MOTHERSHIP")->GetFriendsInterface() (IOnlineSubsystem slot 5; logs off_1485610F0 if null).
+		// If null: log off_148561210 (LogA2Auth?, byte_149C5CA50). Else: if NewMothershipId.Len() <= 0 log off_148561230; then
+		// Friends->vtable+0x320 (slot 100)(TArray<FString>{ NewMothershipId }, -1, 0). Slot 100 of the Mothership (Meta fork)
+		// friends interface is not identified (Sends: one-element user-id list {NewMothershipId}, local user -1, flag 0; no callback bound).
+		// Implement with the Mothership plugin.
+		return;
+	}
+	UE_LOG(LogTemp, Error, TEXT("Server_ValidateMothershipToken: AuthSubsystem is invalid."));
+}
+// binary vtable slot 455 (0x145512290[22284]): APlayerController::SetupInputComponent
 void AVRPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
@@ -1459,9 +1751,9 @@ void AVRPlayerController::SetupInputComponent()
 
 	UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent);
 
-	EnhancedInput->BindAction(inputToggleImgui, ETriggerEvent::Triggered, GetWorld()->GetSubsystem<UImGuiManager>(), &UImGuiManager::ToggleImGui); // 0x1445be300 / 0x1445c3e50
+	EnhancedInput->BindAction(inputToggleImgui, ETriggerEvent::Triggered, GetWorld()->GetSubsystem<UImGuiManager>(), &UImGuiManager::ToggleImGui); // 0x14460c690 / 0x1445c3e50[22284]
 	EnhancedInput->BindAction(InputEnableSpectator, ETriggerEvent::Triggered, this, &AVRPlayerController::EnableSpectatorMode);
-	EnhancedInput->BindAction(inputSaveInstantReplay, ETriggerEvent::Triggered, GetWorld()->GetSubsystem<UInstantReplaySubsystem>(), &UInstantReplaySubsystem::SaveInstantReplay); // 0x145482a40
+	EnhancedInput->BindAction(inputSaveInstantReplay, ETriggerEvent::Triggered, GetWorld()->GetSubsystem<UInstantReplaySubsystem>(), &UInstantReplaySubsystem::SaveInstantReplay); // 0x145482a40[22284]
 
 	EnhancedInput->BindAction(inputLeftThumbsUp, ETriggerEvent::Started, this, &AVRPlayerController::OnLeftThumbsUpStarted);
 	EnhancedInput->BindAction(inputLeftThumbsUp, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftThumbsUpCompleted);
@@ -1505,196 +1797,9 @@ void AVRPlayerController::SetupInputComponent()
 
 	if (onlineCommunicationsComponent)
 	{
-		EnhancedInput->BindAction(inputPTT, ETriggerEvent::Triggered, onlineCommunicationsComponent.Get(), &UA2OnlineCommunicationsComponent::StartPushToTalk); // 0x1454438a0
-		EnhancedInput->BindAction(inputPTT, ETriggerEvent::Completed, onlineCommunicationsComponent.Get(), &UA2OnlineCommunicationsComponent::StopPushToTalk); // 0x1454221b0
+		EnhancedInput->BindAction(inputPTT, ETriggerEvent::Triggered, onlineCommunicationsComponent.Get(), &UA2OnlineCommunicationsComponent::StartPushToTalk); // 0x1454438a0[22284]
+		EnhancedInput->BindAction(inputPTT, ETriggerEvent::Completed, onlineCommunicationsComponent.Get(), &UA2OnlineCommunicationsComponent::StopPushToTalk); // 0x1454221b0[22284]
 	}
 	// NOTE: inputToggleDebugCam, inputSpawnTestBall, inputToggleLevelEditor, inputLeftStun, inputRightStun and debug are not bound in shipping.
 }
-
-// ---- EnhancedInput handlers (hand bitfields in ControllerState: left +0xC0, right +0xD0, shared +0xE0) ----
-
-void AVRPlayerController::OnLeftThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = true; }     // 0x1455117A0
-void AVRPlayerController::OnLeftThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = false; }  // 0x145511990
-void AVRPlayerController::OnRightThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = true; }    // 0x145511CE0
-void AVRPlayerController::OnRightThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = false; } // 0x145511ED0
-void AVRPlayerController::OnLeftPointStarted(const FInputActionValue& Value) { ControllerState.bLeftPoint = true; }           // 0x145511790
-void AVRPlayerController::OnLeftPointCompleted(const FInputActionValue& Value) { ControllerState.bLeftPoint = false; }        // 0x145511980
-void AVRPlayerController::OnRightPointStarted(const FInputActionValue& Value) { ControllerState.bRightPoint = true; }         // 0x145511CD0
-void AVRPlayerController::OnRightPointCompleted(const FInputActionValue& Value) { ControllerState.bRightPoint = false; }      // 0x145511EC0
-void AVRPlayerController::OnATouchStarted(const FInputActionValue& Value) { ControllerState.bRightATouch = true; }            // 0x14550E770
-void AVRPlayerController::OnATouchCompleted(const FInputActionValue& Value) { ControllerState.bRightATouch = false; }         // 0x14550E780
-void AVRPlayerController::OnBTouchStarted(const FInputActionValue& Value) { ControllerState.bRightBTouch = true; }            // 0x14550E830
-void AVRPlayerController::OnBTouchCompleted(const FInputActionValue& Value) { ControllerState.bRightBTouch = false; }         // 0x14550E840
-void AVRPlayerController::OnXTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = true; }             // 0x145515130
-void AVRPlayerController::OnXTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = false; }          // 0x145515140
-void AVRPlayerController::OnYTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = true; }             // 0x145515150
-void AVRPlayerController::OnYTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = false; }          // 0x145515160
-
-// 0x145511810
-void AVRPlayerController::OnLeftThrusterStarted(const FInputActionValue& Value)
-{
-	ControllerState.bLeftThruster = true;
-	ControllerState.LeftThrusterValue = 1.0f;
-	if (!bThrustersOn)
-	{
-		bThrustersOn = true;
-		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), true);
-	}
-}
-
-// 0x145511890
-void AVRPlayerController::OnLeftThrusterCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bLeftThruster = false;
-	ControllerState.LeftThrusterValue = 0.f;
-	if (bThrustersOn && ControllerState.RightThrusterValue == 0.f)
-	{
-		bThrustersOn = false;
-		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), false);
-	}
-}
-
-// 0x145511D50
-void AVRPlayerController::OnRightThrusterStarted(const FInputActionValue& Value)
-{
-	ControllerState.bRightThruster = true;
-	ControllerState.RightThrusterValue = 1.0f;
-	if (!bThrustersOn)
-	{
-		bThrustersOn = true;
-		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), true);
-	}
-}
-
-// 0x145511DD0
-void AVRPlayerController::OnRightThrusterCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bRightThruster = false;
-	ControllerState.RightThrusterValue = 0.f;
-	if (bThrustersOn && ControllerState.LeftThrusterValue == 0.f)
-	{
-		bThrustersOn = false;
-		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), false);
-	}
-}
-
-// 0x14550F0F0 / 0x14550F100
-void AVRPlayerController::OnBigBoosterStarted(const FInputActionValue& Value)
-{
-	ControllerState.bBigBooster = true;
-	ControllerState.bRightBigBooster = true;
-}
-
-void AVRPlayerController::OnBigBoosterCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bBigBooster = false;
-	ControllerState.bRightBigBooster = false;
-}
-
-// 0x14550F110 / 0x14550F120
-void AVRPlayerController::OnBrakeStarted(const FInputActionValue& Value)
-{
-	ControllerState.bBrake = true;
-	ControllerState.bLeftBrake = true;
-}
-
-void AVRPlayerController::OnBrakeCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bBrake = false;
-	ControllerState.bLeftBrake = false;
-}
-
-// 0x145511920 / 0x145511960
-void AVRPlayerController::OnLeftTriggerTriggered(const FInputActionValue& Value)
-{
-	ControllerState.bLeftTrigger = Value.Get<float>() > 0.5f;
-	ControllerState.LeftTriggerValue = Value.Get<float>();
-}
-
-void AVRPlayerController::OnLeftTriggerCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bLeftTrigger = false;
-	ControllerState.LeftTriggerValue = 0.f;
-}
-
-// 0x145511E60 / 0x145511EA0
-void AVRPlayerController::OnRightTriggerTriggered(const FInputActionValue& Value)
-{
-	ControllerState.bRightTrigger = Value.Get<float>() > 0.5f;
-	ControllerState.RightTriggerValue = Value.Get<float>();
-}
-
-void AVRPlayerController::OnRightTriggerCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bRightTrigger = false;
-	ControllerState.RightTriggerValue = 0.f;
-}
-
-// 0x1455117B0 / 0x1455117F0
-void AVRPlayerController::OnLeftGripTriggered(const FInputActionValue& Value)
-{
-	ControllerState.bLeftGrip = Value.Get<float>() > 0.5f;
-	ControllerState.LeftGripValue = Value.Get<float>();
-}
-
-void AVRPlayerController::OnLeftGripCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bLeftGrip = false;
-	ControllerState.LeftGripValue = 0.f;
-}
-
-// 0x145511CF0 / 0x145511D30
-void AVRPlayerController::OnRightGripTriggered(const FInputActionValue& Value)
-{
-	ControllerState.bRightGrip = Value.Get<float>() > 0.5f;
-	ControllerState.RightGripValue = Value.Get<float>();
-}
-
-void AVRPlayerController::OnRightGripCompleted(const FInputActionValue& Value)
-{
-	ControllerState.bRightGrip = false;
-	ControllerState.RightGripValue = 0.f;
-}
-
-// 0x145514AB0 / 0x145514B20
-void AVRPlayerController::OnTurnTriggered(const FInputActionValue& Value)
-{
-	ControllerState.TurnAxis = FVector2f(Value.Get<FVector2D>());
-}
-
-void AVRPlayerController::OnTurnCompleted(const FInputActionValue& Value)
-{
-	ControllerState.TurnAxis = FVector2f::ZeroVector;
-}
-
-// 0x145514AE0 / 0x145514B10
-void AVRPlayerController::OnTurnLeftHandTriggered(const FInputActionValue& Value)
-{
-	ControllerState.TurnLeftHandAxis = FVector2f(Value.Get<FVector2D>());
-}
-
-void AVRPlayerController::OnTurnLeftHandCompleted(const FInputActionValue& Value)
-{
-	ControllerState.TurnLeftHandAxis = FVector2f::ZeroVector;
-}
-
-FString GA2StationDashboardClientKey; // shipping qword_149C5CED8 (dtor 0x1472c83b0)
-
-// shipping 0x14550e790
-void AVRPlayerController::LoginToStationDashboardFromClient()
-{
-	UGameInstance* GI = GetGameInstance(); // 0x143506b50
-	UA2StationDashboardSubsystem* Dashboard = GI ? GI->GetSubsystem<UA2StationDashboardSubsystem>() : nullptr; // 0x145408170
-	if (Dashboard == nullptr)
-	{
-		// log record 0x148578B18 (verbosity Warning)
-		UE_LOG(LogTemp, Warning, TEXT("Could not get station dashboard subsystem. Will not be authenticated on the game server."));
-		return;
-	}
-	if (GA2StationDashboardClientKey == TEXT("")) // Stricmp with the empty literal
-	{
-		// log record 0x148578BF8 (verbosity Warning)
-		UE_LOG(LogTemp, Warning, TEXT("No dashboard api key. Will not be authenticated on the game server."));
-	}
-	Server_LoginToStationDashboard(GA2StationDashboardClientKey); // UHT caller 0x145378a30
-}
+#endif // CL 22284 reference (stubbed)

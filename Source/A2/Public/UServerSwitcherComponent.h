@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -16,10 +17,10 @@ class A2_API UServerSwitcherComponent : public UActorComponent
 public:
 
 	UFUNCTION(Server, Reliable, WithValidation)
-	void RequestServerTravel(const FString& map); // thunk 0x14533e400
+	void RequestServerTravel(const FString& map); // thunk 0x145397cb0
 
-	virtual void BeginPlay() override;                                       // slot 118, 0x145364360
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x14536ef10
+	virtual void BeginPlay() override;                                       // slot 118, 0x1453ed5b0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1453f7fe0
 
 	// Non-reflected (shipping +0xA8): the ALevelSwitcher::OnLevelSwitchRequested binding added by BeginPlay. Name INFERRED.
 	FDelegateHandle LevelSwitchRequestedHandle;

@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -21,15 +22,15 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UNetVarSystem>> clientSystems; // 0x0030
 
-	// slot 22, 0x1446561e0
+	// slot 22, 0x1446d16c0
 	virtual void BeginDestroy() override;
 
-	// +0x40: the memory-stats baseline the closing report diffs NetVarMemoryStatsRoot() against (ictor 0x144641ea0 constructs it
-	// with the node ctor 0x14464a730; the dtor 0x144651140 destroys it with 0x14464d4a0). Not reflected.
+	// +0x40: the memory-stats baseline the closing report diffs NetVarMemoryStatsRoot() against (ictor 0x1446bb580 constructs it
+	// with the node ctor 0x1446c3a30; the dtor 0x1446cbb30 destroys it with 0x1446c6780). Not reflected.
 	// NOTE: shipping holds four 0x130-byte entries at +0x40 / +0x170 / +0x2A0 / +0x3D0 (each a stats node followed by three zeroed
 	//       qwords); only the first is read (by the report) and no writer of any of them was found, so only that one is modelled.
 	FNetVarMemoryStatNode MemoryBaseline;
 
-	// 0x144664870 (name INFERRED): logs the "Net Var Memory Difference Report" when the tree differs from Baseline.
+	// 0x1446e0970 (name INFERRED): logs the "Net Var Memory Difference Report" when the tree differs from Baseline.
 	static bool LogMemoryDifferenceReport(const FNetVarMemoryStatNode& Baseline);
 };

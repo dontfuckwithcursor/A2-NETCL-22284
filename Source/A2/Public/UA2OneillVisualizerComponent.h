@@ -34,6 +34,6 @@ public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	FLinearColor TransitionColor; // 0x00D4
 
-	UA2OneillVisualizerComponent(); // 0x145360950
-	virtual void BeginPlay() override; // slot 118, 0x1446cc040
+	UA2OneillVisualizerComponent(); // 0x1453b7f50
+	virtual void BeginPlay() override; // slot 118, 0x144752a70
 };

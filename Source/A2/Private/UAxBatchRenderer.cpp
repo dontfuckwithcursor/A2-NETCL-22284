@@ -1,16 +1,18 @@
-// @reconstructed
-// NOTE: done: all own code. Game virtuals slots 87..92 (RegisterRenderable 0x14547b770, UnregisterRenderable 0x14548d6b0,
-// NOTE: IsRenderableSupported 0x14546ad20, IsMeshComponentCompatible 0x14546a9b0, UpdateRenderer 0x14548dec0,
-// NOTE: Initialize 0x145468e90), the static-mesh renderer factory 0x14544f800 (CreateStaticMeshRenderer) and the shared
-// NOTE: counter global 0x149c5cdb0 (RendererCounter). Ctor 0x1454554c0 = UObject() + member defaults (bInstancesDirty = 1),
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145509ba0): cited-game function CHANGED since CL 22284 (0x14547b770); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145509dd0): cited-game function CHANGED since CL 22284 (0x14547b990); re-reconstruct from the 31419 binary
+// NOTE: done: all own code. Game virtuals slots 87..92 (RegisterRenderable 0x145509ba0, UnregisterRenderable 0x1455186d0,
+// NOTE: IsRenderableSupported 0x1454fab90, IsMeshComponentCompatible 0x1454fa890, UpdateRenderer 0x145519040,
+// NOTE: Initialize 0x1454f9ad0), the static-mesh renderer factory 0x1454e0410 (CreateStaticMeshRenderer) and the shared
+// NOTE: counter global 0x149d7c5b8 (RendererCounter). Ctor 0x1454e6100 = UObject() + member defaults (bInstancesDirty = 1),
 // NOTE: so no user ctor; slot 0 is the implicit dtor (TMap teardown).
 // NOTE: Slot names are inferred (manager forwards RegisterRenderable/UnregisterRenderable to 87/88; 92 is linked among the
 // NOTE: Initialize bodies). FAxBatchRenderMeshDesc's non-reflected members (A2Types.h) come from RegisterRenderable.
 // NOTE: Finding: UpdateRenderer ends with ISM SetHiddenInGame(false)/SetVisibility(true)/SetHiddenInGame(true)/
 // NOTE: SetVisibility(false), and re-shows each source mesh after reading its transform, so the shipping batch ISM is
-// NOTE: left hidden and the original meshes stay visible (verified at 0x14548e35a..0x14548e5b7).
-// NOTE: Subclass UAxKeyPadButtonRenderer overrides all six slots (87 0x14547b990, 88 0x14548d830, 89 0x14546ad90,
-// NOTE: 90 0x140b9c1f0 = return true, 91 0x14548e600, 92 0x1454691b0); its factory is 0x14544f9e0.
+// NOTE: left hidden and the original meshes stay visible (verified at 0x14548e35a[22284]..0x14548e5b7[22284]).
+// NOTE: Subclass UAxKeyPadButtonRenderer overrides all six slots (87 0x145509dd0, 88 0x145518860, 89 0x1454fac00,
+// NOTE: 90 0x140b9c1f0 = return true, 91 0x145519780, 92 0x1454f9df0); its factory is 0x1454e05f0.
 #include "UAxBatchRenderer.h"
 
 #include "Components/InstancedStaticMeshComponent.h"
@@ -37,9 +39,9 @@ static_assert(STRUCT_OFFSET(FAxBatchRenderMeshDesc, InstanceIndex) == 0x3C, "shi
 static_assert(sizeof(FAxBatchRenderMeshDesc) == 0x40, "FAxBatchRenderMeshDesc shipping size 0x40");
 #endif
 
-uint32 UAxBatchRenderer::RendererCounter = 0; // shipping global 0x149c5cdb0
+uint32 UAxBatchRenderer::RendererCounter = 0; // shipping global 0x149d7c5b8
 
-// 0x14544f800
+// 0x1454e0410
 UAxBatchRenderer* UAxBatchRenderer::CreateStaticMeshRenderer(AActor* InOwner, AActor* Renderable)
 {
 	if (Renderable == nullptr)
@@ -67,7 +69,7 @@ UAxBatchRenderer* UAxBatchRenderer::CreateStaticMeshRenderer(AActor* InOwner, AA
 	return nullptr;
 }
 
-// slot 87, 0x14547b770
+// slot 87, 0x145509ba0
 bool UAxBatchRenderer::RegisterRenderable(AActor* Renderable)
 {
 	if (Renderable == nullptr)
@@ -93,7 +95,7 @@ bool UAxBatchRenderer::RegisterRenderable(AActor* Renderable)
 	return true;
 }
 
-// slot 88, 0x14548d6b0
+// slot 88, 0x1455186d0
 void UAxBatchRenderer::UnregisterRenderable(AActor* Renderable)
 {
 	if (Renderable == nullptr)
@@ -113,7 +115,7 @@ void UAxBatchRenderer::UnregisterRenderable(AActor* Renderable)
 	}
 }
 
-// slot 89, 0x14546ad20
+// slot 89, 0x1454fab90
 bool UAxBatchRenderer::IsRenderableSupported(AActor* Renderable)
 {
 	if (Renderable != nullptr)
@@ -127,7 +129,7 @@ bool UAxBatchRenderer::IsRenderableSupported(AActor* Renderable)
 	return false;
 }
 
-// slot 90, 0x14546a9b0
+// slot 90, 0x1454fa890
 bool UAxBatchRenderer::IsMeshComponentCompatible(UStaticMeshComponent* MeshComponent)
 {
 	if (MeshComponent == nullptr || MeshComponent->GetStaticMesh() == nullptr)
@@ -138,7 +140,7 @@ bool UAxBatchRenderer::IsMeshComponentCompatible(UStaticMeshComponent* MeshCompo
 	if (MeshComponent->GetStaticMesh()->GetName() == BatchMesh->GetName())
 	{
 		const int32 NumMaterials = MeshComponent->GetNumMaterials();
-		ISMComponent->GetNumMaterials(); // shipping makes this virtual call and ignores the result (0x14546aac7)
+		ISMComponent->GetNumMaterials(); // shipping makes this virtual call and ignores the result (0x14546aac7[22284])
 		for (int32 MaterialIndex = 0; MaterialIndex < NumMaterials; ++MaterialIndex)
 		{
 			UMaterialInterface* Material = MeshComponent->GetMaterial(MaterialIndex);
@@ -174,7 +176,7 @@ bool UAxBatchRenderer::IsMeshComponentCompatible(UStaticMeshComponent* MeshCompo
 	return false;
 }
 
-// slot 91, 0x14548dec0
+// slot 91, 0x145519040
 void UAxBatchRenderer::UpdateRenderer()
 {
 	GetWorld(); // shipping makes this virtual call (vtable +0x188) and ignores the result
@@ -226,7 +228,7 @@ void UAxBatchRenderer::UpdateRenderer()
 	}
 }
 
-// slot 92, 0x145468e90
+// slot 92, 0x1454f9ad0
 void UAxBatchRenderer::Initialize(AActor* InOwner, AActor* Renderable)
 {
 	GetWorld(); // shipping makes this virtual call (vtable +0x188) and ignores the result
@@ -245,7 +247,7 @@ void UAxBatchRenderer::Initialize(AActor* InOwner, AActor* Renderable)
 				const FName BaseName(*FString::Printf(TEXT("BatchRenderer_ISM_%s_%u_%u__"), *StaticMesh->GetName(), GetUniqueID(), RendererCounter));
 				ISMComponent = NewObject<UInstancedStaticMeshComponent>(Owner, MakeUniqueObjectName(this, UInstancedStaticMeshComponent::StaticClass(), BaseName));
 				ISMComponent->RegisterComponent();
-				ISMComponent->AttachToComponent(Owner->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); // rules global 0x149a072b4 (all zero)
+				ISMComponent->AttachToComponent(Owner->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); // rules global 0x149b21694 (all zero)
 				ISMComponent->SetStaticMesh(StaticMesh);
 				ISMComponent->SetMobility(EComponentMobility::Static);
 				for (int32 MaterialIndex = 0; MaterialIndex < MeshComponent->GetNumMaterials(); ++MaterialIndex)

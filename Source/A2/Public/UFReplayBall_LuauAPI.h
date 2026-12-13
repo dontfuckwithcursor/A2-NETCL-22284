@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -16,5 +17,5 @@ class A2_API UFReplayBall_LuauAPI : public UObject
 public:
 
 	UFUNCTION()
-	FString ToJson(FReplayBall& Ball); // thunk 0x14531f6b0
+	FString ToJson(FReplayBall& Ball); // thunk 0x145372130
 };

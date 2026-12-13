@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -20,7 +20,7 @@ class UPrefabComponent;
 class UPrimitiveComponent;
 class UStaticMeshComponent;
 
-// shipping size 0x320
+// shipping size 0x350
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API ADriftballControlPanel : public AActor, public ILuauPlugin
 {
@@ -28,38 +28,38 @@ class A2_API ADriftballControlPanel : public AActor, public ILuauPlugin
 
 public:
 	UPROPERTY()
-	TObjectPtr<UA2GameInstance> GameInstance; // 0x02A0
+	TObjectPtr<UA2GameInstance> GameInstance; // 0x02A8
 	UPROPERTY(Instanced)
-	TObjectPtr<UEventComponent> EventComponent; // 0x02A8
+	TObjectPtr<UEventComponent> EventComponent; // 0x02B0
 	UPROPERTY(VisibleDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UDriftballControlPanelComponent> ControlPanelComp; // 0x02B0
+	TObjectPtr<UDriftballControlPanelComponent> ControlPanelComp; // 0x02B8
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	bool bUseTeamChangerEntranceDelay = false; // 0x02C8
+	bool bUseTeamChangerEntranceDelay = false; // 0x02D0
 	UPROPERTY()
-	TObjectPtr<AVRPawn> SavedPawn; // 0x02D0
+	TObjectPtr<AVRPawn> SavedPawn; // 0x02D8
 	UPROPERTY()
-	float TimeLastButtonUsed = 0.f; // 0x02DC
+	float TimeLastButtonUsed = 0.f; // 0x02E4
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UPrefabComponent> ObjectPrefabComp; // 0x02E0
+	TObjectPtr<UPrefabComponent> ObjectPrefabComp; // 0x02E8
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> RestartButtonMesh; // 0x02E8
+	TObjectPtr<UStaticMeshComponent> RestartButtonMesh; // 0x02F0
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> PracticeModeButtonMesh; // 0x02F0
+	TObjectPtr<UStaticMeshComponent> PracticeModeButtonMesh; // 0x02F8
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> LoadingBar; // 0x02F8
+	TObjectPtr<UStaticMeshComponent> LoadingBar; // 0x0300
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> HandPrintIconMesh; // 0x0300
+	TObjectPtr<UStaticMeshComponent> HandPrintIconMesh; // 0x0308
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UMaterialInstance> ParentMaterial; // 0x0308
+	TObjectPtr<UMaterialInstance> ParentMaterial; // 0x0310
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> HandScannerCollider; // 0x0310
+	TObjectPtr<UBoxComponent> HandScannerCollider; // 0x0318
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> ProximityCollider; // 0x0318
+	TObjectPtr<UBoxComponent> ProximityCollider; // 0x0320
 
 	UFUNCTION()
-	void HandScannerEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x14531eb80
+	void HandScannerEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x14536a200
 	UFUNCTION()
-	void HandScannerOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14531ece0
+	void HandScannerOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14536a360
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void PlayLockSound();
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
@@ -67,9 +67,9 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void PlayRestartButtonSound();
 	UFUNCTION()
-	void PracticeButtonOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14531f170
+	void PracticeButtonOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14536aa70
 	UFUNCTION()
-	void RestartButtonOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14531f430
+	void RestartButtonOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14536acd0
 
 	ADriftballControlPanel();
 

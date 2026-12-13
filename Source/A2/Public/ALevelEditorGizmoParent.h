@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -11,7 +11,7 @@ class UActorComponent;
 class UMaterialInstance;
 class UStaticMeshComponent;
 
-// shipping size 0x2B8
+// shipping size 0x2D0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API ALevelEditorGizmoParent : public AActor
 {
@@ -19,18 +19,24 @@ class A2_API ALevelEditorGizmoParent : public AActor
 
 public:
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TObjectPtr<UMaterialInstance> XMat; // 0x0298
+	TObjectPtr<UMaterialInstance> XMat; // 0x02A0
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TObjectPtr<UMaterialInstance> YMat; // 0x02A0
+	TObjectPtr<UMaterialInstance> YMat; // 0x02A8
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TObjectPtr<UMaterialInstance> ZMat; // 0x02A8
+	TObjectPtr<UMaterialInstance> ZMat; // 0x02B0
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	TObjectPtr<UMaterialInstance> HoveredMat; // 0x02B0
+	TObjectPtr<UMaterialInstance> WhiteMat; // 0x02B8
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	TObjectPtr<UMaterialInstance> HoveredMat; // 0x02C0
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	bool IsEnabled = false; // 0x02C8
 
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void LevelEditorComponentSpawned(UActorComponent* ActorComponent);
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMembersInLESelectable(UActorComponent* ActorComponent, const TArray<UStaticMeshComponent*>& X, const TArray<UStaticMeshComponent*>& Y, const TArray<UStaticMeshComponent*>& Z); // thunk 0x14532d0d0
+	void RegisterMeshes(UActorComponent* ActorComponent, const TArray<UStaticMeshComponent*>& X); // thunk 0x1453851b0
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetMembersInLESelectable(UActorComponent* ActorComponent, const TArray<UStaticMeshComponent*>& X, const TArray<UStaticMeshComponent*>& Y, const TArray<UStaticMeshComponent*>& Z); // thunk 0x1453855c0
 
 	ALevelEditorGizmoParent();
 };

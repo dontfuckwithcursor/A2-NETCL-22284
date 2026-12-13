@@ -1,7 +1,9 @@
-// @reconstructed
-// NOTE: Complete: ctor 0x14538c170, BeginPlay (slot 118), TickComponent (slot 121), OnComponentDestroyed (slot 141),
-// NOTE:   ActivateReaction_Implementation (slot 149 0x1453903d0, called by exec thunk 0x14401eba0), and all UFUNCTIONs.
-// NOTE: Vtable 0x14851cc00 differs from UActorComponent only in slots 0, 118, 121, 141, 149.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1454821a0): cited-game function CHANGED since CL 22284 (0x1453f32e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145492a60): cited-game function CHANGED since CL 22284 (0x1454046b0); re-reconstruct from the 31419 binary
+// NOTE: Complete: ctor 0x1453e3df0, BeginPlay (slot 118), TickComponent (slot 121), OnComponentDestroyed (slot 141),
+// NOTE:   ActivateReaction_Implementation (slot 149 0x1453e7200, called by exec thunk 0x14400b6b0), and all UFUNCTIONs.
+// NOTE: Vtable 0x148613e40 differs from UActorComponent only in slots 0, 118, 121, 141, 149.
 // NOTE: sub_143B283D0 = UMaterialInstanceDynamic::SetVectorParameterValue.
 #include "UReactiveHitComponent.h"
 #include "UReactiveHitManagerComponent.h"
@@ -9,7 +11,7 @@
 #include "Engine/World.h"
 #include "Materials/MaterialInstanceDynamic.h"
 
-// 0x14538c170 (default ctor)
+// 0x1453e3df0 (default ctor)
 UReactiveHitComponent::UReactiveHitComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true; // byte +0x42 |= 2
@@ -19,13 +21,13 @@ UReactiveHitComponent::UReactiveHitComponent()
 	bSubsystemTickEnabled = false;            // +0xA8
 	FadeTimeRemaining = -1.0f;                // +0xB8
 	CooldownRemaining = -1.0f;                // +0xBC
-	flashColor = FLinearColor(1.0f, 0.0f, 0.0f, 1.0f); // +0xCC (xmmword 0x14735cb90)
+	flashColor = FLinearColor(1.0f, 0.0f, 0.0f, 1.0f); // +0xCC (xmmword 0x147408c90)
 	baseColor = FLinearColor(0.0f, 0.0f, 0.0f, 1.0f);  // +0xDC
 	materialParameterName = NAME_None;                 // +0xEC
 	OnReactionActivated.AddDynamic(this, &UReactiveHitComponent::ReceiveReactionActivated); // +0xF8
 }
 
-// 0x1453f32e0
+// 0x1454821a0
 bool UReactiveHitComponent::RegisterWithManager()
 {
 	UWorld* World = GetWorld();
@@ -42,7 +44,7 @@ bool UReactiveHitComponent::RegisterWithManager()
 	return true;
 }
 
-// 0x1454046b0 (inlined TArray::Remove: stable compaction of every entry == this, no shrink)
+// 0x145492a60 (inlined TArray::Remove: stable compaction of every entry == this, no shrink)
 bool UReactiveHitComponent::UnregisterFromManager()
 {
 	UWorld* World = GetWorld();
@@ -59,7 +61,7 @@ bool UReactiveHitComponent::UnregisterFromManager()
 	return true;
 }
 
-// slot 118, 0x1453960f0
+// slot 118, 0x1453ed580
 void UReactiveHitComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -67,14 +69,14 @@ void UReactiveHitComponent::BeginPlay()
 	RegisterWithManager();
 }
 
-// slot 141, 0x1453a9560
+// slot 141, 0x145402470
 void UReactiveHitComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
 {
 	Super::OnComponentDestroyed(bDestroyingHierarchy);
 	UnregisterFromManager();
 }
 
-// slot 121, 0x1453c9bd0
+// slot 121, 0x14541f6a0
 void UReactiveHitComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -101,30 +103,30 @@ void UReactiveHitComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 	}
 }
 
-// vtable slot 149, 0x1453903d0 (called by the exec/RPC thunk 0x14401eba0)
+// vtable slot 149, 0x1453e7200 (called by the exec/RPC thunk 0x14400b6b0)
 void UReactiveHitComponent::ActivateReaction_Implementation()
 {
 	if (CooldownRemaining <= 0.0f)
 	{
-		OnReactionActivated.Broadcast(); // 0x143232340; ReceiveReactionActivated (bound in the ctor) restarts the fade
+		OnReactionActivated.Broadcast(); // 0x14322ca20; ReceiveReactionActivated (bound in the ctor) restarts the fade
 		CooldownRemaining = activationCooldown;
 		bSubsystemTickEnabled = true;
 	}
 }
 
-// native thunk 0x1453396a0, impl 0x14206be20
+// native thunk 0x14538e0b0, impl 0x14206ddc0
 UMaterialInstanceDynamic* UReactiveHitComponent::GetMaterial() const
 {
 	return Material;
 }
 
-// native thunk 0x145339ea0
+// native thunk 0x14538e4e0
 void UReactiveHitComponent::ReceiveReactionActivated()
 {
 	FadeTimeRemaining = materialFadeDuration;
 }
 
-// native thunk 0x145339fb0, impl 0x1453ba7a0
+// native thunk 0x14538e540, impl 0x145414100
 void UReactiveHitComponent::ResetColor()
 {
 	if (Material)
@@ -133,7 +135,7 @@ void UReactiveHitComponent::ResetColor()
 	}
 }
 
-// native thunk 0x14533a480, impl 0x1453c0190
+// native thunk 0x14538e990, impl 0x1454164f0
 void UReactiveHitComponent::SetMaterial(UMaterialInstanceDynamic* _material)
 {
 	Material = _material;

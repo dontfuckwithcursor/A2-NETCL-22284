@@ -17,5 +17,5 @@ class A2_API UA2CVarsBPFL : public UBlueprintFunctionLibrary
 public:
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	static float GetHUDScale(const UObject* Context); // thunk 0x1452e35e0
+	static float GetHUDScale(const UObject* Context); // thunk 0x145314180
 };

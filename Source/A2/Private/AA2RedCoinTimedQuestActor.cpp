@@ -1,3 +1,20 @@
+// @wip (CL 31419 delta)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446915a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1452e5b50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1452f58f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453b8600); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454e4520): owned function CHANGED since CL 22284 (0x145453b70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454e48e0): cited-game function CHANGED since CL 22284 (0x145453e60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14545b161); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14545f050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145463ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14546acb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454fdd90): cited-game function CHANGED since CL 22284 (0x145470390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145470450); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145509530): cited-game function CHANGED since CL 22284 (0x14547af30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14548aca0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454fd2b0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 #include "AA2RedCoinTimedQuestActor.h"
 #include "AA2RedCoinActor.h"
 #include "UA2SoundComponent.h"
@@ -13,7 +30,7 @@
 #include "AVRPawn.h"
 
 
-// 0x14547af30
+// 0x145509530
 void AA2RedCoinTimedQuestActor::OnRedCoinCollected(AA2RedCoinActor* Coin)
 {
 	if (Coin == nullptr)
@@ -21,7 +38,7 @@ void AA2RedCoinTimedQuestActor::OnRedCoinCollected(AA2RedCoinActor* Coin)
 		return;
 	}
 	ActiveRedCoins.Remove(Coin); // +0x348 (stable compaction)
-	UA2VisualEffectsSubsystem* Effects = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UA2VisualEffectsSubsystem>() : nullptr; // 0x1453b8600
+	UA2VisualEffectsSubsystem* Effects = GetWorld() != nullptr ? GetWorld()->GetSubsystem<UA2VisualEffectsSubsystem>() : nullptr; // 0x1453b8600[22284]
 	const FTransform CoinTransform = Coin->GetRootComponent() != nullptr ? Coin->GetRootComponent()->GetComponentTransform() : FTransform::Identity;
 	auto PlaceEffect = [&CoinTransform](FA2VisualEffectsMeshProperties& Properties)
 	{
@@ -37,7 +54,7 @@ void AA2RedCoinTimedQuestActor::OnRedCoinCollected(AA2RedCoinActor* Coin)
 		if (Effects != nullptr)
 		{
 			PlaceEffect(CompleteMeshEffectProperties); // +0x420
-			Effects->AddMeshEffect(CompleteMeshEffectProperties); // 0x1454fd2b0
+			Effects->AddMeshEffect(CompleteMeshEffectProperties); // 0x1454fd2b0[22284]
 		}
 		CompleteQuestFromUniqueClientInteraction(); // slot 229
 		return;
@@ -45,7 +62,7 @@ void AA2RedCoinTimedQuestActor::OnRedCoinCollected(AA2RedCoinActor* Coin)
 	if (Coin->RedCoinSoundComponent != nullptr)
 	{
 		// The RTPC value register is not set by the overlap caller in shipping; the number of coins collected so far is used.
-		Coin->RedCoinSoundComponent->SetRTPCValue(CollectedRtpc, (float)(RedCoins.Num() - ActiveRedCoins.Num()), 0, FString()); // 0x1452e5b50
+		Coin->RedCoinSoundComponent->SetRTPCValue(CollectedRtpc, (float)(RedCoins.Num() - ActiveRedCoins.Num()), 0, FString()); // 0x1452e5b50[22284]
 		Coin->RedCoinSoundComponent->PostAkEvent(CollectedSound.Get()); // +0x370
 	}
 	if (Effects != nullptr)
@@ -55,7 +72,7 @@ void AA2RedCoinTimedQuestActor::OnRedCoinCollected(AA2RedCoinActor* Coin)
 	}
 }
 
-// 0x145453b70 (AA2TimedQuestActor ctor 0x145453e60 first)
+// 0x1454e4520 (AA2TimedQuestActor ctor 0x1454e48e0 first)
 AA2RedCoinTimedQuestActor::AA2RedCoinTimedQuestActor(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -71,8 +88,8 @@ AA2RedCoinTimedQuestActor::AA2RedCoinTimedQuestActor(const FObjectInitializer& O
 	RedCoinTimedQuestSoundComponent->SetupAttachment(RootComponent);
 }
 
-// slot 227, 0x145470450: the base visibility / collision update (inlined in shipping), then the progression button follows the quest
-// (its OnLocalQuestUpdated body is the same code, 0x145470390).
+// slot 227, 0x145470450[22284]: the base visibility / collision update (inlined in shipping), then the progression button follows the quest
+// (its OnLocalQuestUpdated body is the same code, 0x1454fdd90).
 void AA2RedCoinTimedQuestActor::OnLocalQuestUpdated(const FAARuntimeQuestState& Quest)
 {
 	Super::OnLocalQuestUpdated(Quest);
@@ -82,8 +99,36 @@ void AA2RedCoinTimedQuestActor::OnLocalQuestUpdated(const FAARuntimeQuestState& 
 	}
 }
 
-// slot 229, 0x14545f050: the timer stops, OnRedCoinTimedQuestEndedLocally (+0x330, 0x1452f58f0) reports success for the unique client's
-// pawn, its quest progress is reset (0x1446915a0) and the unique client is cleared.
+// slot 229, 0x14545f050[22284]: the timer stops, OnRedCoinTimedQuestEndedLocally (+0x330, 0x1452f58f0[22284]) reports success for the unique client's
+// pawn, its quest progress is reset (0x1446915a0[22284]) and the unique client is cleared.
+void AA2RedCoinTimedQuestActor::CompleteQuestFromUniqueClientInteraction()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// slot 230, 0x145463ee0[22284]: the timer stops, the failure is reported, every still active coin is collected away (0x145513680) and the list
+// emptied; at a valid pawn the quest sound component moves there and plays the fail sound; the unique client is cleared.
+void AA2RedCoinTimedQuestActor::FailQuestFromUniqueClient()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// slot 232, 0x14548aca0[22284]: the base timer / widget update (inlined in shipping); the coins tick every second, every half second once
+// DoubleTickSoundDuration is reached (when the coins also switch their material parameter 0 to 1 once); past Duration the running quest
+// is stopped (end reason 2) and the run fails (vtable slot 230).
+void AA2RedCoinTimedQuestActor::TickUniqueClientTimer(float DeltaSeconds)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Super::TickUniqueClientTimer(DeltaSeconds);
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// slot 229, 0x14545f050[22284]: the timer stops, OnRedCoinTimedQuestEndedLocally (+0x330, 0x1452f58f0[22284]) reports success for the unique client's
+// pawn, its quest progress is reset (0x1446915a0[22284]) and the unique client is cleared.
 void AA2RedCoinTimedQuestActor::CompleteQuestFromUniqueClientInteraction()
 {
 	bUniqueClientTimerRunning = false; // +0x328
@@ -94,8 +139,7 @@ void AA2RedCoinTimedQuestActor::CompleteQuestFromUniqueClientInteraction()
 	}
 	UniqueClient.VRPawn = nullptr;
 }
-
-// slot 230, 0x145463ee0: the timer stops, the failure is reported, every still active coin is collected away (0x145485e80) and the list
+// slot 230, 0x145463ee0[22284]: the timer stops, the failure is reported, every still active coin is collected away (0x145513680) and the list
 // emptied; at a valid pawn the quest sound component moves there and plays the fail sound; the unique client is cleared.
 void AA2RedCoinTimedQuestActor::FailQuestFromUniqueClient()
 {
@@ -111,13 +155,12 @@ void AA2RedCoinTimedQuestActor::FailQuestFromUniqueClient()
 	ActiveRedCoins.Empty();
 	if (IsValid(UniqueClient.VRPawn))
 	{
-		RedCoinTimedQuestSoundComponent->SetWorldLocation(UniqueClient.VRPawn->GetActorLocation()); // +0x4D0, 0x1437f29c0
+		RedCoinTimedQuestSoundComponent->SetWorldLocation(UniqueClient.VRPawn->GetActorLocation()); // +0x4D0, 0x1437e1670
 		RedCoinTimedQuestSoundComponent->PostAkEvent(FailSound.Get()); // vtable +0x600, +0x4B0
 	}
 	UniqueClient.VRPawn = nullptr;
 }
-
-// slot 232, 0x14548aca0: the base timer / widget update (inlined in shipping); the coins tick every second, every half second once
+// slot 232, 0x14548aca0[22284]: the base timer / widget update (inlined in shipping); the coins tick every second, every half second once
 // DoubleTickSoundDuration is reached (when the coins also switch their material parameter 0 to 1 once); past Duration the running quest
 // is stopped (end reason 2) and the run fails (vtable slot 230).
 void AA2RedCoinTimedQuestActor::TickUniqueClientTimer(float DeltaSeconds)
@@ -156,10 +199,10 @@ void AA2RedCoinTimedQuestActor::TickUniqueClientTimer(float DeltaSeconds)
 	}
 	if (Duration <= UniqueClient.Time) // +0x344
 	{
-		if (UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>()) // 0x1446849a0
+		if (UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>()) // 0x144702b00
 		{
 			const FGuid& QuestID = QuestProgressComponent->QuestID; // +0x2B8 -> +0xC4
-			if (Progression->IsQuestRunning(QuestID)) // 0x14546acb0
+			if (Progression->IsQuestRunning(QuestID)) // 0x14546acb0[22284]
 			{
 				Progression->StopQuest(QuestID, (EQuestDelegateEndReason)2);
 			}
@@ -167,3 +210,4 @@ void AA2RedCoinTimedQuestActor::TickUniqueClientTimer(float DeltaSeconds)
 		FailQuestFromUniqueClient();
 	}
 }
+#endif // CL 22284 reference (stubbed)

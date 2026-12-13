@@ -8,6 +8,6 @@ public class StandinActor : ModuleRules
 		bLegacyPublicIncludePaths = true;
 		ShadowVariableWarningLevel = WarningLevel.Warning;
 		bValidateCircularDependencies = false;
-		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "NetCore" });
+		PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "NetCore", "SimplygonUObjects" });
 	}
 }

@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -21,7 +21,6 @@ UCLASS(Blueprintable, BlueprintType, EditInlineNew)
 class A2_API UTackleballScoreboardWidget : public UUserWidget
 {
 	GENERATED_BODY()
-
 public:
 	UPROPERTY()
 	TObjectPtr<AScoreboard> Scoreboard; // 0x02E0
@@ -73,67 +72,67 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void AwayTeamScored();
 	UFUNCTION(BlueprintPure, Category="A2")
-	FSlateColor GetAwayTeamColors() const; // thunk 0x1453426a0
+	FSlateColor GetAwayTeamColors() const; // thunk 0x14539b4b0
 	UFUNCTION(BlueprintPure, Category="A2")
-	FSlateColor GetHomeTeamColors() const; // thunk 0x1453426e0
+	FSlateColor GetHomeTeamColors() const; // thunk 0x14539b4f0
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void HomeTeamScored();
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void InvalidateAndSetRepaint(UInvalidationBox* InvalidationBox); // thunk 0x145342b20
+	void InvalidateAndSetRepaint(UInvalidationBox* InvalidationBox); // thunk 0x14539b930
 	UFUNCTION(BlueprintCallable, Category="A2")
-	bool IsCountdownTextVisible(); // thunk 0x145342bb0
+	bool IsCountdownTextVisible(); // thunk 0x14539b9c0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RepaintScoreboard(); // thunk 0x145342d30
+	void RepaintScoreboard(); // thunk 0x14539be20
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetActiveMessageText(const FText& Message); // thunk 0x145342f90
+	void SetActiveMessageText(const FText& Message); // thunk 0x14539c130
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetArenaNameText(const FText& ArenaName); // thunk 0x145343040
+	void SetArenaNameText(const FText& ArenaName); // thunk 0x14539c1e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayColor(const FSlateColor& Color); // thunk 0x1453430f0
+	void SetAwayColor(const FSlateColor& Color); // thunk 0x14539c290
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayRoundsWon(const FText& Rounds); // thunk 0x145343190
+	void SetAwayRoundsWon(const FText& Rounds); // thunk 0x14539c330
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayScore(const FText& score); // thunk 0x145343240
+	void SetAwayScore(const FText& score); // thunk 0x14539c3e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayTeamImage(UTexture2D* Texture); // thunk 0x1453432f0
+	void SetAwayTeamImage(UTexture2D* Texture); // thunk 0x14539c490
 	UFUNCTION()
-	void SetAwayTeamImageByLogoIndex(uint8 Index); // thunk 0x145343380
+	void SetAwayTeamImageByLogoIndex(uint8 Index); // thunk 0x14539c520
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayTeamName(const FText& name); // thunk 0x145343400
+	void SetAwayTeamName(const FText& name); // thunk 0x14539c5a0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetAwayTeamSize(const FText& size); // thunk 0x1453434b0
+	void SetAwayTeamSize(const FText& size); // thunk 0x14539c650
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetCountdownText(const FText& time); // thunk 0x1453435e0
+	void SetCountdownText(const FText& time); // thunk 0x14539c800
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetCountdownTextVisibility(bool bNewVisibility); // thunk 0x145343690
+	void SetCountdownTextVisibility(const bool bNewVisibility); // thunk 0x14539c8b0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetGoalInfo(const FText& goalInfo, int32 TeamWhoScored); // thunk 0x145343840
+	void SetGoalInfo(const FText& goalInfo, int32 TeamWhoScored); // thunk 0x14539c9d0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeColor(const FSlateColor& Color); // thunk 0x1453439d0
+	void SetHomeColor(const FSlateColor& Color); // thunk 0x14539cb60
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeRoundsWon(const FText& Rounds); // thunk 0x145343a70
+	void SetHomeRoundsWon(const FText& Rounds); // thunk 0x14539cc00
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeScore(const FText& score); // thunk 0x145343b20
+	void SetHomeScore(const FText& score); // thunk 0x14539ccb0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeTeamImage(UTexture2D* Texture); // thunk 0x145343bd0
+	void SetHomeTeamImage(UTexture2D* Texture); // thunk 0x14539cd60
 	UFUNCTION()
-	void SetHomeTeamImageByLogoIndex(uint8 Index); // thunk 0x145343c60
+	void SetHomeTeamImageByLogoIndex(uint8 Index); // thunk 0x14539cdf0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeTeamName(const FText& name); // thunk 0x145343ce0
+	void SetHomeTeamName(const FText& name); // thunk 0x14539ce70
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetHomeTeamSize(const FText& size); // thunk 0x145343d90
+	void SetHomeTeamSize(const FText& size); // thunk 0x14539cf20
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetInactiveMessageText(const FText& InactiveMessage); // thunk 0x145343e40
+	void SetInactiveMessageText(const FText& InactiveMessage); // thunk 0x14539cfd0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetManuallyRedraw(bool bManuallyRedraw); // thunk 0x145343ef0
+	void SetManuallyRedraw(bool bManuallyRedraw); // thunk 0x14539d080
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetRoundType(const FText& name); // thunk 0x145344010
+	void SetRoundType(const FText& name); // thunk 0x14539d110
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetTotalRoundCount(const FText& name); // thunk 0x145344150
+	void SetTotalRoundCount(const FText& name); // thunk 0x14539d1c0
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
-	void WidgetChanged(int32 Index);
+	void WidgetChanged(const int32 Index);
 
 protected:
-	virtual void NativeConstruct() override; // 0x1454b5f90
-	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override; // 0x1454b5fb0 (Super only)
+	virtual void NativeConstruct() override; // 0x1455725b0
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override; // 0x145572930 (Super only)
 };

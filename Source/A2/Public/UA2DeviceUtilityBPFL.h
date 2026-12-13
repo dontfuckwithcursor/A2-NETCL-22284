@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,5 +18,5 @@ class A2_API UA2DeviceUtilityBPFL : public UBlueprintFunctionLibrary
 public:
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	static bool HasViewport(const UObject* Context); // thunk 0x145317df0
+	static bool HasViewport(const UObject* Context); // thunk 0x14536a5c0
 };

@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,7 +17,7 @@ class UA2LODComponent;
 class UCurveFloat;
 class USceneComponent;
 
-// shipping size 0x910
+// shipping size 0x920
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UPropMovementComponent : public UMovementComponent, public IA2LODChild
 {
@@ -25,11 +25,11 @@ class A2_API UPropMovementComponent : public UMovementComponent, public IA2LODCh
 	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
 
 public:
-	void SetInBallSim(bool bInSim) { bSuspendTickRegistration = bInSim; } // shipping 0x1453f5950 (+0x4D0)
+	void SetInBallSim(bool bInSim) { bSuspendTickRegistration = bInSim; } // shipping 0x1453f5950[22284] (+0x4D0)
 	bool IsInBallSim() const { return bSuspendTickRegistration; }
-	/** shipping 0x1453f57e0: adds a ball-sim contact velocity to PendingWorldVelocity, clamped to the largest single push seen (+0x26C). */
+	/** shipping 0x1453f57e0[22284]: adds a ball-sim contact velocity to PendingWorldVelocity, clamped to the largest single push seen (+0x26C). */
 	void AddQueuedVelocity(const FVector& DeltaVelocity);
-	/** shipping 0x145403fc0: safeMoveUtil move of the updated component (keeping its rotation), with the hit quantized to 0.01 so every
+	/** shipping 0x145403fc0[22284]: safeMoveUtil move of the updated component (keeping its rotation), with the hit quantized to 0.01 so every
 	 *  machine running the ball sim gets the same result. */
 	void BallSimSafeMove(FHitResult& OutHit, const FVector& Delta, bool bSweep);
 public:
@@ -69,149 +69,157 @@ public:
 	float CrossSpinCurveStrength = 0.f; // 0x014C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float CrossSpinAngularDecayFactor = 0.f; // 0x0150
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	float ArmThrowSpeedMultiplier = 0.f; // 0x0154
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	float ArmMaxThrowSpeed = 0.f; // 0x0158
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FHitResult LastRollingHit; // 0x0158
+	FHitResult LastRollingHit; // 0x0160
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bRotationFollowsVelocity : 1; // 0x0250
+	uint8 bRotationFollowsVelocity : 1; // 0x0258
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bRotationRemainsVertical : 1; // 0x0250
+	uint8 bRotationRemainsVertical : 1; // 0x0258
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bApplyMagnusEffect = false; // 0x0251
+	bool bApplyMagnusEffect = false; // 0x0259
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bInitialVelocityInLocalSpace : 1; // 0x0252
+	bool bScaleMagnusAgainstGravity = false; // 0x025A
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bForceSubStepping : 1; // 0x0252
+	bool bUseReverseMagnusEffect = false; // 0x025B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bSimulationEnabled : 1; // 0x0252
+	uint8 bInitialVelocityInLocalSpace : 1; // 0x025C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bSweepCollision : 1; // 0x0252
+	uint8 bForceSubStepping : 1; // 0x025C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bIsHomingProjectile : 1; // 0x0252
+	uint8 bSimulationEnabled : 1; // 0x025C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bBounceAngleAffectsFriction = false; // 0x0253
+	uint8 bSweepCollision : 1; // 0x025C
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bIsHomingProjectile : 1; // 0x025C
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bBounceAngleAffectsFriction = false; // 0x025D
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	uint8 bIsSliding : 1; // 0x0254
+	uint8 bIsSliding : 1; // 0x025E
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	uint8 bIsRolling : 1; // 0x0254
+	uint8 bIsRolling : 1; // 0x025E
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	uint8 bMovementMissedSurface : 1; // 0x0254
+	uint8 bMovementMissedSurface : 1; // 0x025E
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bInterpMovement : 1; // 0x0254
+	uint8 bInterpMovement : 1; // 0x025E
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bInterpRotation : 1; // 0x0254
+	uint8 bInterpRotation : 1; // 0x025E
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bFrictionAffectsBounceDirection = false; // 0x0255
+	bool bFrictionAffectsBounceDirection = false; // 0x025F
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bUseSlidingFriction = false; // 0x0256
+	bool bUseSlidingFriction = false; // 0x0260
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bUseSurfacePhysicsMaterials = false; // 0x0257
+	bool bUseSurfacePhysicsMaterials = false; // 0x0261
 	UPROPERTY()
-	TObjectPtr<ABallSimManager> BallSimManager; // 0x0260
+	TObjectPtr<ABallSimManager> BallSimManager; // 0x0268
 	UPROPERTY(Instanced)
-	TObjectPtr<UA2GravityComponent> gravityComponent; // 0x04D8
+	TObjectPtr<UA2GravityComponent> gravityComponent; // 0x04E0
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadWrite, Category="A2")
-	FVector AngularVelocity; // 0x04E0
+	FVector AngularVelocity; // 0x04E8
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	float PreviousHitTime = 0.f; // 0x04F8
+	float PreviousHitTime = 0.f; // 0x0500
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	FVector PreviousHitNormal; // 0x0500
+	FVector PreviousHitNormal; // 0x0508
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	FVector PreviousRollingNormal; // 0x0518
+	FVector PreviousRollingNormal; // 0x0520
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float GravityScale = 0.f; // 0x0560
+	float GravityScale = 0.f; // 0x0568
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	float GlobalGravityScale = 0.f; // 0x0564
+	float GlobalGravityScale = 0.f; // 0x056C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RollingGravityMultiplier = 0.f; // 0x0568
+	float RollingGravityMultiplier = 0.f; // 0x0570
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bGravityEnabled : 1; // 0x056C
+	uint8 bGravityEnabled : 1; // 0x0574
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float EffectiveDrag = 0.f; // 0x0570
+	float EffectiveDrag = 0.f; // 0x0578
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float MaxDragAcceleration = 0.f; // 0x0574
+	float MaxDragAcceleration = 0.f; // 0x057C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float Restitution = 0.f; // 0x0578
+	float Restitution = 0.f; // 0x0580
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UCurveFloat> RestitutionFactorSpeedCurve; // 0x0580
+	TObjectPtr<UCurveFloat> RestitutionFactorSpeedCurve; // 0x0588
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float Friction = 0.f; // 0x0588
+	float Friction = 0.f; // 0x0590
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RollingFriction = 0.f; // 0x058C
+	float RollingFriction = 0.f; // 0x0594
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RollingNormalAlignmentThresholdDegrees = 0.f; // 0x0590
+	float RollingNormalAlignmentThresholdDegrees = 0.f; // 0x0598
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
-	float RollingNormalAlignmentDotThreshold = 0.f; // 0x0594
+	float RollingNormalAlignmentDotThreshold = 0.f; // 0x059C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float MagnusEffectFactor = 0.f; // 0x0598
+	float MagnusEffectFactor = 0.f; // 0x05A0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float AngularDamping = 0.f; // 0x059C
+	float AngularDamping = 0.f; // 0x05A4
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float AngularDampingWhenStopped = 0.f; // 0x05A0
+	float AngularDampingWhenStopped = 0.f; // 0x05A8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float AirDensity = 0.f; // 0x05A4
+	float AirDensity = 0.f; // 0x05AC
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float EffectiveRadius = 0.f; // 0x05A8
+	float EffectiveRadius = 0.f; // 0x05B0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float EffectiveMass = 0.f; // 0x05AC
+	float EffectiveMass = 0.f; // 0x05B4
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float MinFrictionFraction = 0.f; // 0x05B0
+	float MinFrictionFraction = 0.f; // 0x05B8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RollingBounceSpeedThreshold = 0.f; // 0x05B4
+	float RollingBounceSpeedThreshold = 0.f; // 0x05BC
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RollingBufferSpeed = 0.f; // 0x05B8
+	float RollingBufferSpeed = 0.f; // 0x05C0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float RollingBufferDistance = 0.f; // 0x05BC
+	float RollingBufferDistance = 0.f; // 0x05C4
 	UPROPERTY(BlueprintAssignable)
-	FOnBounceDelegate OnBounce; // 0x05C0
+	FOnBounceDelegate OnBounce; // 0x05C8
 	UPROPERTY(BlueprintAssignable)
-	FRollDelegate OnRollingBegin; // 0x05D0
+	FRollDelegate OnRollingBegin; // 0x05D8
 	UPROPERTY(BlueprintAssignable)
-	FRollDelegate OnRollingEnd; // 0x05E0
+	FRollDelegate OnRollingEnd; // 0x05E8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float FrictionBounceScale = 0.f; // 0x05F0
+	float FrictionBounceScale = 0.f; // 0x05F8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float SpinBounceFrictionScale = 0.f; // 0x05F4
+	float SpinBounceFrictionScale = 0.f; // 0x05FC
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float HomingAccelerationMagnitude = 0.f; // 0x05F8
+	float HomingAccelerationMagnitude = 0.f; // 0x0600
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadWrite, Category="A2")
-	TWeakObjectPtr<USceneComponent> HomingTargetComponent; // 0x05FC
+	TWeakObjectPtr<USceneComponent> HomingTargetComponent; // 0x0604
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float MaxSimulationTimeStep = 0.f; // 0x0604
+	float MaxSimulationTimeStep = 0.f; // 0x060C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 MaxSimulationIterations = 0; // 0x0608
+	int32 MaxSimulationIterations = 0; // 0x0610
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 BounceAdditionalIterations = 0; // 0x060C
+	int32 BounceAdditionalIterations = 0; // 0x0614
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float InterpLocationTime = 0.f; // 0x0610
+	float InterpLocationTime = 0.f; // 0x0618
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float InterpRotationTime = 0.f; // 0x0614
+	float InterpRotationTime = 0.f; // 0x061C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float InterpLocationMaxLagDistance = 0.f; // 0x0618
+	float InterpLocationMaxLagDistance = 0.f; // 0x0620
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float InterpLocationSnapToTargetDistance = 0.f; // 0x061C
+	float InterpLocationSnapToTargetDistance = 0.f; // 0x0624
 	UPROPERTY()
-	FSafeMoveUtil safeMoveUtil; // 0x06C8
+	FSafeMoveUtil safeMoveUtil; // 0x06D8
 	UPROPERTY(Instanced)
-	TObjectPtr<UA2LODComponent> LODComponent; // 0x06E0
+	TObjectPtr<UA2LODComponent> LODComponent; // 0x06F0
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	bool IsGravityEnabled() const; // thunk 0x145405820
+	bool IsGravityEnabled() const; // thunk 0x1454941c0
 	UFUNCTION(BlueprintPure, Category="A2")
-	bool IsInterpolationComplete() const; // thunk 0x145405850
+	bool IsInterpolationComplete() const; // thunk 0x1454941f0
 	UFUNCTION(BlueprintPure, Category="A2")
-	FVector LimitVelocity(const FVector& NewVelocity) const; // thunk 0x1437b3fb0
+	FVector LimitVelocity(const FVector& NewVelocity) const; // thunk 0x1437a3930
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void MoveInterpolationTarget(const FVector& NewLocation, const FRotator& NewRotation); // thunk 0x145405890
+	void MoveInterpolationTarget(const FVector& NewLocation, const FRotator& NewRotation); // thunk 0x145494250
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ResetInterpolation(); // thunk 0x145405980
+	void ResetInterpolation(); // thunk 0x145494450
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetGravityEnabled(uint8 enable); // thunk 0x1454059a0
+	void SetGravityEnabled(uint8 enable); // thunk 0x145494500
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetInterpolatedComponent(USceneComponent* Component); // thunk 0x145405a30
+	void SetInterpolatedComponent(USceneComponent* Component); // thunk 0x145494590
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetVelocityInLocalSpace(const FVector& NewVelocity); // thunk 0x1437b98e0
+	void SetVelocityInLocalSpace(const FVector& NewVelocity); // thunk 0x1437a9190
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetVelocityInWorldSpace(const FVector& NewVelocity); // thunk 0x145405ac0
+	void SetVelocityInWorldSpace(const FVector& NewVelocity); // thunk 0x145494620
 
 	UPropMovementComponent();
 
@@ -255,7 +263,7 @@ public:
 
 	USceneComponent* GetInterpolatedComponent() const { return InterpolatedComponentPtr.Get(); }
 
-	// shipping 0x1453ea790 (mc helper #30): returns gravityComponent (+0x4D8), caching the owner's UA2GravityComponent on first successful lookup.
+	// shipping 0x145478a50 (mc helper #30): returns gravityComponent (+0x4D8), caching the owner's UA2GravityComponent on first successful lookup.
 	UA2GravityComponent* GetGravityComponent();
 
 protected:
@@ -282,8 +290,8 @@ protected:
 	FQuat InterpRotationOffset = FQuat::Identity;          // shipping +0x670
 	FQuat InterpInitialRotationOffset = FQuat::Identity;   // shipping +0x690
 
-	FVector GetGravityAcceleration() const; // shipping 0x1453ea680
-	float GetGravityStrength() const;        // shipping 0x1453ea830
-	static float SurfaceRollingFriction(uint8 SurfaceType); // shipping 0x1453eb530
-	void UpdateSurfaceSpin(float TimeTick, float Kinetic, float Static); // BounceMode block inlined in 0x1453fd770
+	FVector GetGravityAcceleration() const; // shipping 0x145478950
+	float GetGravityStrength() const;        // shipping 0x145478af0
+	static float SurfaceRollingFriction(uint8 SurfaceType); // shipping 0x145479f60
+	void UpdateSurfaceSpin(float TimeTick, float Kinetic, float Static); // BounceMode block inlined in 0x14548c660
 };

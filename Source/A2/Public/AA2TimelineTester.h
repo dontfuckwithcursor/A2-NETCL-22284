@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -10,7 +10,7 @@
 
 class UCurveFloat;
 
-// shipping size 0x348
+// shipping size 0x350
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2TimelineTester : public AActor
 {
@@ -18,28 +18,28 @@ class A2_API AA2TimelineTester : public AActor
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float duration = 0.f; // 0x0298
+	float duration = 0.f; // 0x02A0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bUseCurve = false; // 0x029C
+	bool bUseCurve = false; // 0x02A4
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UCurveFloat> curve; // 0x02A0
+	TObjectPtr<UCurveFloat> curve; // 0x02A8
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	float GetAlpha() const; // thunk 0x145303780
+	float GetAlpha() const; // thunk 0x14534cda0
 	UFUNCTION(BlueprintPure, Category="A2")
-	float GetPlaybackPos() const; // thunk 0x145303a30
+	float GetPlaybackPos() const; // thunk 0x14534d050
 	UFUNCTION()
-	void HandleTimelineUpdate(float curVal); // thunk 0x145303b50
+	void HandleTimelineUpdate(float curVal); // thunk 0x14534d1e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PlayBw(); // thunk 0x145304520
+	void PlayBw(); // thunk 0x14534da10
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void PlayFw(); // thunk 0x145304540
+	void PlayFw(); // thunk 0x14534da30
 
-	// ctor 0x14535dab0 (forwards its FObjectInitializer)
+	// ctor 0x1453dfb60 (forwards its FObjectInitializer)
 	AA2TimelineTester(const FObjectInitializer& ObjectInitializer);
 
-	virtual void BeginPlay() override; // slot 114, 0x1453629b0
-	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x14537ab00
+	virtual void BeginPlay() override; // slot 114, 0x1453ea130
+	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x14541baa0
 
 	// Non-reflected members (shipping offsets).
 	float CurveEventValue = 0.f; // shipping +0x2A8 (written by HandleTimelineUpdate)

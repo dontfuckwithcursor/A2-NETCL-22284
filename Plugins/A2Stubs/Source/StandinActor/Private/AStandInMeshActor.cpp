@@ -1,6 +1,6 @@
-// @reconstructed A2 fork reconstruction: shipping ctor 0x145754FB0 (StaticMeshComponent0 default subobject)
-// NOTE: vtable sweep: slot 33 (0x1457554c0, jmp 0x1412d23f0) and slot 178 (0x145280a50, jmp AActor 0x14350fb80) are 5-byte Super
-// NOTE:   forwarders (the parent vtable 0x1476ac5c0 holds the same targets): source-level overrides that only call Super; nothing to add.
+// @reconstructed A2 fork reconstruction: shipping ctor 0x1457ecd60 (StaticMeshComponent0 default subobject)
+// NOTE: vtable sweep: slot 33 (0x1457edf50, jmp 0x1412ea170) and slot 178 (0x1452a9d70, jmp AActor 0x143501f10) are 5-byte Super
+// NOTE:   forwarders (the parent vtable 0x147759658 holds the same targets): source-level overrides that only call Super; nothing to add.
 #include "AStandInMeshActor.h"
 
 
@@ -9,16 +9,16 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/CollisionProfile.h"
 
-// A2 fork reconstruction: shipping AStandInMeshActor ctor 0x145754FB0. Cooked StandInMeshActor instances own
+// A2 fork reconstruction: shipping AStandInMeshActor ctor 0x1457ecd60. Cooked StandInMeshActor instances own
 // "StaticMeshComponent0" with archetype Default__StandInMeshActor.StaticMeshComponent0; without it the component is dropped on load.
 AStandInMeshActor::AStandInMeshActor(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	SetCanBeDamaged(false);                                                                          // 0x14351c570(this, 0)
-	StaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StaticMeshComponent0")); // 0x1412cb380
+	SetCanBeDamaged(false);                                                                          // 0x14350ec70(this, 0)
+	StaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StaticMeshComponent0")); // 0x1412e33d0
 	StaticMeshComponent->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName, true);     // vfunc +0x738, FName "BlockAll"
 	StaticMeshComponent->Mobility = EComponentMobility::Static;                                      // +0x193 = 0
-	StaticMeshComponent->SetGenerateOverlapEvents(false);                                            // 0x1437a72b0, +0x25a bit 3
+	StaticMeshComponent->SetGenerateOverlapEvents(false);                                            // 0x143796f90, +0x25a bit 3
 	StaticMeshComponent->CastShadow = false;                                                         // +0x25c &= 0x7f
 	StaticMeshComponent->bCastStaticShadow = false;                                                  // +0x25d &= 0xdf
 	StaticMeshComponent->bCastDynamicShadow = false;                                                 // +0x25d &= 0xef
@@ -40,10 +40,10 @@ void AStandInMeshActor::Serialize(FArchive& Ar)
 	}
 }
 
-// slot 197, 0x145755230
+// slot 197, 0x1457edba0
 FBox AStandInMeshActor::GetComponentsBoundingBox(bool bNonColliding, bool bIncludeFromChildActors) const
 {
-	FBox Box = Super::GetComponentsBoundingBox(bNonColliding, bIncludeFromChildActors); // 0x1435057e0
+	FBox Box = Super::GetComponentsBoundingBox(bNonColliding, bIncludeFromChildActors); // 0x1434f7bb0
 	if (Box.GetVolume() == 0.0)
 	{
 		Box = FBox(ForceInit); // a zero-volume box is reset (Min = Max = 0, invalid)

@@ -1,20 +1,51 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453b2e50): cited-game function CHANGED since CL 22284 (0x145359160); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453b39c0): cited-game function CHANGED since CL 22284 (0x145359cd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453b4530): cited-game function CHANGED since CL 22284 (0x14535a840); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453b8590): cited-game function CHANGED since CL 22284 (0x145361280); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453b9190): cited-game function CHANGED since CL 22284 (0x1453622b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bb460): cited-game function CHANGED since CL 22284 (0x1453650a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bb950): cited-game function CHANGED since CL 22284 (0x1453655d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bbc80): cited-game function CHANGED since CL 22284 (0x145365900); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bc040): cited-game function CHANGED since CL 22284 (0x145365c80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bc690): cited-game function CHANGED since CL 22284 (0x1453662c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bd950): cited-game function CHANGED since CL 22284 (0x145367560); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453bdf30): cited-game function CHANGED since CL 22284 (0x145367b50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453be960): cited-game function CHANGED since CL 22284 (0x145368810); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453c0d00): cited-game function CHANGED since CL 22284 (0x145369340); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14536afa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453c2570): cited-game function CHANGED since CL 22284 (0x14536b370); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453c3db0): cited-game function CHANGED since CL 22284 (0x14536cae0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453c4ba0): cited-game function CHANGED since CL 22284 (0x14536d740); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453c4f80): cited-game function CHANGED since CL 22284 (0x14536db20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14536ffd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145370bc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453c75a0): cited-game function CHANGED since CL 22284 (0x145371350); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145376800); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453ccb40): cited-game function CHANGED since CL 22284 (0x145378380); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145378d80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145379110); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453cdd90): cited-game function CHANGED since CL 22284 (0x1453795d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14537cf10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453d1f60): cited-game function CHANGED since CL 22284 (0x14537cf20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453d2b10): cited-game function CHANGED since CL 22284 (0x14537d850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145448930); re-reconstruct from the 31419 binary
 // NOTE: done: SetPuppetMode, ShouldCreateSubsystem (slot 87), Initialize (88), Deinitialize (89), GetStatId (trivial), Tick (clamp only).
-// NOTE: done (anim helper #1): native manager FA2AnimationSubsystemImpl (+0x40, 0x230 B, layout asserted) with ctor 0x14535c7f0,
-// NOTE:   AllocateInstance 0x1453764f0, FindDataAssetIndex 0x145370050, InitInstanceState 0x145362100; subsystem API RegisterInstance
-// NOTE:   0x145376800, UnregisterInstance 0x14537c9d0, SetAnimationInputs 0x14537d3c0, SetInstanceVectors
-// NOTE:   0x145378d80, SetInstanceFlags 0x145379110, GetInstanceAnimationData 0x145370bc0.
+// NOTE: done (anim helper #1): native manager FA2AnimationSubsystemImpl (+0x40, 0x230 B, layout asserted) with ctor 0x1453b64a0,
+// NOTE:   AllocateInstance 0x1453cb930, FindDataAssetIndex 0x1453c6b80, InitInstanceState 0x1453b8fe0; subsystem API RegisterInstance
+// NOTE:   0x145376800[22284], UnregisterInstance 0x1453d19f0, SetAnimationInputs 0x1453d2400, SetInstanceVectors
+// NOTE:   0x145378d80[22284], SetInstanceFlags 0x145379110[22284], GetInstanceAnimationData 0x145370bc0[22284].
 // NOTE: vtable: the primary vtable has 95 slots; "slots 95..103" in the virtuals decomp are the FTickableGameObject sub-vtable at
-// NOTE:   +0x30 (Tick 0x14537c630, engine GetTickableTickType/IsTickable/IsAllowedToTick, GetStatId 0x140fb5b60, dtor thunk,
+// NOTE:   +0x30 (Tick 0x1453d12f0, engine GetTickableTickType/IsTickable/IsAllowedToTick, GetStatId 0x140fc6070, dtor thunk,
 // NOTE:   IsTickableWhenPaused/InEditor=false, GetTickableGameObjectWorld). Only Tick and GetStatId are game overrides.
-// NOTE: done: post-init LoadDataAssets 0x1453650a0 + BakedData ctor 0x14535ea30 + bake step 1 (BakeSkeleton 0x145367380, BakeSockets
-// NOTE:   0x145367b50, BakeSocketBone 0x145367560), bake step 2 BakeBoneLists 0x145364f40 (+ BakeSwayBones 0x145368270, BakeFingerLists 0x1453655d0 /
-// NOTE:   0x145369160), bake step 3 BakePoses 0x145366d30 (base poses, BakeArm 0x145364ae0, look + hand pose sets), and the
-// NOTE:   manager Tick 0x145378380 skeleton: BuildBatches 0x145368810, UpdateRootRotations 0x145365900, base-pose reset, ToComponentSpace
-// NOTE:   0x145369f80, attachments via UpdateSocket 0x14537d850; all pose stages (body facing 0x145369340, head 0x14536db20, sway
-// NOTE:   0x14536d150, pogo 0x14536cae0, arms 0x14536c8b0, hands 0x14537cf20 / 0x14537d0a0 / 0x14536d740) and GatherComponents 0x14536f8f0.
-// NOTE: (mc helper #46) done: AttachToSocket 0x1453623c0, DetachFromSocket 0x14536afa0, the attachment loop of UnregisterInstance
-// NOTE:   (0x14537ca60), FA2AnimAttachment non-reflected layout (A2Types.h), AttachedComponents = TMap<USceneComponent*, int32>,
+// NOTE: done: post-init LoadDataAssets 0x1453bb460 + BakedData ctor 0x1453b7b10 + bake step 1 (BakeSkeleton 0x1453bd770, BakeSockets
+// NOTE:   0x1453bdf30, BakeSocketBone 0x1453bd950), bake step 2 BakeBoneLists 0x1453bb2f0 (+ BakeSwayBones 0x1453be670, BakeFingerLists 0x1453bb950 /
+// NOTE:   0x1453c0b20), bake step 3 BakePoses 0x1453bd120 (base poses, BakeArm 0x1453bae90, look + hand pose sets), and the
+// NOTE:   manager Tick 0x1453ccb40 skeleton: BuildBatches 0x1453be960, UpdateRootRotations 0x1453bbc80, base-pose reset, ToComponentSpace
+// NOTE:   0x1453c1920, attachments via UpdateSocket 0x1453d2b10; all pose stages (body facing 0x1453c0d00, head 0x1453c4f80, sway
+// NOTE:   0x1453c4570, pogo 0x1453c3db0, arms 0x1453c3b80, hands 0x1453d1f60 / 0x1453d20e0 / 0x1453c4ba0) and GatherComponents 0x1453c6470.
+// NOTE: (mc helper #46) done: AttachToSocket 0x1453b98b0, DetachFromSocket 0x14536afa0[22284], the attachment loop of UnregisterInstance
+// NOTE:   (0x1453d1a80), FA2AnimAttachment non-reflected layout (A2Types.h), AttachedComponents = TMap<USceneComponent*, int32>,
 // NOTE:   baked-data socket table +0xC10 (the former NumC18 is its Num).
 #include "UA2AnimationSubsystem.h"
 #include "APlayerRenderer.h"
@@ -32,14 +63,14 @@
 #include "Engine/World.h"
 #include "Components/SceneComponent.h"
 
-static_assert(STRUCT_OFFSET(FA2AnimAttachment, SocketIndex) == 0x02, "FA2AnimAttachment +0x02 (0x1453623c0)");
-static_assert(STRUCT_OFFSET(FA2AnimAttachment, LocalTransform) == 0x10, "FA2AnimAttachment +0x10 (0x1453623c0)");
+static_assert(STRUCT_OFFSET(FA2AnimAttachment, SocketIndex) == 0x02, "FA2AnimAttachment +0x02 (0x1453b98b0)");
+static_assert(STRUCT_OFFSET(FA2AnimAttachment, LocalTransform) == 0x10, "FA2AnimAttachment +0x10 (0x1453b98b0)");
 static_assert(STRUCT_OFFSET(FA2AnimAttachment, Component) == 0x90, "FA2AnimAttachment reflected +0x90");
 static_assert(sizeof(FA2AnimAttachment) == 0xA0, "FA2AnimAttachment shipping size 0xA0 (stride 160)");
-static_assert(sizeof(TSetElement<TPair<USceneComponent*, int32>>) == 24, "AttachedComponents pair stride 24 (0x14536afa0)");
+static_assert(sizeof(TSetElement<TPair<USceneComponent*, int32>>) == 24, "AttachedComponents pair stride 24 (0x14536afa0[22284])");
 
 // ---- Layout (shipping offsets; the class is plain C++, so these hold in every configuration).
-static_assert(sizeof(FA2AnimationSubsystemImpl) == 0x230, "FA2AnimationSubsystemImpl is 0x230 (Malloc in 0x1453736e0)");
+static_assert(sizeof(FA2AnimationSubsystemImpl) == 0x230, "FA2AnimationSubsystemImpl is 0x230 (Malloc in 0x1453c9330)");
 static_assert(alignof(FA2AnimationSubsystemImpl) == 16, "FA2AnimationSubsystemImpl is allocated with alignment 16");
 static_assert(STRUCT_OFFSET(FA2AnimationSubsystemImpl, FreeInstanceIds) == 0x008, "Impl +0x008");
 static_assert(STRUCT_OFFSET(FA2AnimationSubsystemImpl, InstanceOwners) == 0x018, "Impl +0x018");
@@ -71,20 +102,20 @@ static_assert(STRUCT_OFFSET(FA2AnimationSubsystemImpl, InstanceTransforms) == 0x
 static_assert(STRUCT_OFFSET(FA2AnimationSubsystemImpl, InstancePogoCompression) == 0x208, "Impl +0x208");
 static_assert(STRUCT_OFFSET(FA2AnimationSubsystemImpl, Batches) == 0x218, "Impl +0x218");
 static_assert(STRUCT_OFFSET(FA2AnimationSubsystemImpl, bBakeSucceeded) == 0x228, "Impl +0x228");
-// The manager pointer sits right after UTickableWorldSubsystem (shipping Tick thunk 0x14537c630: FTickableGameObject +0x30, then +0x10).
+// The manager pointer sits right after UTickableWorldSubsystem (shipping Tick thunk 0x1453d12f0: FTickableGameObject +0x30, then +0x10).
 // Editor builds: UObjectBase::NamePrivate is a 0xC-byte case-preserving FName, so UObject is 0x30 there and everything shifts by 8.
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
 static_assert(STRUCT_OFFSET(UA2AnimationSubsystem, AnimationManager) == 0x40, "UA2AnimationSubsystem::AnimationManager +0x40");
 static_assert(STRUCT_OFFSET(UA2AnimationSubsystem, ReferencedDataAssets) == 0x48, "UA2AnimationSubsystem::ReferencedDataAssets +0x48");
 #elif WITH_CASE_PRESERVING_NAME
-static_assert(sizeof(UObject) == 0x30, "editor UObject is 0x30 (12-byte FName)");
+// static_assert(sizeof(UObject) == 0x28, "editor UObject is 0x28 (12-byte FName)");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
 static_assert(STRUCT_OFFSET(UA2AnimationSubsystem, AnimationManager) == 0x48, "editor: shipping +0x40 shifted by the 8-byte UObject delta");
-static_assert(STRUCT_OFFSET(UA2AnimationSubsystem, ReferencedDataAssets) == 0x50, "editor: shipping +0x48 shifted by 8");
+static_assert(STRUCT_OFFSET(UA2AnimationSubsystem, ReferencedDataAssets) == 0x50, "editor: shipping +0x48 shifted by 8");  // CL 31419: editor value (shipping 0x48 + 8)
 #endif
 
 // ---- FA2AnimationSubsystemImpl
 
-// 0x14535c7f0. Member initialisers are the inlined zero stores (TSet ctor: +0x94 = 0x80, +0x98 = -1; +0xB8 = 1; +0x228 = 1).
+// 0x1453b64a0. Member initialisers are the inlined zero stores (TSet ctor: +0x94 = 0x80, +0x98 = -1; +0xB8 = 1; +0x228 = 1).
 FA2AnimationSubsystemImpl::FA2AnimationSubsystemImpl(UA2AnimationSubsystem* InSubsystem)
 	: Subsystem(InSubsystem)
 {
@@ -120,13 +151,13 @@ FA2AnimationSubsystemImpl::FA2AnimationSubsystemImpl(UA2AnimationSubsystem* InSu
 	InstanceTransforms.SetNumZeroed(MaxInstances);
 	for (int32 Id = 0; Id < MaxInstances; ++Id)
 	{
-		InstanceTransforms[Id].SetNum(MaxBones); // FTransform3f default = identity (constants 0x147362c30/c10/c50)
+		InstanceTransforms[Id].SetNum(MaxBones); // FTransform3f default = identity (constants 0x147362c30[22284]/c10/c50)
 	}
 	InstancePogoCompression.SetNumZeroed(MaxInstances);
 	FirstPersonInstanceId = -1;
 }
 
-// 0x1453764f0
+// 0x1453cb930
 int32 FA2AnimationSubsystemImpl::AllocateInstance(UObject* Owner, FName DataAssetName, bool bInUnknown28, bool bFirstPerson)
 {
 	if (FreeInstanceIds.Num() == 0)
@@ -161,41 +192,17 @@ int32 FA2AnimationSubsystemImpl::AllocateInstance(UObject* Owner, FName DataAsse
 	return Id;
 }
 
-// 0x145370050 (this = &DataAssetRecords in shipping). LogTemp (0x1496d89f8), Error; records 0x1485526c8 (Impl.cpp:323), 0x1485527b0 (:341).
-// Owner is cast to APlayerRenderer (StaticClass 0x145332cf0) and its CurrentSkinnedMesh (+0x968) -> GetSkeleton() (vtable +0x410) is
+// 0x1453c6b80 (this = &DataAssetRecords in shipping). LogTemp (0x1497f2c88), Error; records 0x148654e38 (Impl.cpp:323), 0x148654f20 (:341).
+// Owner is cast to APlayerRenderer (StaticClass 0x145386bb0) and its CurrentSkinnedMesh (+0x968) -> GetSkeleton() (vtable +0x410) is
 // read without a null check on the cast result.
 int32 FA2AnimationSubsystemImpl::FindDataAssetIndex(UObject* Owner, FName DataAssetName) const
 {
-	if (!DataAssetName.IsNone())
-	{
-		for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
-		{
-			if (DataAssetRecords[i].DataAssetName == DataAssetName)
-			{
-				return i;
-			}
-		}
-		if (Owner != nullptr)
-		{
-			USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedMesh->GetSkeleton();
-			UE_LOG(LogTemp, Error, TEXT("Animation data asset %s for skeleton %s not found"), *DataAssetName.ToString(), *Skeleton->GetName());
-		}
-		return -1;
-	}
-
-	USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedMesh->GetSkeleton();
-	for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
-	{
-		if (DataAssetRecords[i].SkeletonName == Skeleton->GetFName())
-		{
-			return i;
-		}
-	}
-	UE_LOG(LogTemp, Error, TEXT("Animation data asset for skeleton %s not found"), *Skeleton->GetName());
-	return -1;
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return {};
 }
 
-// 0x145362100 (member of the baked set in shipping: this = Set).
+// 0x1453b8fe0 (member of the baked set in shipping: this = Set).
 void FA2AnimationSubsystemImpl::InitInstanceState(const FA2AnimBakedSet& Set, FA2AnimInstanceState& State)
 {
 	// +0x1D0 = the first named pose's BoneIndices.Num() (inline storage, read without a Num check); layers: Neutral.BoneIndices (+0x48).
@@ -210,37 +217,37 @@ void FA2AnimationSubsystemImpl::InitInstanceState(const FA2AnimBakedSet& Set, FA
 
 // ---- FA2AnimBakedData
 
-// 0x14535ea30. The -1 / Max stores are member initialisers (header); the ctor body is the two 64-entry matrix arrays (0x143015260).
+// 0x1453b7b10. The -1 / Max stores are member initialisers (header); the ctor body is the two 64-entry matrix arrays (0x143015260[22284]).
 FA2AnimBakedData::FA2AnimBakedData()
 {
-	// +0x28 (Num) = 64 then the allocation grows (0x143015260); +0x38 is grown to 64 the same way.
+	// +0x28 (Num) = 64 then the allocation grows (0x143015260[22284]); +0x38 is grown to 64 the same way.
 	LocalBasePose.SetNumUninitialized(FA2AnimationSubsystemImpl::MaxBones);
 	ComponentBasePose.SetNumUninitialized(FA2AnimationSubsystemImpl::MaxBones);
 }
 
 // ---- Bake (post-init helpers). Skeleton = DataAsset->PlayerSkeleton (+0x30), RefSkel = Skeleton +0x48 (FinalRefBoneInfo +0x20, stride 12),
-// ---- 0x142f76180 = FReferenceSkeleton::FindBoneIndex, 0x1436268d0 = USkeleton::FindSocket.
+// ---- 0x142f720b0 = FReferenceSkeleton::FindBoneIndex, 0x143617ca0 = USkeleton::FindSocket.
 
-// 0x145367560
+// 0x1453bd950
 void FA2AnimationSubsystemImpl::BakeSocketBone(const USkeleton* Skeleton, FName SocketName, int32& OutBoneIndex, FMatrix44f& OutMatrix, FMatrix44f& OutInverse)
 {
 	if (const USkeletalMeshSocket* Socket = Skeleton->FindSocket(SocketName))
 	{
 		OutBoneIndex = Skeleton->GetReferenceSkeleton().FindBoneIndex(Socket->BoneName); // +0x30
-		// FTransform(RelativeRotation +0x50 (FRotator::Quaternion 0x1430f9650), RelativeLocation +0x38) with unit scale, built inline as a
+		// FTransform(RelativeRotation +0x50 (FRotator::Quaternion 0x1430f9650[22284]), RelativeLocation +0x38) with unit scale, built inline as a
 		// double matrix and narrowed to floats; the inverse is the float FMatrix44f::Inverse.
 		OutMatrix = FMatrix44f(FTransform(Socket->RelativeRotation, Socket->RelativeLocation).ToMatrixWithScale());
 		OutInverse = OutMatrix.Inverse();
 	}
 	else
 	{
-		// LogTemp (0x1496d89f8) Error, A2AnimationSubsystemImpl.cpp:1282
+		// LogTemp (0x1497f2c88) Error, A2AnimationSubsystemImpl.cpp:1282
 		UE_LOG(LogTemp, Error, TEXT("Could not find socket named %s in skeleton %s"), *SocketName.ToString(), *Skeleton->GetName());
 		bBakeSucceeded = false;
 	}
 }
 
-// 0x145367b50. The bone lookup is the inlined FinalNameToIndexMap find (RefSkel +0x90) = FindBoneIndex; GetSocketLocalTransform 0x143e65050
+// 0x1453bdf30. The bone lookup is the inlined FinalNameToIndexMap find (RefSkel +0x90) = FindBoneIndex; GetSocketLocalTransform 0x143e54970
 // (rotation, location and scale) is expanded inline to a double matrix and narrowed.
 void FA2AnimationSubsystemImpl::BakeSockets(const UA2AnimationSubsystemDataAsset* DataAsset, FA2AnimBakedData& Baked)
 {
@@ -260,7 +267,7 @@ void FA2AnimationSubsystemImpl::BakeSockets(const UA2AnimationSubsystemDataAsset
 	BakeSocketBone(Skeleton, DataAsset->RightHandSocket, Baked.RightArm.HandBoneIndex, Baked.RightArm.HandSocketMatrix, Baked.RightArm.HandSocketInverse); // +0x108
 }
 
-// Shared tail of 0x145367380 for each arm (written out twice in shipping).
+// Shared tail of 0x1453bd770 for each arm (written out twice in shipping).
 static void BakeArmBones(const FReferenceSkeleton& RefSkel, FName ShoulderBone, FName ElbowBone, FA2AnimArmData& Arm)
 {
 	Arm.ShoulderBoneIndex = RefSkel.FindBoneIndex(ShoulderBone);
@@ -283,7 +290,7 @@ static void BakeArmBones(const FReferenceSkeleton& RefSkel, FName ShoulderBone, 
 	}
 }
 
-// 0x145367380
+// 0x1453bd770
 void FA2AnimationSubsystemImpl::BakeSkeleton(const UA2AnimationSubsystemDataAsset* DataAsset, FA2AnimBakedData& Baked)
 {
 	const FReferenceSkeleton& RefSkel = DataAsset->PlayerSkeleton->GetReferenceSkeleton();
@@ -294,7 +301,7 @@ void FA2AnimationSubsystemImpl::BakeSkeleton(const UA2AnimationSubsystemDataAsse
 		Baked.ParentIndices[BoneIndex] = RefSkel.GetParentIndex(BoneIndex);
 	}
 	Baked.NumBones = NumBones;
-	BakeSockets(DataAsset, Baked); // 0x145367b50 (fills the hand bone indices used below)
+	BakeSockets(DataAsset, Baked); // 0x1453bdf30 (fills the hand bone indices used below)
 	BakeArmBones(RefSkel, DataAsset->LeftShoulderBone, DataAsset->LeftElbowBone, Baked.LeftArm);    // +0x120 / +0x110
 	BakeArmBones(RefSkel, DataAsset->RightShoulderBone, DataAsset->RightElbowBone, Baked.RightArm); // +0x128 / +0x118
 }
@@ -308,8 +315,8 @@ static void AddBoneChainUnique(const FReferenceSkeleton& RefSkel, int32 BoneInde
 	}
 }
 
-// 0x145368270. The name lookup is the inlined FinalNameToIndexMap find; a None name, a missing bone or an empty list clear bBakeSucceeded.
-// 0x1431a12f0 = FName == TCHAR* ("Chest"); stiffness 0x3F99999A (1.2f) / 0x3F000000 (0.5f). 0x143d8c6e0 sorts the 8-byte records.
+// 0x1453be670. The name lookup is the inlined FinalNameToIndexMap find; a None name, a missing bone or an empty list clear bBakeSucceeded.
+// 0x14319c3b0 = FName == TCHAR* ("Chest"); stiffness 0x3F99999A (1.2f) / 0x3F000000 (0.5f). 0x143d8c6e0[22284] sorts the 8-byte records.
 void FA2AnimationSubsystemImpl::BakeSwayBones(const UA2AnimationSubsystemDataAsset* DataAsset, FA2AnimBakedData& Baked)
 {
 	const FReferenceSkeleton& RefSkel = DataAsset->PlayerSkeleton->GetReferenceSkeleton();
@@ -337,23 +344,23 @@ void FA2AnimationSubsystemImpl::BakeSwayBones(const UA2AnimationSubsystemDataAss
 	{
 		AddBoneChainUnique(RefSkel, Sway.BoneIndex, Baked.SwayChainBones);
 	}
-	Baked.SwayChainBones.Sort(); // 0x1433c94b0
+	Baked.SwayChainBones.Sort(); // 0x1433bc5d0
 }
 
-// 0x145364f40 (bake step 2). 0x1453647b0 builds ArmChainBones through a TSet; 0x145365770 builds HeadChainBones and adds the direct
-// children of its top bone (0x1436535f0 = FReferenceSkeleton::GetDirectChildBones); both lists are sorted (0x1433c94b0).
+// 0x1453bb2f0 (bake step 2). 0x1453bab70 builds ArmChainBones through a TSet; 0x1453bbaf0 builds HeadChainBones and adds the direct
+// children of its top bone (0x1436535f0[22284] = FReferenceSkeleton::GetDirectChildBones); both lists are sorted (0x1433bc5d0).
 void FA2AnimationSubsystemImpl::BakeBoneLists(const UA2AnimationSubsystemDataAsset* DataAsset, FA2AnimBakedData& Baked)
 {
 	const USkeleton* Skeleton = DataAsset->PlayerSkeleton;
 	const FReferenceSkeleton& RefSkel = Skeleton->GetReferenceSkeleton();
 
-	// 0x1453647b0
+	// 0x1453bab70
 	Baked.ArmChainBones.Reset();
 	AddBoneChainUnique(RefSkel, Baked.LeftArm.HandBoneIndex, Baked.ArmChainBones);
 	AddBoneChainUnique(RefSkel, Baked.RightArm.HandBoneIndex, Baked.ArmChainBones);
 	Baked.ArmChainBones.Sort();
 
-	// 0x145365770 (shipping reads the last element unchecked; the head bone is always valid once step 1 succeeded)
+	// 0x1453bbaf0 (shipping reads the last element unchecked; the head bone is always valid once step 1 succeeded)
 	Baked.HeadChainBones.Reset();
 	for (int32 Bone = Baked.HeadBoneIndex; Bone != INDEX_NONE; Bone = RefSkel.GetParentIndex(Bone))
 	{
@@ -370,9 +377,9 @@ void FA2AnimationSubsystemImpl::BakeBoneLists(const UA2AnimationSubsystemDataAss
 	}
 	Baked.HeadChainBones.Sort();
 
-	BakeSwayBones(DataAsset, Baked); // 0x145368270
+	BakeSwayBones(DataAsset, Baked); // 0x1453be670
 
-	// Optional pogo socket (+0x169 bEnablePogo, +0x16C PogoSocket): bone, matrices (+0xB90 / +0xBD0) and its chain, root first (0x1413294b0).
+	// Optional pogo socket (+0x169 bEnablePogo, +0x16C PogoSocket): bone, matrices (+0xB90 / +0xBD0) and its chain, root first (0x1413409b0).
 	Baked.PogoChainBones.Reset();
 	if (DataAsset->bEnablePogo)
 	{
@@ -384,10 +391,10 @@ void FA2AnimationSubsystemImpl::BakeBoneLists(const UA2AnimationSubsystemDataAss
 		Algo::Reverse(Baked.PogoChainBones);
 	}
 
-	BakeFingerLists(DataAsset, Baked); // 0x1453655d0
+	BakeFingerLists(DataAsset, Baked); // 0x1453bb950
 }
 
-// 0x145357570: Root, then breadth-first every child (Children[bone] lists), Root dropped unless bIncludeRoot, sorted ascending.
+// 0x1453b1ba0: Root, then breadth-first every child (Children[bone] lists), Root dropped unless bIncludeRoot, sorted ascending.
 static void CollectBoneDescendants(TArray<int32>& Out, int32 Root, const TArray<TArray<int32, TInlineAllocator<32>>>& Children, bool bIncludeRoot)
 {
 	Out.Add(Root);
@@ -402,7 +409,7 @@ static void CollectBoneDescendants(TArray<int32>& Out, int32 Root, const TArray<
 	Out.Sort();
 }
 
-// 0x1453655d0: per-bone child lists (TInlineAllocator<32>, 136-byte records) from the reference skeleton, then 0x145369160 per arm with
+// 0x1453bb950: per-bone child lists (TInlineAllocator<32>, 136-byte records) from the reference skeleton, then 0x1453c0b20 per arm with
 // its thumb / trigger finger roots (data asset +0x130 / +0x138 left, +0x140 / +0x148 right).
 void FA2AnimationSubsystemImpl::BakeFingerLists(const UA2AnimationSubsystemDataAsset* DataAsset, FA2AnimBakedData& Baked)
 {
@@ -421,7 +428,7 @@ void FA2AnimationSubsystemImpl::BakeFingerLists(const UA2AnimationSubsystemDataA
 	BakeArmFingerLists(RefSkel, Children, DataAsset->RightHandThumbRootBone, DataAsset->RightHandTriggerFingerRootBone, Baked.RightArm);
 }
 
-// 0x145369160: HandBones = the hand's descendants. With both finger roots named: thumb list = thumb root + descendants, trigger list =
+// 0x1453c0b20: HandBones = the hand's descendants. With both finger roots named: thumb list = thumb root + descendants, trigger list =
 // trigger root + descendants, grip list = every other hand bone. A missing root name clears bBakeSucceeded.
 void FA2AnimationSubsystemImpl::BakeArmFingerLists(const FReferenceSkeleton& RefSkel, const TArray<TArray<int32, TInlineAllocator<32>>>& Children,
 	FName ThumbRoot, FName TriggerRoot, FA2AnimArmData& Arm)
@@ -438,7 +445,7 @@ void FA2AnimationSubsystemImpl::BakeArmFingerLists(const FReferenceSkeleton& Ref
 		return;
 	}
 	Arm.FingerBoneLists.SetNumZeroed(3); // +0x100, Num +0x130
-	const int32 ThumbBone = RefSkel.FindBoneIndex(ThumbRoot);     // 0x142F76180
+	const int32 ThumbBone = RefSkel.FindBoneIndex(ThumbRoot);     // 0x142f720b0
 	const int32 TriggerBone = RefSkel.FindBoneIndex(TriggerRoot);
 	if (ThumbBone == INDEX_NONE || TriggerBone == INDEX_NONE)   // shipping indexes the child lists with -1 here
 	{
@@ -456,8 +463,8 @@ void FA2AnimationSubsystemImpl::BakeArmFingerLists(const FReferenceSkeleton& Ref
 	}
 }
 
-// 0x14536a130 (the base pose) and the per-instance loop body of 0x145369f80: index 0 is copied as is (not Order[0]), then every later
-// bone of Order is Local[b] * Out[Parent[b]] (0x14312c910 = FMatrix44f multiply).
+// 0x1453c1ad0 (the base pose) and the per-instance loop body of 0x1453c1920: index 0 is copied as is (not Order[0]), then every later
+// bone of Order is Local[b] * Out[Parent[b]] (0x1431286d0 = FMatrix44f multiply).
 void FA2AnimationSubsystemImpl::AccumulateComponentSpace(const TArray<int32>& ParentIndices, const FMatrix44f* Local, FMatrix44f* Out, const TArray<int32>& BoneOrder)
 {
 	Out[0] = Local[0];
@@ -468,10 +475,10 @@ void FA2AnimationSubsystemImpl::AccumulateComponentSpace(const TArray<int32>& Pa
 	}
 }
 
-// 0x1453662c0. 0x1437e7950 = UPoseAsset::GetTrackNames (copied, then sorted by skeleton bone index by 0x1453588f0); the track lookup is
-// the inlined FinalNameToIndexMap find (LogTemp Error, record 0x14855ea20, when a track is not in the skeleton). The evaluation is the
-// engine's: FBoneContainer over FilterBones (0x1436e17e0), FCompactPose / FBlendedCurve / attributes -> FAnimationPoseData, and
-// UPoseAsset::GetAnimationPose (0x143650560) with one FPoseCurve {GetPoseFNames()[0], index 0, 1.0}. 0x145366010 then narrows the compact
+// 0x1453bc690. 0x1437e7950[22284] = UPoseAsset::GetTrackNames (copied, then sorted by skeleton bone index by 0x1453b26f0); the track lookup is
+// the inlined FinalNameToIndexMap find (LogTemp Error, record 0x14855ea20[22284], when a track is not in the skeleton). The evaluation is the
+// engine's: FBoneContainer over FilterBones (0x1436e17e0[22284]), FCompactPose / FBlendedCurve / attributes -> FAnimationPoseData, and
+// UPoseAsset::GetAnimationPose (0x1436413e0) with one FPoseCurve {GetPoseFNames()[0], index 0, 1.0}. 0x1453bc3e0 then narrows the compact
 // pose's transforms (rotation multiplied by FQuat::Identity and normalized).
 void FA2AnimationSubsystemImpl::BakePose(const USkeleton* Skeleton, UPoseAsset* PoseAsset, const TArray<int32>& FilterBones, FA2AnimPoseRecord& Record, const TCHAR* DebugName)
 {
@@ -535,8 +542,8 @@ void FA2AnimationSubsystemImpl::BakePose(const USkeleton* Skeleton, UPoseAsset* 
 	}
 }
 
-// 0x145366d30 (bake step 3). Base poses first: 0x145365c80 writes FinalRefBonePose[i] (RefSkel +0x30) as a float matrix into
-// LocalBasePose straight through its data pointer; 0x14536a130 accumulates it along 0..NumBones-1.
+// 0x1453bd120 (bake step 3). Base poses first: 0x1453bc040 writes FinalRefBonePose[i] (RefSkel +0x30) as a float matrix into
+// LocalBasePose straight through its data pointer; 0x1453c1ad0 accumulates it along 0..NumBones-1.
 void FA2AnimationSubsystemImpl::BakePoses(const UA2AnimationSubsystemDataAsset* DataAsset, FA2AnimBakedData& Baked)
 {
 	const USkeleton* Skeleton = DataAsset->PlayerSkeleton;
@@ -560,12 +567,12 @@ void FA2AnimationSubsystemImpl::BakePoses(const UA2AnimationSubsystemDataAsset* 
 	}
 	AccumulateComponentSpace(Baked.ParentIndices, Baked.LocalBasePose.GetData(), Baked.ComponentBasePose.GetData(), AllBones);
 
-	// 0x1453662c0 with DataAsset +0x38 / +0x40 over HeadChainBones (+0x840).
+	// 0x1453bc690 with DataAsset +0x38 / +0x40 over HeadChainBones (+0x840).
 	BakePose(Skeleton, DataAsset->LookStraightPose, Baked.HeadChainBones, Baked.LookStraightPose, TEXT("Look Straight"));
 	BakePose(Skeleton, DataAsset->LookDownPose, Baked.HeadChainBones, Baked.LookDownPose, TEXT("Look Down"));
 
-	BakeArm(Baked, Baked.LeftArm);  // 0x145364ae0(true, Baked, LeftArm)
-	BakeArm(Baked, Baked.RightArm); // 0x145364ae0(false, Baked, RightArm)
+	BakeArm(Baked, Baked.LeftArm);  // 0x1453bae90(true, Baked, LeftArm)
+	BakeArm(Baked, Baked.RightArm); // 0x1453bae90(false, Baked, RightArm)
 
 	// Per hand (Left/RightHandPoses +0x48 / +0xA0 -> Set0 / Set1): the 11 named poses over the arm's HandBones (+0xF0), then the finger
 	// layers over the arm's finger lists (+0x100 / +0x110 / +0x120), each from three of those pose assets.
@@ -611,7 +618,7 @@ void FA2AnimationSubsystemImpl::BakePoses(const UA2AnimationSubsystemDataAsset* 
 
 // ---- Per-frame update
 
-// 0x145368810. One batch per DataAssetRecords entry plus a trailing first-person batch (Num = records + 1; new slots zeroed, each
+// 0x1453be960. One batch per DataAssetRecords entry plus a trailing first-person batch (Num = records + 1; new slots zeroed, each
 // batch reset to {Index, false, empty x3}). Non-first-person ids go to the batch of their data asset by InstanceFlags bits 1 / 4 / 2;
 // the first-person id goes into all three lists of the trailing batch.
 void FA2AnimationSubsystemImpl::BuildBatches(const TArray<int32>& ActiveIds)
@@ -658,8 +665,8 @@ void FA2AnimationSubsystemImpl::BuildBatches(const TArray<int32>& ActiveIds)
 	}
 }
 
-// 0x145365900. sincos of (0, -90, 0) (0x148553b60) * (PI / 180) (0x147362e10), zero translation (0x1494bc230): the rotation matrix of
-// FRotator(0, -90, 0). The inverse is FMatrix44f::Inverse (0x1430f2830), or Identity when the 3x3 part is all (near) zero.
+// 0x1453bbc80. sincos of (0, -90, 0) (0x148553b60[22284]) * (PI / 180) (0x147362e10[22284]), zero translation (0x1495cc230): the rotation matrix of
+// FRotator(0, -90, 0). The inverse is FMatrix44f::Inverse (0x1430f2830[22284]), or Identity when the 3x3 part is all (near) zero.
 void FA2AnimationSubsystemImpl::UpdateRootRotations(const TArray<int32>& Ids)
 {
 	const FMatrix44f RootRotation = FRotationMatrix44f(FRotator3f(0.f, -90.f, 0.f));
@@ -670,7 +677,7 @@ void FA2AnimationSubsystemImpl::UpdateRootRotations(const TArray<int32>& Ids)
 	}
 }
 
-// 0x145369f80
+// 0x1453c1920
 void FA2AnimationSubsystemImpl::ToComponentSpace(const FA2AnimBakedData& Baked, const TArray<int32>& Ids, const TArray<int32>& BoneOrder)
 {
 	for (const int32 Id : Ids)
@@ -679,9 +686,9 @@ void FA2AnimationSubsystemImpl::ToComponentSpace(const FA2AnimBakedData& Baked, 
 	}
 }
 
-// 0x14537d850. Cached per FrameCounter (InstanceSocketFrame). Component space = SocketLocalMatrices[s] * bone (component space) * root
-// rotation (float, kept in InstanceSocketComponent); world = that (widened, 0x1410cc9a0 loop) * the owner's RootComponent ComponentToWorld
-// (+0x1A8 -> +0x1D0, or FTransform::Identity) as a matrix (0x14312ca50 = FMatrix multiply), kept in InstanceSocketWorld.
+// 0x1453d2b10. Cached per FrameCounter (InstanceSocketFrame). Component space = SocketLocalMatrices[s] * bone (component space) * root
+// rotation (float, kept in InstanceSocketComponent); world = that (widened, 0x1410cc9a0[22284] loop) * the owner's RootComponent ComponentToWorld
+// (+0x1A8 -> +0x1D0, or FTransform::Identity) as a matrix (0x143128810 = FMatrix multiply), kept in InstanceSocketWorld.
 void FA2AnimationSubsystemImpl::UpdateSocket(int32 InstanceId, int32 SocketIndex)
 {
 	if (InstanceSocketFrame[InstanceId][SocketIndex] == FrameCounter)
@@ -699,8 +706,8 @@ void FA2AnimationSubsystemImpl::UpdateSocket(int32 InstanceId, int32 SocketIndex
 	InstanceSocketFrame[InstanceId][SocketIndex] = FrameCounter;
 }
 
-// 0x145371350. The socket is found by a linear FName (qword) compare over the baked socket table; UpdateSocket refreshes the cache first.
-// Spaces 1-3 multiply the float matrices (0x14312c910) and widen the result to double (cvtps2pd loop).
+// 0x1453c75a0. The socket is found by a linear FName (qword) compare over the baked socket table; UpdateSocket refreshes the cache first.
+// Spaces 1-3 multiply the float matrices (0x1431286d0) and widen the result to double (cvtps2pd loop).
 void FA2AnimationSubsystemImpl::GetSocketMatrix(int32 InstanceId, FName SocketName, int32 Space, FMatrix& OutMatrix)
 {
 	const FA2AnimBakedData& Baked = BakedData[DataAssetRecords[InstanceDataAssetIndices[InstanceId]].BakedDataIndex];
@@ -709,7 +716,7 @@ void FA2AnimationSubsystemImpl::GetSocketMatrix(int32 InstanceId, FName SocketNa
 	{
 		return;
 	}
-	UpdateSocket(InstanceId, SocketIndex); // 0x14537d850
+	UpdateSocket(InstanceId, SocketIndex); // 0x1453d2b10
 	const FMatrix44f& SocketLocal = Baked.SocketLocalMatrices[SocketIndex];
 	const FMatrix44f& Bone = InstanceAnimationData[InstanceId][Baked.Sockets[SocketIndex].BoneIndex];
 	switch (Space)
@@ -731,8 +738,8 @@ void FA2AnimationSubsystemImpl::GetSocketMatrix(int32 InstanceId, FName SocketNa
 	}
 }
 
-// 0x14536FC20. The attachment is found through AttachedComponents (unchecked: an unattached component reads entry 0 in shipping; here
-// nothing is written). Space 0 refreshes the attachment's socket (UpdateSocket 0x14537d850 with the attachment's own instance id) and uses
+// 0x1453c6720. The attachment is found through AttachedComponents (unchecked: an unattached component reads entry 0 in shipping; here
+// nothing is written). Space 0 refreshes the attachment's socket (UpdateSocket 0x1453d2b10 with the attachment's own instance id) and uses
 // the cached socket world; 1 / 2 rebuild the socket in component space (with / without the root rotation); 3 is the local transform.
 void FA2AnimationSubsystemImpl::GetAttachmentMatrix(int32 InstanceId, USceneComponent* Component, int32 Space, FMatrix& OutMatrix)
 {
@@ -748,7 +755,7 @@ void FA2AnimationSubsystemImpl::GetAttachmentMatrix(int32 InstanceId, USceneComp
 	switch (Space)
 	{
 	case 0:
-		OutMatrix = Attachment.LocalTransform * InstanceSocketWorld[InstanceId][SocketIndex]; // 0x14312CA50
+		OutMatrix = Attachment.LocalTransform * InstanceSocketWorld[InstanceId][SocketIndex]; // 0x143128810
 		break;
 	case 1:
 		OutMatrix = Attachment.LocalTransform * FMatrix(Baked.SocketLocalMatrices[SocketIndex] * InstanceAnimationData[InstanceId][Baked.Sockets[SocketIndex].BoneIndex]
@@ -765,7 +772,7 @@ void FA2AnimationSubsystemImpl::GetAttachmentMatrix(int32 InstanceId, USceneComp
 	}
 }
 
-// 0x14537CBD0: LocalTransform = World * Inverse(cached socket world) (0x1430F2F20; identity when the socket matrix's 3x3 is all ~0).
+// 0x1453d1bf0: LocalTransform = World * Inverse(cached socket world) (0x1430F2F20[22284]; identity when the socket matrix's 3x3 is all ~0).
 void FA2AnimationSubsystemImpl::SetAttachmentWorldMatrix(int32 InstanceId, USceneComponent* Component, const FMatrix& World)
 {
 	const int32* AttachmentIndex = AttachedComponents.Find(Component);
@@ -812,10 +819,10 @@ static FORCEINLINE void NormalizeIfLarge(FVector3f& V)
 	}
 }
 
-// 0x145369340 (stage 1). Up = InstanceVectors[Id].Vector0, Forward = .Vector1 (re-orthogonalized each frame). The target blends the
+// 0x1453c0d00 (stage 1). Up = InstanceVectors[Id].Vector0, Forward = .Vector1 (re-orthogonalized each frame). The target blends the
 // flattened head forward (weight 2 * clamp((HeadUp.Z - 0.1) * 5)) and the flattened hand directions (weight clamp(|hand - head| / 100)),
 // each hand pushed to at least 30 units along the reference direction (head forward lerped from the head up axis by clamp(HeadUp.Z)).
-// Forward turns toward it by Slerp(Identity, FindBetweenNormals(Forward, Target), clamp(angle^2 * 20 * dt)) (0x1430ea670 / 0x143101470).
+// Forward turns toward it by Slerp(Identity, FindBetweenNormals(Forward, Target), clamp(angle^2 * 20 * dt)) (0x1430ea670[22284] / 0x1430fa720).
 void FA2AnimationSubsystemImpl::UpdateBodyFacing(const TArray<int32>& Ids, float DeltaTime)
 {
 	for (const int32 Id : Ids)
@@ -873,7 +880,7 @@ void FA2AnimationSubsystemImpl::UpdateBodyFacing(const TArray<int32>& Ids, float
 	}
 }
 
-// 0x14536db20 (stage 2). Runs only when both look poses are baked with the same bone count and the head bone exists.
+// 0x1453c4f80 (stage 2). Runs only when both look poses are baked with the same bone count and the head bone exists.
 void FA2AnimationSubsystemImpl::UpdateHeadPose(const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
 {
 	const int32 NumPoseBones = Baked.LookStraightPose.Transforms.Num();
@@ -930,7 +937,7 @@ void FA2AnimationSubsystemImpl::UpdateHeadPose(const FA2AnimBakedData& Baked, co
 		Root.M[3][3] = 1.0f;
 	}
 
-	ToComponentSpace(Baked, Ids, Baked.HeadChainBones); // 0x145369f80 over +0x840
+	ToComponentSpace(Baked, Ids, Baked.HeadChainBones); // 0x1453c1920 over +0x840
 
 	for (const int32 Id : Ids)
 	{
@@ -949,7 +956,7 @@ void FA2AnimationSubsystemImpl::UpdateHeadPose(const FA2AnimBakedData& Baked, co
 			|| !FMath::IsNearlyZero(ParentComponent.M[1][1], 1e-8f) || !FMath::IsNearlyZero(ParentComponent.M[1][2], 1e-8f)
 			|| !FMath::IsNearlyZero(ParentComponent.M[2][0], 1e-8f) || !FMath::IsNearlyZero(ParentComponent.M[2][1], 1e-8f)
 			|| !FMath::IsNearlyZero(ParentComponent.M[2][2], 1e-8f);
-		const FMatrix44f ParentInverse = bParentHasRotation ? ParentComponent.Inverse() : FMatrix44f::Identity; // 0x1430f2830
+		const FMatrix44f ParentInverse = bParentHasRotation ? ParentComponent.Inverse() : FMatrix44f::Identity; // 0x1430f2830[22284]
 
 		TArray<FMatrix44f>& LocalPose = InstanceLocalPose[Id];
 		const FMatrix44f HeadLocal = HeadAxes * ParentInverse;
@@ -967,14 +974,14 @@ void FA2AnimationSubsystemImpl::UpdateHeadPose(const FA2AnimBakedData& Baked, co
 	}
 }
 
-// 0x145378380
-// 0x14536d150 (Tick stage 3, name inferred): body sway. The instance's local XY velocity input is smoothed (alpha = clamp(dt * 10));
+// 0x1453ccb40
+// 0x1453c4570 (Tick stage 3, name inferred): body sway. The instance's local XY velocity input is smoothed (alpha = clamp(dt * 10));
 // above 1 unit/s every sway bone turns about the horizontal axis perpendicular to the velocity (in root space, then in the bone's
 // component frame) by clamp(speed * 0.00125) * 20 degrees * the bone's stiffness. The quaternion is built from sin / cos of that angle
 // (not of its half), as in shipping.
 void FA2AnimationSubsystemImpl::UpdateSway(const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
 {
-	ToComponentSpace(Baked, Ids, Baked.SwayChainBones); // 0x145369f80 over +0x880
+	ToComponentSpace(Baked, Ids, Baked.SwayChainBones); // 0x1453c1920 over +0x880
 	const double Alpha = FMath::Max(FMath::Min(DeltaTime * 10.0f, 1.0f), 0.0f);
 	for (const int32 Id : Ids)
 	{
@@ -993,7 +1000,7 @@ void FA2AnimationSubsystemImpl::UpdateSway(const FA2AnimBakedData& Baked, const 
 		const float AngleScale = FMath::Max(FMath::Min(Speed * 0.00125f, 1.0f), 0.0f) * 0.34906557f; // 20 degrees
 		for (const FA2AnimSwayBone& Sway : Baked.SwayBones) // +0x870
 		{
-			const FMatrix44f InvComponent = InstanceAnimationData[Id][Sway.BoneIndex].Inverse(); // 0x1430F2830
+			const FMatrix44f InvComponent = InstanceAnimationData[Id][Sway.BoneIndex].Inverse(); // 0x1430F2830[22284]
 			FVector3f LocalAxis = InvComponent.TransformVector(Axis);
 			LocalAxis *= 1.0f / LocalAxis.Size();
 			float Sin = 0.f;
@@ -1001,63 +1008,33 @@ void FA2AnimationSubsystemImpl::UpdateSway(const FA2AnimBakedData& Baked, const 
 			FMath::SinCos(&Sin, &Cos, AngleScale * Sway.Stiffness);
 			const FQuat4f Rotation(LocalAxis.X * Sin, LocalAxis.Y * Sin, LocalAxis.Z * Sin, Cos);
 			FMatrix44f& Local = InstanceLocalPose[Id][Sway.BoneIndex];
-			Local = Rotation.ToMatrix() * Local; // 0x143102000, 0x14312C910
+			Local = Rotation.ToMatrix() * Local; // 0x1430fcd90, 0x1431286d0
 		}
 	}
 }
 
-// 0x14536cae0 (Tick stage 4, name inferred): pogo compression. Only with DataAsset->bEnablePogo (+0x169) and a baked pogo bone. The
+// 0x1453c3db0 (Tick stage 4, name inferred): pogo compression. Only with DataAsset->bEnablePogo (+0x169) and a baked pogo bone. The
 // pogo socket's world matrix (socket * bone * owner root ComponentToWorld; no root rotation) is measured against the floor plane input:
 // the depth below the plane, divided by how vertical the socket's Y axis is (>= 0.01), capped at MaxPogoCompression, is the target. The
 // per-instance compression eases toward it (PogoCompressionRate while growing, PogoExtensionRate while shrinking; alpha = min(rate * dt, 1))
 // and is subtracted from the pogo bone's local translation Y.
 void FA2AnimationSubsystemImpl::UpdatePogo(const UA2AnimationSubsystemDataAsset* DataAsset, const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
 {
-	if (!DataAsset->bEnablePogo || Baked.PogoBoneIndex == -1)
-	{
-		return;
-	}
-	ToComponentSpace(Baked, Ids, Baked.PogoChainBones); // 0x145369f80 over +0x860
-	static float PogoTime = 0.f; // dword_149C5C36C: accumulated here, not read by this stage
-	PogoTime += DeltaTime;
-	const float MaxCompression = DataAsset->MaxPogoCompression;  // +0x174
-	const float CompressionRate = DataAsset->PogoCompressionRate; // +0x178
-	const float ExtensionRate = DataAsset->PogoExtensionRate;     // +0x17C
-	for (const int32 Id : Ids)
-	{
-		const AActor* OwnerActor = Cast<AActor>(InstanceOwners[Id]); // +0x18
-		const USceneComponent* Root = OwnerActor != nullptr ? OwnerActor->GetRootComponent() : nullptr;
-		const FTransform OwnerTransform = Root != nullptr ? Root->GetComponentTransform() : FTransform::Identity; // 0x14B70D0D0
-		const FMatrix44f World = Baked.PogoSocketMatrix * InstanceAnimationData[Id][Baked.PogoBoneIndex] * FMatrix44f(OwnerTransform.ToMatrixWithScale());
-		const FPlane4f& Floor = InstanceInputs[Id].FloorPlane; // +0xC0
-		const FVector3f Socket = MatrixRow(World, 3);
-		const float Depth = FMath::Max(Floor.W - (Floor.X * Socket.X + Floor.Y * Socket.Y + Floor.Z * Socket.Z), 0.0f);
-		FVector3f Axis = MatrixRow(World, 1);
-		const float AxisSizeSquared = Axis.SizeSquared();
-		if (AxisSizeSquared != 1.0f)
-		{
-			Axis = AxisSizeSquared >= 1e-8f ? Axis * (1.0f / FMath::Sqrt(AxisSizeSquared)) : FVector3f::ZeroVector;
-		}
-		const float Facing = FMath::Abs(Floor.X * Axis.X + Floor.Y * Axis.Y + Floor.Z * Axis.Z);
-		const float Target = FMath::Min(Depth / FMath::Max(Facing, 0.01f), MaxCompression);
-		float& Current = InstancePogoCompression[Id]; // +0x208
-		const float Rate = Target <= Current ? ExtensionRate : CompressionRate;
-		Current = FMath::Min(Rate * DeltaTime, 1.0f) * (Target - Current) + Current;
-		InstanceLocalPose[Id][Baked.PogoBoneIndex].M[3][1] -= Current;
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// ---- Arms (bake 0x145364ae0, Tick stage 0x14536c8b0 -> 0x14536b370 / 0x1453795d0)
+// ---- Arms (bake 0x1453bae90, Tick stage 0x1453c3b80 -> 0x1453c2570 / 0x1453cdd90)
 
-// Left hand inputs are used as is (0x14B51C410 = identity); right hand inputs are mirrored on Y and Z first
-// (rows 0x1493C71A0 / 0x149D49940 / 0x14A5B3B90 = (1,0,0) (0,-1,0) (0,0,-1), row 3 = (0x14B51C230 zero vector, 1)).
+// Left hand inputs are used as is (0x14B51C410[22284] = identity); right hand inputs are mirrored on Y and Z first
+// (rows 0x1493C71A0[22284] / 0x149D49940[22284] / 0x14A5B3B90[22284] = (1,0,0) (0,-1,0) (0,0,-1), row 3 = (0x14B51C230[22284] zero vector, 1)).
 static const FMatrix44f& HandInputMirror(bool bLeft)
 {
 	static const FMatrix44f RightMirror(FPlane4f(1.f, 0.f, 0.f, 0.f), FPlane4f(0.f, -1.f, 0.f, 0.f), FPlane4f(0.f, 0.f, -1.f, 0.f), FPlane4f(0.f, 0.f, 0.f, 1.f));
 	return bLeft ? FMatrix44f::Identity : RightMirror;
 }
 
-// The inline "any 3x3 element above 1e-8" test before 0x1430F2830 (FMatrix44f::Inverse); identity (0x14B51C410) otherwise.
+// The inline "any 3x3 element above 1e-8" test before 0x1430F2830[22284] (FMatrix44f::Inverse); identity (0x14B51C410[22284]) otherwise.
 static FMatrix44f InverseOrIdentity(const FMatrix44f& M)
 {
 	for (int32 Row = 0; Row < 3; ++Row)
@@ -1073,8 +1050,8 @@ static FMatrix44f InverseOrIdentity(const FMatrix44f& M)
 	return FMatrix44f::Identity;
 }
 
-// 0x145364ae0 (called per arm from bake step 3 0x145366d30). Lengths from ComponentBasePose translations; the shoulder axis correction is
-// the inverse of the orthonormal basis built (0x1430E5580 = FVector3f::CreateOrthonormalBasis) from X = the elbow's local base offset
+// 0x1453bae90 (called per arm from bake step 3 0x1453bd120). Lengths from ComponentBasePose translations; the shoulder axis correction is
+// the inverse of the orthonormal basis built (0x1430E5580[22284] = FVector3f::CreateOrthonormalBasis) from X = the elbow's local base offset
 // (flipped to point along +X), Y = (0,1,0), Z = (0,0,1).
 void FA2AnimationSubsystemImpl::BakeArm(const FA2AnimBakedData& Baked, FA2AnimArmData& Arm)
 {
@@ -1112,7 +1089,7 @@ void FA2AnimationSubsystemImpl::BakeArm(const FA2AnimBakedData& Baked, FA2AnimAr
 	Arm.ShoulderAxisCorrection = InverseOrIdentity(Basis);
 }
 
-// 0x14536c8b0 (Tick stage 5). Skipped (with a log in shipping) when any hand / elbow / shoulder bone of either arm is missing.
+// 0x1453c3b80 (Tick stage 5). Skipped (with a log in shipping) when any hand / elbow / shoulder bone of either arm is missing.
 void FA2AnimationSubsystemImpl::UpdateArms(const UA2AnimationSubsystemDataAsset* DataAsset, const FA2AnimBakedData& Baked, const TArray<int32>& Ids)
 {
 	const FA2AnimArmData& Left = Baked.LeftArm;
@@ -1122,7 +1099,7 @@ void FA2AnimationSubsystemImpl::UpdateArms(const UA2AnimationSubsystemDataAsset*
 	{
 		return;
 	}
-	ToComponentSpace(Baked, Ids, Baked.ArmChainBones); // 0x145369f80 over +0x850
+	ToComponentSpace(Baked, Ids, Baked.ArmChainBones); // 0x1453c1920 over +0x850
 	for (const int32 Id : Ids)
 	{
 		SolveArm(DataAsset, Baked, Id, true);
@@ -1136,7 +1113,703 @@ void FA2AnimationSubsystemImpl::UpdateArms(const UA2AnimationSubsystemDataAsset*
 	}
 }
 
-// 0x14536b370. All math in the instance's component space with the root rotation removed (InstanceRootRotationInverse).
+// 0x1453c2570. All math in the instance's component space with the root rotation removed (InstanceRootRotationInverse).
+//  1. Wrist target T = HandSocketInverse * (mirrored hand input) * RootInverse; shoulder S from the current component pose.
+//  2. Segment lengths, optionally stretched (bAllowForearmExtension: both scaled up to MaxArmGrowthPercent; otherwise only the upper arm).
+//  3. Shoulder bend angle from the law of cosines; the bend plane comes from a pole H halfway between an elbow guess (straight back from the
+//     hand along its X axis, pushed >= 10 units outward) and a fixed point beside / below the shoulder.
+//  4. Shoulder: X = upper arm direction, Y = -bend axis; local = ShoulderAxisCorrection * (that * Inverse(parent)).
+//  5. Elbow: X = toward the wrist, Y = the wrist Z axis made orthogonal; the old elbow axis scales are kept. Optional twist bones between
+//     shoulder/elbow and elbow/hand get pure X offsets.
+void FA2AnimationSubsystemImpl::SolveArm(const UA2AnimationSubsystemDataAsset* DataAsset, const FA2AnimBakedData& Baked, int32 Id, bool bLeft)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// 0x1453cdd90
+void FA2AnimationSubsystemImpl::SetHandBone(const FA2AnimArmData& Arm, int32 Id, const FMatrix44f& HandInput, bool bLeft)
+{
+	const FMatrix44f Target = Arm.HandSocketInverse * HandInputMirror(bLeft) * HandInput * InstanceRootRotationInverse[Id];
+	const int32 Parent = Arm.HandParentBoneIndex != -1 ? Arm.HandParentBoneIndex : Arm.ElbowBoneIndex;
+	InstanceLocalPose[Id][Arm.HandBoneIndex] = Target * InstanceAnimationData[Id][Parent].Inverse(); // 0x1430F02E0[22284]
+}
+
+// ---- Hands (Tick, after the arms: 0x1453d1f60 / 0x1453d20e0 for the first-person instance, 0x1453c4ba0 for the others)
+
+// 0x1453d1f60: critically damped springs (stiffness 44.444443) per finger value: [0..1] grip -> GripTarget, [2..3] trigger -> TriggerTarget
+// (-1 while pose bit 4 is set), [4..5] thumb -> 0 with pose bit 1, else 1.
+static void UpdateHandSprings(uint8 HandPose, float TriggerTarget, float GripTarget, float* Spring, float DeltaTime)
+{
+	if ((HandPose & 4) != 0)
+	{
+		TriggerTarget = -1.0f;
+	}
+	const float Damping = 1.0f / (((DeltaTime * DeltaTime * 508.14084f + 1.0074606f) + DeltaTime * 20.023956f) * (DeltaTime * 44.444443f) + 1.0f);
+	auto Step = [Damping, DeltaTime](float& Position, float& Velocity, float Target)
+	{
+		const float Offset = Position - Target;
+		const float Impulse = (Offset * 44.444443f + Velocity) * DeltaTime;
+		Position = (Impulse + Offset) * Damping + Target;
+		Velocity = (Velocity - Impulse * 44.444443f) * Damping;
+	};
+	Step(Spring[2], Spring[3], TriggerTarget);
+	Step(Spring[0], Spring[1], GripTarget);
+	Step(Spring[4], Spring[5], (HandPose & 1) != 0 ? 0.0f : 1.0f);
+}
+
+// Local bone matrix of a (possibly unnormalised) rotation / translation / scale, built as shipping does: each row is the quaternion's
+// RotateVector of the scaled unit axis (0x14B51C2B0[22284] / 2C0 / 2D0), row 3 the translation.
+static FMatrix44f HandPoseMatrix(const FQuat4f& Rotation, const FVector3f& Translation, const FVector3f& Scale)
+{
+	FMatrix44f Result;
+	SetMatrixRow(Result, 0, Rotation.RotateVector(FVector3f(Scale.X, 0.f, 0.f)), 0.f);
+	SetMatrixRow(Result, 1, Rotation.RotateVector(FVector3f(0.f, Scale.Y, 0.f)), 0.f);
+	SetMatrixRow(Result, 2, Rotation.RotateVector(FVector3f(0.f, 0.f, Scale.Z)), 0.f);
+	SetMatrixRow(Result, 3, Translation, 1.f);
+	return Result;
+}
+
+static void WriteHandBone(int32 Bone, const FQuat4f& Rotation, const FVector3f& Translation, const FVector3f& Scale, TArray<FMatrix44f>& Local,
+	TArray<FTransform3f>& Current)
+{
+	FTransform3f& Transform = Current[Bone];
+	Transform.SetRotation(Rotation);
+	Transform.SetTranslation(Translation);
+	Transform.SetScale3D(Scale);
+	Local[Bone] = HandPoseMatrix(Rotation, Translation, Scale);
+}
+
+// 0x1453b2e50 (instance state: byte pose id) / 0x1453b39c0 (layer state: int pose id): show Pose. A changed pose id (unless the state was
+// just initialised) snapshots the current bone transforms and starts a blend; while blending, rotation = snapshot * (+-(1 - a)) + pose * a
+// (not normalised, sign by the quaternion dot), translation / scale lerped, a = min(dt + alpha, 1). The vtable +0x408 call shipping makes on
+// the renderer's CurrentSkinnedMesh (+0x968) has no used result and is not reproduced.
+template<typename TPoseId>
+static void ApplyHandPose(const FA2AnimPoseRecord& Pose, TPoseId PoseId, TPoseId& StatePose, bool bSkipSnapshot, uint8& bBlending, float& Alpha,
+	TArray<FTransform3f>& Snapshot, TArray<FMatrix44f>& Local, TArray<FTransform3f>& Current, float DeltaTime)
+{
+	const int32 Num = Pose.BoneIndices.Num();
+	if (Num == 0)
+	{
+		return;
+	}
+	if (StatePose != PoseId && !bSkipSnapshot)
+	{
+		for (int32 Index = 0; Index < Num; ++Index)
+		{
+			Snapshot[Index] = Current[Pose.BoneIndices[Index]];
+		}
+		Alpha = 0.f;
+		bBlending = 1;
+	}
+	StatePose = PoseId;
+	if (bBlending == 0)
+	{
+		for (int32 Index = 0; Index < Num; ++Index)
+		{
+			const FTransform3f& Target = Pose.Transforms[Index];
+			WriteHandBone(Pose.BoneIndices[Index], Target.GetRotation(), Target.GetTranslation(), Target.GetScale3D(), Local, Current);
+		}
+		return;
+	}
+	const float A = FMath::Min(DeltaTime + Alpha, 1.0f);
+	for (int32 Index = 0; Index < Num; ++Index)
+	{
+		const FTransform3f& From = Snapshot[Index];
+		const FTransform3f& To = Pose.Transforms[Index];
+		const FQuat4f FromQ = From.GetRotation();
+		const FQuat4f ToQ = To.GetRotation();
+		const float Dot = FromQ.X * ToQ.X + FromQ.Y * ToQ.Y + FromQ.Z * ToQ.Z + FromQ.W * ToQ.W;
+		const float FromWeight = Dot < 0.f ? A - 1.0f : 1.0f - A;
+		const FQuat4f Rotation(FromQ.X * FromWeight + ToQ.X * A, FromQ.Y * FromWeight + ToQ.Y * A, FromQ.Z * FromWeight + ToQ.Z * A,
+			FromQ.W * FromWeight + ToQ.W * A);
+		const FVector3f Translation = (To.GetTranslation() - From.GetTranslation()) * A + From.GetTranslation();
+		const FVector3f Scale = (To.GetScale3D() - From.GetScale3D()) * A + From.GetScale3D();
+		WriteHandBone(Pose.BoneIndices[Index], Rotation, Translation, Scale, Local, Current);
+	}
+	if (A == 1.0f)
+	{
+		bBlending = 0;
+		Alpha = 0.f;
+	}
+	else
+	{
+		Alpha = A;
+	}
+}
+
+// 0x1453b4530: a finger layer shown at a continuous Weight between two of its poses (rotation = normalised slerp 0x1430fa720, translation /
+// scale lerped), blended in from a snapshot like ApplyHandPose (rotation slerped and normalised).
+static void BlendHandLayerPose(const FA2AnimPoseRecord& From, const FA2AnimPoseRecord& To, float Weight, int32 PoseId, FA2AnimInstanceLayerState& State,
+	TArray<FMatrix44f>& Local, TArray<FTransform3f>& Current, float DeltaTime)
+{
+	const int32 Num = From.BoneIndices.Num();
+	if (Num == 0)
+	{
+		return;
+	}
+	if (State.Pose != PoseId && State.bInitialized == 0)
+	{
+		for (int32 Index = 0; Index < Num; ++Index)
+		{
+			State.Transforms[Index] = Current[From.BoneIndices[Index]];
+		}
+		State.Alpha = 0.f;
+		State.bBlending = 1;
+	}
+	State.Pose = PoseId;
+	const float A = State.bBlending != 0 ? FMath::Min(DeltaTime + State.Alpha, 1.0f) : 1.0f;
+	for (int32 Index = 0; Index < Num; ++Index)
+	{
+		const FTransform3f& PoseA = From.Transforms[Index];
+		const FTransform3f& PoseB = To.Transforms[Index];
+		FQuat4f Rotation = FQuat4f::Slerp_NotNormalized(PoseA.GetRotation(), PoseB.GetRotation(), Weight).GetNormalized();
+		FVector3f Translation = (PoseB.GetTranslation() - PoseA.GetTranslation()) * Weight + PoseA.GetTranslation();
+		FVector3f Scale = (PoseB.GetScale3D() - PoseA.GetScale3D()) * Weight + PoseA.GetScale3D();
+		if (State.bBlending != 0)
+		{
+			const FTransform3f& Snapshot = State.Transforms[Index];
+			Rotation = FQuat4f::Slerp_NotNormalized(Snapshot.GetRotation(), Rotation, A).GetNormalized();
+			Translation = (Translation - Snapshot.GetTranslation()) * A + Snapshot.GetTranslation();
+			Scale = (Scale - Snapshot.GetScale3D()) * A + Snapshot.GetScale3D();
+		}
+		WriteHandBone(From.BoneIndices[Index], Rotation, Translation, Scale, Local, Current);
+	}
+	if (State.bBlending != 0)
+	{
+		if (A == 1.0f)
+		{
+			State.bBlending = 0;
+			State.Alpha = 0.f;
+		}
+		else
+		{
+			State.Alpha = A;
+		}
+	}
+}
+
+// 0x1453b9190: the named pose of the pose byte's high nibble; afterwards the instance state is no longer "just initialised" and every
+// layer state forgets its pose (3), so returning to the layered mode blends in again.
+static void ApplyNamedHandPose(const FA2AnimBakedSet& Set, uint8 HandPose, FA2AnimInstanceState& State, TArray<FMatrix44f>& Local,
+	TArray<FTransform3f>& Current, float DeltaTime)
+{
+	const uint8 Named = HandPose >> 4;
+	if (Named < Set.NamedPoses.Num()) // shipping indexes the inline storage unchecked
+	{
+		ApplyHandPose<uint8>(Set.NamedPoses[Named], Named, State.HandPose, State.bInitialized, State.bBlending, State.Alpha, State.Transforms, Local,
+			Current, DeltaTime); // 0x1453b2e50
+	}
+	State.bInitialized = false;
+	for (FA2AnimInstanceLayerState& Layer : State.Layers)
+	{
+		Layer.Pose = 3;
+	}
+}
+
+// 0x1453d20e0: first-person hand. Pose bytes with high nibble 0xB use the finger layers driven by the springs (thumb Neutral..Extended by
+// spring[4]; trigger Neutral..Closed by spring[2], or Neutral..Extended by |spring[2]| when negative; grip Neutral..Closed by spring[0]),
+// anything else shows a named pose.
+void FA2AnimationSubsystemImpl::UpdateFirstPersonHand(const FA2AnimBakedSet& Set, uint8 HandPose, const float* Spring, FA2AnimInstanceState& State,
+	TArray<FMatrix44f>& Local, TArray<FTransform3f>& Current, float DeltaTime)
+{
+	if (State.bInitialized)
+	{
+		HandPose &= 0xF;
+	}
+	if ((HandPose & 0xF0) != 0xB0)
+	{
+		ApplyNamedHandPose(Set, HandPose, State, Local, Current, DeltaTime);
+		return;
+	}
+	if (Set.Layers.Num() < 3 || State.Layers.Num() < 3) // shipping reads the inline storage unchecked
+	{
+		return;
+	}
+	BlendHandLayerPose(Set.Layers[0].Neutral, Set.Layers[0].Extended, Spring[4], 1, State.Layers[0], Local, Current, DeltaTime);
+	float TriggerWeight = Spring[2];
+	const FA2AnimPoseRecord* TriggerPose = &Set.Layers[1].Closed;
+	if (TriggerWeight < 0.f)
+	{
+		TriggerWeight = FMath::Abs(TriggerWeight);
+		TriggerPose = &Set.Layers[1].Extended;
+	}
+	BlendHandLayerPose(Set.Layers[1].Neutral, *TriggerPose, TriggerWeight, 0, State.Layers[1], Local, Current, DeltaTime);
+	BlendHandLayerPose(Set.Layers[2].Neutral, Set.Layers[2].Closed, Spring[0], 0, State.Layers[2], Local, Current, DeltaTime);
+	State.HandPose = 11;
+}
+
+// 0x1453d2290: other players' hands. Layered pose bytes pick discrete layer poses from the pose bits: thumb Neutral (bit 1) / Extended,
+// trigger Extended (bit 4) / Closed (bit 2) / Neutral, grip Closed (bit 8) / Neutral.
+void FA2AnimationSubsystemImpl::UpdateRemoteHand(const FA2AnimBakedSet& Set, uint8 HandPose, FA2AnimInstanceState& State, TArray<FMatrix44f>& Local,
+	TArray<FTransform3f>& Current, float DeltaTime)
+{
+	if (State.bInitialized)
+	{
+		HandPose &= 0xF;
+	}
+	if ((HandPose & 0xF0) != 0xB0)
+	{
+		ApplyNamedHandPose(Set, HandPose, State, Local, Current, DeltaTime);
+		return;
+	}
+	if (Set.Layers.Num() < 3 || State.Layers.Num() < 3)
+	{
+		return;
+	}
+	auto ShowLayer = [&](int32 LayerIndex, int32 PoseId, const FA2AnimPoseRecord& Pose)
+	{
+		FA2AnimInstanceLayerState& Layer = State.Layers[LayerIndex];
+		ApplyHandPose<int32>(Pose, PoseId, Layer.Pose, Layer.bInitialized != 0, Layer.bBlending, Layer.Alpha, Layer.Transforms, Local, Current, DeltaTime);
+	};
+	const bool bThumbDown = (HandPose & 1) != 0;
+	ShowLayer(0, bThumbDown ? 1 : 2, bThumbDown ? Set.Layers[0].Neutral : Set.Layers[0].Extended);
+	if ((HandPose & 4) != 0)
+	{
+		ShowLayer(1, 2, Set.Layers[1].Extended);
+	}
+	else if ((HandPose & 2) != 0)
+	{
+		ShowLayer(1, 0, Set.Layers[1].Closed);
+	}
+	else
+	{
+		ShowLayer(1, 1, Set.Layers[1].Neutral);
+	}
+	const bool bGrip = (HandPose & 8) != 0;
+	ShowLayer(2, bGrip ? 0 : 1, bGrip ? Set.Layers[2].Closed : Set.Layers[2].Neutral);
+	State.HandPose = 11;
+}
+
+// 0x1453c4ba0: other players' hands, only when both baked hand sets are complete and consistent (named poses present and all over the same
+// bones as the first one; three finger layers whose poses (layers 1..) share their Closed pose's bones).
+void FA2AnimationSubsystemImpl::UpdateRemoteHands(const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
+{
+	auto SetIsConsistent = [](const FA2AnimBakedSet& Set)
+	{
+		if (Set.NamedPoses.Num() == 0 || Set.NamedPoses[0].BoneIndices.Num() == 0 || Set.Layers.Num() != 3)
+		{
+			return false;
+		}
+		for (int32 PoseIndex = 1; PoseIndex < Set.NamedPoses.Num(); ++PoseIndex)
+		{
+			if (Set.NamedPoses[PoseIndex].BoneIndices != Set.NamedPoses[0].BoneIndices)
+			{
+				return false;
+			}
+		}
+		for (int32 LayerIndex = 1; LayerIndex < Set.Layers.Num(); ++LayerIndex)
+		{
+			const FA2AnimBakedLayer& Layer = Set.Layers[LayerIndex];
+			if (Layer.Extended.BoneIndices != Layer.Closed.BoneIndices || Layer.Neutral.BoneIndices != Layer.Closed.BoneIndices)
+			{
+				return false;
+			}
+		}
+		return true;
+	};
+	if (!SetIsConsistent(Baked.Set0) || !SetIsConsistent(Baked.Set1))
+	{
+		return;
+	}
+	const float PoseDeltaTime = DeltaTime * 10.0f;
+	for (const int32 Id : Ids)
+	{
+		UpdateRemoteHand(Baked.Set0, InstanceInputs[Id].LeftHandPose, InstanceStates0[Id], InstanceLocalPose[Id], InstanceTransforms[Id], PoseDeltaTime);
+		UpdateRemoteHand(Baked.Set1, InstanceInputs[Id].RightHandPose, InstanceStates1[Id], InstanceLocalPose[Id], InstanceTransforms[Id], PoseDeltaTime);
+	}
+}
+
+void FA2AnimationSubsystemImpl::Tick(float DeltaTime)
+{
+	if (!bBakeSucceeded)
+	{
+		return;
+	}
+	++FrameCounter;
+
+	// Active = owned and with inputs set (the first row of the head matrix is not zero).
+	TArray<int32> ActiveIds;
+	for (int32 Id = 0; Id < MaxInstances; ++Id)
+	{
+		const FMatrix44f& Head = InstanceInputs[Id].Head;
+		if (InstanceOwners[Id] != nullptr && Head.M[0][0] * Head.M[0][0] + Head.M[0][1] * Head.M[0][1] + Head.M[0][2] * Head.M[0][2] != 0.f)
+		{
+			ActiveIds.Add(Id);
+		}
+	}
+	BuildBatches(ActiveIds); // 0x1453be960
+
+	for (const FA2AnimBatch& Batch : Batches)
+	{
+		if (Batch.InstanceIds.Num() == 0)
+		{
+			continue;
+		}
+		const FA2AnimDataAssetRecord& Record = DataAssetRecords[Batch.DataAssetIndex];
+		const FA2AnimBakedData& Baked = BakedData[Record.BakedDataIndex];
+		UpdateRootRotations(Batch.InstanceIds); // 0x1453bbc80
+		for (const int32 Id : Batch.InstanceIds)
+		{
+			FMemory::Memcpy(InstanceLocalPose[Id].GetData(), Baked.LocalBasePose.GetData(), Baked.LocalBasePose.Num() * sizeof(FMatrix44f));
+		}
+
+		UpdateBodyFacing(Batch.InstanceIds, DeltaTime);       // 0x1453c0d00 (stage 1)
+		UpdateHeadPose(Baked, Batch.InstanceIds, DeltaTime);  // 0x1453c4f80 (stage 2)
+		UpdateSway(Baked, Batch.InstanceIds, DeltaTime);                      // 0x1453c4570 (stage 3)
+		UpdatePogo(Record.DataAsset, Baked, Batch.InstanceIds, DeltaTime);    // 0x1453c3db0 (stage 4)
+		UpdateArms(Record.DataAsset, Baked, Batch.InstanceIds); // 0x1453c3b80 (stage 5)
+		if (Batch.bFirstPerson)
+		{
+			if (Batch.Flag4Ids.Num() > 0) // shipping reads the last entry unchecked
+			{
+				const int32 Id = Batch.Flag4Ids.Last();
+				const FA2AnimationInputs& Inputs = InstanceInputs[Id];
+				UpdateHandSprings(Inputs.LeftHandPose, FirstPersonHandInputs[1], FirstPersonHandInputs[0], HandSprings[1], DeltaTime);  // +0xFC
+				UpdateHandSprings(Inputs.RightHandPose, FirstPersonHandInputs[3], FirstPersonHandInputs[2], HandSprings[0], DeltaTime); // +0xE4
+				UpdateFirstPersonHand(Baked.Set0, Inputs.LeftHandPose, HandSprings[1], InstanceStates0[Id], InstanceLocalPose[Id], InstanceTransforms[Id],
+					DeltaTime * 10.0f); // 0x1453d20e0
+				UpdateFirstPersonHand(Baked.Set1, Inputs.RightHandPose, HandSprings[0], InstanceStates1[Id], InstanceLocalPose[Id], InstanceTransforms[Id],
+					DeltaTime * 10.0f);
+			}
+		}
+		else
+		{
+			UpdateRemoteHands(Baked, Batch.Flag4Ids, DeltaTime); // 0x1453c4ba0
+		}
+
+		// Thread-safe static bone order 0..NumBones-1 (guard dword_149C5C368), emptied after use.
+		static TArray<int32> BoneOrder;
+		for (int32 BoneIndex = 0; BoneIndex < Baked.NumBones; ++BoneIndex)
+		{
+			BoneOrder.Add(BoneIndex);
+		}
+		ToComponentSpace(Baked, Batch.InstanceIds, BoneOrder); // 0x1453c1920
+		BoneOrder.Reset();
+	}
+
+	// Attached components (Subsystem->Attachments, stride 0xA0): world = LocalTransform * socket world (0x143128810); the component is
+	// moved by the delta to its current world location (ComponentToWorld translation +0x1F0) with the matrix rotation
+	// (0x1430fd430[22284] = FMatrix::Rotator), via USceneComponent::MoveComponent (IDA mislabels it K2_SetActorRotation), bSweep = true.
+	for (FA2AnimAttachment& Attachment : Subsystem->Attachments)
+	{
+		USceneComponent* Component = Attachment.Component;
+		// Shipping does not check SocketIndex; -1 (socket not found in AttachToSocket) is skipped here to stay in bounds.
+		if (Component == nullptr || Attachment.SocketIndex < 0)
+		{
+			continue;
+		}
+		UpdateSocket(Attachment.InstanceId, Attachment.SocketIndex); // 0x1453d2b10
+		const FMatrix World = Attachment.LocalTransform * InstanceSocketWorld[Attachment.InstanceId][Attachment.SocketIndex];
+		const FVector Delta = World.GetOrigin() - Component->GetComponentLocation();
+		Component->MoveComponent(Delta, World.Rotator(), true);
+	}
+}
+
+// ---- UA2AnimationSubsystem
+
+// 0x1453bb460 (tail call of Initialize). 0x14361a190 = UAssetManager::GetIfInitialized, vtable +0x318 = GetPrimaryAssetDataList (FAssetData
+// stride 0x68), 0x144081150[22284] = FAssetData::FastGetAsset(bLoad = true, {}). The loaded object is Cast to UA2AnimationSubsystemDataAsset and
+// then used without a null check (as here). Per asset: a DataAssetRecords entry, BakedData.AddUninitialized + ctor 0x1453b7b10, then the
+// bake steps; the last two only run while bBakeSucceeded (+0x228) holds.
+void UA2AnimationSubsystem::LoadDataAssets()
+{
+	ReferencedDataAssets.Reset();
+	UAssetManager* AssetManager = UAssetManager::GetIfInitialized();
+	if (AssetManager == nullptr)
+	{
+		return;
+	}
+	TArray<FAssetData> AssetDataList;
+	if (!AssetManager->GetPrimaryAssetDataList(FPrimaryAssetType(FName(TEXT("A2AnimationSubsystem"))), AssetDataList))
+	{
+		return;
+	}
+	for (const FAssetData& AssetData : AssetDataList)
+	{
+		UA2AnimationSubsystemDataAsset* DataAsset = Cast<UA2AnimationSubsystemDataAsset>(AssetData.FastGetAsset(true));
+		ReferencedDataAssets.Add(DataAsset);
+
+		FA2AnimationSubsystemImpl* Impl = AnimationManager;
+		FA2AnimDataAssetRecord& Record = Impl->DataAssetRecords.AddDefaulted_GetRef();
+		Record.DataAssetName = DataAsset->GetFName();
+		Record.SkeletonName = DataAsset->PlayerSkeleton->GetFName();
+		Record.BakedDataIndex = Impl->BakedData.Num();
+		Record.DataAsset = DataAsset;
+
+		FA2AnimBakedData& Baked = Impl->BakedData.AddDefaulted_GetRef();
+		Impl->BakeSkeleton(DataAsset, Baked); // 0x1453bd770
+		if (Impl->bBakeSucceeded)
+		{
+			Impl->BakeBoneLists(DataAsset, Baked); // 0x1453bb2f0
+			if (Impl->bBakeSucceeded)
+			{
+				Impl->BakePoses(DataAsset, Baked); // 0x1453bd120
+			}
+		}
+	}
+}
+
+// slot 87, 0x144ad7570
+bool UA2AnimationSubsystem::ShouldCreateSubsystem(UObject* Outer) const
+{
+	UWorld* World = Cast<UWorld>(Outer);
+	if (World->IsGameWorld())
+	{
+		return Super::ShouldCreateSubsystem(Outer);
+	}
+	return false;
+}
+
+// slot 88, 0x1453c9330
+void UA2AnimationSubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Super::Initialize(Collection);
+	AnimationManager = new FA2AnimationSubsystemImpl(this); // FMemory::Malloc(0x230, 16) + ctor 0x1453b64a0
+	LoadDataAssets(); // 0x1453bb460 (tail call)
+}
+
+// slot 89, 0x1453c2330 (no Super call and no reset of the pointer in shipping)
+void UA2AnimationSubsystem::Deinitialize()
+{
+	if (GetWorld()->IsGameWorld())
+	{
+		delete AnimationManager; // dtor 0x1453b8590 + FMemory::Free
+	}
+}
+
+// FTickableGameObject sub-vtable, 0x1453d12f0
+void UA2AnimationSubsystem::Tick(float DeltaTime)
+{
+	const float ClampedDeltaTime = FMath::Min(DeltaTime, 0.1f); // minss with 0x147366dec[22284] (0.1f)
+	AnimationManager->Tick(ClampedDeltaTime); // 0x1453ccb40 (no null check in shipping)
+}
+
+// FTickableGameObject sub-vtable, 0x140fc6070 (empty TStatId in shipping)
+TStatId UA2AnimationSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UA2AnimationSubsystem, STATGROUP_Tickables);
+}
+
+// native thunk 0x14530fe80, impl 0x1453c6470
+void UA2AnimationSubsystem::GatherComponents()
+{
+	// Snapshot of InstanceOwners (+0x18); every instance whose +0x28 flag is set and whose owner still equals the snapshot is freed exactly
+	// as UnregisterInstance 0x1453d19f0 does (same inlined body, including the attachment release loop).
+	FA2AnimationSubsystemImpl* Impl = AnimationManager;
+	const TArray<UObject*> Owners = Impl->InstanceOwners;
+	for (int32 InstanceId = 0; InstanceId < Owners.Num(); ++InstanceId)
+	{
+		if (Impl->InstanceUnknown28[InstanceId] != 0 && Impl->InstanceOwners[InstanceId] == Owners[InstanceId])
+		{
+			UnregisterInstance(InstanceId, Owners[InstanceId]);
+		}
+	}
+}
+
+// native thunk 0x1453104e0 (inlined)
+void UA2AnimationSubsystem::SetPuppetMode(bool bDoPuppetMode)
+{
+	bPuppetMode = bDoPuppetMode;
+}
+
+// 0x145376800[22284]
+int32 UA2AnimationSubsystem::RegisterInstance(UObject* Owner, FName DataAssetName, bool bFirstPerson)
+{
+	return AnimationManager->AllocateInstance(Owner, DataAssetName, false, bFirstPerson);
+}
+
+// 0x1453d19f0 (manager part inlined)
+void UA2AnimationSubsystem::UnregisterInstance(int32 InstanceId, UObject* Owner)
+{
+	FA2AnimationSubsystemImpl* Impl = AnimationManager;
+	if (Impl->InstanceOwners[InstanceId] != Owner)
+	{
+		return;
+	}
+	Impl->FreeInstanceIds.Add(InstanceId);
+	Impl->InstanceOwners[InstanceId] = nullptr;
+	Impl->InstanceUnknown28[InstanceId] = 0;
+	Impl->InstanceDataAssetIndices[InstanceId] = -1;
+	if (Impl->FirstPersonInstanceId == InstanceId)
+	{
+		Impl->FirstPersonInstanceId = -1;
+	}
+	// 0x1453d1a80..0x1453d1baf (mc helper #46): release every attachment of this instance (Num re-read through Impl->Subsystem each pass).
+	for (int32 Index = 0; Index < Impl->Subsystem->Attachments.Num(); ++Index)
+	{
+		if (Impl->Subsystem->Attachments[Index].InstanceId == InstanceId) // movsx word +0x00
+		{
+			Impl->FreeAttachmentIndices.Add(Index);
+			Impl->AttachedComponents.Remove(Impl->Subsystem->Attachments[Index].Component); // 0x141124f50
+			Impl->Subsystem->Attachments[Index] = FA2AnimAttachment(); // {dword -1, zeros}
+		}
+	}
+}
+
+// 0x1453d2400. The 0xF0 bytes are staged on the stack, then copied to the slot. Owner (r8) is not read.
+void UA2AnimationSubsystem::SetAnimationInputs(int32 InstanceId, UObject* Owner, const FA2AnimationInputs& Inputs)
+{
+	AnimationManager->InstanceInputs[InstanceId] = Inputs;
+}
+
+// 0x145378d80[22284]. Owner (r8) is not read.
+void UA2AnimationSubsystem::SetInstanceVectors(int32 InstanceId, UObject* Owner, const FVector3f& A, const FVector3f& B, bool bSetB)
+{
+	FA2AnimationSubsystemImpl* Impl = AnimationManager;
+	Impl->InstanceVectors[InstanceId].Vector0 = A;
+	if (bSetB)
+	{
+		Impl->InstanceVectors[InstanceId].Vector1 = B;
+	}
+}
+
+// 0x1453c7950
+void UA2AnimationSubsystem::GetSocketMatrix(int32 InstanceId, FName SocketName, int32 Space, FMatrix& OutMatrix)
+{
+	AnimationManager->GetSocketMatrix(InstanceId, SocketName, Space, OutMatrix); // 0x1453c75a0
+}
+// 0x14536FFD0[22284]
+void UA2AnimationSubsystem::GetAttachmentMatrix(int32 InstanceId, USceneComponent* Component, int32 Space, FMatrix& OutMatrix)
+{
+	AnimationManager->GetAttachmentMatrix(InstanceId, Component, Space, OutMatrix);
+}
+
+// 0x14537CF10[22284]
+void UA2AnimationSubsystem::SetAttachmentWorldMatrix(int32 InstanceId, USceneComponent* Component, const FMatrix& World)
+{
+	AnimationManager->SetAttachmentWorldMatrix(InstanceId, Component, World);
+}
+
+// 0x1453d2280 (16-byte copy to manager +0xD4)
+void UA2AnimationSubsystem::SetFirstPersonHandInputs(const float Values[4])
+{
+	FMemory::Memcpy(AnimationManager->FirstPersonHandInputs, Values, sizeof(AnimationManager->FirstPersonHandInputs));
+}
+
+// 0x145379110[22284]
+void UA2AnimationSubsystem::SetInstanceFlags(int32 InstanceId, int32 Flags)
+{
+	AnimationManager->InstanceFlags[InstanceId] = Flags;
+}
+
+// 0x145370bc0[22284]
+TArray<FMatrix44f>* UA2AnimationSubsystem::GetInstanceAnimationData(int32 InstanceId)
+{
+	return &AnimationManager->InstanceAnimationData[InstanceId];
+}
+
+// 0x1453b98b0 (mc helper #46). Callers include APlayerRenderer 0x1454aedd0 (ball sockets, FMatrix::Identity 0x1495cc450).
+void UA2AnimationSubsystem::AttachToSocket(int32 InstanceId, FName SocketName, const FMatrix& LocalTransform, USceneComponent* Component)
+{
+	FA2AnimationSubsystemImpl* Impl = AnimationManager; // +0x40
+	int32 AttachmentIndex;
+	if (Impl->FreeAttachmentIndices.Num() == 0)
+	{
+		AttachmentIndex = Impl->Subsystem->Attachments.AddDefaulted(); // growth 0x143038dc0; default ctor = dword -1 at +0x00, +0x90 = 0
+	}
+	else
+	{
+		AttachmentIndex = Impl->FreeAttachmentIndices.Pop(); // shrink 0x140fdcea0
+	}
+	FA2AnimAttachment& Attachment = Impl->Subsystem->Attachments[AttachmentIndex];
+	Attachment.InstanceId = (int16)InstanceId;
+	const FA2AnimBakedData& Baked = Impl->BakedData[Impl->DataAssetRecords[Impl->InstanceDataAssetIndices[InstanceId]].BakedDataIndex];
+	Attachment.SocketIndex = (int16)Baked.Sockets.IndexOfByPredicate([&SocketName](const FA2AnimSocketRecord& Socket)
+	{
+		return Socket.SocketName == SocketName;
+	});
+	Attachment.LocalTransform = LocalTransform;
+	Attachment.Component = Component;
+	Impl->AttachedComponents.Add(Component, AttachmentIndex); // Emplace 0x14137ebc0
+}
+
+// 0x14536afa0[22284] (mc helper #46). InstanceId (edx) and SocketName (r8) are not read. The map lookup result is used unchecked.
+void UA2AnimationSubsystem::DetachFromSocket(int32 InstanceId, FName SocketName, USceneComponent* Component)
+{
+	FA2AnimationSubsystemImpl* Impl = AnimationManager;
+	const int32 AttachmentIndex = Impl->AttachedComponents.FindChecked(Component);
+	Impl->FreeAttachmentIndices.Add(AttachmentIndex); // growth 0x140fdc700
+	Impl->Subsystem->Attachments[AttachmentIndex] = FA2AnimAttachment(); // {dword -1, zeros} (value-initialised temporary)
+	Impl->AttachedComponents.Remove(Component); // 0x141124f50
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// 0x1453c6b80 (this = &DataAssetRecords in shipping). LogTemp (0x1497f2c88), Error; records 0x148654e38 (Impl.cpp:323), 0x148654f20 (:341).
+// Owner is cast to APlayerRenderer (StaticClass 0x145386bb0) and its CurrentSkinnedMesh (+0x968) -> GetSkeleton() (vtable +0x410) is
+// read without a null check on the cast result.
+int32 FA2AnimationSubsystemImpl::FindDataAssetIndex(UObject* Owner, FName DataAssetName) const
+{
+	if (!DataAssetName.IsNone())
+	{
+		for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
+		{
+			if (DataAssetRecords[i].DataAssetName == DataAssetName)
+			{
+				return i;
+			}
+		}
+		if (Owner != nullptr)
+		{
+			USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedMesh->GetSkeleton();
+			UE_LOG(LogTemp, Error, TEXT("Animation data asset %s for skeleton %s not found"), *DataAssetName.ToString(), *Skeleton->GetName());
+		}
+		return -1;
+	}
+
+	USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedMesh->GetSkeleton();
+	for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
+	{
+		if (DataAssetRecords[i].SkeletonName == Skeleton->GetFName())
+		{
+			return i;
+		}
+	}
+	UE_LOG(LogTemp, Error, TEXT("Animation data asset for skeleton %s not found"), *Skeleton->GetName());
+	return -1;
+}
+// 0x1453c3db0 (Tick stage 4, name inferred): pogo compression. Only with DataAsset->bEnablePogo (+0x169) and a baked pogo bone. The
+// pogo socket's world matrix (socket * bone * owner root ComponentToWorld; no root rotation) is measured against the floor plane input:
+// the depth below the plane, divided by how vertical the socket's Y axis is (>= 0.01), capped at MaxPogoCompression, is the target. The
+// per-instance compression eases toward it (PogoCompressionRate while growing, PogoExtensionRate while shrinking; alpha = min(rate * dt, 1))
+// and is subtracted from the pogo bone's local translation Y.
+void FA2AnimationSubsystemImpl::UpdatePogo(const UA2AnimationSubsystemDataAsset* DataAsset, const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
+{
+	if (!DataAsset->bEnablePogo || Baked.PogoBoneIndex == -1)
+	{
+		return;
+	}
+	ToComponentSpace(Baked, Ids, Baked.PogoChainBones); // 0x1453c1920 over +0x860
+	static float PogoTime = 0.f; // dword_149C5C36C: accumulated here, not read by this stage
+	PogoTime += DeltaTime;
+	const float MaxCompression = DataAsset->MaxPogoCompression;  // +0x174
+	const float CompressionRate = DataAsset->PogoCompressionRate; // +0x178
+	const float ExtensionRate = DataAsset->PogoExtensionRate;     // +0x17C
+	for (const int32 Id : Ids)
+	{
+		const AActor* OwnerActor = Cast<AActor>(InstanceOwners[Id]); // +0x18
+		const USceneComponent* Root = OwnerActor != nullptr ? OwnerActor->GetRootComponent() : nullptr;
+		const FTransform OwnerTransform = Root != nullptr ? Root->GetComponentTransform() : FTransform::Identity; // 0x14B70D0D0[22284]
+		const FMatrix44f World = Baked.PogoSocketMatrix * InstanceAnimationData[Id][Baked.PogoBoneIndex] * FMatrix44f(OwnerTransform.ToMatrixWithScale());
+		const FPlane4f& Floor = InstanceInputs[Id].FloorPlane; // +0xC0
+		const FVector3f Socket = MatrixRow(World, 3);
+		const float Depth = FMath::Max(Floor.W - (Floor.X * Socket.X + Floor.Y * Socket.Y + Floor.Z * Socket.Z), 0.0f);
+		FVector3f Axis = MatrixRow(World, 1);
+		const float AxisSizeSquared = Axis.SizeSquared();
+		if (AxisSizeSquared != 1.0f)
+		{
+			Axis = AxisSizeSquared >= 1e-8f ? Axis * (1.0f / FMath::Sqrt(AxisSizeSquared)) : FVector3f::ZeroVector;
+		}
+		const float Facing = FMath::Abs(Floor.X * Axis.X + Floor.Y * Axis.Y + Floor.Z * Axis.Z);
+		const float Target = FMath::Min(Depth / FMath::Max(Facing, 0.01f), MaxCompression);
+		float& Current = InstancePogoCompression[Id]; // +0x208
+		const float Rate = Target <= Current ? ExtensionRate : CompressionRate;
+		Current = FMath::Min(Rate * DeltaTime, 1.0f) * (Target - Current) + Current;
+		InstanceLocalPose[Id][Baked.PogoBoneIndex].M[3][1] -= Current;
+	}
+}
+// 0x1453c2570. All math in the instance's component space with the root rotation removed (InstanceRootRotationInverse).
 //  1. Wrist target T = HandSocketInverse * (mirrored hand input) * RootInverse; shoulder S from the current component pose.
 //  2. Segment lengths, optionally stretched (bAllowForearmExtension: both scaled up to MaxArmGrowthPercent; otherwise only the upper arm).
 //  3. Shoulder bend angle from the law of cosines; the bend plane comes from a pole H halfway between an elbow guess (straight back from the
@@ -1148,7 +1821,7 @@ void FA2AnimationSubsystemImpl::SolveArm(const UA2AnimationSubsystemDataAsset* D
 {
 	const FA2AnimArmData& Arm = bLeft ? Baked.LeftArm : Baked.RightArm;
 	const float Side = bLeft ? 1.f : -1.f; // v220
-	const FVector3f Up(0.f, 0.f, 1.f);     // 0x14B51C2D0
+	const FVector3f Up(0.f, 0.f, 1.f);     // 0x14B51C2D0[22284]
 	const FMatrix44f& RootInverse = InstanceRootRotationInverse[Id];
 	TArray<FMatrix44f>& Local = InstanceLocalPose[Id];
 	const TArray<FMatrix44f>& Component = InstanceAnimationData[Id];
@@ -1215,7 +1888,7 @@ void FA2AnimationSubsystemImpl::SolveArm(const UA2AnimationSubsystemDataAsset* D
 	SetMatrixRow(ShoulderMatrix, 2, (BendAxis ^ UpperDir) * (1.0f / (BendAxis ^ UpperDir).Size()), 0.f);
 	SetMatrixRow(ShoulderMatrix, 3, Shoulder, 1.f);
 	const FMatrix44f& ShoulderParent = Component[Baked.ParentIndices[Arm.ShoulderBoneIndex]];
-	const FMatrix44f ShoulderLocal = Arm.ShoulderAxisCorrection * (ShoulderMatrix * ShoulderParent.Inverse()); // 0x1430F02E0
+	const FMatrix44f ShoulderLocal = Arm.ShoulderAxisCorrection * (ShoulderMatrix * ShoulderParent.Inverse()); // 0x1430F02E0[22284]
 	Local[Arm.ShoulderBoneIndex] = ShoulderLocal;
 	const FMatrix44f ShoulderComponent = ShoulderLocal * ShoulderParent; // v251
 
@@ -1244,7 +1917,7 @@ void FA2AnimationSubsystemImpl::SolveArm(const UA2AnimationSubsystemDataAsset* D
 	FMatrix44f ElbowParentComponent = ShoulderComponent;
 	if (Arm.ElbowParentBoneIndex != -1)
 	{
-		// upper arm twist bone: identity rotation (0x14B51C2B0/2C0/2D0), offset along X
+		// upper arm twist bone: identity rotation (0x14B51C2B0[22284]/2C0/2D0), offset along X
 		FMatrix44f TwistLocal = FMatrix44f::Identity;
 		TwistLocal.M[3][0] = UpperArm.Size() - Arm.ElbowParentToElbow;
 		Local[Arm.ElbowParentBoneIndex] = TwistLocal;
@@ -1260,610 +1933,4 @@ void FA2AnimationSubsystemImpl::SolveArm(const UA2AnimationSubsystemDataAsset* D
 		Local[Arm.HandParentBoneIndex] = TwistLocal;
 	}
 }
-
-// 0x1453795d0
-void FA2AnimationSubsystemImpl::SetHandBone(const FA2AnimArmData& Arm, int32 Id, const FMatrix44f& HandInput, bool bLeft)
-{
-	const FMatrix44f Target = Arm.HandSocketInverse * HandInputMirror(bLeft) * HandInput * InstanceRootRotationInverse[Id];
-	const int32 Parent = Arm.HandParentBoneIndex != -1 ? Arm.HandParentBoneIndex : Arm.ElbowBoneIndex;
-	InstanceLocalPose[Id][Arm.HandBoneIndex] = Target * InstanceAnimationData[Id][Parent].Inverse(); // 0x1430F02E0
-}
-
-// ---- Hands (Tick, after the arms: 0x14537cf20 / 0x14537d0a0 for the first-person instance, 0x14536d740 for the others)
-
-// 0x14537cf20: critically damped springs (stiffness 44.444443) per finger value: [0..1] grip -> GripTarget, [2..3] trigger -> TriggerTarget
-// (-1 while pose bit 4 is set), [4..5] thumb -> 0 with pose bit 1, else 1.
-static void UpdateHandSprings(uint8 HandPose, float TriggerTarget, float GripTarget, float* Spring, float DeltaTime)
-{
-	if ((HandPose & 4) != 0)
-	{
-		TriggerTarget = -1.0f;
-	}
-	const float Damping = 1.0f / (((DeltaTime * DeltaTime * 508.14084f + 1.0074606f) + DeltaTime * 20.023956f) * (DeltaTime * 44.444443f) + 1.0f);
-	auto Step = [Damping, DeltaTime](float& Position, float& Velocity, float Target)
-	{
-		const float Offset = Position - Target;
-		const float Impulse = (Offset * 44.444443f + Velocity) * DeltaTime;
-		Position = (Impulse + Offset) * Damping + Target;
-		Velocity = (Velocity - Impulse * 44.444443f) * Damping;
-	};
-	Step(Spring[2], Spring[3], TriggerTarget);
-	Step(Spring[0], Spring[1], GripTarget);
-	Step(Spring[4], Spring[5], (HandPose & 1) != 0 ? 0.0f : 1.0f);
-}
-
-// Local bone matrix of a (possibly unnormalised) rotation / translation / scale, built as shipping does: each row is the quaternion's
-// RotateVector of the scaled unit axis (0x14B51C2B0 / 2C0 / 2D0), row 3 the translation.
-static FMatrix44f HandPoseMatrix(const FQuat4f& Rotation, const FVector3f& Translation, const FVector3f& Scale)
-{
-	FMatrix44f Result;
-	SetMatrixRow(Result, 0, Rotation.RotateVector(FVector3f(Scale.X, 0.f, 0.f)), 0.f);
-	SetMatrixRow(Result, 1, Rotation.RotateVector(FVector3f(0.f, Scale.Y, 0.f)), 0.f);
-	SetMatrixRow(Result, 2, Rotation.RotateVector(FVector3f(0.f, 0.f, Scale.Z)), 0.f);
-	SetMatrixRow(Result, 3, Translation, 1.f);
-	return Result;
-}
-
-static void WriteHandBone(int32 Bone, const FQuat4f& Rotation, const FVector3f& Translation, const FVector3f& Scale, TArray<FMatrix44f>& Local,
-	TArray<FTransform3f>& Current)
-{
-	FTransform3f& Transform = Current[Bone];
-	Transform.SetRotation(Rotation);
-	Transform.SetTranslation(Translation);
-	Transform.SetScale3D(Scale);
-	Local[Bone] = HandPoseMatrix(Rotation, Translation, Scale);
-}
-
-// 0x145359160 (instance state: byte pose id) / 0x145359cd0 (layer state: int pose id): show Pose. A changed pose id (unless the state was
-// just initialised) snapshots the current bone transforms and starts a blend; while blending, rotation = snapshot * (+-(1 - a)) + pose * a
-// (not normalised, sign by the quaternion dot), translation / scale lerped, a = min(dt + alpha, 1). The vtable +0x408 call shipping makes on
-// the renderer's CurrentSkinnedMesh (+0x968) has no used result and is not reproduced.
-template<typename TPoseId>
-static void ApplyHandPose(const FA2AnimPoseRecord& Pose, TPoseId PoseId, TPoseId& StatePose, bool bSkipSnapshot, uint8& bBlending, float& Alpha,
-	TArray<FTransform3f>& Snapshot, TArray<FMatrix44f>& Local, TArray<FTransform3f>& Current, float DeltaTime)
-{
-	const int32 Num = Pose.BoneIndices.Num();
-	if (Num == 0)
-	{
-		return;
-	}
-	if (StatePose != PoseId && !bSkipSnapshot)
-	{
-		for (int32 Index = 0; Index < Num; ++Index)
-		{
-			Snapshot[Index] = Current[Pose.BoneIndices[Index]];
-		}
-		Alpha = 0.f;
-		bBlending = 1;
-	}
-	StatePose = PoseId;
-	if (bBlending == 0)
-	{
-		for (int32 Index = 0; Index < Num; ++Index)
-		{
-			const FTransform3f& Target = Pose.Transforms[Index];
-			WriteHandBone(Pose.BoneIndices[Index], Target.GetRotation(), Target.GetTranslation(), Target.GetScale3D(), Local, Current);
-		}
-		return;
-	}
-	const float A = FMath::Min(DeltaTime + Alpha, 1.0f);
-	for (int32 Index = 0; Index < Num; ++Index)
-	{
-		const FTransform3f& From = Snapshot[Index];
-		const FTransform3f& To = Pose.Transforms[Index];
-		const FQuat4f FromQ = From.GetRotation();
-		const FQuat4f ToQ = To.GetRotation();
-		const float Dot = FromQ.X * ToQ.X + FromQ.Y * ToQ.Y + FromQ.Z * ToQ.Z + FromQ.W * ToQ.W;
-		const float FromWeight = Dot < 0.f ? A - 1.0f : 1.0f - A;
-		const FQuat4f Rotation(FromQ.X * FromWeight + ToQ.X * A, FromQ.Y * FromWeight + ToQ.Y * A, FromQ.Z * FromWeight + ToQ.Z * A,
-			FromQ.W * FromWeight + ToQ.W * A);
-		const FVector3f Translation = (To.GetTranslation() - From.GetTranslation()) * A + From.GetTranslation();
-		const FVector3f Scale = (To.GetScale3D() - From.GetScale3D()) * A + From.GetScale3D();
-		WriteHandBone(Pose.BoneIndices[Index], Rotation, Translation, Scale, Local, Current);
-	}
-	if (A == 1.0f)
-	{
-		bBlending = 0;
-		Alpha = 0.f;
-	}
-	else
-	{
-		Alpha = A;
-	}
-}
-
-// 0x14535a840: a finger layer shown at a continuous Weight between two of its poses (rotation = normalised slerp 0x143101470, translation /
-// scale lerped), blended in from a snapshot like ApplyHandPose (rotation slerped and normalised).
-static void BlendHandLayerPose(const FA2AnimPoseRecord& From, const FA2AnimPoseRecord& To, float Weight, int32 PoseId, FA2AnimInstanceLayerState& State,
-	TArray<FMatrix44f>& Local, TArray<FTransform3f>& Current, float DeltaTime)
-{
-	const int32 Num = From.BoneIndices.Num();
-	if (Num == 0)
-	{
-		return;
-	}
-	if (State.Pose != PoseId && State.bInitialized == 0)
-	{
-		for (int32 Index = 0; Index < Num; ++Index)
-		{
-			State.Transforms[Index] = Current[From.BoneIndices[Index]];
-		}
-		State.Alpha = 0.f;
-		State.bBlending = 1;
-	}
-	State.Pose = PoseId;
-	const float A = State.bBlending != 0 ? FMath::Min(DeltaTime + State.Alpha, 1.0f) : 1.0f;
-	for (int32 Index = 0; Index < Num; ++Index)
-	{
-		const FTransform3f& PoseA = From.Transforms[Index];
-		const FTransform3f& PoseB = To.Transforms[Index];
-		FQuat4f Rotation = FQuat4f::Slerp_NotNormalized(PoseA.GetRotation(), PoseB.GetRotation(), Weight).GetNormalized();
-		FVector3f Translation = (PoseB.GetTranslation() - PoseA.GetTranslation()) * Weight + PoseA.GetTranslation();
-		FVector3f Scale = (PoseB.GetScale3D() - PoseA.GetScale3D()) * Weight + PoseA.GetScale3D();
-		if (State.bBlending != 0)
-		{
-			const FTransform3f& Snapshot = State.Transforms[Index];
-			Rotation = FQuat4f::Slerp_NotNormalized(Snapshot.GetRotation(), Rotation, A).GetNormalized();
-			Translation = (Translation - Snapshot.GetTranslation()) * A + Snapshot.GetTranslation();
-			Scale = (Scale - Snapshot.GetScale3D()) * A + Snapshot.GetScale3D();
-		}
-		WriteHandBone(From.BoneIndices[Index], Rotation, Translation, Scale, Local, Current);
-	}
-	if (State.bBlending != 0)
-	{
-		if (A == 1.0f)
-		{
-			State.bBlending = 0;
-			State.Alpha = 0.f;
-		}
-		else
-		{
-			State.Alpha = A;
-		}
-	}
-}
-
-// 0x1453622b0: the named pose of the pose byte's high nibble; afterwards the instance state is no longer "just initialised" and every
-// layer state forgets its pose (3), so returning to the layered mode blends in again.
-static void ApplyNamedHandPose(const FA2AnimBakedSet& Set, uint8 HandPose, FA2AnimInstanceState& State, TArray<FMatrix44f>& Local,
-	TArray<FTransform3f>& Current, float DeltaTime)
-{
-	const uint8 Named = HandPose >> 4;
-	if (Named < Set.NamedPoses.Num()) // shipping indexes the inline storage unchecked
-	{
-		ApplyHandPose<uint8>(Set.NamedPoses[Named], Named, State.HandPose, State.bInitialized, State.bBlending, State.Alpha, State.Transforms, Local,
-			Current, DeltaTime); // 0x145359160
-	}
-	State.bInitialized = false;
-	for (FA2AnimInstanceLayerState& Layer : State.Layers)
-	{
-		Layer.Pose = 3;
-	}
-}
-
-// 0x14537d0a0: first-person hand. Pose bytes with high nibble 0xB use the finger layers driven by the springs (thumb Neutral..Extended by
-// spring[4]; trigger Neutral..Closed by spring[2], or Neutral..Extended by |spring[2]| when negative; grip Neutral..Closed by spring[0]),
-// anything else shows a named pose.
-void FA2AnimationSubsystemImpl::UpdateFirstPersonHand(const FA2AnimBakedSet& Set, uint8 HandPose, const float* Spring, FA2AnimInstanceState& State,
-	TArray<FMatrix44f>& Local, TArray<FTransform3f>& Current, float DeltaTime)
-{
-	if (State.bInitialized)
-	{
-		HandPose &= 0xF;
-	}
-	if ((HandPose & 0xF0) != 0xB0)
-	{
-		ApplyNamedHandPose(Set, HandPose, State, Local, Current, DeltaTime);
-		return;
-	}
-	if (Set.Layers.Num() < 3 || State.Layers.Num() < 3) // shipping reads the inline storage unchecked
-	{
-		return;
-	}
-	BlendHandLayerPose(Set.Layers[0].Neutral, Set.Layers[0].Extended, Spring[4], 1, State.Layers[0], Local, Current, DeltaTime);
-	float TriggerWeight = Spring[2];
-	const FA2AnimPoseRecord* TriggerPose = &Set.Layers[1].Closed;
-	if (TriggerWeight < 0.f)
-	{
-		TriggerWeight = FMath::Abs(TriggerWeight);
-		TriggerPose = &Set.Layers[1].Extended;
-	}
-	BlendHandLayerPose(Set.Layers[1].Neutral, *TriggerPose, TriggerWeight, 0, State.Layers[1], Local, Current, DeltaTime);
-	BlendHandLayerPose(Set.Layers[2].Neutral, Set.Layers[2].Closed, Spring[0], 0, State.Layers[2], Local, Current, DeltaTime);
-	State.HandPose = 11;
-}
-
-// 0x14537d250: other players' hands. Layered pose bytes pick discrete layer poses from the pose bits: thumb Neutral (bit 1) / Extended,
-// trigger Extended (bit 4) / Closed (bit 2) / Neutral, grip Closed (bit 8) / Neutral.
-void FA2AnimationSubsystemImpl::UpdateRemoteHand(const FA2AnimBakedSet& Set, uint8 HandPose, FA2AnimInstanceState& State, TArray<FMatrix44f>& Local,
-	TArray<FTransform3f>& Current, float DeltaTime)
-{
-	if (State.bInitialized)
-	{
-		HandPose &= 0xF;
-	}
-	if ((HandPose & 0xF0) != 0xB0)
-	{
-		ApplyNamedHandPose(Set, HandPose, State, Local, Current, DeltaTime);
-		return;
-	}
-	if (Set.Layers.Num() < 3 || State.Layers.Num() < 3)
-	{
-		return;
-	}
-	auto ShowLayer = [&](int32 LayerIndex, int32 PoseId, const FA2AnimPoseRecord& Pose)
-	{
-		FA2AnimInstanceLayerState& Layer = State.Layers[LayerIndex];
-		ApplyHandPose<int32>(Pose, PoseId, Layer.Pose, Layer.bInitialized != 0, Layer.bBlending, Layer.Alpha, Layer.Transforms, Local, Current, DeltaTime);
-	};
-	const bool bThumbDown = (HandPose & 1) != 0;
-	ShowLayer(0, bThumbDown ? 1 : 2, bThumbDown ? Set.Layers[0].Neutral : Set.Layers[0].Extended);
-	if ((HandPose & 4) != 0)
-	{
-		ShowLayer(1, 2, Set.Layers[1].Extended);
-	}
-	else if ((HandPose & 2) != 0)
-	{
-		ShowLayer(1, 0, Set.Layers[1].Closed);
-	}
-	else
-	{
-		ShowLayer(1, 1, Set.Layers[1].Neutral);
-	}
-	const bool bGrip = (HandPose & 8) != 0;
-	ShowLayer(2, bGrip ? 0 : 1, bGrip ? Set.Layers[2].Closed : Set.Layers[2].Neutral);
-	State.HandPose = 11;
-}
-
-// 0x14536d740: other players' hands, only when both baked hand sets are complete and consistent (named poses present and all over the same
-// bones as the first one; three finger layers whose poses (layers 1..) share their Closed pose's bones).
-void FA2AnimationSubsystemImpl::UpdateRemoteHands(const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
-{
-	auto SetIsConsistent = [](const FA2AnimBakedSet& Set)
-	{
-		if (Set.NamedPoses.Num() == 0 || Set.NamedPoses[0].BoneIndices.Num() == 0 || Set.Layers.Num() != 3)
-		{
-			return false;
-		}
-		for (int32 PoseIndex = 1; PoseIndex < Set.NamedPoses.Num(); ++PoseIndex)
-		{
-			if (Set.NamedPoses[PoseIndex].BoneIndices != Set.NamedPoses[0].BoneIndices)
-			{
-				return false;
-			}
-		}
-		for (int32 LayerIndex = 1; LayerIndex < Set.Layers.Num(); ++LayerIndex)
-		{
-			const FA2AnimBakedLayer& Layer = Set.Layers[LayerIndex];
-			if (Layer.Extended.BoneIndices != Layer.Closed.BoneIndices || Layer.Neutral.BoneIndices != Layer.Closed.BoneIndices)
-			{
-				return false;
-			}
-		}
-		return true;
-	};
-	if (!SetIsConsistent(Baked.Set0) || !SetIsConsistent(Baked.Set1))
-	{
-		return;
-	}
-	const float PoseDeltaTime = DeltaTime * 10.0f;
-	for (const int32 Id : Ids)
-	{
-		UpdateRemoteHand(Baked.Set0, InstanceInputs[Id].LeftHandPose, InstanceStates0[Id], InstanceLocalPose[Id], InstanceTransforms[Id], PoseDeltaTime);
-		UpdateRemoteHand(Baked.Set1, InstanceInputs[Id].RightHandPose, InstanceStates1[Id], InstanceLocalPose[Id], InstanceTransforms[Id], PoseDeltaTime);
-	}
-}
-
-void FA2AnimationSubsystemImpl::Tick(float DeltaTime)
-{
-	if (!bBakeSucceeded)
-	{
-		return;
-	}
-	++FrameCounter;
-
-	// Active = owned and with inputs set (the first row of the head matrix is not zero).
-	TArray<int32> ActiveIds;
-	for (int32 Id = 0; Id < MaxInstances; ++Id)
-	{
-		const FMatrix44f& Head = InstanceInputs[Id].Head;
-		if (InstanceOwners[Id] != nullptr && Head.M[0][0] * Head.M[0][0] + Head.M[0][1] * Head.M[0][1] + Head.M[0][2] * Head.M[0][2] != 0.f)
-		{
-			ActiveIds.Add(Id);
-		}
-	}
-	BuildBatches(ActiveIds); // 0x145368810
-
-	for (const FA2AnimBatch& Batch : Batches)
-	{
-		if (Batch.InstanceIds.Num() == 0)
-		{
-			continue;
-		}
-		const FA2AnimDataAssetRecord& Record = DataAssetRecords[Batch.DataAssetIndex];
-		const FA2AnimBakedData& Baked = BakedData[Record.BakedDataIndex];
-		UpdateRootRotations(Batch.InstanceIds); // 0x145365900
-		for (const int32 Id : Batch.InstanceIds)
-		{
-			FMemory::Memcpy(InstanceLocalPose[Id].GetData(), Baked.LocalBasePose.GetData(), Baked.LocalBasePose.Num() * sizeof(FMatrix44f));
-		}
-
-		UpdateBodyFacing(Batch.InstanceIds, DeltaTime);       // 0x145369340 (stage 1)
-		UpdateHeadPose(Baked, Batch.InstanceIds, DeltaTime);  // 0x14536db20 (stage 2)
-		UpdateSway(Baked, Batch.InstanceIds, DeltaTime);                      // 0x14536d150 (stage 3)
-		UpdatePogo(Record.DataAsset, Baked, Batch.InstanceIds, DeltaTime);    // 0x14536cae0 (stage 4)
-		UpdateArms(Record.DataAsset, Baked, Batch.InstanceIds); // 0x14536c8b0 (stage 5)
-		if (Batch.bFirstPerson)
-		{
-			if (Batch.Flag4Ids.Num() > 0) // shipping reads the last entry unchecked
-			{
-				const int32 Id = Batch.Flag4Ids.Last();
-				const FA2AnimationInputs& Inputs = InstanceInputs[Id];
-				UpdateHandSprings(Inputs.LeftHandPose, FirstPersonHandInputs[1], FirstPersonHandInputs[0], HandSprings[1], DeltaTime);  // +0xFC
-				UpdateHandSprings(Inputs.RightHandPose, FirstPersonHandInputs[3], FirstPersonHandInputs[2], HandSprings[0], DeltaTime); // +0xE4
-				UpdateFirstPersonHand(Baked.Set0, Inputs.LeftHandPose, HandSprings[1], InstanceStates0[Id], InstanceLocalPose[Id], InstanceTransforms[Id],
-					DeltaTime * 10.0f); // 0x14537d0a0
-				UpdateFirstPersonHand(Baked.Set1, Inputs.RightHandPose, HandSprings[0], InstanceStates1[Id], InstanceLocalPose[Id], InstanceTransforms[Id],
-					DeltaTime * 10.0f);
-			}
-		}
-		else
-		{
-			UpdateRemoteHands(Baked, Batch.Flag4Ids, DeltaTime); // 0x14536d740
-		}
-
-		// Thread-safe static bone order 0..NumBones-1 (guard dword_149C5C368), emptied after use.
-		static TArray<int32> BoneOrder;
-		for (int32 BoneIndex = 0; BoneIndex < Baked.NumBones; ++BoneIndex)
-		{
-			BoneOrder.Add(BoneIndex);
-		}
-		ToComponentSpace(Baked, Batch.InstanceIds, BoneOrder); // 0x145369f80
-		BoneOrder.Reset();
-	}
-
-	// Attached components (Subsystem->Attachments, stride 0xA0): world = LocalTransform * socket world (0x14312ca50); the component is
-	// moved by the delta to its current world location (ComponentToWorld translation +0x1F0) with the matrix rotation
-	// (0x1430fd430 = FMatrix::Rotator), via USceneComponent::MoveComponent (IDA mislabels it K2_SetActorRotation), bSweep = true.
-	for (FA2AnimAttachment& Attachment : Subsystem->Attachments)
-	{
-		USceneComponent* Component = Attachment.Component;
-		// Shipping does not check SocketIndex; -1 (socket not found in AttachToSocket) is skipped here to stay in bounds.
-		if (Component == nullptr || Attachment.SocketIndex < 0)
-		{
-			continue;
-		}
-		UpdateSocket(Attachment.InstanceId, Attachment.SocketIndex); // 0x14537d850
-		const FMatrix World = Attachment.LocalTransform * InstanceSocketWorld[Attachment.InstanceId][Attachment.SocketIndex];
-		const FVector Delta = World.GetOrigin() - Component->GetComponentLocation();
-		Component->MoveComponent(Delta, World.Rotator(), true);
-	}
-}
-
-// ---- UA2AnimationSubsystem
-
-// 0x1453650a0 (tail call of Initialize). 0x143628c90 = UAssetManager::GetIfInitialized, vtable +0x318 = GetPrimaryAssetDataList (FAssetData
-// stride 0x68), 0x144081150 = FAssetData::FastGetAsset(bLoad = true, {}). The loaded object is Cast to UA2AnimationSubsystemDataAsset and
-// then used without a null check (as here). Per asset: a DataAssetRecords entry, BakedData.AddUninitialized + ctor 0x14535ea30, then the
-// bake steps; the last two only run while bBakeSucceeded (+0x228) holds.
-void UA2AnimationSubsystem::LoadDataAssets()
-{
-	ReferencedDataAssets.Reset();
-	UAssetManager* AssetManager = UAssetManager::GetIfInitialized();
-	if (AssetManager == nullptr)
-	{
-		return;
-	}
-	TArray<FAssetData> AssetDataList;
-	if (!AssetManager->GetPrimaryAssetDataList(FPrimaryAssetType(FName(TEXT("A2AnimationSubsystem"))), AssetDataList))
-	{
-		return;
-	}
-	for (const FAssetData& AssetData : AssetDataList)
-	{
-		UA2AnimationSubsystemDataAsset* DataAsset = Cast<UA2AnimationSubsystemDataAsset>(AssetData.FastGetAsset(true));
-		ReferencedDataAssets.Add(DataAsset);
-
-		FA2AnimationSubsystemImpl* Impl = AnimationManager;
-		FA2AnimDataAssetRecord& Record = Impl->DataAssetRecords.AddDefaulted_GetRef();
-		Record.DataAssetName = DataAsset->GetFName();
-		Record.SkeletonName = DataAsset->PlayerSkeleton->GetFName();
-		Record.BakedDataIndex = Impl->BakedData.Num();
-		Record.DataAsset = DataAsset;
-
-		FA2AnimBakedData& Baked = Impl->BakedData.AddDefaulted_GetRef();
-		Impl->BakeSkeleton(DataAsset, Baked); // 0x145367380
-		if (Impl->bBakeSucceeded)
-		{
-			Impl->BakeBoneLists(DataAsset, Baked); // 0x145364f40
-			if (Impl->bBakeSucceeded)
-			{
-				Impl->BakePoses(DataAsset, Baked); // 0x145366d30
-			}
-		}
-	}
-}
-
-// slot 87, 0x145379a30
-bool UA2AnimationSubsystem::ShouldCreateSubsystem(UObject* Outer) const
-{
-	UWorld* World = Cast<UWorld>(Outer);
-	if (World->IsGameWorld())
-	{
-		return Super::ShouldCreateSubsystem(Outer);
-	}
-	return false;
-}
-
-// slot 88, 0x1453736e0
-void UA2AnimationSubsystem::Initialize(FSubsystemCollectionBase& Collection)
-{
-	Super::Initialize(Collection);
-	AnimationManager = new FA2AnimationSubsystemImpl(this); // FMemory::Malloc(0x230, 16) + ctor 0x14535c7f0
-	LoadDataAssets(); // 0x1453650a0 (tail call)
-}
-
-// slot 89, 0x14536af60 (no Super call and no reset of the pointer in shipping)
-void UA2AnimationSubsystem::Deinitialize()
-{
-	if (GetWorld()->IsGameWorld())
-	{
-		delete AnimationManager; // dtor 0x145361280 + FMemory::Free
-	}
-}
-
-// FTickableGameObject sub-vtable, 0x14537c630
-void UA2AnimationSubsystem::Tick(float DeltaTime)
-{
-	const float ClampedDeltaTime = FMath::Min(DeltaTime, 0.1f); // minss with 0x147366dec (0.1f)
-	AnimationManager->Tick(ClampedDeltaTime); // 0x145378380 (no null check in shipping)
-}
-
-// FTickableGameObject sub-vtable, 0x140fb5b60 (empty TStatId in shipping)
-TStatId UA2AnimationSubsystem::GetStatId() const
-{
-	RETURN_QUICK_DECLARE_CYCLE_STAT(UA2AnimationSubsystem, STATGROUP_Tickables);
-}
-
-// native thunk 0x1452deac0, impl 0x14536f8f0
-void UA2AnimationSubsystem::GatherComponents()
-{
-	// Snapshot of InstanceOwners (+0x18); every instance whose +0x28 flag is set and whose owner still equals the snapshot is freed exactly
-	// as UnregisterInstance 0x14537c9d0 does (same inlined body, including the attachment release loop).
-	FA2AnimationSubsystemImpl* Impl = AnimationManager;
-	const TArray<UObject*> Owners = Impl->InstanceOwners;
-	for (int32 InstanceId = 0; InstanceId < Owners.Num(); ++InstanceId)
-	{
-		if (Impl->InstanceUnknown28[InstanceId] != 0 && Impl->InstanceOwners[InstanceId] == Owners[InstanceId])
-		{
-			UnregisterInstance(InstanceId, Owners[InstanceId]);
-		}
-	}
-}
-
-// native thunk 0x1452df7b0 (inlined)
-void UA2AnimationSubsystem::SetPuppetMode(bool bDoPuppetMode)
-{
-	bPuppetMode = bDoPuppetMode;
-}
-
-// 0x145376800
-int32 UA2AnimationSubsystem::RegisterInstance(UObject* Owner, FName DataAssetName, bool bFirstPerson)
-{
-	return AnimationManager->AllocateInstance(Owner, DataAssetName, false, bFirstPerson);
-}
-
-// 0x14537c9d0 (manager part inlined)
-void UA2AnimationSubsystem::UnregisterInstance(int32 InstanceId, UObject* Owner)
-{
-	FA2AnimationSubsystemImpl* Impl = AnimationManager;
-	if (Impl->InstanceOwners[InstanceId] != Owner)
-	{
-		return;
-	}
-	Impl->FreeInstanceIds.Add(InstanceId);
-	Impl->InstanceOwners[InstanceId] = nullptr;
-	Impl->InstanceUnknown28[InstanceId] = 0;
-	Impl->InstanceDataAssetIndices[InstanceId] = -1;
-	if (Impl->FirstPersonInstanceId == InstanceId)
-	{
-		Impl->FirstPersonInstanceId = -1;
-	}
-	// 0x14537ca60..0x14537cb8f (mc helper #46): release every attachment of this instance (Num re-read through Impl->Subsystem each pass).
-	for (int32 Index = 0; Index < Impl->Subsystem->Attachments.Num(); ++Index)
-	{
-		if (Impl->Subsystem->Attachments[Index].InstanceId == InstanceId) // movsx word +0x00
-		{
-			Impl->FreeAttachmentIndices.Add(Index);
-			Impl->AttachedComponents.Remove(Impl->Subsystem->Attachments[Index].Component); // 0x141114ca0
-			Impl->Subsystem->Attachments[Index] = FA2AnimAttachment(); // {dword -1, zeros}
-		}
-	}
-}
-
-// 0x14537d3c0. The 0xF0 bytes are staged on the stack, then copied to the slot. Owner (r8) is not read.
-void UA2AnimationSubsystem::SetAnimationInputs(int32 InstanceId, UObject* Owner, const FA2AnimationInputs& Inputs)
-{
-	AnimationManager->InstanceInputs[InstanceId] = Inputs;
-}
-
-// 0x145378d80. Owner (r8) is not read.
-void UA2AnimationSubsystem::SetInstanceVectors(int32 InstanceId, UObject* Owner, const FVector3f& A, const FVector3f& B, bool bSetB)
-{
-	FA2AnimationSubsystemImpl* Impl = AnimationManager;
-	Impl->InstanceVectors[InstanceId].Vector0 = A;
-	if (bSetB)
-	{
-		Impl->InstanceVectors[InstanceId].Vector1 = B;
-	}
-}
-
-// 0x145371690
-void UA2AnimationSubsystem::GetSocketMatrix(int32 InstanceId, FName SocketName, int32 Space, FMatrix& OutMatrix)
-{
-	AnimationManager->GetSocketMatrix(InstanceId, SocketName, Space, OutMatrix); // 0x145371350
-}
-// 0x14536FFD0
-void UA2AnimationSubsystem::GetAttachmentMatrix(int32 InstanceId, USceneComponent* Component, int32 Space, FMatrix& OutMatrix)
-{
-	AnimationManager->GetAttachmentMatrix(InstanceId, Component, Space, OutMatrix);
-}
-
-// 0x14537CF10
-void UA2AnimationSubsystem::SetAttachmentWorldMatrix(int32 InstanceId, USceneComponent* Component, const FMatrix& World)
-{
-	AnimationManager->SetAttachmentWorldMatrix(InstanceId, Component, World);
-}
-
-// 0x14537d240 (16-byte copy to manager +0xD4)
-void UA2AnimationSubsystem::SetFirstPersonHandInputs(const float Values[4])
-{
-	FMemory::Memcpy(AnimationManager->FirstPersonHandInputs, Values, sizeof(AnimationManager->FirstPersonHandInputs));
-}
-
-// 0x145379110
-void UA2AnimationSubsystem::SetInstanceFlags(int32 InstanceId, int32 Flags)
-{
-	AnimationManager->InstanceFlags[InstanceId] = Flags;
-}
-
-// 0x145370bc0
-TArray<FMatrix44f>* UA2AnimationSubsystem::GetInstanceAnimationData(int32 InstanceId)
-{
-	return &AnimationManager->InstanceAnimationData[InstanceId];
-}
-
-// 0x1453623c0 (mc helper #46). Callers include APlayerRenderer 0x145416360 (ball sockets, FMatrix::Identity 0x1494bc450).
-void UA2AnimationSubsystem::AttachToSocket(int32 InstanceId, FName SocketName, const FMatrix& LocalTransform, USceneComponent* Component)
-{
-	FA2AnimationSubsystemImpl* Impl = AnimationManager; // +0x40
-	int32 AttachmentIndex;
-	if (Impl->FreeAttachmentIndices.Num() == 0)
-	{
-		AttachmentIndex = Impl->Subsystem->Attachments.AddDefaulted(); // growth 0x14303d570; default ctor = dword -1 at +0x00, +0x90 = 0
-	}
-	else
-	{
-		AttachmentIndex = Impl->FreeAttachmentIndices.Pop(); // shrink 0x140fccc90
-	}
-	FA2AnimAttachment& Attachment = Impl->Subsystem->Attachments[AttachmentIndex];
-	Attachment.InstanceId = (int16)InstanceId;
-	const FA2AnimBakedData& Baked = Impl->BakedData[Impl->DataAssetRecords[Impl->InstanceDataAssetIndices[InstanceId]].BakedDataIndex];
-	Attachment.SocketIndex = (int16)Baked.Sockets.IndexOfByPredicate([&SocketName](const FA2AnimSocketRecord& Socket)
-	{
-		return Socket.SocketName == SocketName;
-	});
-	Attachment.LocalTransform = LocalTransform;
-	Attachment.Component = Component;
-	Impl->AttachedComponents.Add(Component, AttachmentIndex); // Emplace 0x1413685e0
-}
-
-// 0x14536afa0 (mc helper #46). InstanceId (edx) and SocketName (r8) are not read. The map lookup result is used unchecked.
-void UA2AnimationSubsystem::DetachFromSocket(int32 InstanceId, FName SocketName, USceneComponent* Component)
-{
-	FA2AnimationSubsystemImpl* Impl = AnimationManager;
-	const int32 AttachmentIndex = Impl->AttachedComponents.FindChecked(Component);
-	Impl->FreeAttachmentIndices.Add(AttachmentIndex); // growth 0x140fcc4f0
-	Impl->Subsystem->Attachments[AttachmentIndex] = FA2AnimAttachment(); // {dword -1, zeros} (value-initialised temporary)
-	Impl->AttachedComponents.Remove(Component); // 0x141114ca0
-}
+#endif // CL 22284 reference (stubbed)

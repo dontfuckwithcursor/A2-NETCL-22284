@@ -1,5 +1,5 @@
-// @reconstructed
-// FontAwesome glyphs of the Luau "Icon" namespace (ULuauVM::BindEngineTypes 0x1445f7ae0: one getter per icon, 990 entries,
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// FontAwesome glyphs of the Luau "Icon" namespace (ULuauVM::BindEngineTypes 0x1445f7ae0[22284]: one getter per icon, 990 entries,
 // extracted from the shipping getters' string constants). UTF-8.
 #pragma once
 

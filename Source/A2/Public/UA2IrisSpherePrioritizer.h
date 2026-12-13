@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -23,7 +23,7 @@ public:
 	virtual void Prioritize(FNetObjectPrioritizationParams& PrioritizationParams) override;
 
 private:
-	void PrioritizeStep1(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x1454387b0 (game-mode slot boost/scaling)
-	void PrioritizeStep2(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x145438cb0 (spectator boost)
-	class AVRPawn* GetPawnForConnectionID(uint32 ConnectionId);                    // shipping 0x145427660
+	void PrioritizeStep1(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x145480400 (game-mode slot boost/scaling)
+	void PrioritizeStep2(FNetObjectPrioritizationParams& PrioritizationParams); // shipping 0x1454808d0 (spectator boost)
+	class AVRPawn* GetPawnForConnectionID(uint32 ConnectionId);                    // shipping 0x145479970
 };

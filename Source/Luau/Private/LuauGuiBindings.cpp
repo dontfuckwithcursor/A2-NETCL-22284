@@ -1,8 +1,11 @@
-// @reconstructed
-// ULuauVM::BindEngineTypes (0x1445f7ae0): the Luau "Gui" namespace (Dear ImGui widgets for script debug UIs) and the "Icon"
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ddb00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ddd30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445f7ae0); re-reconstruct from the 31419 binary
+// ULuauVM::BindEngineTypes (0x1445f7ae0[22284]): the Luau "Gui" namespace (Dear ImGui widgets for script debug UIs) and the "Icon"
 // namespace (990 FontAwesome glyph getters). Each shipping Gui closure carries the VM as upvalue, warns when the VM's
-// +0x620 flag is clear (ULuauVM::bUnknown620) and returns the widget's new value (e.g. checkbox 0x1445ddd30 returns the bool,
-// sliderFloat 0x1445e1620 returns the float, button 0x1445ddb00 returns "pressed"). Calls are no-ops while no ImGui context
+// +0x620 flag is clear (ULuauVM::bUnknown620) and returns the widget's new value (e.g. checkbox 0x1445ddd30[22284] returns the bool,
+// sliderFloat 0x144641660 returns the float, button 0x1445ddb00[22284] returns "pressed"). Calls are no-ops while no ImGui context
 // is current. rangeSlider / timeline / keyframeRow / graphEditor are A2 custom widgets; here they use the closest stock widgets
 // (DragFloatRange2, SliderFloat, a text row and PlotLines).
 #include "ULuauVM.h"
@@ -272,7 +275,7 @@ namespace
 	}
 }
 
-// 0x1445f7ae0
+// 0x1445f7ae0[22284]
 void ULuauVM::BindEngineTypes()
 {
 	static const luaL_Reg GuiFunctions[] = {

@@ -10,7 +10,7 @@
 class UExponentialHeightFogComponent;
 class UPostProcessComponent;
 
-// shipping size 0x2A8
+// shipping size 0x2B0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2Lighting : public AActor
 {
@@ -18,9 +18,9 @@ class A2_API AA2Lighting : public AActor
 
 public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UExponentialHeightFogComponent> ExponentialHeightFogComponent; // 0x0298
+	TObjectPtr<UExponentialHeightFogComponent> ExponentialHeightFogComponent; // 0x02A0
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UPostProcessComponent> WholeWorldPostProcessComponent; // 0x02A0
+	TObjectPtr<UPostProcessComponent> WholeWorldPostProcessComponent; // 0x02A8
 
 	AA2Lighting();
 };

@@ -7,7 +7,7 @@
 #include "UAxHeadlessClientController.generated.h"
 
 
-// shipping size 0x170
+// shipping size 0x1D0
 UCLASS(Blueprintable, BlueprintType)
 class A2_API UAxHeadlessClientController : public UObject
 {
@@ -16,7 +16,7 @@ class A2_API UAxHeadlessClientController : public UObject
 public:
 	// Non-reflected native layout (shipping: UObject ends at +0x28).
 	uint8 Pad28[0x58 - 0x28] = {};
-	/** +0x58 (0x110 bytes): the scripted controller state. AVRPawn::SetControllerState 0x1454dbb40 copies it over the real input
-	 *  through 0x14549ffa0 when the pawn has a headless controller. */
+	/** +0x58 (0x110 bytes): the scripted controller state. AVRPawn::SetControllerState 0x1455a4940 copies it over the real input
+	 *  through 0x14549ffa0[22284] when the pawn has a headless controller. */
 	FVRControllerState ControllerState;
 };

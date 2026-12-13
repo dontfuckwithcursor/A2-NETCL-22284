@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -10,7 +11,7 @@ class AActor;
 class APlayerRenderer;
 class ASpectatorRenderer;
 
-// shipping size 0x68
+// shipping size 0x70
 UCLASS(Blueprintable, BlueprintType, Config=Game, DefaultConfig)
 class A2_API UReplaySubsystemSettings : public UDeveloperSettings
 {
@@ -24,9 +25,11 @@ public:
 	UPROPERTY(EditAnywhere, Config, Category="A2")
 	TSubclassOf<AActor> BallRendererBP; // 0x0048
 	UPROPERTY(EditAnywhere, Config, Category="A2")
-	TSubclassOf<APlayerRenderer> InstantReplayPlayerRendererBP; // 0x0050
+	TSubclassOf<AActor> BeaconRendererBP; // 0x0050
 	UPROPERTY(EditAnywhere, Config, Category="A2")
-	TSubclassOf<APlayerRenderer> InstantReplayPlayerRendererBPLQ; // 0x0058
+	TSubclassOf<APlayerRenderer> InstantReplayPlayerRendererBP; // 0x0058
 	UPROPERTY(EditAnywhere, Config, Category="A2")
-	TSubclassOf<AActor> InstantReplayBallRendererBP; // 0x0060
+	TSubclassOf<APlayerRenderer> InstantReplayPlayerRendererBPLQ; // 0x0060
+	UPROPERTY(EditAnywhere, Config, Category="A2")
+	TSubclassOf<AActor> InstantReplayBallRendererBP; // 0x0068
 };

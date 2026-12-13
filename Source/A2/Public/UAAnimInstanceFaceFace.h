@@ -35,10 +35,10 @@ public:
 	FRotator rHandRot; // 0x0468
 
 
-	UAAnimInstanceFaceFace(const FObjectInitializer& ObjectInitializer); // InternalConstructor 0x145307f40 (forwards the initializer)
+	UAAnimInstanceFaceFace(const FObjectInitializer& ObjectInitializer); // InternalConstructor 0x145355e50 (forwards the initializer)
 
 protected:
-	virtual void NativeUpdateAnimation(float DeltaSeconds) override; // slot 101, 0x145373c40
+	virtual void NativeUpdateAnimation(float DeltaSeconds) override; // slot 101, 0x1453c9c40
 
 	// non-reflected (shipping offsets), multiplied onto the renderer's head/hand component rotations
 	FQuat HeadRotationOffset = FQuat(FRotator(180.0, -90.0, 0.0));     // +0x370

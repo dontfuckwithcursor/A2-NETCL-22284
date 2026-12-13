@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,8 +18,4 @@ class SANDBOXENGINE_API UPerforceItem : public UObject
 public:
 	UPROPERTY()
 	TObjectPtr<UPerforceIntegration> Integration; // 0x0028
-	UPROPERTY()
-	EPerforceStatus PerforceStatus; // 0x0030
-	UPROPERTY()
-	FString ItemLocation; // 0x0038
 };

@@ -1,7 +1,21 @@
-// @reconstructed
-// NOTE: Done: all 10 UFUNCTIONs, ctor 0x1454993e0 (ictor 0x1453217d0) incl. the 45 HardcodedShotTargets (stack table recovered from
-// NOTE:   the disassembly; the last Z = 90.0 from 0x147366fe8).
-// NOTE: Also done: slot 195 0x1454b6430, slot 203 0x1454b4160, the default net var names; 199 0x145391110 and 202 0x1453a4110 are
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bd840): cited-game function CHANGED since CL 22284 (0x144643f30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bd9e0): cited-game function CHANGED since CL 22284 (0x144644120); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bdc30): cited-game function CHANGED since CL 22284 (0x1446443b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144767990): cited-game function CHANGED since CL 22284 (0x1446e56d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540df20): owned function CHANGED since CL 22284 (0x145391110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4110); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552e750): cited-game function CHANGED since CL 22284 (0x1454afcf0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454b4160); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1454b6430); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14553d0d0): cited-game function CHANGED since CL 22284 (0x1454bc3a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554aca0): cited-game function CHANGED since CL 22284 (0x1454c0a30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554c940): cited-game function CHANGED since CL 22284 (0x1454c46a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554d760): cited-game function CHANGED since CL 22284 (0x1454c70a0); re-reconstruct from the 31419 binary
+// NOTE: Done: all 10 UFUNCTIONs, ctor 0x1455201a0 (ictor 0x1453743a0) incl. the 45 HardcodedShotTargets (stack table recovered from
+// NOTE:   the disassembly; the last Z = 90.0 from 0x147366fe8[22284]).
+// NOTE: Also done: slot 195 0x1454b6430[22284], slot 203 0x1454b4160[22284], the default net var names; 199 0x14540df20 and 202 0x1453a4110[22284] are
 // NOTE:   shared Super thunks.
 // NOTE: Slot 118 (BeginPlay) / 119 (EndPlay) are shared jump thunks to the parent implementations, so they are not overridden here.
 // NOTE: GetRelevantPawn/PlayerHasJoined: the last VerifiedTicketHolders entry of the slot's TicketManager, else Player.
@@ -17,7 +31,7 @@
 #include "AVRPawn.h"
 #include "Engine/World.h"
 
-// 0x1454993e0 (ictor 0x1453217d0; ULuauBehavior default ctor 0x1446c0250)
+// 0x1455201a0 (ictor 0x1453743a0; ULuauBehavior default ctor 0x144748860)
 UGoalieTrainingComponent::UGoalieTrainingComponent()
 {
 	HardcodedShotTargets = {
@@ -113,13 +127,13 @@ namespace
 	}
 }
 
-// native thunk 0x145322940 (inlined)
+// native thunk 0x1453752e0 (inlined)
 void UGoalieTrainingComponent::EndBecausePlayerLeft()
 {
 	BlueprintEndBecausePlayerLeft.Broadcast();
 }
 
-// native thunk 0x145322b20, impl 0x1454afcf0
+// native thunk 0x145375a50, impl 0x14552e750
 AVRPawn* UGoalieTrainingComponent::GetRelevantPawn()
 {
 	if (Slot == nullptr)
@@ -141,7 +155,7 @@ AVRPawn* UGoalieTrainingComponent::GetRelevantPawn()
 	return Player;
 }
 
-// native thunk 0x145322b50, impl 0x1454b0280
+// native thunk 0x145375a80, impl 0x14552ef20
 void UGoalieTrainingComponent::GetSlot()
 {
 	AActor* Owner = GetOwner();
@@ -151,19 +165,19 @@ void UGoalieTrainingComponent::GetSlot()
 	}
 }
 
-// native thunk 0x145322ba0, impl 0x1454b58c0
+// native thunk 0x145375bb0, impl 0x145536270
 void UGoalieTrainingComponent::LuaDisable()
 {
-	SetGameDataBool(FName("goalieTrainingEnabled"), false); // +0x288, 0x14463FE20 + 0x1446443B0
+	SetGameDataBool(FName("goalieTrainingEnabled"), false); // +0x288, 0x1446b9ff0 + 0x1446bdc30
 }
 
-// native thunk 0x145322bc0, impl 0x1454b5a00
+// native thunk 0x145375bd0, impl 0x1455363b0
 void UGoalieTrainingComponent::LuaEnable()
 {
-	SetGameDataBool(FName("goalieTrainingEnabled"), true); // +0x288, 0x14463FE20 + 0x1446443B0
+	SetGameDataBool(FName("goalieTrainingEnabled"), true); // +0x288, 0x1446b9ff0 + 0x1446bdc30
 }
 
-// native thunk 0x1453232b0, impl 0x1454bc3a0
+// native thunk 0x145376420, impl 0x14553d0d0
 void UGoalieTrainingComponent::PlayerHasJoined()
 {
 	if (Slot == nullptr)
@@ -186,11 +200,11 @@ void UGoalieTrainingComponent::PlayerHasJoined()
 	// else: Player keeps its current value
 }
 
-// native thunk 0x1453234c0, impl 0x1454c0a30
+// native thunk 0x1453765d0, impl 0x14554aca0
 ADiscEntity* UGoalieTrainingComponent::RequestTrainingBallAtLocation(const FVector& Location, const FVector& Rotation)
 {
-	AAxGameState* GameState = Cast<AAxGameState>(GetWorld()->GetGameState()); // 0x1453ea630
-	AObjectPoolingManager* PoolingManager = GameState->ObjectPoolingManager;        // 0x141c12470 (no null check on the game state)
+	AAxGameState* GameState = Cast<AAxGameState>(GetWorld()->GetGameState()); // 0x14543fd80
+	AObjectPoolingManager* PoolingManager = GameState->ObjectPoolingManager;        // 0x141c0f830 (no null check on the game state)
 	if (PoolingManager == nullptr)
 	{
 		return nullptr;
@@ -210,13 +224,13 @@ ADiscEntity* UGoalieTrainingComponent::RequestTrainingBallAtLocation(const FVect
 	return Ball;
 }
 
-// native thunk 0x145323940, impl 0x1454c46a0
+// native thunk 0x145376a50, impl 0x14554c940
 void UGoalieTrainingComponent::SetDifficulty(int32 NewDifficulty)
 {
-	SetGameDataNumber(FName("goalieTrainingDifficulty"), (float)NewDifficulty); // 0x14463FE20 + 0x144643F30
+	SetGameDataNumber(FName("goalieTrainingDifficulty"), (float)NewDifficulty); // 0x1446b9ff0 + 0x1446bd840
 }
 
-// native thunk 0x1453239d0, impl 0x1454c70a0
+// native thunk 0x145376ae0, impl 0x14554d760
 void UGoalieTrainingComponent::SetMostSavesOnDifficulty(int32 Difficulty, int32 NewMostSaves, const FString& PlayerName)
 {
 	const TCHAR* MostSavesKey = nullptr;
@@ -231,11 +245,11 @@ void UGoalieTrainingComponent::SetMostSavesOnDifficulty(int32 Difficulty, int32 
 		UE_LOG(LogTemp, Warning, TEXT("UGoalieTrainingComponent::SetMostSavesOnDifficulty --- invalid difficulty argument"));
 		return;
 	}
-	SetGameDataNumber(FName(MostSavesKey), (float)NewMostSaves); // +0x288, 0x144643F30
-	SetGameDataString(FName(HighScorePlayerKey), PlayerName);      // 0x144644120
+	SetGameDataNumber(FName(MostSavesKey), (float)NewMostSaves); // +0x288, 0x1446bd840
+	SetGameDataString(FName(HighScorePlayerKey), PlayerName);      // 0x1446bd9e0
 }
 
-// native thunk 0x145323d90 (inlined)
+// native thunk 0x145376e00 (inlined)
 void UGoalieTrainingComponent::SpawnNextBallOnServer()
 {
 	SpawnNextBall.Broadcast();
@@ -248,14 +262,14 @@ static FNetworkedVariable* GoalieTrainingLeafNode(const TOptional<FNetVarRef>& R
 	return (Id.Local.PoolSelect == 0 ? Id.StoreData->Records0 : Id.StoreData->Records1).GetData()[Id.Local.Index]->Node;
 }
 
-// slot 195, 0x1454b6430 (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
+// slot 195, 0x1454b6430[22284] (no Super call). Reads every field first (each leaf optional released after its read), then: difficulty change ->
 // BlueprintGoalieDifficultyChanged; enabled change -> BlueprintOnEnabled / BlueprintOnDisabled; best saves only ever rise; any record or
 // record holder change -> BlueprintUpdateLeaderboard.
 void UGoalieTrainingComponent::LuauSlot195_OnGameDataChanged()
 {
 	auto ReadBool = [this](const char* Field)
 	{
-		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x14463fe20
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x1446b9ff0
 		const bool Value = static_cast<FNetworkedBool*>(GoalieTrainingLeafNode(Ref))->Value;
 		Ref.Reset();
 		return Value;
@@ -333,7 +347,7 @@ void UGoalieTrainingComponent::LuauSlot195_OnGameDataChanged()
 	}
 }
 
-// slot 203, 0x1454b4160: Super (0x1446e56d0), then the "default__goalieTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
+// slot 203, 0x1454b4160[22284]: Super (0x144767990), then the "default__goalieTraining*" defaults: disabled, difficulty -1, no saves, holder "none".
 void UGoalieTrainingComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 {
 	Super::LuauSlot203_BuildDefaults(Defaults);

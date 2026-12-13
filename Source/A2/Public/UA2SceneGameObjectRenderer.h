@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -14,10 +14,10 @@ class UStaticMesh;
 class UStaticMeshComponent;
 
 // shipping size 0xA8
-// NOTE: (mc #60) One instanced renderer of UA2GameObjectSceneManagerComponent: created by CreateRenderer 0x1453e7470 for each
-// NOTE: distinct {static mesh name, material, bHasCosmetic, bIsBatchable} (matched by the RegisterGameObject predicate 0x1453d9c80).
-// NOTE: Ctor 0x1453d7da0 (ictor 0x1452e1ce0); the vtable 0x14847c538 overrides only the destructor (0x1452e27b0, members only).
-// NOTE: LODStats uses the same 0x20-byte element as UA2CharacterSceneManagerComponent (same TArray::AddZeroed instantiation 0x1453dbfd0).
+// NOTE: (mc #60) One instanced renderer of UA2GameObjectSceneManagerComponent: created by CreateRenderer 0x1453e7470[22284] for each
+// NOTE: distinct {static mesh name, material, bHasCosmetic, bIsBatchable} (matched by the RegisterGameObject predicate 0x145468ad0).
+// NOTE: Ctor 0x145466500 (ictor 0x145317d00); the vtable 0x14853acd0 overrides only the destructor (0x145318790, members only).
+// NOTE: LODStats uses the same 0x20-byte element as UA2CharacterSceneManagerComponent (same TArray::AddZeroed instantiation 0x1453dbfd0[22284]).
 UCLASS(Blueprintable, BlueprintType)
 class A2_API UA2SceneGameObjectRenderer : public UObject
 {
@@ -27,7 +27,7 @@ public:
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2InstancedStaticMeshComponent> ISMComponent; // 0x0028
 
-	UA2SceneGameObjectRenderer(); // 0x1453d7da0
+	UA2SceneGameObjectRenderer(); // 0x145466500
 
 	// Non-reflected members (shipping offsets asserted in the .cpp).
 	TWeakObjectPtr<UStaticMesh> StaticMesh;                  // +0x30 the source component's mesh

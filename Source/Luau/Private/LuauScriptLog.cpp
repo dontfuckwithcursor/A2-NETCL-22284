@@ -1,18 +1,44 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445c4400); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14461b240): cited-game function CHANGED since CL 22284 (0x1445c56b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445d5c50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445d7690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445e5750); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144646340): cited-game function CHANGED since CL 22284 (0x1445e59c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ebb40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144653340): cited-game function CHANGED since CL 22284 (0x1445ee5a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144667f30): cited-game function CHANGED since CL 22284 (0x144601320); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144601710); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144603110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446098d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144609a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14460f870); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144610120); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446105e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446123b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446141d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144614390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144619d10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461a0d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461a510); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461b320); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461b590); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461bd50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446979e0): cited-game function CHANGED since CL 22284 (0x144625610); re-reconstruct from the 31419 binary
 // FLuauScriptLog (shipping source Luau/Private/Logging/LuauLogManager.cpp): the script message log of ULuauVM (+0x460) and
 // UCameraLoader (+0x168).
-// NOTE: Done: ctor 0x1445e59c0, dtor 0x1445ebb40, FindOrAddSource 0x144609a40, AddValue 0x144614390, InternStack 0x144603110,
-// NOTE:   Draw 0x14461a510 with DrawStyleEditor 0x14461bb20, DrawStackTrace 0x14461b590, IsExpandable 0x1446141d0,
-// NOTE:   DrawValueInline 0x14461a0d0, DrawValueChildren 0x14461bd50, DrawTableRow 0x144619d10, DrawKey 0x14461b320, the source color
-// NOTE:   0x1446098d0, and the A2ImGui list helpers it uses (0x1445c4400 chunked line skipping, 0x1445c5cb0 auto-scroll), which have
+// NOTE: Done: ctor 0x144646340, dtor 0x1445ebb40[22284], FindOrAddSource 0x144609a40[22284], AddValue 0x144614390[22284], InternStack 0x144603110[22284],
+// NOTE:   Draw 0x14461a510[22284] with DrawStyleEditor 0x14468b340, DrawStackTrace 0x14461b590[22284], IsExpandable 0x1446141d0[22284],
+// NOTE:   DrawValueInline 0x14461a0d0[22284], DrawValueChildren 0x14461bd50[22284], DrawTableRow 0x144619d10[22284], DrawKey 0x14461b320[22284], the source color
+// NOTE:   0x1446098d0[22284], and the A2ImGui list helpers it uses (0x1445c4400[22284] chunked line skipping, 0x144622b30 auto-scroll), which have
 // NOTE:   no other caller in the reconstruction and are kept file-local here.
-// NOTE: Deviations: the stack set hashes the frames with HashCombine (shipping 0x1446105e0 not decoded; only equality matters);
-// NOTE:   the dtor also frees the sources and stacks (shipping 0x1445ebb40 only frees the containers); the Lua table entry list
-// NOTE:   (FLuaRef::GetEntries 0x14460f870) is built with lua_next here; "Open" in the stack trace checks the source's runner for null.
+// NOTE: Deviations: the stack set hashes the frames with HashCombine (shipping 0x1446105e0[22284] not decoded; only equality matters);
+// NOTE:   the dtor also frees the sources and stacks (shipping 0x1445ebb40[22284] only frees the containers); the Lua table entry list
+// NOTE:   (FLuaRef::GetEntries 0x14460f870[22284]) is built with lua_next here; "Open" in the stack trace checks the source's runner for null.
 #include "ULuauVM.h"
 #include "ULuauScriptRunner.h"
 #include "LuauBinding.h"
-#include "UImGuiManager.h" // ImGui::InputText(const char*, int32, FString&, ...) 0x1445c56b0 (A2ImGui)
+#include "UImGuiManager.h" // ImGui::InputText(const char*, int32, FString&, ...) 0x14461b240 (A2ImGui)
 #include "HAL/PlatformProcess.h"
 #include "Misc/Crc.h"
 #include "Misc/Paths.h"
@@ -42,7 +68,7 @@ namespace
 		return ImVec4(Color.R, Color.G, Color.B, Color.A);
 	}
 
-	// lua_type of a referenced value (0x144629ef0 for FLuauBridgeRef; FLuaRef: push, lua_type, pop).
+	// lua_type of a referenced value (0x14469b740 for FLuauBridgeRef; FLuaRef: push, lua_type, pop).
 	int RefType(const FLuaRef& Ref)
 	{
 		if (Ref.L == nullptr)
@@ -55,7 +81,7 @@ namespace
 		return Type;
 	}
 
-	// luaL_tolstring (0x146e44320) of a referenced value as UTF-8 (shipping: FString, then FTCHARToUTF8).
+	// luaL_tolstring (0x146ecccf0) of a referenced value as UTF-8 (shipping: FString, then FTCHARToUTF8).
 	FString RefToString(const FLuaRef& Ref)
 	{
 		if (Ref.L == nullptr)
@@ -68,7 +94,7 @@ namespace
 		return Text;
 	}
 
-	// FLuaRef::GetEntries (0x14460f870): every key / value pair of a referenced table.
+	// FLuaRef::GetEntries (0x14460f870[22284]): every key / value pair of a referenced table.
 	TArray<TPair<FLuaRef, FLuaRef>> GetEntries(const FLuaRef& Table)
 	{
 		TArray<TPair<FLuaRef, FLuaRef>> Entries;
@@ -91,7 +117,7 @@ namespace
 		return Entries;
 	}
 
-	// 0x144610120 + 0x1445ee5a0: getmetatable(Value).__render (an unset reference when missing).
+	// 0x144610120[22284] + 0x144653340: getmetatable(Value).__render (an unset reference when missing).
 	FLuaRef GetRenderFunction(const FLuaRef& Value)
 	{
 		lua_State* L = Value.L;
@@ -104,7 +130,7 @@ namespace
 		if (lua_getmetatable(L, -1) != 0)
 		{
 			lua_getfield(L, -1, "__render");
-			if (lua_isfunction(L, -1)) // 0x144612340
+			if (lua_isfunction(L, -1)) // 0x14467e6e0
 			{
 				Result = FLuaRef::FromStack(L, -1);
 			}
@@ -114,7 +140,7 @@ namespace
 		return Result;
 	}
 
-	// 0x1446098d0: a color per source name (case-insensitive CRC of the name, mixed with the hash of a "0" literal's address the way
+	// 0x1446098d0[22284]: a color per source name (case-insensitive CRC of the name, mixed with the hash of a "0" literal's address the way
 	// shipping does), lightened towards white by Lighten.
 	ImVec4 SourceColor(const FString& Name, float Lighten)
 	{
@@ -134,7 +160,7 @@ namespace
 		return ImVec4(R + (1.0f - R) * Lighten, G + (1.0f - G) * Lighten, B + (1.0f - B) * Lighten, 1.0f);
 	}
 
-	// A2ImGui 0x1445c4400 (globals 0x149c078cc..0x149c078f0, chunk size 0x14957c1c8 = 100): call between PushID(Index) and an item;
+	// A2ImGui 0x1445c4400[22284] (globals 0x149c078cc[22284]..0x149c078f0[22284], chunk size 0x14957c1c8[22284] = 100): call between PushID(Index) and an item;
 	// returns false when the item should not be drawn. Chunks of 100 items that were measured while off screen are skipped with one
 	// Dummy of their cached height (window state storage "CacheHeight" / "CacheLength" under the chunk's first item ID).
 	int32 GClipChunkSize = 100;
@@ -226,7 +252,7 @@ namespace
 		return true;
 	}
 
-	// A2ImGui 0x1445c5cb0 (global 0x149c078ca): keeps a child window scrolled to the bottom while bScroll is set; the mouse wheel
+	// A2ImGui 0x144622b30 (global 0x149d227d5): keeps a child window scrolled to the bottom while bScroll is set; the mouse wheel
 	// and the scrollbar turn it off / on.
 	bool GAutoScrollWasDragging = false;
 
@@ -260,7 +286,7 @@ namespace
 		}
 	}
 
-	// The 0x14461a510 statics: the search text (0x149c07fe0) and "Scroll To Bottom" (0x149c07ff4).
+	// The 0x14461a510[22284] statics: the search text (0x149c07fe0[22284]) and "Scroll To Bottom" (0x149c07ff4[22284]).
 	FString GLogSearchText;
 	bool GLogScrollToBottom = false;
 }
@@ -278,7 +304,7 @@ uint32 FLuauScriptLogStackKeyFuncs::GetKeyHash(KeyInitType Frames)
 	return Hash;
 }
 
-// 0x1445e59c0
+// 0x144646340
 FLuauScriptLog::FLuauScriptLog()
 	: ObjectKeyStringColor(0.337254912f, 0.725490212f, 0.784313798f, 1.0f)
 	, StringColor(0.337254912f, 0.725490212f, 0.784313798f, 1.0f)
@@ -309,7 +335,7 @@ FLuauScriptLog::FLuauScriptLog()
 	};
 }
 
-// 0x1445ebb40
+// 0x1445ebb40[22284]
 FLuauScriptLog::~FLuauScriptLog()
 {
 	PendingEntries.Empty();
@@ -327,10 +353,10 @@ FLuauScriptLog::~FLuauScriptLog()
 	SourcesByRunner.Empty();
 }
 
-// 0x144609a40
+// 0x144609a40[22284]
 FLuauScriptLogSource* FLuauScriptLog::FindOrAddSource(ULuauScriptRunner* Runner, FString Name)
 {
-	TMap<FString, FLuauScriptLogSource*>& RunnerSources = SourcesByRunner.FindOrAdd(Runner); // 0x1445d7690 (pointer hash)
+	TMap<FString, FLuauScriptLogSource*>& RunnerSources = SourcesByRunner.FindOrAdd(Runner); // 0x1445d7690[22284] (pointer hash)
 	if (FLuauScriptLogSource** Found = RunnerSources.Find(Name))
 	{
 		return *Found;
@@ -347,7 +373,7 @@ FLuauScriptLogSource* FLuauScriptLog::FindOrAddSource(ULuauScriptRunner* Runner,
 	return Source;
 }
 
-// 0x144603110
+// 0x144603110[22284]
 FLuauScriptLogStack* FLuauScriptLog::InternStack(FLuauScriptLogSource* Source, lua_State* L, FString& NativeTrace)
 {
 	TArray<FLuauScriptLogFrame> Frames;
@@ -380,13 +406,13 @@ FLuauScriptLogStack* FLuauScriptLog::InternStack(FLuauScriptLogSource* Source, l
 	{
 		return *Existing;
 	}
-	FLuauScriptLogStack* Stack = new FLuauScriptLogStack(); // 0x1445e5750
+	FLuauScriptLogStack* Stack = new FLuauScriptLogStack(); // 0x1445e5750[22284]
 	Stack->Frames = MoveTemp(Frames);
-	Stacks.Add(Stack); // 0x1445d5c50
+	Stacks.Add(Stack); // 0x1445d5c50[22284]
 	return Stack;
 }
 
-// 0x144614390
+// 0x144614390[22284]
 void FLuauScriptLog::AddValue(FLuauScriptLogSource* Source, uint8 Severity, const FLuauBridgeRef& Value)
 {
 	lua_State* L = Value.L;
@@ -402,7 +428,7 @@ void FLuauScriptLog::AddValue(FLuauScriptLogSource* Source, uint8 Severity, cons
 	int Type = LUA_TNIL;
 	if (L != nullptr)
 	{
-		lua_rawgeti(L, LUA_REGISTRYINDEX, Value.Ref); // 0x144629ef0
+		lua_rawgeti(L, LUA_REGISTRYINDEX, Value.Ref); // 0x14469b740
 		Type = lua_type(L, -1);
 		switch (Type)
 		{
@@ -413,10 +439,10 @@ void FLuauScriptLog::AddValue(FLuauScriptLogSource* Source, uint8 Severity, cons
 			Entry.Bool = lua_toboolean(L, -1) != 0;
 			break;
 		case LUA_TNUMBER:
-			Entry.Number = (float)lua_tonumber(L, -1); // 0x144625610
+			Entry.Number = (float)lua_tonumber(L, -1); // 0x1446979e0
 			break;
 		case LUA_TSTRING:
-			Entry.Text = LuauBinding::ToDisplayString(L, -1); // 0x1446298e0
+			Entry.Text = LuauBinding::ToDisplayString(L, -1); // 0x14469b170
 			break;
 		case LUA_TLIGHTUSERDATA:
 		case LUA_TTABLE:
@@ -455,7 +481,7 @@ void FLuauScriptLog::AddValue(FLuauScriptLogSource* Source, uint8 Severity, cons
 	}
 }
 
-// 0x14461bb20
+// 0x14468b340
 void FLuauScriptLog::DrawStyleEditor()
 {
 	if (!bShowStyleEditor)
@@ -489,14 +515,14 @@ void FLuauScriptLog::DrawStyleEditor()
 	ImGui::End();
 }
 
-// 0x1446141d0: tables, functions, userdata and light userdata can be expanded.
+// 0x1446141d0[22284]: tables, functions, userdata and light userdata can be expanded.
 bool FLuauScriptLog::IsExpandable(const FLuaRef& Value) const
 {
 	const int Type = RefType(Value);
 	return Type == LUA_TLIGHTUSERDATA || Type == LUA_TTABLE || Type == LUA_TFUNCTION || Type == LUA_TUSERDATA;
 }
 
-// 0x14461b320
+// 0x14461b320[22284]
 void FLuauScriptLog::DrawKey(const FLuaRef& Key)
 {
 	switch (RefType(Key))
@@ -516,7 +542,7 @@ void FLuauScriptLog::DrawKey(const FLuaRef& Key)
 	}
 }
 
-// 0x14461a0d0
+// 0x14461a0d0[22284]
 void FLuauScriptLog::DrawValueInline(const FLuaRef& Value, bool bCompact)
 {
 	switch (RefType(Value))
@@ -584,7 +610,7 @@ void FLuauScriptLog::DrawValueInline(const FLuaRef& Value, bool bCompact)
 	}
 }
 
-// 0x144619d10
+// 0x144619d10[22284]
 void FLuauScriptLog::DrawTableRow(const FLuaRef& Key, const FLuaRef& Value)
 {
 	const int KeyType = RefType(Key);
@@ -617,10 +643,10 @@ void FLuauScriptLog::DrawTableRow(const FLuaRef& Key, const FLuaRef& Value)
 	ImGui::Unindent(ImGui::GetTreeNodeToLabelSpacing());
 }
 
-// 0x14461bd50
+// 0x14461bd50[22284]
 void FLuauScriptLog::DrawValueChildren(const FLuaRef& Value)
 {
-	// a metatable __render(value) draws its own children (0x144601320 under pcall)
+	// a metatable __render(value) draws its own children (0x144667f30 under pcall)
 	const FLuaRef Render = GetRenderFunction(Value);
 	if (Render.IsValid())
 	{
@@ -632,7 +658,7 @@ void FLuauScriptLog::DrawValueChildren(const FLuaRef& Value)
 		});
 		ImGui::Unindent(ImGui::GetTreeNodeToLabelSpacing());
 	}
-	if (RefType(Value) == LUA_TTABLE) // 0x1446123b0
+	if (RefType(Value) == LUA_TTABLE) // 0x1446123b0[22284]
 	{
 		int32 Index = 0;
 		for (const TPair<FLuaRef, FLuaRef>& Pair : GetEntries(Value))
@@ -642,18 +668,18 @@ void FLuauScriptLog::DrawValueChildren(const FLuaRef& Value)
 			ImGui::PopID();
 		}
 	}
-	if (RefType(Value) == LUA_TFUNCTION) // 0x144612340
+	if (RefType(Value) == LUA_TFUNCTION) // 0x14467e6e0
 	{
 		ImGui::Indent(ImGui::GetTreeNodeToLabelSpacing());
 		if (ImGui::SmallButton("Call"))
 		{
-			LuauBinding::CallRef(Value, FString()); // 0x144601710
+			LuauBinding::CallRef(Value, FString()); // 0x144601710[22284]
 		}
 		ImGui::Unindent(ImGui::GetTreeNodeToLabelSpacing());
 	}
 }
 
-// 0x14461b590
+// 0x14461b590[22284]
 void FLuauScriptLog::DrawStackTrace(const FLuauScriptLogEntry& Entry, bool bTooltip)
 {
 	ImGui::PushID("Stack");
@@ -698,7 +724,7 @@ void FLuauScriptLog::DrawStackTrace(const FLuauScriptLogEntry& Entry, bool bTool
 	ImGui::PopID();
 }
 
-// 0x14461a510
+// 0x14461a510[22284]
 void FLuauScriptLog::Draw()
 {
 	if (ImGui::IsKeyDown(ImGuiMod_Shift) && ImGui::IsKeyDown(ImGuiMod_Alt))
@@ -707,7 +733,7 @@ void FLuauScriptLog::Draw()
 	}
 	DrawStyleEditor();
 	bDrawing = true; // values logged while drawing (tostring / __render / Call) go to PendingEntries
-	ImGui::InputText("Search", 256, GLogSearchText, 0, nullptr, nullptr); // A2ImGui 0x1445c56b0
+	ImGui::InputText("Search", 256, GLogSearchText, 0, nullptr, nullptr); // A2ImGui 0x14461b240
 	if (ImGui::Button("Clear"))
 	{
 		Entries.Empty();
@@ -752,7 +778,7 @@ void FLuauScriptLog::Draw()
 			continue;
 		}
 		ImGui::PushID(LineIndex++);
-		if (ClipListItem(LineIndex)) // A2ImGui 0x1445c4400
+		if (ClipListItem(LineIndex)) // A2ImGui 0x1445c4400[22284]
 		{
 			ImGui::BeginHorizontal("LogLine", ImVec2(0.0f, 0.0f), -1.0f);
 			const ImVec2 LineStart = ImGui::GetCursorScreenPos();
@@ -819,7 +845,7 @@ void FLuauScriptLog::Draw()
 		ImGui::PopID();
 	}
 	DrawList->ChannelsMerge();
-	AutoScrollToBottom(GLogScrollToBottom); // A2ImGui 0x1445c5cb0
+	AutoScrollToBottom(GLogScrollToBottom); // A2ImGui 0x144622b30
 	ImGui::EndChild();
 	if (SelectedEntry >= 0 && SelectedEntry < Entries.Num())
 	{

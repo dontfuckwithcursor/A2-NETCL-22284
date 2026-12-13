@@ -1,10 +1,11 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453c87f0): owned function CHANGED since CL 22284 (0x145372bb0); re-reconstruct from the 31419 binary
 // NOTE: done: ctor defaults, ResetGameWorldState, InitGlobalGraphNodes, InitConnectionGraphNodes, RouteAdd/RemoveNetworkActorToNodes
-// NOTE:   (all from disassembly; real vtable 0x1484a2e60 written by InternalConstructor 0x1452f3cc0).
+// NOTE:   (all from disassembly; real vtable 0x14856f370 written by InternalConstructor 0x1453333a0).
 // NOTE: finding: decomp/virtuals for this class is WRONG (it shows stock UReplicationGraph: the ctor is inlined into the
 // NOTE:   InternalConstructor). True overrides: slots 91, 107, 108, 118, 119, 120. The design follows ShooterGame's
 // NOTE:   UShooterReplicationGraph with a 3D grid node (UReplicationGraphNode_GridSpatialization3D, a fork class).
-// NOTE: InitGlobalActorClassSettings 0x145372bb0 done (ShooterGame algorithm; pawn cull distance 30000). GridNode3D setup and the
+// NOTE: InitGlobalActorClassSettings 0x1453c87f0 done (ShooterGame algorithm; pawn cull distance 30000). GridNode3D setup and the
 // NOTE:   AddActor_* / RemoveActor_* routing call the reconstructed A2EngineFork node.
 #include "UA2ReplicationGraph.h"
 #include "UA2ReplicationGraphNode_AlwaysRelevant_ForConnection.h"
@@ -20,7 +21,7 @@ UA2ReplicationGraph::UA2ReplicationGraph()
 {
 }
 
-// shipping 0x1453777d0
+// shipping 0x1453cc460
 void UA2ReplicationGraph::ResetGameWorldState()
 {
 	Super::ResetGameWorldState();
@@ -43,10 +44,10 @@ void UA2ReplicationGraph::ResetGameWorldState()
 	}
 }
 
-// shipping 0x145372bb0
+// shipping 0x1453c87f0
 void UA2ReplicationGraph::InitGlobalActorClassSettings()
 {
-	Super::InitGlobalActorClassSettings(); // 0x1451b58a0
+	Super::InitGlobalActorClassSettings(); // 0x144aaa3d0
 
 	// Same algorithm as Epic's ShooterGame UShooterReplicationGraph. Policies: 0 NotRouted, 1 RelevantAllConnections, 3 Spatialize_Dynamic.
 	ClassRepPolicies.Set(AReplicationGraphDebugActor::StaticClass(), 0);
@@ -65,7 +66,7 @@ void UA2ReplicationGraph::InitGlobalActorClassSettings()
 	for (TObjectIterator<UClass> It; It; ++It)
 	{
 		UClass* Class = *It;
-		AActor* ActorCDO = Cast<AActor>(Class->GetDefaultObject()); // +0x110, created on demand (0x14322a080)
+		AActor* ActorCDO = Cast<AActor>(Class->GetDefaultObject()); // +0x110, created on demand (0x14322a080[22284])
 		if (ActorCDO == nullptr || !ActorCDO->GetIsReplicated())
 		{
 			continue;
@@ -111,7 +112,7 @@ void UA2ReplicationGraph::InitGlobalActorClassSettings()
 	TArray<UClass*> ExplicitlySetClasses;
 	FClassReplicationInfo PawnClassRepInfo; // priority scales 1, period frames 1, channel timeout 4
 	PawnClassRepInfo.SetCullDistanceSquared(30000.f * 30000.f);
-	GlobalActorReplicationInfoMap.SetClassInfo(AVRPawn::StaticClass(), PawnClassRepInfo); // +0x150 (0x14519ef10)
+	GlobalActorReplicationInfoMap.SetClassInfo(AVRPawn::StaticClass(), PawnClassRepInfo); // +0x150 (0x144a93ab0)
 	ExplicitlySetClasses.Add(AVRPawn::StaticClass());
 
 	const float ServerMaxTickRate = (float)NetDriver->GetNetServerMaxTickRate(); // +0x30 -> +0x84
@@ -135,7 +136,7 @@ void UA2ReplicationGraph::InitGlobalActorClassSettings()
 	}
 }
 
-// shipping 0x145373510
+// shipping 0x1453c9170
 void UA2ReplicationGraph::InitGlobalGraphNodes()
 {
 	GridNode3D = CreateNewNode<UReplicationGraphNode_GridSpatialization3D>();
@@ -151,19 +152,19 @@ void UA2ReplicationGraph::InitGlobalGraphNodes()
 	AddGlobalGraphNode(AlwaysRelevantNode);
 }
 
-// shipping 0x145372480 (does not call Super: no tear-off node)
+// shipping 0x1453c80b0 (does not call Super: no tear-off node)
 void UA2ReplicationGraph::InitConnectionGraphNodes(UNetReplicationGraphConnection* RepGraphConnection)
 {
 	UA2ReplicationGraphNode_AlwaysRelevant_ForConnection* AlwaysRelevantConnectionNode = CreateNewNode<UA2ReplicationGraphNode_AlwaysRelevant_ForConnection>();
-	RepGraphConnection->OnClientVisibleLevelNameAdd.AddUObject(AlwaysRelevantConnectionNode, &UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityAdd); // +0xF0, 0x1453743a0
-	RepGraphConnection->OnClientVisibleLevelNameRemove.AddUObject(AlwaysRelevantConnectionNode, &UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityRemove); // +0x158, 0x145374400
+	RepGraphConnection->OnClientVisibleLevelNameAdd.AddUObject(AlwaysRelevantConnectionNode, &UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityAdd); // +0xF0, 0x1453ca300
+	RepGraphConnection->OnClientVisibleLevelNameRemove.AddUObject(AlwaysRelevantConnectionNode, &UA2ReplicationGraphNode_AlwaysRelevant_ForConnection::OnClientLevelVisibilityRemove); // +0x158, 0x1453ca360
 	AddConnectionGraphNode(AlwaysRelevantConnectionNode, RepGraphConnection);
 }
 
-// shipping 0x1453780b0
+// shipping 0x1453cc870
 void UA2ReplicationGraph::RouteAddNetworkActorToNodes(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& GlobalInfo)
 {
-	const uint8* Policy = ClassRepPolicies.Get(ActorInfo.Class); // 0x1451b2020 (TClassMap::Get)
+	const uint8* Policy = ClassRepPolicies.Get(ActorInfo.Class); // 0x144aa6a50 (TClassMap::Get)
 	switch (Policy ? *Policy : 0)
 	{
 	case 1: // RelevantAllConnections
@@ -184,17 +185,17 @@ void UA2ReplicationGraph::RouteAddNetworkActorToNodes(const FNewReplicatedActorI
 		GridNode3D->AddActor_Dynamic(ActorInfo, GlobalInfo); // vtable +0x320
 		break;
 	case 4: // Spatialize_Dormancy
-		GridNode3D->AddActor_Dormancy(ActorInfo, GlobalInfo); // 0x1451a91a0
+		GridNode3D->AddActor_Dormancy(ActorInfo, GlobalInfo); // 0x144a9d910
 		break;
 	default:
 		break;
 	}
 }
 
-// shipping 0x145378260
+// shipping 0x1453cca20
 void UA2ReplicationGraph::RouteRemoveNetworkActorToNodes(const FNewReplicatedActorInfo& ActorInfo)
 {
-	const uint8* Policy = ClassRepPolicies.Get(ActorInfo.Class); // 0x1451b2020 (TClassMap::Get)
+	const uint8* Policy = ClassRepPolicies.Get(ActorInfo.Class); // 0x144aa6a50 (TClassMap::Get)
 	switch (Policy ? *Policy : 0)
 	{
 	case 1: // RelevantAllConnections
@@ -205,17 +206,17 @@ void UA2ReplicationGraph::RouteRemoveNetworkActorToNodes(const FNewReplicatedAct
 		else
 		{
 			FActorRepListRefView& RepList = AlwaysRelevantStreamingLevelActors.FindOrAdd(ActorInfo.StreamingLevelName);
-			RepList.RemoveFast(ActorInfo.Actor, true); // 0x14202fe70 (bAllowShrink = true)
+			RepList.RemoveFast(ActorInfo.Actor, true); // 0x1420305c0 (bAllowShrink = true)
 		}
 		break;
 	case 2: // Spatialize_Static
-		GridNode3D->RemoveActor_Static(ActorInfo); // 0x1451c4230
+		GridNode3D->RemoveActor_Static(ActorInfo); // 0x144ab8ab0
 		break;
 	case 3: // Spatialize_Dynamic
 		GridNode3D->RemoveActor_Dynamic(ActorInfo); // vtable +0x338
 		break;
 	case 4: // Spatialize_Dormancy
-		GridNode3D->RemoveActor_Dormancy(ActorInfo); // 0x1451c41c0
+		GridNode3D->RemoveActor_Dormancy(ActorInfo); // 0x144ab8a40
 		break;
 	default:
 		break;

@@ -1,8 +1,9 @@
+// @wip (CL 31419 delta)
 // Luau bridge type registry (non-reflected). Reconstructed by mc helper #24 from the serializers/ctors/dtors of the
 // TOptional<FLuauBridgeTypeData> that UUnrealLuaBridgeDataAsset holds at +0x40.
 // NOTE: layouts, default values, serialization order and destruction are real (cited per member below).
-// NOTE: the LuaType virtual interface (11-slot vtable 0x1480129b8, 12 for LuaCompositeType 0x148012b38) is declared in full with
-//       the shipping base bodies (pure-virtual strings 0x148012a10.., file Source/Luau/Public/UnrealLuaBridge/UnrealObject.h);
+// NOTE: the LuaType virtual interface (11-slot vtable 0x1480c93e8, 12 for LuaCompositeType 0x1480c9568) is declared in full with
+//       the shipping base bodies (pure-virtual strings 0x148012a10[22284].., file Source/Luau/Public/UnrealLuaBridge/UnrealObject.h);
 //       LuaEnumType overrides slots 6/7. The remaining subclass overrides are listed in the NOTE at slot 10.
 // NOTE: class/member names are INFERRED (except LuaType, from its strings). Shipping offsets in the comments; asserted at the end.
 // NOTE: FArchive vtable in this (shipping, MSVC) build: +0x170 Serialize, +0x160 operator<<(FName&), +0x158 operator<<(FText&)
@@ -16,14 +17,14 @@
 struct lua_State;
 class FJsonObject;
 
-// Doc block shared by types/values/properties. 0x20 B; MakeShared helper 0x1445d7f80 (value-initialized: no user ctor).
+// Doc block shared by types/values/properties. 0x20 B; MakeShared helper 0x144638af0 (value-initialized: no user ctor).
 struct FLuaBridgeDocumentation // INFERRED name
 {
 	FText Description; // +0x00 INFERRED
 	FText Details;     // +0x10 INFERRED
 };
 
-// 0x1445ed8a0 (TSharedPtr<FLuaBridgeDocumentation> serializer, 5 callers)
+// 0x1446528b0 (TSharedPtr<FLuaBridgeDocumentation> serializer, 5 callers)
 inline FArchive& operator<<(FArchive& Ar, TSharedPtr<FLuaBridgeDocumentation>& Doc)
 {
 	if (Ar.IsLoading())
@@ -50,15 +51,15 @@ inline FArchive& operator<<(FArchive& Ar, TSharedPtr<FLuaBridgeDocumentation>& D
 	return Ar;
 }
 
-// Function doc: 0x30 B; MakeShared helper 0x1445d8110 (value-initialized).
+// Function doc: 0x30 B; MakeShared helper 0x1445d8110[22284] (value-initialized).
 struct FLuaBridgeFunctionDocumentation // INFERRED name
 {
 	FText Description;                                   // +0x00 INFERRED
 	FText ReturnDescription;                             // +0x10 INFERRED
-	TArray<TSharedPtr<FLuaBridgeDocumentation>> Params;  // +0x20 INFERRED (TArray serializer 0x1445d8460)
+	TArray<TSharedPtr<FLuaBridgeDocumentation>> Params;  // +0x20 INFERRED (TArray serializer 0x1445d8460[22284])
 };
 
-// 0x1445edb00
+// 0x144652ac0
 inline FArchive& operator<<(FArchive& Ar, TSharedPtr<FLuaBridgeFunctionDocumentation>& Doc)
 {
 	if (Ar.IsLoading())
@@ -87,11 +88,11 @@ inline FArchive& operator<<(FArchive& Ar, TSharedPtr<FLuaBridgeFunctionDocumenta
 	return Ar;
 }
 
-// Type reference ("%s<%s>" formatter): 0x20 B, serializer 0x1445ed7f0 (6 callers).
+// Type reference ("%s<%s>" formatter): 0x20 B, serializer 0x144652800 (6 callers).
 struct FLuaBridgeTypeRef // INFERRED name
 {
 	FName TypeName;              // +0x00
-	TArray<FName> TemplateArgs;  // +0x08 INFERRED (engine TArray<FName> serializer 0x1411b4a00)
+	TArray<FName> TemplateArgs;  // +0x08 INFERRED (engine TArray<FName> serializer 0x1411c3a30)
 	bool bFlag = false;          // +0x18 INFERRED
 
 	friend FArchive& operator<<(FArchive& Ar, FLuaBridgeTypeRef& Ref)
@@ -103,15 +104,15 @@ struct FLuaBridgeTypeRef // INFERRED name
 	}
 };
 
-// Property entry: 0x80 B. Serializer 0x1445eddf0, dtor 0x1445ec1c0 (also the inlined loop in 0x1445eb240).
+// Property entry: 0x80 B. Serializer 0x144652d60, dtor 0x1445ec1c0[22284] (also the inlined loop in 0x14464d130).
 struct FLuaBridgePropertyInfo // INFERRED name
 {
 	FLuaBridgeTypeRef Type;                    // +0x00
 	FString Name;                              // +0x20
 	int32 Value30 = 0;                         // +0x30 INFERRED (plain int32)
-	TOptional<int32> Optional34;               // +0x34 INFERRED (4-byte payload; TOptional::Serialize 0x14461f7d0)
+	TOptional<int32> Optional34;               // +0x34 INFERRED (4-byte payload; TOptional::Serialize 0x14461f7d0[22284])
 	TSharedPtr<FLuaBridgeDocumentation> Doc;   // +0x40
-	TOptional<FName> OptionalName50;           // +0x50 INFERRED (TOptional<FName> serializer 0x1445d4390)
+	TOptional<FName> OptionalName50;           // +0x50 INFERRED (TOptional<FName> serializer 0x1445d4390[22284])
 	TOptional<FName> OptionalName5C;           // +0x5C INFERRED
 	TOptional<FString> OptionalString68;       // +0x68 INFERRED (bIsSet +0x78; serializer inlined)
 
@@ -129,13 +130,13 @@ struct FLuaBridgePropertyInfo // INFERRED name
 	}
 };
 
-// Function entry: 0x68 B. Serializer inlined in TArray serializer 0x1445d9710; dtor 0x1445eb780 (11 callers).
+// Function entry: 0x68 B. Serializer inlined in TArray serializer 0x14463a760; dtor 0x14464e750 (11 callers).
 struct FLuaBridgeFunctionInfo // INFERRED name
 {
 	FString Name;                                       // +0x00
 	FName NativeName;                                   // +0x10 INFERRED
-	TArray<FLuaBridgeTypeRef> ParamTypes;               // +0x18 INFERRED (TArray serializer 0x1445d9d80)
-	TArray<FString> ParamNames;                         // +0x28 INFERRED (engine TArray<FString> serializer 0x140fd3c30)
+	TArray<FLuaBridgeTypeRef> ParamTypes;               // +0x18 INFERRED (TArray serializer 0x14463af60)
+	TArray<FString> ParamNames;                         // +0x28 INFERRED (engine TArray<FString> serializer 0x140fe4910)
 	FLuaBridgeTypeRef ReturnType;                       // +0x38 INFERRED
 	TSharedPtr<FLuaBridgeFunctionDocumentation> Doc;    // +0x58
 
@@ -151,11 +152,11 @@ struct FLuaBridgeFunctionInfo // INFERRED name
 	}
 };
 
-// Function entry with an extra name: 0x80 B. Serializer 0x1445edd70 (extra string first, then the base fields inlined).
+// Function entry with an extra name: 0x80 B. Serializer 0x144652ce0 (extra string first, then the base fields inlined).
 struct FLuaBridgeNamedFunctionInfo : public FLuaBridgeFunctionInfo // INFERRED name
 {
 	FString ExtraName;   // +0x68 INFERRED
-	void* Unknown78;     // +0x78 INFERRED: never initialized, serialized or freed by shipping (TArray load path 0x1445d99a0 zeroes only up to +0x78)
+	void* Unknown78;     // +0x78 INFERRED: never initialized, serialized or freed by shipping (TArray load path 0x14463a9f0 zeroes only up to +0x78)
 
 	friend FArchive& operator<<(FArchive& Ar, FLuaBridgeNamedFunctionInfo& Info)
 	{
@@ -165,7 +166,7 @@ struct FLuaBridgeNamedFunctionInfo : public FLuaBridgeFunctionInfo // INFERRED n
 	}
 };
 
-// Enum value entry: 0x28 B. Serializer 0x1445edfb0, dtor 0x142d74290.
+// Enum value entry: 0x28 B. Serializer 0x144652e10, dtor 0x144650b20.
 struct FLuaBridgeEnumValue // INFERRED name
 {
 	FString Name;                              // +0x00
@@ -181,67 +182,67 @@ struct FLuaBridgeEnumValue // INFERRED name
 	}
 };
 
-// Root of the Luau bridge type hierarchy (shipping name; vftable 0x1480129b8). 0x50 B; ctor always inlined.
+// Root of the Luau bridge type hierarchy (shipping name; vftable 0x1480c93e8). 0x50 B; ctor always inlined.
 class LuaType
 {
 public:
-	virtual ~LuaType() = default; // slot 0 (0x1445f6d60)
-	// slot 1, 0x141f2c7b0: FName from an ANSI literal (FName_Ansi 0x14113a1b0, FNAME_Add); base "" (0x14733bb60). Name INFERRED.
+	virtual ~LuaType() = default; // slot 0 (0x14465c570)
+	// slot 1, 0x141f2b300: FName from an ANSI literal (FName_Ansi 0x141149d20, FNAME_Add); base "" (0x1473e7c90). Name INFERRED.
 	virtual FName GetKindName() const { return FName(""); }
-	// slots 2/3, 0x1446102d0 / 0x14460f260: PURE_VIRTUAL bodies (LowLevelFatalError, names 0x148012a10 / 0x148012a88, return 0).
+	// slots 2/3, 0x14467ab10 / 0x144678c40: PURE_VIRTUAL bodies (LowLevelFatalError, names 0x148012a10[22284] / 0x148012a88[22284], return 0).
 	virtual int32 GetSize() const PURE_VIRTUAL(LuaType::GetSize, return 0;);
 	virtual int32 GetAlignment() const PURE_VIRTUAL(LuaType::GetAlignment, return 0;);
-	// slot 4, 0x1415b0460 (ICF-shared empty body that only destroys the by-value FString): registers the type in a Luau state. The
-	// LuaEnumType override 0x144617c30 shows the shape: luaL_newmetatable(Name58), a "__tostring" closure (upvalue = this), a value
+	// slot 4, 0x1415c0280 (ICF-shared empty body that only destroys the by-value FString): registers the type in a Luau state. The
+	// LuaEnumType override 0x1446859c0 shows the shape: luaL_newmetatable(Name58), a "__tostring" closure (upvalue = this), a value
 	// table stored as field Name of the table below it, the global "Enum" table, then one tagged userdata per enum value.
 	// Name INFERRED.
 	virtual void RegisterInLua(lua_State* L, FString Name) {}
-	// slot 5, 0x140f9a450 (empty): called on every registered type by UUnrealLuaBridge::ReloadTypes 0x144603a90 after the
-	// type data is loaded. Composite overrides 0x14461db80 / 0x14461f250 / 0x14461edc0 walk Properties (+0x70). Name INFERRED.
+	// slot 5, 0x140faad80 (empty): called on every registered type by UUnrealLuaBridge::ReloadTypes 0x14466a710 after the
+	// type data is loaded. Composite overrides 0x14468da80 / 0x14468f190 / 0x14461edc0[22284] walk Properties (+0x70). Name INFERRED.
 	virtual void PostTypesLoaded() {}
-	// slot 6, 0x144606e30: PURE_VIRTUAL (UnrealObject.h:42, "ConvertLuaValueToCpp"). (L, stack index, destination); see LuaEnumType
-	// 0x144607250 for the parameter evidence.
+	// slot 6, 0x14466dea0: PURE_VIRTUAL (UnrealObject.h:42, "ConvertLuaValueToCpp"). (L, stack index, destination); see LuaEnumType
+	// 0x14466e310 for the parameter evidence.
 	virtual void ConvertLuaValueToCpp(lua_State* L, int32 Index, void* OutValue) const PURE_VIRTUAL(LuaType::ConvertLuaValueToCpp, );
-	// slot 7, 0x144604fc0: PURE_VIRTUAL ("ConvertCppToLuaValue"). (source, L): pushes the value; see LuaEnumType 0x144605d50.
+	// slot 7, 0x14466be00: PURE_VIRTUAL ("ConvertCppToLuaValue"). (source, L): pushes the value; see LuaEnumType 0x14466ccb0.
 	virtual void ConvertCppToLuaValue(const void* Value, lua_State* L) const PURE_VIRTUAL(LuaType::ConvertCppToLuaValue, );
-	// slot 8, 0x140f9a450: empty in every known vtable (LuaType / composite / enum). NOTE: no override and no caller were identified, so
+	// slot 8, 0x140faad80: empty in every known vtable (LuaType / composite / enum). NOTE: no override and no caller were identified, so
 	// its parameters are unknown; declared without any.
 	virtual void Unknown8() {}
-	// slot 9, 0x14460ece0 (this, ret, FString by value): returns "" (the parameter is copied and freed). Overrides: composite
-	// 0x14460ed90 -> 0x14460a870, enum 0x14460f030 -> 0x14460cba0 (type-description string builders). Name INFERRED.
+	// slot 9, 0x1446784e0 (this, ret, FString by value): returns "" (the parameter is copied and freed). Overrides: composite
+	// 0x1446786a0 -> 0x14460a870[22284], enum 0x144678940 -> 0x14460cba0[22284] (type-description string builders). Name INFERRED.
 	virtual FString DescribeType(FString Context) const { return FString(TEXT("")); }
-	// slot 10, 0x14460f090 (this, ret, FString by value): returns a new empty FJsonObject (Malloc 0x60 shared object, 0x14116eca0).
-	// Composite override 0x14460f170 -> 0x14460cfd0 (JSON description builder); the enum keeps the base. Name INFERRED.
+	// slot 10, 0x1446789e0 (this, ret, FString by value): returns a new empty FJsonObject (Malloc 0x60 shared object, 0x14117e910).
+	// Composite override 0x144678b10 -> 0x14460cfd0[22284] (JSON description builder); the enum keeps the base. Name INFERRED.
 	virtual TSharedPtr<class FJsonObject> DescribeTypeJson(FString Context) const;
-	// NOTE: the subclass overrides of slots 4 (struct 0x144618290, class 0x144617680), 9 and 10 (composite / enum builders) are not
+	// NOTE: the subclass overrides of slots 4 (struct 0x144685f80, class 0x144685430), 9 and 10 (composite / enum builders) are not
 	// reconstructed here: they build the runtime Luau metatables and type descriptions that the native binding layer in
 	// LuauBinding.cpp (owned by the lead in this pass) provides today, so a second registration path would conflict with it.
 
-	void* Unknown08 = nullptr;  // +0x08 the owning UTypeContainer (UTypeContainer::AddType 0x1445ffa80 writes it; built-ins get it in their ctor)
+	void* Unknown08 = nullptr;  // +0x08 the owning UTypeContainer (UTypeContainer::AddType 0x1445ffa80[22284] writes it; built-ins get it in their ctor)
 	bool bUnknown10 = false;    // +0x10 INFERRED
 	FName TypeName;             // +0x14 (serialized by LuaCompositeType)
 	FString Unknown20;          // +0x20 INFERRED
-	FText Text30;               // +0x30 INFERRED (FText::FText() 0x141039300)
+	FText Text30;               // +0x30 INFERRED (FText::FText() 0x1410499b0)
 	FText Text40;               // +0x40 INFERRED
 };
 
-// Enum type: 0x118 B, vftable 0x148012c58 (11 slots). Ctor 0x1445e8750 (value-initialized by the map: no user ctor),
-// dtor 0x1445ec4b0, serializer 0x1445ee1d0.
+// Enum type: 0x118 B, vftable 0x1480c96a0 (11 slots). Ctor 0x144649dc0 (value-initialized by the map: no user ctor),
+// dtor 0x144650a20, serializer 0x144653030.
 class LuaEnumType : public LuaType // INFERRED name
 {
 public:
-	virtual FName GetKindName() const override { return FName("Enum"); } // slot 1, 0x14460f610 (ANSI literal 0x14738011c)
-	// slot 6, 0x144607250: *(int64*)OutValue = *(int64*)lua_touserdatatagged(L, Index, Unknown50) (no null check).
+	virtual FName GetKindName() const override { return FName("Enum"); } // slot 1, 0x144679150 (ANSI literal 0x14738011c[22284])
+	// slot 6, 0x14466e310: *(int64*)OutValue = *(int64*)lua_touserdatatagged(L, Index, Unknown50) (no null check).
 	virtual void ConvertLuaValueToCpp(lua_State* L, int32 Index, void* OutValue) const override;
-	// slot 7, 0x144605d50: a 4-byte userdata tagged Unknown50 (lua_newuserdatatagged), metatable = the registry entry named Name58
+	// slot 7, 0x14466ccb0: a 4-byte userdata tagged Unknown50 (lua_newuserdatatagged), metatable = the registry entry named Name58
 	// (lua_getfield(LUA_REGISTRYINDEX) + lua_setmetatable(-2)), then the 8-byte value copied in.
 	virtual void ConvertCppToLuaValue(const void* Value, lua_State* L) const override;
 
 	int32 Unknown50 = 0x46;                             // +0x50 INFERRED (ctor default 0x46)
 	FString Name58;                                     // +0x58 INFERRED
 	FString Name68;                                     // +0x68 INFERRED
-	TMap<FName, FLuaBridgeEnumValue> ValuesByName;      // +0x78 (map serializer 0x1445d85f0, GetTypeHash(FName))
-	TMap<int64, FLuaBridgeEnumValue> ValuesByValue;     // +0xC8 (map serializer 0x1445d9470, 64-bit key hash *23)
+	TMap<FName, FLuaBridgeEnumValue> ValuesByName;      // +0x78 (map serializer 0x144639640, GetTypeHash(FName))
+	TMap<int64, FLuaBridgeEnumValue> ValuesByValue;     // +0xC8 (map serializer 0x14463a4c0, 64-bit key hash *23)
 
 	friend FArchive& operator<<(FArchive& Ar, LuaEnumType& Type)
 	{
@@ -254,26 +255,26 @@ public:
 	}
 };
 
-// Shared base of the two composite types: 0x210 B, vftable 0x148012b38 (12 slots). Ctor 0x1445e6d40 (out of line; all
-// members default-constructed), dtor 0x1445ebc70, serializer 0x1445ee030.
+// Shared base of the two composite types: 0x210 B, vftable 0x1480c9568 (12 slots). Ctor 0x144648240 (out of line; all
+// members default-constructed), dtor 0x14464f740, serializer 0x144652e90.
 class LuaCompositeType : public LuaType // INFERRED name
 {
 public:
-	// slot 11 (new in this class), 0x140f9a560 (`xor eax,eax; ret`). NOTE: no caller or override was identified, so its name and
+	// slot 11 (new in this class), 0x140faae90 (`xor eax,eax; ret`). NOTE: no caller or override was identified, so its name and
 	// parameters are unknown; it returns 0 as in shipping.
 	virtual void* Unknown11() const { return nullptr; }
 
 	FString Name50;                                            // +0x50 INFERRED
 	FString Name60;                                            // +0x60 INFERRED
-	TArray<FLuaBridgePropertyInfo> Properties;                 // +0x70 INFERRED (TArray serializer 0x1445d9bd0)
+	TArray<FLuaBridgePropertyInfo> Properties;                 // +0x70 INFERRED (TArray serializer 0x14463ac20)
 	TArray<FLuaBridgePropertyInfo> StaticProperties;           // +0x80 INFERRED
-	TArray<FLuaBridgeFunctionInfo> Functions;                  // +0x90 INFERRED (TArray serializer 0x1445d9710)
+	TArray<FLuaBridgeFunctionInfo> Functions;                  // +0x90 INFERRED (TArray serializer 0x14463a760)
 	TArray<FLuaBridgeFunctionInfo> StaticFunctions;            // +0xA0 INFERRED
-	TArray<FLuaBridgeNamedFunctionInfo> NamedFunctions;        // +0xB0 INFERRED (TArray serializer 0x1445d99a0)
-	TMap<FName, FLuaBridgePropertyInfo> PropertyLookup;        // +0xC0 INFERRED key type (8 B); not serialized (Empty 0x1446092d0)
-	TMap<FName, FLuaBridgeFunctionInfo> FunctionLookup;        // +0x110 INFERRED; not serialized (Empty 0x144608f70)
-	TMap<FName, FLuaBridgeFunctionInfo> StaticFunctionLookup;  // +0x160 INFERRED; not serialized (Empty 0x144608f70)
-	TMap<FName, FLuaBridgeNamedFunctionInfo> NamedFunctionLookup; // +0x1B0 INFERRED; not serialized (Empty 0x144609110)
+	TArray<FLuaBridgeNamedFunctionInfo> NamedFunctions;        // +0xB0 INFERRED (TArray serializer 0x14463a9f0)
+	TMap<FName, FLuaBridgePropertyInfo> PropertyLookup;        // +0xC0 INFERRED key type (8 B); not serialized (Empty 0x1446092d0[22284])
+	TMap<FName, FLuaBridgeFunctionInfo> FunctionLookup;        // +0x110 INFERRED; not serialized (Empty 0x1446714f0)
+	TMap<FName, FLuaBridgeFunctionInfo> StaticFunctionLookup;  // +0x160 INFERRED; not serialized (Empty 0x1446714f0)
+	TMap<FName, FLuaBridgeNamedFunctionInfo> NamedFunctionLookup; // +0x1B0 INFERRED; not serialized (Empty 0x144609110[22284])
 	TSharedPtr<FLuaBridgeDocumentation> Doc;                   // +0x200
 
 	friend FArchive& operator<<(FArchive& Ar, LuaCompositeType& Type)
@@ -291,8 +292,8 @@ public:
 	}
 };
 
-// 0x250 B, vftable 0x148012b98. Value-initialized by the map (pair ctor 0x1445e4a70 memsets, then the implicit ctor).
-// Serializer 0x1445ee270.
+// 0x250 B, vftable 0x1480c95d0. Value-initialized by the map (pair ctor 0x144645160 memsets, then the implicit ctor).
+// Serializer 0x1446530d0.
 class LuaStructType : public LuaCompositeType // INFERRED name
 {
 public:
@@ -316,7 +317,7 @@ public:
 	}
 };
 
-// 0x2A8 B, vftable 0x148012bf8. User-provided ctor (pair ctor 0x1445e49a0 has no memset), dtor 0x1445ec400, serializer 0x1445ee0d0.
+// 0x2A8 B, vftable 0x1480c9638. User-provided ctor (pair ctor 0x144645080 has no memset), dtor 0x144650960, serializer 0x144652f30.
 class LuaClassType : public LuaCompositeType // INFERRED name
 {
 public:
@@ -328,8 +329,8 @@ public:
 	void* Unknown228 = nullptr; // +0x228 INFERRED (not serialized)
 	FString Name230;            // +0x230 INFERRED
 	void* Unknown240 = nullptr; // +0x240 INFERRED (not serialized)
-	TArray<FString> Names248;   // +0x248 INFERRED (engine TArray<FString> serializer 0x140fd3c30)
-	TSet<FName> Set258;         // +0x258 INFERRED element type (engine TSet dtor 0x1411b7890); not serialized
+	TArray<FString> Names248;   // +0x248 INFERRED (engine TArray<FString> serializer 0x140fe4910)
+	TSet<FName> Set258;         // +0x258 INFERRED element type (engine TSet dtor 0x1411c6a70); not serialized
 
 	friend FArchive& operator<<(FArchive& Ar, LuaClassType& Type)
 	{
@@ -343,16 +344,16 @@ public:
 	}
 };
 
-// The registry: 0x140 B, value-initialized by TOptional::Emplace (memset + implicit ctor in 0x14461f930).
-// Dtor/Reset = 0x14461c210 (destroys +0xF0, +0xA0, +0x50, +0x00: declaration order below).
+// The registry: 0x140 B, value-initialized by TOptional::Emplace (memset + implicit ctor in 0x14468fa10).
+// Dtor/Reset = 0x144650110 (destroys +0xF0, +0xA0, +0x50, +0x00: declaration order below).
 struct FLuauBridgeTypeData // INFERRED name
 {
-	TMap<FString, LuaEnumType> EnumTypes;          // +0x00 INFERRED (map serializer 0x1445d8e90, element 0x1445d3b20)
-	TMap<FString, LuaEnumType> EnumTypes50;        // +0x50 INFERRED (map serializer 0x1445d8ba0, element 0x1445d3830)
-	TMap<FString, LuaStructType> StructTypes;      // +0xA0 INFERRED (map serializer 0x1445d9180, element 0x1445d3e00)
-	TMap<FString, LuaClassType> ClassTypes;        // +0xF0 INFERRED (map serializer 0x1445d88b0, element 0x1445d35b0)
+	TMap<FString, LuaEnumType> EnumTypes;          // +0x00 INFERRED (map serializer 0x1445d8e90[22284], element 0x1445d3b20[22284])
+	TMap<FString, LuaEnumType> EnumTypes50;        // +0x50 INFERRED (map serializer 0x1445d8ba0[22284], element 0x1445d3830[22284])
+	TMap<FString, LuaStructType> StructTypes;      // +0xA0 INFERRED (map serializer 0x14463a1d0, element 0x144632a20)
+	TMap<FString, LuaClassType> ClassTypes;        // +0xF0 INFERRED (map serializer 0x144639900, element 0x144632200)
 
-	// Inlined into TOptional<FLuauBridgeTypeData>::Serialize 0x14461f930 (note +0xF0 before +0xA0).
+	// Inlined into TOptional<FLuauBridgeTypeData>::Serialize 0x14468fa10 (note +0xF0 before +0xA0).
 	friend FArchive& operator<<(FArchive& Ar, FLuauBridgeTypeData& Data)
 	{
 		Ar << Data.EnumTypes;

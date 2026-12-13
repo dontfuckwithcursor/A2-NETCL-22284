@@ -1,8 +1,16 @@
-// @reconstructed
-// NOTE: Done: ctor 0x1454d71f0 (subobjects, reflected defaults and the non-reflected movement state), SetControllerState (0x1454dba80),
-// NOTE:   BeginPlay, Tick, IsNetRelevantFor, PossessedBy, UnPossessed, and the locomotion step UpdateMovement 0x145504760 with its helpers
-// NOTE:   0x1454f5cb0, 0x1454e67d0, 0x1454e6a90, 0x1454e6d60, 0x1454e63c0, 0x1454e6150, 0x1454fcdb0, 0x1454f5f50, 0x1454f16f0, 0x1454e50f0,
-// NOTE:   0x1454f0140, 0x1454e84f0, 0x1454e81e0 (root move through FSafeMoveUtil::SafeMoveUpdatedComponent 0x1454c1800).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14559e650): owned function CHANGED since CL 22284 (0x1454d71f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454dba80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455abf90): cited-game function CHANGED since CL 22284 (0x1454e50f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e63c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e6a90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e6d60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454f5f50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455c7140): cited-game function CHANGED since CL 22284 (0x145504760); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor 0x14559e650 (subobjects, reflected defaults and the non-reflected movement state), SetControllerState (0x1454dba80[22284]),
+// NOTE:   BeginPlay, Tick, IsNetRelevantFor, PossessedBy, UnPossessed, and the locomotion step UpdateMovement 0x1455c7140 with its helpers
+// NOTE:   0x1455bcec0, 0x1455adc70, 0x1454e6a90[22284], 0x1454e6d60[22284], 0x1454e63c0[22284], 0x1455ad360, 0x1455be3e0, 0x1454f5f50[22284], 0x1455b84f0, 0x1455abf90,
+// NOTE:   0x1455b65e0, 0x1455b06f0, 0x1455b0400 (root move through FSafeMoveUtil::SafeMoveUpdatedComponent 0x14557e1a0).
 // NOTE: Not referenced by any cooked asset. The locomotion is a port of the Gorilla Tag hand locomotion (helper names follow it).
 #include "AVRGorillaPawn.h"
 #include "Components/SphereComponent.h"
@@ -13,7 +21,7 @@
 
 namespace GorillaPawn
 {
-	// Inlined everywhere (the same expression as 0x1410a5050): V minus N * (V | N), N not normalized.
+	// Inlined everywhere (the same expression as 0x1410a5050[22284]): V minus N * (V | N), N not normalized.
 	static FORCEINLINE FVector ProjectOnPlane(const FVector& V, const FVector& N)
 	{
 		return FVector::VectorPlaneProject(V, N);
@@ -25,9 +33,9 @@ namespace GorillaPawn
 		return N * ((V | N) / (N | N));
 	}
 
-	// The trace parameters built in 0x1454e50f0 and before the unstick checks of 0x145504760: tag "VictoreCore Trace", the owner (+0x148)
-	// ignored (ctor 0x143700fd0 with bTraceComplex true, then the byte stores +0x10 / +0x13 clear bTraceComplex / bReturnPhysicalMaterial),
-	// AddIgnoredActor(this) 0x143707600, AddIgnoredComponent(rootCollision) 0x143707700.
+	// The trace parameters built in 0x1455abf90 and before the unstick checks of 0x1455c7140: tag "VictoreCore Trace", the owner (+0x148)
+	// ignored (ctor 0x1436f0e90 with bTraceComplex true, then the byte stores +0x10 / +0x13 clear bTraceComplex / bReturnPhysicalMaterial),
+	// AddIgnoredActor(this) 0x1436f73b0, AddIgnoredComponent(rootCollision) 0x1436f74b0.
 	static FCollisionQueryParams MakeTraceParams(const AVRGorillaPawn* Pawn)
 	{
 		FCollisionQueryParams Params(FName(TEXT("VictoreCore Trace")), true, Pawn->GetOwner());
@@ -39,7 +47,7 @@ namespace GorillaPawn
 	}
 }
 
-// shipping 0x1454d71f0 (0x75a bytes)
+// shipping 0x14559e650 (0x75a bytes)
 AVRGorillaPawn::AVRGorillaPawn()
 {
 	// reflected defaults (+0x470..+0x484)
@@ -51,7 +59,7 @@ AVRGorillaPawn::AVRGorillaPawn()
 	smoothTurnSpeed = 300.0f;       // 0x43960000
 
 	// Non-reflected state: the header initializers hold the ctor's stores (+0x4A0 0, +0x4C0 3.4, identity transforms +0x4D0..+0x5EF, the
-	// five FHitResult() (0x1432e8260) at +0x620..+0xAF7, +0x5F0..+0x618, +0xAF8 / +0xB88 zero, +0xB30 / +0xBAC 0.03, +0xB68 0, +0xBA0 1,
+	// five FHitResult() (0x1432dff10) at +0x620..+0xAF7, +0x5F0..+0x618, +0xAF8 / +0xB88 zero, +0xB30 / +0xBAC 0.03, +0xB68 0, +0xBA0 1,
 	// +0xBA4..+0xBB0, +0xBB4..+0xBBF 0, +0xBC0..+0xBC4 0, +0xDC4 6). VelocityHistory gets six zero vectors (Reserve 6, then six Adds).
 	VelocityHistory.Reserve(6);
 	for (int32 Index = 0; Index < 6; ++Index)
@@ -61,7 +69,7 @@ AVRGorillaPawn::AVRGorillaPawn()
 
 	PrimaryActorTick.bCanEverTick = true; // byte +0x3A |= 2
 	bReplicates = true;                   // byte +0x63 |= 8
-	SetReplicatingMovement(false);        // 0x14551e480(this, 0)
+	SetReplicatingMovement(false);        // 0x14551e480[22284](this, 0)
 	bOnlyRelevantToOwner = false;         // byte +0x60 &= ~4
 
 	// same pattern as AVRPawn's root sphere
@@ -74,7 +82,7 @@ AVRGorillaPawn::AVRGorillaPawn()
 	RootComponent = rootCollision;
 
 	head = CreateDefaultSubobject<USceneComponent>(TEXT("Head"));
-	head->SetupAttachment(rootCollision); // 0x1457f3690(comp, parent, NAME_None)
+	head->SetupAttachment(rootCollision); // 0x1457f3690[22284](comp, parent, NAME_None)
 	leftHand = CreateDefaultSubobject<USceneComponent>(TEXT("LeftHand"));
 	leftHand->SetupAttachment(rootCollision);
 	rightHand = CreateDefaultSubobject<USceneComponent>(TEXT("RightHand"));
@@ -83,10 +91,10 @@ AVRGorillaPawn::AVRGorillaPawn()
 	voipTalker = CreateDefaultSubobject<UVOIPTalker>(TEXT("VOIPTalker"));
 	voipTalker->Settings.ComponentToAttachTo = head; // talker +0xA8
 
-	SafeMoveUtil.Init(MOVECOMP_NoFlags, rootCollision); // 0x1454c9350(+0x4A8, 0, rootCollision)
+	SafeMoveUtil.Init(MOVECOMP_NoFlags, rootCollision); // 0x145585ba0(+0x4A8, 0, rootCollision)
 }
 
-// 0x1454dba80
+// 0x1454dba80[22284]
 void AVRGorillaPawn::SetControllerState(FVRControllerState State, const FVector& HeadDelta)
 {
 	if (IsLocallyControlled())
@@ -96,10 +104,10 @@ void AVRGorillaPawn::SetControllerState(FVRControllerState State, const FVector&
 	}
 }
 
-// slot 114, 0x1454dddd0
+// slot 114, 0x1455a7550
 void AVRGorillaPawn::BeginPlay()
 {
-	Super::BeginPlay(); // APawn::BeginPlay 0x143c83ce0
+	Super::BeginPlay(); // APawn::BeginPlay 0x143c74e80
 	bFirstFrame = true;             // +0xBA0
 	VelocityIndex = 0;              // +0xDC0
 	Velocity = FVector::ZeroVector; // +0x488
@@ -107,19 +115,19 @@ void AVRGorillaPawn::BeginPlay()
 	bLeftHandSlide = false;         // +0xD03
 	if (IsLocallyControlled()) // vtable +0x7D8
 	{
-		head->SetVisibility(false, true); // 0x1437f2740 (tail call), the local player never sees its own head
+		head->SetVisibility(false, true); // 0x1437e13f0 (tail call), the local player never sees its own head
 	}
 }
 
-// slot 158, 0x14550b630
+// slot 158, 0x1455ccd90
 void AVRGorillaPawn::Tick(float DeltaSeconds)
 {
-	Super::Tick(DeltaSeconds); // AActor::Tick 0x14351f760
+	Super::Tick(DeltaSeconds); // AActor::Tick 0x143511db0
 	if (IsLocallyControlled())
 	{
 		const FVRControllerState StateCopy = ControllerState; // 0x110 bytes from +0x320
 		const FVector HeadDeltaCopy = ControllerHeadDelta;    // +0x430
-		UpdateMovement(StateCopy, HeadDeltaCopy, DeltaSeconds); // 0x145504760
+		UpdateMovement(StateCopy, HeadDeltaCopy, DeltaSeconds); // 0x1455c7140
 	}
 }
 
@@ -129,27 +137,27 @@ bool AVRGorillaPawn::IsNetRelevantFor(const AActor* RealViewer, const AActor* Vi
 	return true;
 }
 
-// slot 245, 0x1454f5e60
+// slot 245, 0x1455bd070
 void AVRGorillaPawn::PossessedBy(AController* NewController)
 {
-	Super::PossessedBy(NewController); // 0x143ca1c70
+	Super::PossessedBy(NewController); // 0x143c93330
 	UE_LOG(LogTemp, Display, TEXT("Pawn %s got possesed by controller %s. Attaching!"), *GetName(), *NewController->GetName()); // verbosity >= 4
-	// rules 0x149543bb8 = {SnapToTarget x3, bWeldSimulatedBodies false}, socket NAME_None (0x1435f6070)
+	// rules 0x149653b08 = {SnapToTarget x3, bWeldSimulatedBodies false}, socket NAME_None (0x1435f6070[22284])
 	NewController->AttachToActor(this, FAttachmentTransformRules(EAttachmentRule::SnapToTarget, false), NAME_None);
 	AddTickPrerequisiteActor(NewController); // vtable +0x370
 }
 
-// slot 246, 0x14550ba90
+// slot 246, 0x1455ce100
 void AVRGorillaPawn::UnPossessed()
 {
-	Super::UnPossessed(); // 0x143cb4200 (clears Controller +0x2D0, so the branch below never runs in practice)
+	Super::UnPossessed(); // 0x143ca55c0 (clears Controller +0x2D0, so the branch below never runs in practice)
 	if (AController* CurrentController = GetController())
 	{
 		RemoveTickPrerequisiteActor(CurrentController); // vtable +0x380 (tail jump)
 	}
 }
 
-// Inlined five times in 0x145504760: rootCollision / leftHand / rightHand ComponentToWorld (+0x1D0, 0x60 bytes each) into the caches.
+// Inlined five times in 0x1455c7140: rootCollision / leftHand / rightHand ComponentToWorld (+0x1D0, 0x60 bytes each) into the caches.
 void AVRGorillaPawn::CacheComponentTransforms()
 {
 	RootTransform = rootCollision->GetComponentTransform();  // +0x4D0
@@ -157,13 +165,13 @@ void AVRGorillaPawn::CacheComponentTransforms()
 	RightHandTransform = rightHand->GetComponentTransform(); // +0x530
 }
 
-// 0x1454f5cb0: the hand transform's rotation applied to the offset, scaled by Scale (+0x614), plus its translation.
+// 0x1455bcec0: the hand transform's rotation applied to the offset, scaled by Scale (+0x614), plus its translation.
 FVector AVRGorillaPawn::PositionWithOffset(const FTransform& HandTransform, const FVector& Offset) const
 {
 	return HandTransform.GetRotation().RotateVector(Offset) * (double)Scale + HandTransform.GetTranslation();
 }
 
-// 0x1454e67d0: the offset hand position, pulled back onto the MaxArmLength * Scale sphere around rootCollision's ComponentToWorld
+// 0x1455adc70: the offset hand position, pulled back onto the MaxArmLength * Scale sphere around rootCollision's ComponentToWorld
 // translation when it is farther away.
 FVector AVRGorillaPawn::GetCurrentHandPosition(const FTransform& HandTransform, const FVector& Offset) const
 {
@@ -176,19 +184,19 @@ FVector AVRGorillaPawn::GetCurrentHandPosition(const FTransform& HandTransform, 
 	return Direction * (double)MaxArmLength * (double)Scale + HeadPosition;
 }
 
-// 0x1454e6a90: GetCurrentHandPosition inlined for the left hand (LeftHandTransform +0x590, LeftHandOffset +0xCE8).
+// 0x1454e6a90[22284]: GetCurrentHandPosition inlined for the left hand (LeftHandTransform +0x590, LeftHandOffset +0xCE8).
 FVector AVRGorillaPawn::CurrentLeftHandPosition() const
 {
 	return GetCurrentHandPosition(LeftHandTransform, LeftHandOffset);
 }
 
-// 0x1454e6d60: the same for the right hand (RightHandTransform +0x530, RightHandOffset +0xCD0).
+// 0x1454e6d60[22284]: the same for the right hand (RightHandTransform +0x530, RightHandOffset +0xCD0).
 FVector AVRGorillaPawn::CurrentRightHandPosition() const
 {
 	return GetCurrentHandPosition(RightHandTransform, RightHandOffset);
 }
 
-// 0x1454e63c0: LocalPosition through the hit component's ComponentToWorld (weak pointer +0xD8); ZeroVector without a component.
+// 0x1454e63c0[22284]: LocalPosition through the hit component's ComponentToWorld (weak pointer +0xD8); ZeroVector without a component.
 FVector AVRGorillaPawn::HitComponentTransformPosition(const FHitResult& Hit, const FVector& LocalPosition) const
 {
 	if (const UPrimitiveComponent* Component = Hit.Component.Get())
@@ -198,7 +206,7 @@ FVector AVRGorillaPawn::HitComponentTransformPosition(const FHitResult& Hit, con
 	return FVector::ZeroVector;
 }
 
-// 0x1454e6150: the hit's ImpactPoint (+0x28) in the hit component's space (inverse rotation, safe reciprocal scale); ZeroVector without one.
+// 0x1455ad360: the hit's ImpactPoint (+0x28) in the hit component's space (inverse rotation, safe reciprocal scale); ZeroVector without one.
 FVector AVRGorillaPawn::HitComponentInverseTransformPosition(const FHitResult& Hit) const
 {
 	if (const UPrimitiveComponent* Component = Hit.Component.Get())
@@ -208,8 +216,8 @@ FVector AVRGorillaPawn::HitComponentInverseTransformPosition(const FHitResult& H
 	return FVector::ZeroVector;
 }
 
-// 0x1454fcdb0 (this, LeftThrusterValue, RightThrusterValue, DeltaSeconds): each held thruster pushes along its hand's forward vector
-// (0x1437f1400) by 100 * value * smallThrusterStrength * DeltaSeconds; the result is clamped to max(|Velocity|, maxThrusterSpeed).
+// 0x1455be3e0 (this, LeftThrusterValue, RightThrusterValue, DeltaSeconds): each held thruster pushes along its hand's forward vector
+// (0x1437f1400[22284]) by 100 * value * smallThrusterStrength * DeltaSeconds; the result is clamped to max(|Velocity|, maxThrusterSpeed).
 void AVRGorillaPawn::ApplyThrusters(float LeftThrust, float RightThrust, float DeltaSeconds)
 {
 	if (!(LeftThrust > 0.f) && !(RightThrust > 0.f))
@@ -237,7 +245,7 @@ void AVRGorillaPawn::ApplyThrusters(float LeftThrust, float RightThrust, float D
 	Velocity += NewVelocity - OldVelocity;
 }
 
-// 0x1454f5f50 (this, bBigBooster, DeltaSeconds unused): one bigBoosterStrength kick along the head's forward vector per press, clamped to
+// 0x1454f5f50[22284] (this, bBigBooster, DeltaSeconds unused): one bigBoosterStrength kick along the head's forward vector per press, clamped to
 // max(|Velocity|, maxBigBoosterSpeed); bBigBoosterHeld (+0x4A0) blocks repeats until the button is released.
 void AVRGorillaPawn::ApplyBigBooster(bool bPressed)
 {
@@ -265,8 +273,8 @@ void AVRGorillaPawn::ApplyBigBooster(bool bPressed)
 	bBigBoosterHeld = true;
 }
 
-// 0x1454f16f0 (this, TestRadius, &CheckPosition, bAcceptFirstQuery, &OutRadius): shrinks OutRadius while WorldDynamic actors overlap
-// (UKismetSystemLibrary::SphereOverlapActors 0x143a2f580, the owner ignored, results in OverlapActors +0xDF0): x0.99 per overlapping try,
+// 0x1455b84f0 (this, TestRadius, &CheckPosition, bAcceptFirstQuery, &OutRadius): shrinks OutRadius while WorldDynamic actors overlap
+// (UKismetSystemLibrary::SphereOverlapActors 0x143a1f070, the owner ignored, results in OverlapActors +0xDF0): x0.99 per overlapping try,
 // x0.995 on success, at most 100 tries and never below 0.75 * TestRadius. With bAcceptFirstQuery the first query is accepted unseen
 // (true, radius unchanged).
 bool AVRGorillaPawn::MaxSphereSizeForNoOverlap(float TestRadius, const FVector& CheckPosition, bool bAcceptFirstQuery, float& OutRadius)
@@ -277,7 +285,7 @@ bool AVRGorillaPawn::MaxSphereSizeForNoOverlap(float TestRadius, const FVector& 
 	while (MinimumRadius < OutRadius)
 	{
 		TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
-		ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic)); // 0x1438d6250(1)
+		ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic)); // 0x1438c3a90(1)
 		TArray<AActor*> ActorsToIgnore;
 		ActorsToIgnore.Add(GetOwner()); // +0x148
 		OverlapActors.Reset();
@@ -301,8 +309,8 @@ bool AVRGorillaPawn::MaxSphereSizeForNoOverlap(float TestRadius, const FVector& 
 	return false;
 }
 
-// 0x1454e50f0 (this, &Start, Radius, &Movement, &OutFinal, &OutHit): WorldDynamic sphere sweep (UWorld::SweepSingleByChannel 0x14372b6c0)
-// with the no-overlap radius, then line traces (LineTraceSingleByChannel 0x14371e2d0) keep the end point out of walls. Every hit is also
+// 0x1455abf90 (this, &Start, Radius, &Movement, &OutFinal, &OutHit): WorldDynamic sphere sweep (UWorld::SweepSingleByChannel 0x14371ba10)
+// with the no-overlap radius, then line traces (LineTraceSingleByChannel 0x14370e4e0) keep the end point out of walls. Every hit is also
 // stored in LastHitInfo (+0x620). Shipping passes an uninitialized FQuat as the sweep rotation (irrelevant for a sphere): identity here.
 bool AVRGorillaPawn::CollisionsSphereCast(const FVector& StartPosition, float SphereRadius, const FVector& MovementVector, FVector& OutFinalPosition, FHitResult& OutHit)
 {
@@ -352,7 +360,7 @@ bool AVRGorillaPawn::CollisionsSphereCast(const FVector& StartPosition, float Sp
 	return false;
 }
 
-// 0x1454f0140 (this, &Start, Radius, &Movement, &OutEnd, bSingleHand, &OutSlip, &OutHit): CollisionsSphereCast into TempIterativeHit
+// 0x1455b65e0 (this, &Start, Radius, &Movement, &OutEnd, bSingleHand, &OutSlip, &OutHit): CollisionsSphereCast into TempIterativeHit
 // (+0x718); on a hit the rest of the movement is projected onto the hit plane (ImpactNormal), scaled by the slip (0.001 for a single hand,
 // else DefaultSlideFactor) and cast again from the first stop, then from the projected point to the original target.
 bool AVRGorillaPawn::IterativeCollisionSphereCast(const FVector& StartPosition, float SphereRadius, const FVector& MovementVector, FVector& OutEndPosition,
@@ -394,7 +402,7 @@ bool AVRGorillaPawn::IterativeCollisionSphereCast(const FVector& StartPosition, 
 	return false;
 }
 
-// 0x1454e84f0 (this, &HandTransform, &HandOffset, &LastHandPosition, bWasHandSlide, bWasHandTouching, &OutPush, &OutSlip, &bOutSlide,
+// 0x1455b06f0 (this, &HandTransform, &HandOffset, &LastHandPosition, bWasHandSlide, bWasHandTouching, &OutPush, &OutSlip, &bOutSlide,
 // &InOutSlideNormal, &bOutColliding, &OutMaterialIndex): the hand's travel since the last step (pressed down a slope while sliding), cast
 // from the last position with MinimumRaycastDistance * Scale as a single hand; a hit gives the push displacement that moves the body. The
 // caller does not use the shipping return value.
@@ -437,7 +445,7 @@ void AVRGorillaPawn::FirstHandIteration(const FTransform& HandTransform, const F
 	OutMaterialTouchIndex = 0;
 }
 
-// 0x1454e81e0 (this, ret, &HandTransform, &HandOffset, &LastHandPosition, bSingleHand, bIsHandTouching, &bOutColliding, bIsHandSlide,
+// 0x1455b0400 (this, ret, &HandTransform, &HandOffset, &LastHandPosition, bSingleHand, bIsHandTouching, &bOutColliding, bIsHandSlide,
 // &bOutSlide, CurrentMaterialIndex, &OutMaterialIndex): the hand's final position after the body moved (cast into JunkHit +0xA00).
 FVector AVRGorillaPawn::FinalHandPosition(const FTransform& HandTransform, const FVector& HandOffset, const FVector& InLastHandPosition, bool bSingleHand,
 	bool bIsHandTouching, bool& bOutHandColliding, bool bIsHandSlide, bool& bOutHandSlide, int32 CurrentMaterialIndex, int32& OutMaterialTouchIndex)
@@ -457,10 +465,10 @@ FVector AVRGorillaPawn::FinalHandPosition(const FTransform& HandTransform, const
 	return GetCurrentHandPosition(HandTransform, HandOffset);
 }
 
-// 0x145504760
+// 0x1455c7140
 void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVector& HeadDelta, float DeltaSeconds)
 {
-	// Tracked poses (SetRelativeLocationAndRotation 0x1437f0390): the head only rotates, the hands take location and rotation.
+	// Tracked poses (SetRelativeLocationAndRotation 0x1437df070): the head only rotates, the hands take location and rotation.
 	head->SetRelativeLocationAndRotation(FVector::ZeroVector, State.HeadRotation);
 	leftHand->SetRelativeLocationAndRotation(State.LeftHandLocation, State.LeftHandRotation);
 	rightHand->SetRelativeLocationAndRotation(State.RightHandLocation, State.RightHandRotation);
@@ -473,7 +481,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 		LastHeadPosition = RootLocation;
 		LastOpenHeadPosition = RootLocation;
 	}
-	const float GameTime = GetGameTimeSinceCreation(); // 0x143506b70
+	const float GameTime = GetGameTimeSinceCreation(); // 0x143506b70[22284]
 	GameTimeBC = GameTime;
 	FrameDeltaTime = DeltaSeconds;
 	GameTimeB4 = GameTime;
@@ -492,7 +500,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 	const double Dt = FrameDeltaTime;
 	Velocity = FVector::DownVector * (double)(Gravity * 100.0f) * Dt + Velocity;
 
-	// Root move: the head-set delta rotated into actor space plus the velocity step, swept (FSafeMoveUtil +0x4A8, 0x1454c1800).
+	// Root move: the head-set delta rotated into actor space plus the velocity step, swept (FSafeMoveUtil +0x4A8, 0x14557e1a0).
 	const FVector MoveDelta = GetActorQuat().RotateVector(HeadDelta) + Velocity * Dt;
 	FHitResult MoveHit;
 	SafeMoveUtil.SafeMoveUpdatedComponent(MoveDelta, rootCollision->GetComponentQuat(), true, MoveHit, ETeleportType::None);
@@ -502,7 +510,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 	RightHandPushDisplacement = FVector::ZeroVector;
 	UnknownC40 = FVector::ZeroVector;
 	{
-		const FHitResult HandHit = LastHitInfoHand; // copy 0x1434efda0
+		const FHitResult HandHit = LastHitInfoHand; // copy 0x1434e20c0
 		HitSurfaceWorldPoint = HitComponentTransformPosition(HandHit, HitSurfaceLocalPoint);
 	}
 	MovingSurfaceMovement = FVector::ZeroVector;
@@ -530,7 +538,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 	}
 	if ((NewLocation - Location).Size() > 2.220446049250313e-16) // DBL_EPSILON
 	{
-		SetActorLocation(NewLocation, false, nullptr, ETeleportType::None); // 0x14351a8c0
+		SetActorLocation(NewLocation, false, nullptr, ETeleportType::None); // 0x14350cb10
 	}
 	CacheComponentTransforms();
 
@@ -715,7 +723,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 	}
 
 	// Unstick: a colliding hand that drifted UnStickDistance from its last position is released when nothing blocks the line from the
-	// body to it (LineTraceSingleByChannel 0x14371e2d0, WorldDynamic, into UnstickHit +0x908).
+	// body to it (LineTraceSingleByChannel 0x14370e4e0, WorldDynamic, into UnstickHit +0x908).
 	const FCollisionQueryParams Params = GorillaPawn::MakeTraceParams(this);
 	UnstickHit = FHitResult();
 	if (bLeftHandColliding)
@@ -744,7 +752,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 
 	Velocity = MovingSurfaceMovement * (1.0 / (double)FrameDeltaTime) + Velocity;
 	MovingSurfaceMovement = FVector::ZeroVector;
-	// Hands drawn at their resolved positions (SetWorldLocationAndRotation 0x1437f2de0) with the cached tracked rotations.
+	// Hands drawn at their resolved positions (SetWorldLocationAndRotation 0x1437e1a80) with the cached tracked rotations.
 	leftHand->SetWorldLocationAndRotation(LastLeftHandPosition, LeftHandTransform.GetRotation());
 	rightHand->SetWorldLocationAndRotation(LastRightHandPosition, RightHandTransform.GetRotation());
 	bWasLeftHandTouching = bLeftHandColliding;
@@ -752,7 +760,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 	bWasLeftHandSlide = bLeftHandSlide;
 	bWasRightHandSlide = bRightHandSlide;
 	bTurnedThisFrame = false;
-	const FHitResult HandHit = LastHitInfoHand; // copy 0x1434efda0
+	const FHitResult HandHit = LastHitInfoHand; // copy 0x1434e20c0
 	HitSurfaceLocalPoint = HitComponentInverseTransformPosition(HandHit);
 	LastHitImpactPoint = LastHitInfoHand.ImpactPoint; // +0x838
 }

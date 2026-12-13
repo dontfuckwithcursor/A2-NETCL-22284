@@ -1,11 +1,10 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
 #include "Engine/HitResult.h"
-#include "UGoalieTrainingComponent.h"
 #include "UImGuiDebuggable.h"
 #include "ULuauBehavior.h"
 #include "ULuauPlugin.h"
@@ -26,7 +25,7 @@ class A2_API UGoalComponent : public ULuauBehavior, public ILuauPlugin, public I
 	GENERATED_BODY()
 
 public:
-	UGoalComponent(); // ctor 0x14538b9e0
+	UGoalComponent(); // ctor 0x1453e34a0
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FSetColorAction, const FLinearColor&, color);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnGoalScoredWithDisc, const FGoalInfo&, GoalInfo, ADiscEntity*, Disc);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGoalScored, const FGoalInfo&, goalInfo);
@@ -61,6 +60,8 @@ public:
 	int32 Shape = 0; // 0x0594
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 GoalTeamIndex = 0; // 0x0598
+	UPROPERTY()
+	bool bUseRollbackNetcode = false; // 0x059C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
 	TObjectPtr<UStaticMeshComponent> Collider; // 0x05A0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -73,31 +74,31 @@ public:
 	FSetColorAction UpdateBackWall; // 0x05C0
 
 	UFUNCTION()
-	static void BindLuauClasses(ULuauVM* LuauVM); // thunk 0x145322810
+	static void BindLuauClasses(ULuauVM* LuauVM); // thunk 0x1453751b0
 	UFUNCTION()
-	void EnableGoal(bool Enable); // thunk 0x1453228b0
+	void EnableGoal(bool Enable); // thunk 0x145375250
 	UFUNCTION()
-	FVector GetForwardVectorLuau(); // thunk 0x14530f190
+	FVector GetForwardVectorLuau(); // thunk 0x14535d6c0
 	UFUNCTION()
-	FVector GetPosition(); // thunk 0x1434b8c70
+	FVector GetPosition(); // thunk 0x1434ab1c0
 	UFUNCTION()
-	void OverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool FromSweep, const FHitResult& SweepResult); // thunk 0x145322ed0
+	void OverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool FromSweep, const FHitResult& SweepResult); // thunk 0x145375c80
 	UFUNCTION()
-	void OverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x145323130
+	void OverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x145375ee0
 	UFUNCTION()
-	void ResetColor(bool bResetBlocks); // thunk 0x145323650
+	void ResetColor(bool bResetBlocks); // thunk 0x1453766d0
 	UFUNCTION()
-	void SetColor(const FLinearColor& GoalColor); // thunk 0x145323790
+	void SetColor(const FLinearColor& GoalColor); // thunk 0x145376930
 	UFUNCTION()
-	void SetColorByIndex(int32 TeamIndex); // thunk 0x145323820
+	void SetColorByIndex(int32 TeamIndex); // thunk 0x1453769c0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SimulateGoalOnTeam0(); // thunk 0x145323d10
+	void SimulateGoalOnTeam0(); // thunk 0x145376d80
 	UFUNCTION()
-	void UpdateCppTeam(int32 NewTeam); // thunk 0x145323ed0
+	void UpdateCppTeam(int32 NewTeam); // thunk 0x145376f40
 	UFUNCTION()
-	void UpdateGoalShape(int32 NewShape); // thunk 0x145323fe0
+	void UpdateGoalShape(int32 NewShape); // thunk 0x145377050
 	UFUNCTION()
-	void UpdateTeamGoalColors(bool bResetBlocks); // thunk 0x145324070
+	void UpdateTeamGoalColors(bool bResetBlocks); // thunk 0x1453770e0
 
 	// Non-reflected members (shipping offsets)
 	bool bQueuedGoalValid = false; // shipping +0x480 (a goal is queued and should be posted)
@@ -106,24 +107,24 @@ public:
 	FTimerHandle QueuedGoalTimerHandle; // shipping +0x508
 
 protected:
-	// shipping 0x1453af7c0: disables tick and sends the "<NetworkGUId>_GoalComponent_PostGoalWithDisc" net event.
+	// shipping 0x1453af7c0[22284]: disables tick and sends the "<NetworkGUId>_GoalComponent_PostGoalWithDisc" net event.
 	void PostGoal(const FGoalInfo& GoalInfo);
-	/** 0x1453af990: the "_GoalComponent_PostGoalWithDisc" listener (slot 199): OnGoalScored, then OnGoalScoredWithDisc with a disc. */
+	/** 0x1453af990[22284]: the "_GoalComponent_PostGoalWithDisc" listener (slot 199): OnGoalScored, then OnGoalScoredWithDisc with a disc. */
 	void OnPostGoalWithDisc(FGoalInfo GoalInfo, ADiscEntity* Disc);
 	/** shipping +0x478: the listener delegate returned by AddListener in slot 199 (non-null -> slot 200 removes this object's listeners). */
 	void* PostGoalListener = nullptr;
 
 public:
-	virtual void OnRegister() override;                                                     // slot 102, 0x1453b0b60
-	virtual void BeginPlay() override;                                                      // slot 118, 0x145395790
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453c9020
-	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ab070
-	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x145392640
-	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x145398350
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4880
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453a77b0
+	virtual void OnRegister() override;                                                     // slot 102, 0x145407e50
+	virtual void BeginPlay() override;                                                      // slot 118, 0x1453ecc20
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14541ec50
+	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ab070[22284]
+	virtual void LuauSlot199_BindGameData() override;                                       // slot 199, 0x145392640[22284]
+	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x1453e94a0
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4880[22284]
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override;            // slot 203, 0x1453fe8b0
 
 protected:
-	// shipping 0x1453b4170: timer callback that posts the queued goal.
+	// shipping 0x1453b4170[22284]: timer callback that posts the queued goal.
 	void OnQueuedGoalTimer();
 };

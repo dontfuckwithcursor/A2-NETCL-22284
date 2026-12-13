@@ -1,11 +1,16 @@
-// @reconstructed
-// NOTE: OnComponentDestroyed is NOT an override here (it is ULuauScriptRunner's, 0x144614250). BeginPlay/EndPlay/TickComponent are plain
-// NOTE:   Super jump thunks (not declared): slot 118 0x1446cc050 = jmp ULuauScriptRunner::BeginPlay 0x1445ffe70, slot 121 0x1446fd800 =
-// NOTE:   jmp ULuauScriptRunner::TickComponent 0x142f44ce0, so the inherited overrides already match.
-// NOTE: ctor 0x1446c0390: clears UActorComponent byte +0x42 bit 1 (no tick) and sets ULuauScriptRunner::bUnknown0A8 (+0xA8) = 1.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1447489a0): owned function CHANGED since CL 22284 (0x1446c0390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f21d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14470ec00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447191c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14471af30); re-reconstruct from the 31419 binary
+// NOTE: OnComponentDestroyed is NOT an override here (it is ULuauScriptRunner's, 0x144680960). BeginPlay/EndPlay/TickComponent are plain
+// NOTE:   Super jump thunks (not declared): slot 118 0x144752a80 = jmp ULuauScriptRunner::BeginPlay 0x144666490, slot 121 0x14477fcb0 =
+// NOTE:   jmp ULuauScriptRunner::TickComponent 0x142f405a0, so the inherited overrides already match.
+// NOTE: ctor 0x1447489a0: clears UActorComponent byte +0x42 bit 1 (no tick) and sets ULuauScriptRunner::bUnknown0A8 (+0xA8) = 1.
 // NOTE: prefab scripts: LoadPrefabScripts (the component scripts of the prefab data, compiled after the External Definitions rewrite
-// NOTE:   0x1446f21d0), BindExternalReferences (the references blob of each script, hook 0x14471af30 -> 0x1447191c0) and CallScriptFunction
-// NOTE:   (the "BeginPlay" call 0x14470ec00).
+// NOTE:   0x1446f21d0[22284]), BindExternalReferences (the references blob of each script, hook 0x14471af30[22284] -> 0x1447191c0[22284]) and CallScriptFunction
+// NOTE:   (the "BeginPlay" call 0x14470ec00[22284]).
 #include "ULuauScriptComponent.h"
 #include "Engine/World.h"
 #include "LuauBinding.h"
@@ -113,18 +118,12 @@ namespace
 		return Result;
 	}
 
-	UPrefabComponent* FindPrefabById(USandboxEngine* Engine, uint32 B, uint32 C, uint32 D)
-	{
-		for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : Engine->objectMap)
-		{
-			FGuid Guid;
-			if (FGuid::Parse(Pair.Key, Guid) && Guid.B == B && Guid.C == C && Guid.D == D)
-			{
-				return Pair.Value;
-			}
-		}
-		return nullptr;
-	}
+UPrefabComponent* FindPrefabById(USandboxEngine* Engine, uint32 B, uint32 C, uint32 D)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return nullptr;
+}
 
 	ULuauBehavior* FindBehavior(UPrefabComponent* Prefab, const FString& Key)
 	{
@@ -202,7 +201,7 @@ namespace
 	}
 }
 
-// ctor 0x1446c0390
+// ctor 0x1447489a0
 ULuauScriptComponent::ULuauScriptComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false;
@@ -234,7 +233,7 @@ void ULuauScriptComponent::LoadPrefabScripts(UPrefabComponent* Prefab)
 		}
 		TArray<FString> ExternalNames;
 		UE_LOG(LogLuauScriptComponent, Log, TEXT("Prefab %s: loading script %s"), *Data->Name, *Component.Script);
-		const FString Rewritten = LuauBinding::RewriteExternalDefinitions(Source, ExternalNames); // 0x1446f21d0
+		const FString Rewritten = LuauBinding::RewriteExternalDefinitions(Source, ExternalNames); // 0x1446f21d0[22284]
 		LoadScriptSource(Component.Key.ToString(), Rewritten, [Gamemode, Prefab](ScriptInfo& Script)
 		{
 			// the script environment's "Gamemode" is the gamemode's GamemodeState API
@@ -351,3 +350,19 @@ void ULuauScriptComponent::CallScriptFunction(const char* Name)
 		}
 	}
 }
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+	UPrefabComponent* FindPrefabById(USandboxEngine* Engine, uint32 B, uint32 C, uint32 D)
+	{
+		for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : Engine->objectMap)
+		{
+			FGuid Guid;
+			if (FGuid::Parse(Pair.Key, Guid) && Guid.B == B && Guid.C == C && Guid.D == D)
+			{
+				return Pair.Value;
+			}
+		}
+		return nullptr;
+	}
+#endif // CL 22284 reference (stubbed)

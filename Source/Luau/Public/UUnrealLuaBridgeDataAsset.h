@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -19,13 +19,13 @@ public:
 	UPROPERTY()
 	TArray<uint8> Data; // 0x0030
 
-	// UObject interface (vftable 0x148014540; slot 20 PostLoad is inherited from UPrimaryDataAsset, not overridden)
-	virtual void Serialize(FArchive& Ar) override; // slot 26, 0x14461fe60
-	virtual void Serialize(FStructuredArchive::FRecord Record) override; // slot 25, 0x14461ffe0
-	virtual FPrimaryAssetId GetPrimaryAssetId() const override; // slot 58, 0x144610280
+	// UObject interface (vftable 0x1480cbcf8; slot 20 PostLoad is inherited from UPrimaryDataAsset, not overridden)
+	virtual void Serialize(FArchive& Ar) override; // slot 26, 0x14468fd50
+	virtual void Serialize(FStructuredArchive::FRecord Record) override; // slot 25, 0x14468fee0
+	virtual FPrimaryAssetId GetPrimaryAssetId() const override; // slot 58, 0x14467a480
 
 	// Non-reflected: the Luau bridge type registry decoded from Data on load (value 0x140 B at +0x40, bIsSet +0x180;
-	// ctor 0x1445d7da0 clears only bIsSet, implicit dtor resets it via 0x14461c210). Serialized by
-	// TOptional<FLuauBridgeTypeData>::Serialize 0x14461f930.
+	// ctor 0x144638870 clears only bIsSet, implicit dtor resets it via 0x144650110). Serialized by
+	// TOptional<FLuauBridgeTypeData>::Serialize 0x14468fa10.
 	TOptional<FLuauBridgeTypeData> BridgeTypeData; // shipping +0x40
 };

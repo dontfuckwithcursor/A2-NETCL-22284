@@ -1,18 +1,39 @@
-// @reconstructed
-// NOTE: done: ctor (0x1454979b0), BeginPlay (slot 118, 0x1454a1c20), TickComponent (slot 121, 0x1454cdb00), ReceiveGripAction (impl 0x1454bda80),
-// NOTE:   ResetBall (impl 0x1454c0da0), the exclusion helpers (0x1454b12a0 / 0x1454a6b60 / 0x1454c6be0) and the whole grab / pledge / pull
-// NOTE:   state machine: HandleCoreGrabbed 0x1454b76d0, HandleCoreReleased 0x1454b74f0, SetCoreState 0x1454c4f10, HandleDetectionDelayElapsed
-// NOTE:   0x1454b90f0, StartPulse 0x1454b9480, StartHeartbeat 0x1454b9760, HandleCorePulled 0x1454b9810, HandleOuterVolumeEndOverlap 0x1454b8120,
-// NOTE:   UpdateHand 0x1454a2a90, GetCoreTransform 0x1454adc10, GetHandSocketLocation 0x1454ad960, SphereOverlapsCone 0x1454b35b0,
-// NOTE:   IsWithinAngle 0x1454b3c60, plus the pawn RPC tails HandleHeartBallSpawned 0x1454b0ab0 and HandleHeartBallReset 0x1454ba620.
-// NOTE: log category LogHeartCoreNew (byte_149C5D060, Log / All; registered by 0x140f0b0d0).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145316740); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14534ca40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453f9b10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455654d0): cited-game function CHANGED since CL 22284 (0x1454a2a90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454abe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14556d350): cited-game function CHANGED since CL 22284 (0x1454adc10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b0ab0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145572d60): cited-game function CHANGED since CL 22284 (0x1454b74f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145573170): cited-game function CHANGED since CL 22284 (0x1454b76d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145576340): cited-game function CHANGED since CL 22284 (0x1454b90f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b9480); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b9760); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145576da0): cited-game function CHANGED since CL 22284 (0x1454b9810); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ba620); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454bc340); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454bc370); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557d7b0): cited-game function CHANGED since CL 22284 (0x1454c0da0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e2f60); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454e3050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145504020); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: ctor (0x14555e850), BeginPlay (slot 118, 0x145564070), TickComponent (slot 121, 0x145591080), ReceiveGripAction (impl 0x14557a9b0),
+// NOTE:   ResetBall (impl 0x14557d7b0), the exclusion helpers (0x145570f60 / 0x145568e90 / 0x145583540) and the whole grab / pledge / pull
+// NOTE:   state machine: HandleCoreGrabbed 0x145573170, HandleCoreReleased 0x145572d60, SetCoreState 0x145581d90, HandleDetectionDelayElapsed
+// NOTE:   0x145576340, StartPulse 0x1454b9480[22284], StartHeartbeat 0x1454b9760[22284], HandleCorePulled 0x145576da0, HandleOuterVolumeEndOverlap 0x145574c00,
+// NOTE:   UpdateHand 0x1455654d0, GetCoreTransform 0x14556d350, GetHandSocketLocation 0x14556cf10, SphereOverlapsCone 0x1455715b0,
+// NOTE:   IsWithinAngle 0x145571b50, plus the pawn RPC tails HandleHeartBallSpawned 0x1454b0ab0[22284] and HandleHeartBallReset 0x1454ba620[22284].
+// NOTE: log category LogHeartCoreNew (byte_149C5D060, Log / All; registered by 0x140f0b0d0[22284]).
 #include "UA2HeartCoreComponent.h"
 #include "UBallSpawnerComponent.h"
 #include "UGrabComponent.h"
 #include "UGrabbableComponent.h"
 #include "UA2SoundComponent.h"
 #include "UA2AnimationSubsystem.h"
-#include "UA2Config.h"
+// #include "UA2Config.h"  // CL 31419: UA2Config removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "A2ConfigSchema.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
@@ -25,16 +46,14 @@
 #include "TimerManager.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogHeartCoreNew, Log, All);
-
 static const TCHAR* HeartCoreHandName(EControllerHand Hand)
 {
-	// shipping: StaticEnum<EControllerHand>() (0x1453f9b10) -> GetDisplayNameTextByValue (0x1452b7bb0) -> FText::ToString
+	// shipping: StaticEnum<EControllerHand>() (0x1453f9b10[22284]) -> GetDisplayNameTextByValue (0x1452b7bb0[22284]) -> FText::ToString
 	static FString Name;
 	Name = StaticEnum<EControllerHand>()->GetDisplayNameTextByValue((int64)Hand).ToString();
 	return *Name;
 }
-
-// ctor 0x1454979b0
+// ctor 0x14555e850
 UA2HeartCoreComponent::UA2HeartCoreComponent()
 {
 	DetectionDelay = 0.2f;               // +0x23C
@@ -61,11 +80,10 @@ UA2HeartCoreComponent::UA2HeartCoreComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = true;
 	PrimaryComponentTick.TickGroup = TG_PrePhysics;     // byte +0x40 = 0
 }
-
-// slot 118, 0x1454a1c20
+// slot 118, 0x145564070
 void UA2HeartCoreComponent::BeginPlay()
 {
-	Super::BeginPlay(); // 0x143709dd0
+	Super::BeginPlay(); // 0x1436f9ba0
 	OwningPawn = Cast<AVRPawn>(GetOwner()); // +0x270
 	// AddDynamic(this, &UA2HeartCoreComponent::ReceiveGripAction) on the pawn's OnGripAction (+0x1BF8, inlined AddUnique), no null check
 	OwningPawn->OnGripAction.AddDynamic(this, &UA2HeartCoreComponent::ReceiveGripAction);
@@ -78,13 +96,12 @@ void UA2HeartCoreComponent::BeginPlay()
 		Map->Add(EControllerHand::Left, false);
 		Map->Add(EControllerHand::AnyHand, false);
 	}
-	AnimSys = GetWorld()->GetSubsystem<UA2AnimationSubsystem>(); // +0x250 (0x1453cfff0)
+	AnimSys = GetWorld()->GetSubsystem<UA2AnimationSubsystem>(); // +0x250 (0x145461320)
 }
-
-// slot 121, 0x1454cdb00
+// slot 121, 0x145591080
 void UA2HeartCoreComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14372c3c0
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
 	if (RightGrabber != nullptr)
 	{
 		RightHandLocation = GetHandSocketLocation(RightGrabber);
@@ -118,14 +135,14 @@ void UA2HeartCoreComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		float Time = (float)(GetWorld()->TimeSeconds - PulseStartTime);
 		float MinTime = 0.f;
 		float MaxTime = 0.f;
-		PulseCurve->FloatCurve.GetTimeRange(MinTime, MaxTime); // 0x1438c6f70
+		PulseCurve->FloatCurve.GetTimeRange(MinTime, MaxTime); // 0x1438c6f70[22284]
 		if (MaxTime > 0.f) // deviation: shipping loops forever on an empty / zero-length curve
 		{
 			for (; Time >= MaxTime; Time -= MaxTime)
 			{
 			}
 		}
-		const double Alpha = PulseCurve->GetFloatValue(Time); // 0x1438c54b0
+		const double Alpha = PulseCurve->GetFloatValue(Time); // 0x1438b23b0
 		const FVector Scaled = PulseBaseScale * (double)PulseScaleMaximum;
 		OwningPawn->GetHeartBallProxy()->SetRelativeScale3D((Scaled - PulseBaseScale) * Alpha + PulseBaseScale);
 	}
@@ -137,43 +154,35 @@ void UA2HeartCoreComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 			{
 				PulseBaseScale = Renderer->HeartBallProxy->GetRelativeScale3D(); // renderer +0x2E0, scene +0x160
 				AttachedAnimationInstanceId = Renderer->AnimationInstanceId;     // renderer +0x944
-				AnimSys->AttachToSocket(AttachedAnimationInstanceId, HeartBallSocket, FMatrix::Identity, this); // 0x1453623c0
+				AnimSys->AttachToSocket(AttachedAnimationInstanceId, HeartBallSocket, FMatrix::Identity, this); // 0x1453b98b0
 			}
 		}
 	}
 }
-
-// native thunk 0x1452e9270, impl 0x1454bda80
-void UA2HeartCoreComponent::ReceiveGripAction(AVRPawn* GripOwner, UGrabComponent* Grabber, bool ActionState)
+// native thunk 0x14531db60
+void UA2HeartCoreComponent::OnBounceLocal(const FHitResult& ImpactResult, const FVector& ImpactVelocity)
 {
-	if (ExclusionVolumeCount <= 0 && Grabber)
-	{
-		const EControllerHand Hand = Grabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right;
-		if (InInner.FindChecked(Hand))
-		{
-			if (ActionState)
-			{
-				ActiveGrabber = Grabber;
-				HandleCoreGrabbed(Grabber);
-			}
-			else
-			{
-				HandleCoreReleased();
-			}
-		}
-	}
+	// TODO: reconstruct from IDA
 }
 
-// native thunk 0x1452e9470, impl 0x1454c0da0
+// native thunk 0x14531e560, impl 0x14557a9b0
+void UA2HeartCoreComponent::ReceiveGripAction(AVRPawn* GripOwner, URollbackGrabberRef* Grabber, bool ActionState)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x14531e830, impl 0x14557d7b0
 void UA2HeartCoreComponent::ResetBall() const
 {
 	if (ExclusionVolumeCount <= 0 && HeartBallSpawner)
 	{
-		HeartBallSpawner->ResetHeartBall_Server(); // 0x14530e460 (ProcessEvent NAME_ResetHeartBall_Server)
+		HeartBallSpawner->ResetHeartBall_Server(); // 0x14535cab0 (ProcessEvent NAME_ResetHeartBall_Server)
 	}
 }
 
-// shipping 0x1454b12a0
+
+// shipping 0x145570f60
 void UA2HeartCoreComponent::EnterExclusionVolume()
 {
 	if (++ExclusionVolumeCount == 1)
@@ -181,8 +190,7 @@ void UA2HeartCoreComponent::EnterExclusionVolume()
 		SetExcluded(true);
 	}
 }
-
-// shipping 0x1454a6b60
+// shipping 0x145568e90
 void UA2HeartCoreComponent::LeaveExclusionVolume()
 {
 	if (ExclusionVolumeCount <= 0 || --ExclusionVolumeCount <= 0)
@@ -190,17 +198,16 @@ void UA2HeartCoreComponent::LeaveExclusionVolume()
 		bExcluded = false;
 	}
 }
-
-// shipping 0x1454c6be0
+// shipping 0x145583540
 void UA2HeartCoreComponent::SetExcluded(bool bNewExcluded)
 {
 	bExcluded = bNewExcluded;
 	if (bNewExcluded)
 	{
-		FTimerManager& TimerManager = GetWorld()->GetTimerManager(); // 0x14403cd20
-		if (TimerManager.TimerExists(StateTimerHandle)) // 0x143fc0870
+		FTimerManager& TimerManager = GetWorld()->GetTimerManager(); // 0x144029540
+		if (TimerManager.TimerExists(StateTimerHandle)) // 0x143fada60
 		{
-			TimerManager.ClearTimer(StateTimerHandle); // 0x143fcbfb0
+			TimerManager.ClearTimer(StateTimerHandle); // 0x143fb8fa0
 		}
 		StateTimerHandle.Invalidate();
 		SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
@@ -214,8 +221,7 @@ void UA2HeartCoreComponent::SetExcluded(bool bNewExcluded)
 		StopHandHaptic(EControllerHand::Right);
 	}
 }
-
-// APlayerController::StopHapticEffect 0x143d3a000 on the pawn's controller (+0x1C30), both null-checked.
+// APlayerController::StopHapticEffect 0x143d2a8e0 on the pawn's controller (+0x1C30), both null-checked.
 void UA2HeartCoreComponent::StopHandHaptic(EControllerHand Hand) const
 {
 	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
@@ -223,8 +229,7 @@ void UA2HeartCoreComponent::StopHandHaptic(EControllerHand Hand) const
 		OwningPawn->vrController->StopHapticEffect(Hand);
 	}
 }
-
-// shipping 0x1454c4f10
+// shipping 0x145581d90
 void UA2HeartCoreComponent::SetCoreState(uint8 NewState)
 {
 	if (CoreState != NewState)
@@ -236,8 +241,7 @@ void UA2HeartCoreComponent::SetCoreState(uint8 NewState)
 		CoreState = NewState;
 	}
 }
-
-// shipping 0x1454b76d0
+// shipping 0x145573170
 void UA2HeartCoreComponent::HandleCoreGrabbed(UGrabComponent* Grabber)
 {
 	if (bLogStateChanges)
@@ -254,7 +258,7 @@ void UA2HeartCoreComponent::HandleCoreGrabbed(UGrabComponent* Grabber)
 	bAudioEngaged = true;
 	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
 	{
-		OwningPawn->vrController->PlayHapticEffect(OnTouchHaptic, bLeft ? EControllerHand::Left : EControllerHand::Right, 1.f, false); // 0x143d2cae0
+		OwningPawn->vrController->PlayHapticEffect(OnTouchHaptic, bLeft ? EControllerHand::Left : EControllerHand::Right, 1.f, false); // 0x143d1d560
 	}
 	SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
 	if (bLeft)
@@ -271,20 +275,17 @@ void UA2HeartCoreComponent::HandleCoreGrabbed(UGrabComponent* Grabber)
 	FTimerHandle BuildupAudioHandle;
 	GetWorld()->GetTimerManager().SetTimer(BuildupAudioHandle, FTimerDelegate::CreateUObject(this, &UA2HeartCoreComponent::PlayInitialBuildupAudio), 0.2f, false, -1.f);
 }
-
-// 0x1454bc370
+// 0x1454bc370[22284]
 void UA2HeartCoreComponent::PlayOnGrabAudio()
 {
 	SoundComponent->PostAkEvent(OnGrabAudioEvent, 0, FOnAkPostEventCallback());
 }
-
-// 0x1454bc340
+// 0x1454bc340[22284]
 void UA2HeartCoreComponent::PlayInitialBuildupAudio()
 {
 	SoundComponent->PostAkEvent(InitialBuildupAudioEvent, 0, FOnAkPostEventCallback());
 }
-
-// shipping 0x1454b74f0
+// shipping 0x145572d60
 void UA2HeartCoreComponent::HandleCoreReleased()
 {
 	if (bLogStateChanges)
@@ -314,28 +315,13 @@ void UA2HeartCoreComponent::HandleCoreReleased()
 		SoundComponent->PostAkEvent(DisengageAudioEvent, 0, FOnAkPostEventCallback());
 	}
 }
-
-// shipping 0x1454b90f0
+// shipping 0x145576340
 void UA2HeartCoreComponent::HandleDetectionDelayElapsed()
 {
-	if (OwningPawn != nullptr && (SpawnedHeartBall != nullptr || OwningPawn->HeartBall != nullptr) && ExclusionVolumeCount <= 0 && HeartBallSpawner != nullptr)
-	{
-		HeartBallSpawner->ResetHeartBall_Server(); // 0x14530e460
-	}
-	if (!bExcluded)
-	{
-		if (bLogStateChanges)
-		{
-			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnPledge - ACTIVE"), *GetOwner()->GetName());
-		}
-		SetCoreState(StateActive);
-		bAudioEngaged = true;
-		SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
-		GetWorld()->GetTimerManager().SetTimer(StateTimerHandle, FTimerDelegate::CreateUObject(this, &UA2HeartCoreComponent::StartPulse), 0.1f, false, -1.f);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x1454b9480
+// 0x1454b9480[22284]
 void UA2HeartCoreComponent::StartPulse()
 {
 	bPulsing = true;
@@ -343,109 +329,31 @@ void UA2HeartCoreComponent::StartPulse()
 	SoundComponent->PostAkEvent(ReadyPingAudioEvent, 0, FOnAkPostEventCallback());
 	GetWorld()->GetTimerManager().SetTimer(StateTimerHandle, FTimerDelegate::CreateUObject(this, &UA2HeartCoreComponent::StartHeartbeat), 0.2f, false, -1.f);
 }
-
-// 0x1454b9760
+// 0x1454b9760[22284]
 void UA2HeartCoreComponent::StartHeartbeat()
 {
-	const EControllerHand Hand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
-	StopHandHaptic(Hand);
-	SoundComponent->PostAkEvent(ReadyLoopAudioEvent, 0, FOnAkPostEventCallback());
-	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
-	{
-		OwningPawn->vrController->PlayHapticEffect(HeartbeatHaptic, Hand, 1.f, true);
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// shipping 0x1454b9810
+// shipping 0x145576da0
 void UA2HeartCoreComponent::HandleCorePulled()
 {
-	bAudioEngaged = false;
-	bPulsing = false;
-	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
-	if (TimerManager.TimerExists(StateTimerHandle))
-	{
-		TimerManager.ClearTimer(StateTimerHandle);
-	}
-	StateTimerHandle.Invalidate();
-	if (bExcluded)
-	{
-		return;
-	}
-	if (ExclusionVolumeCount <= 0)
-	{
-		FVector SpawnLocation;
-		if (ActiveGrabber != nullptr)
-		{
-			SpawnLocation = ActiveGrabber->isLeftHand ? LeftHandLocation : RightHandLocation; // +0x4C8 / +0x500
-		}
-		else
-		{
-			SpawnLocation = GetComponentLocation(); // ComponentToWorld translation +0x1F0
-		}
-		if (OwningPawn != nullptr)
-		{
-			OwningPawn->Server_SpawnHeartBall(SpawnLocation); // 0x14534ca40
-		}
-		if (bLogStateChanges)
-		{
-			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnPull - COMPLETE"), *GetOwner()->GetName());
-		}
-		SetCoreState(StatePulled);
-	}
-	if (OwningPawn != nullptr)
-	{
-		OwningPawn->SetHeartCoreProxyVisible(false); // 0x145504020
-		OwningPawn->GetHeartBallProxy()->SetRelativeScale3D(PulseBaseScale);
-	}
-	SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
-	SoundComponent->PostAkEvent(PullAudioEvent1, 0, FOnAkPostEventCallback());
-	SoundComponent->PostAkEvent(PullAudioEvent2, 0, FOnAkPostEventCallback());
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// shipping 0x1454b8120
+// shipping 0x145574c00
 void UA2HeartCoreComponent::HandleOuterVolumeEndOverlap(EControllerHand Hand)
 {
-	if (ExclusionVolumeCount > 0)
-	{
-		if (bLogStateChanges)
-		{
-			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnOuterVolumeEndOverlap -> AVAILABLE"), *GetOwner()->GetName());
-		}
-		SetCoreState(StateAvailable);
-		return;
-	}
-	const EControllerHand ActiveHand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
-	bool bRelease = true;
-	if (Hand != ActiveHand)
-	{
-		// the other hand keeps the core engaged while it is still inside the outer volume
-		const EControllerHand OtherHand = Hand == EControllerHand::Left ? EControllerHand::Right : (Hand == EControllerHand::Right ? EControllerHand::Left : EControllerHand::AnyHand);
-		const bool* OtherInOuter = InOuter.Find(OtherHand); // inlined TMap probe; shipping dereferences the result unchecked
-		bRelease = !(OtherInOuter != nullptr && *OtherInOuter);
-	}
-	else if (CoreState == StateActive)
-	{
-		HandleCorePulled();
-		bRelease = false;
-	}
-	if (bRelease)
-	{
-		HandleCoreReleased();
-	}
-	if (bLogOverlapChanges)
-	{
-		UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - OnOuterVolumeEndOverlap"), *GetOwner()->GetName());
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// shipping 0x1454b3c60
+// shipping 0x145571b50
 bool UA2HeartCoreComponent::IsWithinAngle(const FVector& A, const FVector& B, float AngleDegrees)
 {
 	const float Dot = (float)(A | B);
 	return AngleDegrees >= FMath::Acos(FMath::Clamp(Dot, -1.f, 1.f)) * 57.295776f;
 }
-
-// shipping 0x1454b35b0
+// shipping 0x1455715b0
 bool UA2HeartCoreComponent::SphereOverlapsCone(const FVector& Center, float Radius, const FVector& Tip, const FVector& Axis, float AngleDegrees, float Length, const FVector& PlaneNormal)
 {
 	const FVector Offset = Center - Tip;
@@ -465,8 +373,7 @@ bool UA2HeartCoreComponent::SphereOverlapsCone(const FVector& Center, float Radi
 	const FVector RotatedB = UKismetMathLibrary::RotateAngleAxis(Direction, -SpreadDegrees, PlaneNormal);
 	return IsWithinAngle(Axis, RotatedA, AngleDegrees) || IsWithinAngle(Axis, RotatedB, AngleDegrees);
 }
-
-// shipping 0x1454ad960
+// shipping 0x14556cf10
 FVector UA2HeartCoreComponent::GetHandSocketLocation(const UGrabComponent* Grabber) const
 {
 	static const FName HandRSocket(TEXT("HandRSocket")); // qword_149C5D070
@@ -479,14 +386,13 @@ FVector UA2HeartCoreComponent::GetHandSocketLocation(const UGrabComponent* Grabb
 		if (Renderer != nullptr && Renderer->AnimationInstanceId != -1)
 		{
 			FMatrix SocketMatrix;
-			AnimSys->GetSocketMatrix(Renderer->AnimationInstanceId, Socket, 0, SocketMatrix); // 0x145371690, world space
+			AnimSys->GetSocketMatrix(Renderer->AnimationInstanceId, Socket, 0, SocketMatrix); // 0x1453c7950, world space
 			return SocketMatrix.GetOrigin();
 		}
 	}
 	return FVector::ZeroVector; // FMatrix::Identity row 3
 }
-
-// shipping 0x1454adc10
+// shipping 0x14556d350
 FTransform UA2HeartCoreComponent::GetCoreTransform() const
 {
 	if (OwningPawn == nullptr)
@@ -523,8 +429,157 @@ FTransform UA2HeartCoreComponent::GetCoreTransform() const
 	const FMatrix Core(FPlane(AxisX, 0.0), FPlane(AxisY, 0.0), FPlane(Up, 0.0), FPlane(Origin, 1.0));
 	return UKismetMathLibrary::Conv_MatrixToTransform(Core);
 }
+// shipping 0x1455654d0
+void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerHand Hand, const FVector& PalmNormal, bool& OutAligned)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// shipping 0x1454b0ab0[22284] (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
+void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+// shipping 0x1454ba620[22284]
+void UA2HeartCoreComponent::HandleHeartBallReset()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
 
-// shipping 0x1454a2a90
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x14531e560, impl 0x14557a9b0
+void UA2HeartCoreComponent::ReceiveGripAction(AVRPawn* GripOwner, URollbackGrabberRef* Grabber, bool ActionState)
+{
+	if (ExclusionVolumeCount <= 0 && Grabber)
+	{
+		const EControllerHand Hand = Grabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right;
+		if (InInner.FindChecked(Hand))
+		{
+			if (ActionState)
+			{
+				ActiveGrabber = Grabber;
+				HandleCoreGrabbed(Grabber);
+			}
+			else
+			{
+				HandleCoreReleased();
+			}
+		}
+	}
+}
+// shipping 0x145576340
+void UA2HeartCoreComponent::HandleDetectionDelayElapsed()
+{
+	if (OwningPawn != nullptr && (SpawnedHeartBall != nullptr || OwningPawn->HeartBall != nullptr) && ExclusionVolumeCount <= 0 && HeartBallSpawner != nullptr)
+	{
+		HeartBallSpawner->ResetHeartBall_Server(); // 0x14535cab0
+	}
+	if (!bExcluded)
+	{
+		if (bLogStateChanges)
+		{
+			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnPledge - ACTIVE"), *GetOwner()->GetName());
+		}
+		SetCoreState(StateActive);
+		bAudioEngaged = true;
+		SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
+		GetWorld()->GetTimerManager().SetTimer(StateTimerHandle, FTimerDelegate::CreateUObject(this, &UA2HeartCoreComponent::StartPulse), 0.1f, false, -1.f);
+	}
+}
+// 0x1454b9760[22284]
+void UA2HeartCoreComponent::StartHeartbeat()
+{
+	const EControllerHand Hand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
+	StopHandHaptic(Hand);
+	SoundComponent->PostAkEvent(ReadyLoopAudioEvent, 0, FOnAkPostEventCallback());
+	if (OwningPawn != nullptr && OwningPawn->vrController != nullptr)
+	{
+		OwningPawn->vrController->PlayHapticEffect(HeartbeatHaptic, Hand, 1.f, true);
+	}
+}
+// shipping 0x145576da0
+void UA2HeartCoreComponent::HandleCorePulled()
+{
+	bAudioEngaged = false;
+	bPulsing = false;
+	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
+	if (TimerManager.TimerExists(StateTimerHandle))
+	{
+		TimerManager.ClearTimer(StateTimerHandle);
+	}
+	StateTimerHandle.Invalidate();
+	if (bExcluded)
+	{
+		return;
+	}
+	if (ExclusionVolumeCount <= 0)
+	{
+		FVector SpawnLocation;
+		if (ActiveGrabber != nullptr)
+		{
+			SpawnLocation = ActiveGrabber->isLeftHand ? LeftHandLocation : RightHandLocation; // +0x4C8 / +0x500
+		}
+		else
+		{
+			SpawnLocation = GetComponentLocation(); // ComponentToWorld translation +0x1F0
+		}
+		if (OwningPawn != nullptr)
+		{
+			OwningPawn->Server_SpawnHeartBall(SpawnLocation); // 0x14534ca40[22284]
+		}
+		if (bLogStateChanges)
+		{
+			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnPull - COMPLETE"), *GetOwner()->GetName());
+		}
+		SetCoreState(StatePulled);
+	}
+	if (OwningPawn != nullptr)
+	{
+		OwningPawn->SetHeartCoreProxyVisible(false); // 0x145504020[22284]
+		OwningPawn->GetHeartBallProxy()->SetRelativeScale3D(PulseBaseScale);
+	}
+	SoundComponent->PostAkEvent(StopAllAudioEvent, 0, FOnAkPostEventCallback());
+	SoundComponent->PostAkEvent(PullAudioEvent1, 0, FOnAkPostEventCallback());
+	SoundComponent->PostAkEvent(PullAudioEvent2, 0, FOnAkPostEventCallback());
+}
+// shipping 0x145574c00
+void UA2HeartCoreComponent::HandleOuterVolumeEndOverlap(EControllerHand Hand)
+{
+	if (ExclusionVolumeCount > 0)
+	{
+		if (bLogStateChanges)
+		{
+			UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) State Change - OnOuterVolumeEndOverlap -> AVAILABLE"), *GetOwner()->GetName());
+		}
+		SetCoreState(StateAvailable);
+		return;
+	}
+	const EControllerHand ActiveHand = ActiveGrabber != nullptr ? (ActiveGrabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right) : EControllerHand::AnyHand;
+	bool bRelease = true;
+	if (Hand != ActiveHand)
+	{
+		// the other hand keeps the core engaged while it is still inside the outer volume
+		const EControllerHand OtherHand = Hand == EControllerHand::Left ? EControllerHand::Right : (Hand == EControllerHand::Right ? EControllerHand::Left : EControllerHand::AnyHand);
+		const bool* OtherInOuter = InOuter.Find(OtherHand); // inlined TMap probe; shipping dereferences the result unchecked
+		bRelease = !(OtherInOuter != nullptr && *OtherInOuter);
+	}
+	else if (CoreState == StateActive)
+	{
+		HandleCorePulled();
+		bRelease = false;
+	}
+	if (bRelease)
+	{
+		HandleCoreReleased();
+	}
+	if (bLogOverlapChanges)
+	{
+		UE_LOG(LogHeartCoreNew, Log, TEXT("HEARTCORE (%s) Overlap - OnOuterVolumeEndOverlap"), *GetOwner()->GetName());
+	}
+}
+// shipping 0x1455654d0
 void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerHand Hand, const FVector& PalmNormal, bool& OutAligned)
 {
 	const FTransform Core = GetCoreTransform();
@@ -558,10 +613,10 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 	bool bInInner = false;
 	if (OutAligned)
 	{
-		const FVector CoreUp = CoreRotation.RotateVector(FVector(0.0, 0.0, 1.0));      // 0x1454ae540
-		const FVector ConeAxis = -CoreY;                                                // 0x1454ae750
-		const FVector ConeTip = Core.TransformPosition(InnerConeOriginOffset) + CoreY * (double)InnerConeLength; // 0x1454ae8e0
-		const FVector CoreSide = -CoreRotation.RotateVector(FVector(1.0, 0.0, 0.0));   // 0x1454ada80
+		const FVector CoreUp = CoreRotation.RotateVector(FVector(0.0, 0.0, 1.0));      // 0x14556db40
+		const FVector ConeAxis = -CoreY;                                                // 0x14556dd40
+		const FVector ConeTip = Core.TransformPosition(InnerConeOriginOffset) + CoreY * (double)InnerConeLength; // 0x14556e010
+		const FVector CoreSide = -CoreRotation.RotateVector(FVector(1.0, 0.0, 0.0));   // 0x14556d1d0
 		const bool bInWidth = SphereOverlapsCone(HandLocation, HandRadius, ConeTip, ConeAxis, InnerConeWidthAngle, InnerConeLength, CoreUp);
 		bInInner = bInWidth && SphereOverlapsCone(HandLocation, HandRadius, ConeTip, ConeAxis, InnerConeHeightAngle, InnerConeLength, CoreSide);
 	}
@@ -636,8 +691,7 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 	}
 	OldInInner.FindChecked(Hand) = InInner.FindChecked(Hand);
 }
-
-// shipping 0x1454b0ab0 (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
+// shipping 0x1454b0ab0[22284] (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
 void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
 {
 	if (Ball == nullptr)
@@ -647,11 +701,10 @@ void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
 	SpawnedHeartBall = Ball; // +0x280
 	if (ActiveGrabber != nullptr && Ball->NewGrabbableComponent != nullptr) // +0x230, ball +0x4E0
 	{
-		ActiveGrabber->GrabOrSwap(Ball->NewGrabbableComponent); // tail jump 0x1454abe20
+		ActiveGrabber->GrabOrSwap(Ball->NewGrabbableComponent); // tail jump 0x1454abe20[22284]
 	}
 }
-
-// shipping 0x1454ba620
+// shipping 0x1454ba620[22284]
 void UA2HeartCoreComponent::HandleHeartBallReset()
 {
 	if (bExcluded)
@@ -660,12 +713,13 @@ void UA2HeartCoreComponent::HandleHeartBallReset()
 	}
 	if (OwningPawn != nullptr)
 	{
-		OwningPawn->SetHeartCoreProxyVisible(true); // 0x145504020
+		OwningPawn->SetHeartCoreProxyVisible(true); // 0x145504020[22284]
 		ADiscEntity* Ball = SpawnedHeartBall != nullptr ? SpawnedHeartBall.Get() : OwningPawn->HeartBall.Get();
 		if (Ball != nullptr)
 		{
-			Ball->ResetHeartBall(); // 0x145316740 (ProcessEvent NAME_ResetHeartBall)
+			Ball->ResetHeartBall(); // 0x145316740[22284] (ProcessEvent NAME_ResetHeartBall)
 		}
 	}
 	SoundComponent->PostAkEvent(ResetAudioEvent, 0, FOnAkPostEventCallback());
 }
+#endif // CL 22284 reference (stubbed)

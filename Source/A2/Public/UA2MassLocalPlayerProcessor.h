@@ -1,27 +1,27 @@
-// NOTE: mc helper #22: ctor, ConfigureQueries/Execute overrides and the +0x360 query (vtable 0x14849d838). Not marked: see .cpp.
+// @wip (CL 31419 delta)
+// NOTE: mc helper #22: ctor, ConfigureQueries/Execute overrides and the +0x360 query (vtable 0x14855bd28). Not marked: see .cpp.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
-#include "UAAMassProcessorBase.h"
+#include "UAxMassProcessorBase.h"
 #include "MassEntityQuery.h"
 #include "UA2MassLocalPlayerProcessor.generated.h"
 
 
 // shipping size 0x600
 UCLASS(Blueprintable, BlueprintType, Config=Mass, DefaultConfig, EditInlineNew)
-class A2_API UA2MassLocalPlayerProcessor : public UAAMassProcessorBase
+class A2_API UA2MassLocalPlayerProcessor : public UAxMassProcessorBase
 {
 	GENERATED_BODY()
-
 public:
-	UA2MassLocalPlayerProcessor(); // ictor 0x1452f3af0 -> ctor 0x1453d7a30
+	UA2MassLocalPlayerProcessor(); // ictor 0x1453264a0 -> ctor 0x14542f5d0
 
 protected:
-	virtual void ConfigureQueries() override; // slot 95, 0x1453e63c0
-	virtual void Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context) override; // slot 96, 0x1453e90a0
+	virtual void ConfigureQueries() override; // slot 95, 0x14543b720
+	virtual void Execute(FMassEntityManager& EntityManager, FMassExecutionContext& Context) override; // slot 96, 0x14543e460
 
-	// Non-reflected (name inferred; hides UAAMassProcessorBase::EntityQuery at +0xC0, as in shipping).
+	// Non-reflected (name inferred; hides UAxMassProcessorBase::EntityQuery at +0xC0, as in shipping).
 	FMassEntityQuery EntityQuery; // shipping +0x360
 };

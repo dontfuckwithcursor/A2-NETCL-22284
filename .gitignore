@@ -12,3 +12,5 @@ Plugins/*/Intermediate/
 
 # Over GitHub LFS 2 GB per-file limit (3.7 GB): kept local only
 Content/A2/Maps/Station_Prime/Prime_LightingVista_Base_BuiltData.ubulk
+# CL 31419 (5.1 GB)
+Content/A2/Maps/Station_Prime/Lighting/Prime_LightingVista_Nebula01_BuiltData.ubulk

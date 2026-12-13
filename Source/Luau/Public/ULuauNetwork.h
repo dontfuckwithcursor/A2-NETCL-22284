@@ -17,17 +17,17 @@ class LUAU_API ULuauNetwork : public UObject
 public:
 
 	UFUNCTION()
-	static bool HasWorldAuthority(UWorld* World); // thunk 0x144625020
+	static bool HasWorldAuthority(UWorld* World); // thunk 0x144697050
 	UFUNCTION()
-	static bool IsClient(UWorld* World); // thunk 0x1446250d0
+	static bool IsClient(UWorld* World); // thunk 0x144697100
 	UFUNCTION()
-	static bool IsDedicatedServer(UWorld* World); // thunk 0x144625180
+	static bool IsDedicatedServer(UWorld* World); // thunk 0x1446971b0
 	UFUNCTION()
-	static bool IsListenServer(UWorld* World); // thunk 0x144625200
+	static bool IsListenServer(UWorld* World); // thunk 0x144697230
 	UFUNCTION()
-	static bool IsNetworkedWorld(UWorld* World); // thunk 0x1446252b0
+	static bool IsNetworkedWorld(UWorld* World); // thunk 0x1446972e0
 	UFUNCTION()
-	static bool IsServer(UWorld* World); // thunk 0x144625360
+	static bool IsServer(UWorld* World); // thunk 0x144697390
 	UFUNCTION()
-	static bool IsStandalone(UWorld* World); // thunk 0x144625410
+	static bool IsStandalone(UWorld* World); // thunk 0x144697440
 };

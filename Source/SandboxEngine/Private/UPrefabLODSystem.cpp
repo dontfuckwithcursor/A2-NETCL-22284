@@ -1,6 +1,15 @@
-// @reconstructed
-// NOTE: ctor 0x1446a2e20 / dtor 0x1446a4460 (member defaults in the header). RegisterPrefab 0x1446f3690, UpdateViewLocation 0x1446fe2f0,
-// NOTE:   IsEntryVisible 0x1446ccf00. The gamemode's LOD overrides (ULoadedGameMode +0x260..+0x28B, from settings.DefaultLODSettings) apply
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144728280): owned function CHANGED since CL 22284 (0x1446a2e20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144729630): cited-game function CHANGED since CL 22284 (0x1446a4460); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ccf00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d2a23); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d2a27); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d3be0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f3690); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446f8f00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446fe2f0); re-reconstruct from the 31419 binary
+// NOTE: ctor 0x144728280 / dtor 0x144729630 (member defaults in the header). RegisterPrefab 0x1446f3690[22284], UpdateViewLocation 0x1446fe2f0[22284],
+// NOTE:   IsEntryVisible 0x1446ccf00[22284]. The gamemode's LOD overrides (ULoadedGameMode +0x260..+0x28B, from settings.DefaultLODSettings) apply
 // NOTE:   on top of the definition's settings in shipping; they are not decoded here, so the definition's settings are used as-is.
 #include "UPrefabLODSystem.h"
 #include "GameFramework/Actor.h"
@@ -10,7 +19,7 @@
 
 static_assert(sizeof(FPrefabLODEntry) == 0x38, "shipping entry stride 0x38");
 
-// 0x1446f3690
+// 0x1446f3690[22284]
 void UPrefabLODSystem::RegisterPrefab(UPrefabComponent* Prefab)
 {
 	RegisteredPrefabs.Add(Prefab); // +0x68
@@ -26,7 +35,7 @@ void UPrefabLODSystem::RegisterPrefab(UPrefabComponent* Prefab)
 	Prefab->LODIndex = LODEntries.Add(Entry); // +0x394
 }
 
-// 0x1446ccf00
+// 0x1446ccf00[22284]
 bool UPrefabLODSystem::IsEntryVisible(int32 Index, const FVector& ViewLocation) const
 {
 	const FPrefabLODEntry& Entry = LODEntries[Index];
@@ -51,7 +60,7 @@ bool UPrefabLODSystem::IsEntryVisible(int32 Index, const FVector& ViewLocation) 
 	return Settings.MaxDrawDistance <= 0.f || Distance <= Settings.MaxDrawDistance;
 }
 
-// 0x1446fe2f0
+// 0x1446fe2f0[22284]
 void UPrefabLODSystem::UpdateViewLocation(const FVector& ViewLocation)
 {
 	Vector48 = ViewLocation; // +0x48
@@ -80,7 +89,7 @@ void UPrefabLODSystem::UpdateViewLocation(const FVector& ViewLocation)
 	}
 }
 
-// 0x1446f8f00
+// 0x1446f8f00[22284]
 void UPrefabLODSystem::SetPrefabHidden(UPrefabComponent* Prefab, bool bHidden)
 {
 	const int32 Index = Prefab->LODIndex; // +0x394
@@ -89,7 +98,7 @@ void UPrefabLODSystem::SetPrefabHidden(UPrefabComponent* Prefab, bool bHidden)
 		return;
 	}
 	LODEntries[Index].bHidden = bHidden; // +0x1A
-	const bool bVisible = IsEntryVisible(Index, Vector48); // 0x1446ccf00 with the last view location (+0x48)
+	const bool bVisible = IsEntryVisible(Index, Vector48); // 0x1446ccf00[22284] with the last view location (+0x48)
 	if (UPrefabComponent* Registered = RegisteredPrefabs[Index].Get()) // +0x68 (shipping indexes it unchecked)
 	{
 		Registered->actor->SetActorHiddenInGame(!bVisible); // prefab +0x3E8, vtable +0x360

@@ -1,16 +1,18 @@
-// @reconstructed
-// NOTE: Complete: all 5 UFUNCTIONs. GenerateRandomLayout = 0x145315fb0 (the thunk 0x145317ae0 move-assigns its result);
-// NOTE:   SetColumnFill/SetRowFill share ONE thunk (0x145318c50 -> 0x1453be4b0), so in shipping SetRowFill writes ColumnFill
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145368b50): cited-game function CHANGED since CL 22284 (0x145315fb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x145315ffc); re-reconstruct from the 31419 binary
+// NOTE: Complete: all 5 UFUNCTIONs. GenerateRandomLayout = 0x145368b50 (the thunk 0x145369fb0 move-assigns its result);
+// NOTE:   SetColumnFill/SetRowFill share ONE thunk (0x14536b1d0 -> 0x145450210), so in shipping SetRowFill writes ColumnFill
 // NOTE:   (copy-paste bug in the original; its parameter is even named ColumnNumber). Kept faithful.
-// NOTE:   SetColumnWidthOverride (0x145319120) / SetRowHeightOverride (0x145319e80) are inlined in their thunks.
-// NOTE: Findings: 0x145315e50 = FLayoutSettings size validation (pads Column/RowFill with the defaults, SetNumZeroed on the
+// NOTE:   SetColumnWidthOverride (0x14536b5b0) / SetRowHeightOverride (0x14536c060) are inlined in their thunks.
+// NOTE: Findings: 0x1453689f0 = FLayoutSettings size validation (pads Column/RowFill with the defaults, SetNumZeroed on the
 // NOTE:   override arrays), mirrored here as the file-static ValidateLayoutSettings (FLayoutSettings is a shared generated struct).
-// NOTE:   Shipping's FLayoutSettings default ctor sets DefaultColumnFill = 1.0f and DefaultRowFill = 0 (0x145315ffc), mirrored in A2Types.h.
+// NOTE:   Shipping's FLayoutSettings default ctor sets DefaultColumnFill = 1.0f and DefaultRowFill = 0 (0x145315ffc[22284]), mirrored in A2Types.h.
 #include "UDataTableLayoutSettingsBPFL.h"
 
 namespace
 {
-	// shipping 0x145315e50
+	// shipping 0x1453689f0
 	void ValidateLayoutSettings(FLayoutSettings& Settings)
 	{
 		for (int32 Index = Settings.ColumnFill.Num(); Index < Settings.NumColumns; ++Index)
@@ -26,7 +28,7 @@ namespace
 	}
 }
 
-// native thunk 0x145317ae0, impl 0x145315fb0
+// native thunk 0x145369fb0, impl 0x145368b50
 FLayoutSettings UDataTableLayoutSettingsBPFL::GenerateRandomLayout()
 {
 	FLayoutSettings Layout;
@@ -63,7 +65,7 @@ FLayoutSettings UDataTableLayoutSettingsBPFL::GenerateRandomLayout()
 	return Layout;
 }
 
-// native thunk 0x145318c50, impl 0x1453be4b0
+// native thunk 0x14536b1d0, impl 0x145450210
 FLayoutSettings UDataTableLayoutSettingsBPFL::SetColumnFill(const FLayoutSettings& Settings, int32 ColumnNumber, float FillValue)
 {
 	FLayoutSettings Result = Settings;
@@ -75,7 +77,7 @@ FLayoutSettings UDataTableLayoutSettingsBPFL::SetColumnFill(const FLayoutSetting
 	return Result;
 }
 
-// native thunk 0x145319120 (body inlined)
+// native thunk 0x14536b5b0 (body inlined)
 FLayoutSettings UDataTableLayoutSettingsBPFL::SetColumnWidthOverride(const FLayoutSettings& Settings, int32 ColumnNumber, float OverrideSize)
 {
 	FLayoutSettings Result = Settings;
@@ -87,13 +89,13 @@ FLayoutSettings UDataTableLayoutSettingsBPFL::SetColumnWidthOverride(const FLayo
 	return Result;
 }
 
-// native thunk 0x145318c50: the SAME folded thunk/impl as SetColumnFill, so shipping writes ColumnFill here (original bug).
+// native thunk 0x14536b1d0: the SAME folded thunk/impl as SetColumnFill, so shipping writes ColumnFill here (original bug).
 FLayoutSettings UDataTableLayoutSettingsBPFL::SetRowFill(const FLayoutSettings& Settings, int32 ColumnNumber, float FillValue)
 {
 	return SetColumnFill(Settings, ColumnNumber, FillValue);
 }
 
-// native thunk 0x145319e80 (body inlined)
+// native thunk 0x14536c060 (body inlined)
 FLayoutSettings UDataTableLayoutSettingsBPFL::SetRowHeightOverride(const FLayoutSettings& Settings, int32 RowNumber, float OverrideSize)
 {
 	FLayoutSettings Result = Settings;

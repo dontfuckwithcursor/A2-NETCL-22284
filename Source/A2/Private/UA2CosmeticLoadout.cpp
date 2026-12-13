@@ -1,9 +1,10 @@
-// @reconstructed
-// NOTE: Done: ctor (0x14535fa80) and all 7 UFUNCTIONs (impls 0x145370b70/b80/ba0, 0x145379120/130/150/170).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453e1e10): owned function CHANGED since CL 22284 (0x14535fa80); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (0x1453e1e10) and all 7 UFUNCTIONs (impls 0x1453fa7f0/b80/ba0, 0x145416530/130/150/170).
 // NOTE: Shipping getters/setters index the arrays by enum value without bounds checks; kept as plain indexing.
 #include "UA2CosmeticLoadout.h"
 
-// ctor 0x14535fa80: default constructor.
+// ctor 0x1453e1e10: default constructor.
 UA2CosmeticLoadout::UA2CosmeticLoadout()
 {
 	MaterialVec4Params.Init(FVector4f(0.f, 0.f, 0.f, 1.f), 4);
@@ -21,50 +22,50 @@ UA2CosmeticLoadout::UA2CosmeticLoadout()
 	MaterialScalarParams[3] = 0.f;
 }
 
-// native thunk 0x1452dee40
-// impl 0x145370b70
+// native thunk 0x145314210
+// impl 0x1453fa7f0
 float UA2CosmeticLoadout::GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam InParamName) const
 {
 	return MaterialScalarParams[(uint8)InParamName];
 }
 
-// native thunk 0x1452deed0
-// impl 0x145370b80
+// native thunk 0x1453142a0
+// impl 0x1453fa800
 FVector2D UA2CosmeticLoadout::GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param InParamName) const
 {
 	return MaterialVec2Params[(uint8)InParamName];
 }
 
-// native thunk 0x1452def70
-// impl 0x145370ba0
+// native thunk 0x145314340
+// impl 0x1453fa820
 FVector4f UA2CosmeticLoadout::GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param InParamName) const
 {
 	return MaterialVec4Params[(uint8)InParamName];
 }
 
-// native thunk 0x1452df440
-// impl 0x145379120
+// native thunk 0x145315730
+// impl 0x145416530
 void UA2CosmeticLoadout::SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam InParamName, float InScalarParam)
 {
 	MaterialScalarParams[(uint8)InParamName] = InScalarParam;
 }
 
-// native thunk 0x1452df510
-// impl 0x145379130
+// native thunk 0x145315800
+// impl 0x145416540
 void UA2CosmeticLoadout::SetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param InParamName, const FVector2D& InVectorParam)
 {
 	MaterialVec2Params[(uint8)InParamName] = InVectorParam;
 }
 
-// native thunk 0x1452df5f0
-// impl 0x145379150
+// native thunk 0x1453158e0
+// impl 0x145416560
 void UA2CosmeticLoadout::SetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param InParamName, const FVector4f& InVectorParam)
 {
 	MaterialVec4Params[(uint8)InParamName] = InVectorParam;
 }
 
-// native thunk 0x1452df6d0
-// impl 0x145379170
+// native thunk 0x1453159c0
+// impl 0x145416580
 void UA2CosmeticLoadout::SetMaterialVector4ParameterWithLinearColor(EA2CosmeticMaterialVec4Param InParamName, const FLinearColor& InLinearColorParam)
 {
 	MaterialVec4Params[(uint8)InParamName] = FVector4f(InLinearColorParam.R, InLinearColorParam.G, InLinearColorParam.B, InLinearColorParam.A);

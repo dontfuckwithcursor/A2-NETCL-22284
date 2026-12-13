@@ -7,6 +7,6 @@ public class A2EditorTarget : TargetRules
 		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.V5;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_4;
-		ExtraModuleNames.AddRange(new string[] { "A2", "SandboxEngine", "AAProgression", "NetVars", "Luau", "A2ImGui", "AAFileWatcher", "AAMass", "AALevelEditor_Minimal", "OculusUtils" });
+		ExtraModuleNames.AddRange(new string[] { "A2", "A2Async", "SandboxEngine", "AAProgression", "AAItems", "NetVars", "NetConfig", "Luau", "AAFileWatcher", "AALevelEditor_Minimal" });
 	}
 }

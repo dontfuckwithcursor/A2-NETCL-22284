@@ -1,0 +1,38 @@
+// Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
+#pragma once
+
+#include "CoreMinimal.h"
+#include "A2Types.h"
+#include "Components/WidgetComponent.h"
+#include "UObject/NoExportTypes.h"
+#include "UAxWidgetCoreComponent.generated.h"
+
+class AAxWidgetView;
+class UMaterialInstance;
+class UTextureRenderTarget2D;
+
+// shipping size 0x730
+UCLASS(Blueprintable, BlueprintType, Config=Engine, EditInlineNew)
+class A2_API UAxWidgetCoreComponent : public UWidgetComponent
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY()
+	TObjectPtr<UMaterialInstance> ViewMaterial; // 0x0710
+	UPROPERTY(Transient)
+	TArray<FWidgetView> WidgetViews; // 0x0718
+
+	UFUNCTION(BlueprintCallable, Category="A2")
+	UTextureRenderTarget2D* AxGetRenderTarget(); // thunk 0x14535d280
+	UFUNCTION(BlueprintCallable, Category="A2")
+	AAxWidgetView* CreateAxWidgetView(); // thunk 0x14535d500
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void RequestWidgetAtTransform(const FTransform& SpawnTransform); // thunk 0x14535dd60
+	UFUNCTION(BlueprintCallable, Category="A2")
+	AAxWidgetView* RequestWidgetView(); // thunk 0x14535de70
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void ReturnWidget(); // thunk 0x14535df90
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void ReturnWidgetView(AAxWidgetView* WidgetView); // thunk 0x142dfaff0
+};

@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -38,10 +38,10 @@ public:
 	virtual void RouteAddNetworkActorToNodes(const FNewReplicatedActorInfo& ActorInfo, FGlobalActorReplicationInfo& GlobalInfo) override;
 	virtual void RouteRemoveNetworkActorToNodes(const FNewReplicatedActorInfo& ActorInfo) override;
 
-	// Non-reflected (shipping offsets; ctor in InternalConstructor 0x1452f3cc0)
+	// Non-reflected (shipping offsets; ctor in InternalConstructor 0x1453333a0)
 	TMap<FName, FActorRepListRefView> AlwaysRelevantStreamingLevelActors; // shipping +0x5B8
 	TClassMap<uint8> ClassRepPolicies; // shipping +0x610 (TClassMap: lookups climb the class hierarchy) (EClassRepPolicy: 0 NotRouted, 1 RelevantAllConnections, 2 Spatialize_Static, 3 Spatialize_Dynamic, 4 Spatialize_Dormancy)
-	// (InternalConstructor 0x1452f3cc0: +0x5B8..+0x607 is the TMap above (bit-array secondary +0x5D8), +0x610..+0x69F the TClassMap
+	// (InternalConstructor 0x1453333a0: +0x5B8..+0x607 is the TMap above (bit-array secondary +0x5D8), +0x610..+0x69F the TClassMap
 	//  (InitNewElement TFunction +0x610, its TMap +0x650 with bit-array secondary +0x670); no further containers.)
 	float GridCellSize = 10000.f;      // shipping +0x6A0
 	float SpatialBiasX = -15000.f;     // shipping +0x6A4

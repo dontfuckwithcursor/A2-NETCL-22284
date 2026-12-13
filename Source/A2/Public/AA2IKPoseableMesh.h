@@ -9,7 +9,7 @@
 
 class UPoseableMeshComponent;
 
-// shipping size 0x2A0
+// shipping size 0x2A8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2IKPoseableMesh : public AActor
 {
@@ -17,7 +17,7 @@ class A2_API AA2IKPoseableMesh : public AActor
 
 public:
 	UPROPERTY(Instanced)
-	TObjectPtr<UPoseableMeshComponent> MeshComponent; // 0x0298
+	TObjectPtr<UPoseableMeshComponent> MeshComponent; // 0x02A0
 
-	AA2IKPoseableMesh(const FObjectInitializer& ObjectInitializer); // 0x14535d7e0
+	AA2IKPoseableMesh(const FObjectInitializer& ObjectInitializer); // 0x1453b75c0
 };

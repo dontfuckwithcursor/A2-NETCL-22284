@@ -1,11 +1,12 @@
-// @reconstructed
-// NOTE: ctor 0x14540e0d0, BeginPlay (slot 118, 0x145419080) and TickComponent (slot 121, 0x1454463e0) from the vtable.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14548f540): owned function CHANGED since CL 22284 (0x1454463e0); re-reconstruct from the 31419 binary
+// NOTE: ctor 0x145467230, BeginPlay (slot 118, 0x14546fb00) and TickComponent (slot 121, 0x14548f540) from the vtable.
 #include "UPropStabilizerComponent.h"
 #include "UPropMovementComponent.h"
 #include "Components/PrimitiveComponent.h"
 #include "GameFramework/Actor.h"
 
-// 0x14540e0d0: ticks (+0x42 |= 2); both axes default to the up vector, spin interpolation 1, no velocity alignment.
+// 0x145467230: ticks (+0x42 |= 2); both axes default to the up vector, spin interpolation 1, no velocity alignment.
 UPropStabilizerComponent::UPropStabilizerComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
@@ -15,7 +16,7 @@ UPropStabilizerComponent::UPropStabilizerComponent()
 	velocityAlignmentFactor = 0.0f;                 // +0xE0
 }
 
-// slot 118, 0x145419080: the base BeginPlay, both axes normalized (GetSafeNormal), then the owner's primitive and prop movement
+// slot 118, 0x14546fb00: the base BeginPlay, both axes normalized (GetSafeNormal), then the owner's primitive and prop movement
 // components are cached (vtable +0x6F0 FindComponentByClass).
 void UPropStabilizerComponent::BeginPlay()
 {
@@ -26,7 +27,7 @@ void UPropStabilizerComponent::BeginPlay()
 	Movement = GetOwner()->FindComponentByClass<UPropMovementComponent>();
 }
 
-// slot 121, 0x1454463e0. The spin is pulled toward the stable axis (in world space, sign chosen to match the current spin) keeping its
+// slot 121, 0x14548f540. The spin is pulled toward the stable axis (in world space, sign chosen to match the current spin) keeping its
 // magnitude: AngularVelocity += (Axis * |AngularVelocity| - AngularVelocity) * DeltaTime * spinAxisInterpolationFactor. With a prop
 // movement component its AngularVelocity is used and, when velocityAlignmentFactor > 0, the owner is also slerped (by DeltaTime *
 // velocityAlignmentFactor) toward the rotation that maps the world alignment direction onto the velocity, through
@@ -55,7 +56,7 @@ void UPropStabilizerComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	}
 	if (Primitive != nullptr)
 	{
-		const FVector AngularVelocity = Primitive->GetPhysicsAngularVelocityInRadians(NAME_None); // 0x143d792a0
+		const FVector AngularVelocity = Primitive->GetPhysicsAngularVelocityInRadians(NAME_None); // 0x143d69590
 		const double Speed = AngularVelocity.Size();
 		// NOTE: shipping takes the axis sign from the (null) prop movement component's AngularVelocity here, which would fault; the
 		// primitive's own angular velocity is used instead.

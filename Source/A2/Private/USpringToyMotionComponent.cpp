@@ -1,7 +1,9 @@
-// @reconstructed
-// NOTE: done: ctor (0x1453d8ba0; the spline subobject name literal is pooled, so it is read as "splineComponent"), ReceiveGrab (inline in the thunk),
-// NOTE: ReceiveCollision (0x1453f29e0), UpdateSplineMeshN (0x145405620; sub_143822e20 = GetLocationAndTangentAtSplinePoint, sub_14383a1b0 = SetStartAndEnd).
-// NOTE: BeginPlay 0x1453e0d20, TickComponent 0x145400a80 (crawl + spring visualization), CheckForNewSurfaces 0x1453e28e0.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1454376e0): owned function CHANGED since CL 22284 (0x1453e0d20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145459430): owned function CHANGED since CL 22284 (0x145400a80); re-reconstruct from the 31419 binary
+// NOTE: done: ctor (0x14542fbe0; the spline subobject name literal is pooled, so it is read as "splineComponent"), ReceiveGrab (inline in the thunk),
+// NOTE: ReceiveCollision (0x14544b9c0), UpdateSplineMeshN (0x14545ed40; sub_143822e20 = GetLocationAndTangentAtSplinePoint, sub_14383a1b0 = SetStartAndEnd).
+// NOTE: BeginPlay 0x1454376e0, TickComponent 0x145459430 (crawl + spring visualization), CheckForNewSurfaces 0x145439f90.
 #include "USpringToyMotionComponent.h"
 #include "Engine/StaticMesh.h"
 #include "CollisionQueryParams.h"
@@ -21,14 +23,14 @@ USpringToyMotionComponent::USpringToyMotionComponent()
 	crawling = false;
 	interpolationParam = 0.f;
 	swapSplineOrder = false;
-	splineComponent = CreateDefaultSubobject<USplineComponent>(TEXT("SpringToyVisualization")); // +0xB8, shipping subobject name (ctor 0x1453d8ba0)
+	splineComponent = CreateDefaultSubobject<USplineComponent>(TEXT("SpringToyVisualization")); // +0xB8, shipping subobject name (ctor 0x14542fbe0)
 }
 
-// 0x1453e0d20: the owner's prop movement, then (with visualization) a straight spline of >= 3 points 20 units apart along the owner's
+// 0x1454376e0: the owner's prop movement, then (with visualization) a straight spline of >= 3 points 20 units apart along the owner's
 // forward axis and one spline mesh per span; every surface/interpolation point starts at the owner's location
 void USpringToyMotionComponent::BeginPlay()
 {
-	Super::BeginPlay(); // 0x143709dd0
+	Super::BeginPlay(); // 0x1436f9ba0
 	AActor* Owner = GetOwner();
 	movement = Owner != nullptr ? Owner->FindComponentByClass<UPropMovementComponent>() : nullptr; // vtable +0x6F0, +0xE0
 	if (movement == nullptr)
@@ -41,31 +43,31 @@ void USpringToyMotionComponent::BeginPlay()
 		int32 NumPoints = splineComponent->GetNumberOfSplinePoints();
 		while (splineComponent->GetNumberOfSplinePoints() < 3)
 		{
-			splineComponent->AddSplinePoint(FVector::ZeroVector, ESplineCoordinateSpace::Local, false); // 0x1438100c0
+			splineComponent->AddSplinePoint(FVector::ZeroVector, ESplineCoordinateSpace::Local, false); // 0x1437ff7b0
 		}
 		NumPoints = FMath::Max(NumPoints, 3);
 		const FQuat OwnerRotation = Owner != nullptr ? Owner->GetActorQuat() : FQuat::Identity;
-		const FVector Axis = OwnerRotation.RotateVector(FVector::ForwardVector); // 0x1494bc340
+		const FVector Axis = OwnerRotation.RotateVector(FVector::ForwardVector); // 0x1495cc340
 		TArray<FVector> Points;
 		for (int32 Index = 0; Index < NumPoints; ++Index)
 		{
 			Points.Add(OwnerLocation + Axis * (double)(Index * 20));
 		}
-		splineComponent->SetSplinePoints(Points, ESplineCoordinateSpace::World, true); // 0x143839c70
+		splineComponent->SetSplinePoints(Points, ESplineCoordinateSpace::World, true); // 0x143829090
 		splineComponent->UpdateSpline(); // vtable +0xA48
 		for (int32 Index = 0; Index < NumPoints - 1; ++Index)
 		{
 			USplineMeshComponent* Mesh = NewObject<USplineMeshComponent>(this);
 			splineMeshes.Add(Mesh); // +0x198
-			Mesh->RegisterComponent(); // 0x143723c40
+			Mesh->RegisterComponent(); // 0x143713e90
 			Mesh->SetMobility(EComponentMobility::Movable); // vtable +0x5A8
 			Mesh->SetStaticMesh(splineMesh);                // vtable +0xA68, +0xC0
 			Mesh->CreationMethod = EComponentCreationMethod::Instance; // +0x95 = 2
 			Mesh->ForwardAxis = meshForwardAxis;            // +0x715 <- +0xC8
 			FVector StartPos, StartTangent, EndPos, EndTangent;
-			splineComponent->GetLocationAndTangentAtSplinePoint(Index, StartPos, StartTangent, ESplineCoordinateSpace::Local); // 0x143822e20
+			splineComponent->GetLocationAndTangentAtSplinePoint(Index, StartPos, StartTangent, ESplineCoordinateSpace::Local); // 0x1438121f0
 			splineComponent->GetLocationAndTangentAtSplinePoint(Index + 1, EndPos, EndTangent, ESplineCoordinateSpace::Local);
-			Mesh->SetStartAndEnd(StartPos, StartTangent, EndPos, EndTangent, true); // 0x14383a1b0
+			Mesh->SetStartAndEnd(StartPos, StartTangent, EndPos, EndTangent, true); // 0x143829590
 			Mesh->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);   // vtable +0x730 (3)
 			Mesh->SetMaterial(0, defaultMaterial);                           // vtable +0x668, +0xD0
 		}
@@ -77,10 +79,10 @@ void USpringToyMotionComponent::BeginPlay()
 	interpolationPoint2 = OwnerLocation; // +0x178
 }
 
-// 0x145400a80
+// 0x145459430
 void USpringToyMotionComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14372c3c0
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
 	AActor* Owner = GetOwner();
 	const FVector OwnerLocation = Owner != nullptr ? Owner->GetActorLocation() : FVector::ZeroVector;
 	if (!crawling) // +0xD8
@@ -102,7 +104,7 @@ void USpringToyMotionComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	const FVector CrawlLocation = FMath::Lerp(interpolationPoint1, interpolationPoint2, (double)interpolationParam);
 	if (movement != nullptr)
 	{
-		movement->Velocity = crawlingForward * 60.0; // +0xC0 (0x14855e560 = {60, 60})
+		movement->Velocity = crawlingForward * 60.0; // +0xC0 (0x14855e560[22284] = {60, 60})
 		movement->AngularVelocity = FVector::ZeroVector; // +0x4E0
 		movement->MoveInterpolationTarget(CrawlLocation, FQuat::FindBetweenVectors(FVector::UpVector, crawlingNormal).Rotator()); // vtable +0x5E0
 	}
@@ -147,7 +149,7 @@ void USpringToyMotionComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	UpdateSplineMeshN();
 }
 
-// native thunk 0x145342660, impl 0x1453e28e0: three traces on surfaceTraceChannel (owner ignored) from the next point: ahead (a wall),
+// native thunk 0x14539b470, impl 0x145439f90: three traces on surfaceTraceChannel (owner ignored) from the next point: ahead (a wall),
 // down (the floor continues) and back under (around an edge). A hit sets surfacePoint2 / interpolationPoint2 and the new crawl basis.
 void USpringToyMotionComponent::CheckForNewSurfaces()
 {
@@ -157,13 +159,13 @@ void USpringToyMotionComponent::CheckForNewSurfaces()
 	{
 		return;
 	}
-	FCollisionQueryParams Params(SCENE_QUERY_STAT(SpringToySurface), false, GetOwner()); // 0x143767600
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(SpringToySurface), false, GetOwner()); // 0x1437571e0
 	const ECollisionChannel Channel = surfaceTraceChannel; // +0xA8
 	const double Length = baseLength;
 	const FVector Ahead = interpolationPoint1 + crawlingForward * Length;
 	FHitResult Hit;
 	// 1) ahead: a wall half a length past the next point
-	if (World->LineTraceSingleByChannel(Hit, interpolationPoint1, Ahead + crawlingForward * (Length * 0.5), Channel, Params)) // 0x14377e2d0
+	if (World->LineTraceSingleByChannel(Hit, interpolationPoint1, Ahead + crawlingForward * (Length * 0.5), Channel, Params)) // 0x14377e2d0[22284]
 	{
 		surfacePoint2 = Hit.Location;
 		interpolationPoint2 = surfacePoint2 - crawlingForward * (Length * 0.5) + crawlingNormal * (Length * 0.5);
@@ -197,7 +199,7 @@ void USpringToyMotionComponent::CheckForNewSurfaces()
 	}
 }
 
-// native thunk 0x145342c20, impl 0x1453f29e0
+// native thunk 0x14539bd10, impl 0x14544b9c0
 void USpringToyMotionComponent::ReceiveCollision(const FVector& hitPoint, const FVector& hitNormal)
 {
 	crawling = false;
@@ -219,13 +221,13 @@ void USpringToyMotionComponent::ReceiveCollision(const FVector& hitPoint, const 
 	}
 }
 
-// native thunk 0x145342d10 (body inlined in the thunk)
+// native thunk 0x14539be00 (body inlined in the thunk)
 void USpringToyMotionComponent::ReceiveGrab()
 {
 	crawling = false;
 }
 
-// native thunk 0x1453447e0, impl 0x145405620
+// native thunk 0x14539d9d0, impl 0x14545ed40
 void USpringToyMotionComponent::UpdateSplineMeshN()
 {
 	if (!useVisualization)

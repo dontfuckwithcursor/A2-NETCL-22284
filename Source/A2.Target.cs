@@ -9,6 +9,6 @@ public class A2Target : TargetRules
 		IncludeOrderVersion = EngineIncludeOrderVersion.Unreal5_4;
 		bWithPushModel = true;
 		BuildEnvironment = TargetBuildEnvironment.Unique;
-		ExtraModuleNames.AddRange(new string[] { "A2", "SandboxEngine", "AAProgression", "NetVars", "Luau", "A2ImGui", "AAFileWatcher", "AAMass", "AALevelEditor_Minimal", "OculusUtils" });
+		ExtraModuleNames.AddRange(new string[] { "A2", "A2Async", "SandboxEngine", "AAProgression", "AAItems", "NetVars", "NetConfig", "Luau", "AAFileWatcher", "AALevelEditor_Minimal" });
 	}
 }

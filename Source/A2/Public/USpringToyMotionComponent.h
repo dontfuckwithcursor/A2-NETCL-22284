@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -65,16 +65,16 @@ public:
 	TArray<TObjectPtr<USplineMeshComponent>> splineMeshes; // 0x0198
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void CheckForNewSurfaces(); // thunk 0x145342660
+	void CheckForNewSurfaces(); // thunk 0x14539b470
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ReceiveCollision(const FVector& hitPoint, const FVector& hitNormal); // thunk 0x145342c20
+	void ReceiveCollision(const FVector& hitPoint, const FVector& hitNormal); // thunk 0x14539bd10
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ReceiveGrab(); // thunk 0x145342d10
+	void ReceiveGrab(); // thunk 0x14539be00
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void UpdateSplineMeshN(); // thunk 0x1453447e0
+	void UpdateSplineMeshN(); // thunk 0x14539d9d0
 
 
 	USpringToyMotionComponent();
-	virtual void BeginPlay() override; // 0x1453e0d20
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x145400a80
+	virtual void BeginPlay() override; // 0x1454376e0
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x145459430
 };

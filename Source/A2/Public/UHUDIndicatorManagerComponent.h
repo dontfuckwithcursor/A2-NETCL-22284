@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -19,8 +19,8 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UHUDIndicatorComponent>> Components; // 0x00A8
 
-	UHUDIndicatorManagerComponent(); // 0x1453d82c0 (ICF-shared with UReactiveHitManagerComponent)
+	UHUDIndicatorManagerComponent(); // 0x145466830 (ICF-shared with UReactiveHitManagerComponent)
 
-	virtual void BeginPlay() override; // slot 118, 0x1446cc040 (folded jmp Super)
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453fd290
+	virtual void BeginPlay() override; // slot 118, 0x144752a70 (folded jmp Super)
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x14548c0b0
 };

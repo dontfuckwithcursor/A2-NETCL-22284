@@ -1,20 +1,20 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
+#include "AAProgressionTypes.h"
 #include "SandboxEngineTypes.h"
 #include "ULuauBehavior.h"
 #include "UProgressionKioskComponent.generated.h"
 
 
-// shipping size 0x490
+// shipping size 0x510
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UProgressionKioskComponent : public ULuauBehavior
 {
 	GENERATED_BODY()
-
 public:
 	UPROPERTY()
 	TArray<FProgressionQuestReference> TargetQuests; // 0x0450
@@ -25,7 +25,13 @@ public:
 	UPROPERTY()
 	FString RewardHeader; // 0x0480
 
-	UProgressionKioskComponent(); // 0x145455d20
+	UProgressionKioskComponent(); // 0x1454e6550
 
-	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x1454718d0
+	virtual void LuauSlot196_OnServerDataChanged() override; // slot 196, 0x1454718d0[22284]
+	UPROPERTY()
+	TOptional<FA2GlyphColors> GlyphColors; // 0x0490
+	UPROPERTY()
+	TOptional<FProgressionQuestReference> ActivationQuest; // 0x04E4
+	UPROPERTY()
+	TOptional<FProgressionQuestReference> LicenceQuest; // 0x04F8
 };

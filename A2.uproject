@@ -10,6 +10,11 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "A2Async",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "SandboxEngine",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
@@ -20,7 +25,17 @@
 			"LoadingPhase": "Default"
 		},
 		{
+			"Name": "AAItems",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "NetVars",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "NetConfig",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		},
@@ -30,27 +45,12 @@
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "A2ImGui",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
 			"Name": "AAFileWatcher",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "AAMass",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
 			"Name": "AALevelEditor_Minimal",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "OculusUtils",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		}
@@ -62,6 +62,10 @@
 		},
 		{
 			"Name": "EnhancedInput",
+			"Enabled": true
+		},
+		{
+			"Name": "Gauntlet",
 			"Enabled": true
 		},
 		{
@@ -109,6 +113,30 @@
 			"Enabled": true
 		},
 		{
+			"Name": "AxCore",
+			"Enabled": true
+		},
+		{
+			"Name": "AxImGui",
+			"Enabled": true
+		},
+		{
+			"Name": "AxMass",
+			"Enabled": true
+		},
+		{
+			"Name": "AxOnline",
+			"Enabled": true
+		},
+		{
+			"Name": "OculusUtils",
+			"Enabled": true
+		},
+		{
+			"Name": "OnlineSubsystemMothership",
+			"Enabled": true
+		},
+		{
 			"Name": "ImGui",
 			"Enabled": true
 		},
@@ -116,5 +144,8 @@
 			"Name": "OculusXR",
 			"Enabled": true
 		}
+	],
+	"AdditionalPluginDirectories": [
+		"SharedPlugins"
 	]
 }

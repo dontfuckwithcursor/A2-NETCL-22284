@@ -19,5 +19,5 @@ public:
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2Entity> entity; // 0x00A8
 
-	void SetEntity(UA2Entity* InEntity); // 0x14342a6c0
+	void SetEntity(UA2Entity* InEntity); // 0x14341cd20
 };

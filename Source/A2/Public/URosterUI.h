@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -7,33 +7,33 @@
 #include "Blueprint/UserWidget.h"
 #include "URosterUI.generated.h"
 
-class UInvalidationBox;
+class ARosterParent;
+class UButton;
+class URichTextBlock;
 class UTextBlock;
 
-// shipping size 0x300
+// shipping size 0x318
 UCLASS(Blueprintable, BlueprintType, EditInlineNew)
 class A2_API URosterUI : public UUserWidget
 {
 	GENERATED_BODY()
 
-public:
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UTextBlock> NameList; // 0x02E0
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UTextBlock> LocationList; // 0x02E8
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UTextBlock> PlayerCount; // 0x02F0
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UInvalidationBox> RosterInvalidation; // 0x02F8
-
-	UFUNCTION()
-	void SetLocations(const FString& Locations); // thunk 0x14533a390
-	UFUNCTION()
-	void SetNames(const FString& Names); // thunk 0x14533a510
-	UFUNCTION()
-	void SetPlayerCount(uint32 Count); // thunk 0x14533a750
-
 
 protected:
 	virtual void NativeConstruct() override;
+public:
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UButton> BackPageButton; // 0x02E0
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UButton> ForwardPageButton; // 0x02E8
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<URichTextBlock> LocationListRichTextBlock; // 0x02F0
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<URichTextBlock> NameListRichTextBlock; // 0x02F8
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UTextBlock> PlayerCountAndPageText; // 0x0300
+	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
+	TObjectPtr<ARosterParent> RosterParent; // 0x0308
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UTextBlock> TitleText; // 0x0310
 };

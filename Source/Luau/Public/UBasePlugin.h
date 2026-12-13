@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -18,8 +19,8 @@ class LUAU_API UBasePlugin : public UActorComponent, public ILuauPlugin
 public:
 
 	UFUNCTION()
-	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x144624c50
+	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x144696c90
 
-	// ILuauPlugin slot 2, shipping 0x144616870
+	// ILuauPlugin slot 2, shipping 0x144683650
 	virtual void PreScriptLoad(ScriptInfo& Context) override;
 };

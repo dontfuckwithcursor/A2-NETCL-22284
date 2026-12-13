@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -19,13 +20,13 @@ public:
 	DECLARE_DYNAMIC_DELEGATE_OneParam(FUpdateEvent, const FVector&, Value);
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	UVectorNetVar* Clone(); // thunk 0x14467e6f0
+	UVectorNetVar* Clone(); // thunk 0x1446fb6a0
 	UFUNCTION(BlueprintPure, Category="A2")
-	FVector GetValue(); // thunk 0x14467e9b0
+	FVector GetValue(); // thunk 0x1446fb960
 	UFUNCTION(BlueprintPure, Category="A2")
-	static UVectorNetVar* MakeVector(FName VariableName, const FVector& Value); // thunk 0x14467f2b0
+	static UVectorNetVar* MakeVector(FName VariableName, const FVector& Value); // thunk 0x1446fc0e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetValue(const FVector& Value); // thunk 0x14467f830
+	void SetValue(const FVector& Value); // thunk 0x1446fc660
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void Subscribe(FUpdateEvent Event); // thunk 0x14467fb80
+	void Subscribe(const FString& Label, FUpdateEvent Event); // thunk 0x1446fcb00
 };

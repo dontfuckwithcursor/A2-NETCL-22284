@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // NOTE: bin1b: added OnWorldBeginPlay (slot 91) and the +0x30 int.
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
@@ -16,8 +16,8 @@ class A2_API UA2PartySubsystem : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
-	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x1454380e0
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x1454cb900
 
-	// Non-reflected (shipping +0x30): next party id, post-incremented by AVRPawn::Server_ApplyParty (0x145501f70); reset to 0 on listen servers
+	// Non-reflected (shipping +0x30): next party id, post-incremented by AVRPawn::Server_ApplyParty (0x145501f70[22284]); reset to 0 on listen servers
 	int32 NextPartyId = 0;
 };

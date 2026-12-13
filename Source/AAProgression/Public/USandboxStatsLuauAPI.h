@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,9 +18,9 @@ class AAPROGRESSION_API USandboxStatsLuauAPI : public UObject
 public:
 
 	UFUNCTION()
-	static void Complete(UWorld* World, int32 PlayerID, const FString& QuestID); // thunk 0x144694b00
+	static void Complete(UWorld* World, int32 PlayerID, const FString& QuestID); // thunk 0x144718050
 	UFUNCTION()
-	static void Event(UWorld* World, int32 PlayerID, const FString& EventID); // thunk 0x144694d70
+	static void Event(UWorld* World, int32 PlayerID, const FString& EventID); // thunk 0x1447182c0
 	UFUNCTION()
-	static void EventNumber(UWorld* World, int32 PlayerID, const FString& EventID, int32 Number); // thunk 0x144694ef0
+	static void EventNumber(UWorld* World, int32 PlayerID, const FString& EventID, int32 Number); // thunk 0x144718440
 };

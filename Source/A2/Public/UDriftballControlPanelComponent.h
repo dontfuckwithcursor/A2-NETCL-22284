@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,7 +18,7 @@ class A2_API UDriftballControlPanelComponent : public ULuauBehavior, public ILua
 	GENERATED_BODY()
 
 public:
-	UDriftballControlPanelComponent(); // ctor 0x14538b2a0
+	UDriftballControlPanelComponent(); // ctor 0x1453e2e80
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FControlPanelButtonHit);
 	UPROPERTY(BlueprintAssignable)
 	FControlPanelButtonHit RestartButtonHit; // 0x0478
@@ -27,11 +28,11 @@ public:
 	TObjectPtr<ADriftballControlPanel> DriftballControlPanel; // 0x0498
 
 	UFUNCTION()
-	void PracticeButtonOverlappedOnServer(); // thunk 0x14531f3d0
+	void PracticeButtonOverlappedOnServer(); // thunk 0x145371f80
 	UFUNCTION()
-	void PracticeModeButtonEmitNetEvent(); // thunk 0x14531f3f0
+	void PracticeModeButtonEmitNetEvent(); // thunk 0x145371fa0
 	UFUNCTION()
-	void RestartButtonEmitNetEvent(); // thunk 0x14531f410
+	void RestartButtonEmitNetEvent(); // thunk 0x145371fc0
 	UFUNCTION()
-	void RestartButtonOverlappedOnServer(); // thunk 0x14531f690
+	void RestartButtonOverlappedOnServer(); // thunk 0x145371fe0
 };

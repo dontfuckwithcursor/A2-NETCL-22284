@@ -1,5 +1,8 @@
-// @reconstructed
-// NOTE: Done: ctor (registers console command "a2.ui.EnablePerfHUD", lambda 0x1454fb710), FinalizeViews with the view-cache copy 0x1453e1a40.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145438ad0): cited-game function CHANGED since CL 22284 (0x1453e1c10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14556b050): owned function CHANGED since CL 22284 (0x1454ab550); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454fb710); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (registers console command "a2.ui.EnablePerfHUD", lambda 0x1454fb710[22284]), FinalizeViews with the view-cache copy 0x145438900.
 // NOTE: Findings: Init (slot 91) is a folded thunk to the parent implementation; Tick (slot 101) is empty in the shipping vtable
 // NOTE: (slot name approximate, not overridden here). Slots 120-125 are UCommonGameViewportClient's own HandleReroute*/IsKeyPriorityAboveUI.
 #include "UA2GameViewportClient.h"
@@ -19,13 +22,13 @@ UA2GameViewportClient::UA2GameViewportClient(const FObjectInitializer& ObjectIni
 		TEXT("0/1, true/false"),
 		FConsoleCommandWithArgsDelegate::CreateLambda([this](const TArray<FString>& Args)
 		{
-			// delegate instance vtable 0x148574e30, Execute 0x1454aa680 -> 0x1454fb710 (log category byte 0x1496D89F8, verbosity Error)
+			// delegate instance vtable 0x148684d18, Execute 0x14556af60 -> 0x1454fb710[22284] (log category byte 0x1497f2c88, verbosity Error)
 			if (Args.Num() <= 0)
 			{
 				UE_LOG(LogTemp, Error, TEXT("Command a2.ui.EnablePerfHUD was missing an argument."));
 				return;
 			}
-			const FString Arg = Args[0].ToLower(); // 0x140fce8a0
+			const FString Arg = Args[0].ToLower(); // 0x140fde9e0
 			if (Arg == TEXT("true") || Arg == TEXT("1"))
 			{
 				bPerfHUDEnabled = true; // +0x430
@@ -42,7 +45,7 @@ UA2GameViewportClient::UA2GameViewportClient(const FObjectInitializer& ObjectIni
 		ECVF_Default);
 }
 
-// 0x1453e1a40 (UA2GameInstance, this = the game instance): the view cache the IsXInViewFrustum helpers read. Written here as a file-local
+// 0x145438900 (UA2GameInstance, this = the game instance): the view cache the IsXInViewFrustum helpers read. Written here as a file-local
 // helper because the game instance's members it fills are public. Source fields: View +0x1690 ViewFrustum (both plane arrays copied),
 // +0xB60 the view origin, +0x1528 FOV, +0x370 the projection matrix (shipping FSceneView offsets).
 // NOTE: the +0xB60 / +0x370 fields are taken as ViewMatrices.GetViewOrigin() / GetProjectionMatrix() (the game instance's member names);
@@ -59,7 +62,7 @@ static void A2CacheSceneView(UA2GameInstance* GameInstance, const FSceneView* Vi
 	GameInstance->ProjectionMatrix = View->ViewMatrices.GetProjectionMatrix(); // +0xC30 <- +0x370
 }
 
-// vtable slot 92, shipping 0x1454ab550
+// vtable slot 92, shipping 0x14556b050
 void UA2GameViewportClient::FinalizeViews(FSceneViewFamily* ViewFamily, const TMap<ULocalPlayer*, FSceneView*>& PlayerViewMap)
 {
 	UA2GameInstance* A2GameInstance = Cast<UA2GameInstance>(GetGameInstance());
@@ -71,14 +74,14 @@ void UA2GameViewportClient::FinalizeViews(FSceneViewFamily* ViewFamily, const TM
 	{
 		if (Pair.Value)
 		{
-			A2CacheSceneView(A2GameInstance, Pair.Value); // 0x1453e1a40
+			A2CacheSceneView(A2GameInstance, Pair.Value); // 0x145438900
 			if (ULocalPlayer* LocalPlayer = Pair.Key)
 			{
 				if (APlayerController* PC = LocalPlayer->GetPlayerController(GetWorld()))
 				{
 					if (PC->PlayerCameraManager)
 					{
-						A2GameInstance->CacheCameraView(PC->PlayerCameraManager->GetCameraCacheView()); // vtable +0x750, 0x1453e1c10
+						A2GameInstance->CacheCameraView(PC->PlayerCameraManager->GetCameraCacheView()); // vtable +0x750, 0x145438ad0
 					}
 				}
 			}

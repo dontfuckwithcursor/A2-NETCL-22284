@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -10,7 +10,7 @@
 class UPoseAsset;
 class USkeleton;
 
-// shipping size 0x180
+// shipping size 0x188
 UCLASS(Blueprintable, BlueprintType)
 class A2_API UA2AnimationSubsystemDataAsset : public UPrimaryDataAsset
 {
@@ -54,20 +54,24 @@ public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	float MinAdditionalArmLengthPercent = 0.f; // 0x0160
 	UPROPERTY(EditAnywhere, Category="A2")
-	float MaxArmGrowthPercent = 0.f; // 0x0164
+	bool bAllowForearmExtension = false; // 0x0164
 	UPROPERTY(EditAnywhere, Category="A2")
-	bool bAllowForearmExtension = false; // 0x0168
+	bool bEnablePogo = false; // 0x0165
 	UPROPERTY(EditAnywhere, Category="A2")
-	bool bEnablePogo = false; // 0x0169
+	FName PogoSocket; // 0x0168
 	UPROPERTY(EditAnywhere, Category="A2")
-	FName PogoSocket; // 0x016C
+	float MaxUpperArmExtension = 0.f; // 0x0170
 	UPROPERTY(EditAnywhere, Category="A2")
-	float MaxPogoCompression = 0.f; // 0x0174
+	float MaxForearmExtension = 0.f; // 0x0174
 	UPROPERTY(EditAnywhere, Category="A2")
-	float PogoCompressionRate = 0.f; // 0x0178
+	float MaxAbdomentPogoCompression = 0.f; // 0x0178
 	UPROPERTY(EditAnywhere, Category="A2")
-	float PogoExtensionRate = 0.f; // 0x017C
+	float MaxPelvisPogoCompression = 0.f; // 0x017C
+	UPROPERTY(EditAnywhere, Category="A2")
+	float PogoCompressionRate = 0.f; // 0x0180
+	UPROPERTY(EditAnywhere, Category="A2")
+	float PogoExtensionRate = 0.f; // 0x0184
 
 	UA2AnimationSubsystemDataAsset(const FObjectInitializer& ObjectInitializer);
-	virtual FPrimaryAssetId GetPrimaryAssetId() const override; // slot 58, 0x145370fe0
+	virtual FPrimaryAssetId GetPrimaryAssetId() const override; // slot 58, 0x1453c7540
 };

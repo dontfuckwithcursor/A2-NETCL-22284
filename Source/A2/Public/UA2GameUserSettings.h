@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -8,12 +8,11 @@
 #include "UA2GameUserSettings.generated.h"
 
 
-// shipping size 0x180
+// shipping size 0x188
 UCLASS(Blueprintable, BlueprintType, Config=Game, DefaultConfig)
 class A2_API UA2GameUserSettings : public UGameUserSettings
 {
 	GENERATED_BODY()
-
 public:
 	UPROPERTY(EditAnywhere, Config, Category="A2")
 	FString SpectatorOverlayUrl; // 0x0148
@@ -33,4 +32,6 @@ public:
 	float MaximumReplayDuration = 0.f; // 0x017C
 
 	UA2GameUserSettings(const FObjectInitializer& ObjectInitializer);
+	UPROPERTY(EditAnywhere, Config, Category="A2")
+	bool bAllowLuauReplayControl = false; // 0x0180
 };

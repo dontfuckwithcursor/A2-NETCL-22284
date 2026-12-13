@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -7,23 +8,20 @@
 #include "ULuauBehavior.h"
 #include "UProgressionButtonComponent.generated.h"
 
-class UToggleableComponent;
 
 // shipping size 0x470
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UProgressionButtonComponent : public ULuauBehavior
 {
 	GENERATED_BODY()
-
 public:
-	UProgressionButtonComponent(); // ctor 0x145455be0
+	UProgressionButtonComponent(); // ctor 0x1454e6410
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FA2OnProgressionButtonServerDataChanged);
 	UPROPERTY()
-	TArray<FProgressionQuestReference> TargetQuests; // 0x0450
-	UPROPERTY()
-	TArray<TObjectPtr<UToggleableComponent>> TogglableTests; // 0x0460
+	FProgressionQuestReference TargetQuest; // 0x0450
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void OnPressed(); // thunk 0x145335350
+	void OnPressed(); // thunk 0x14538e440
 
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x14546d7b0 (Super last); 196 = Super thunk
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x14546d7b0[22284] (Super last); 196 = Super thunk
 };

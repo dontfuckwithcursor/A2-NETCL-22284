@@ -1,6 +1,7 @@
+// @wip (CL 31419 delta)
 // Shared body of the module-state config getters. Shipping compiles it twice from one template: ModuleStateExternalLuaAPI.cpp
-// (UModuleState::Get{Bool,Number,String}ConfigVariable 0x1446B9D60 / 0x1446B98A0 / 0x1446B9AB0, log line 18) and ModuleStateLuaAPI.cpp
-// (0x1446BA400 / 0x1446B9F40 / 0x1446BA150, log line 181). VariableName is taken by value (the callers copy it, the callee frees it).
+// (UModuleState::Get{Bool,Number,String}ConfigVariable 0x144742e60 / 0x1447429a0 / 0x144742bb0, log line 18) and ModuleStateLuaAPI.cpp
+// (0x144743510 / 0x144743050 / 0x144743260, log line 181). VariableName is taken by value (the callers copy it, the callee frees it).
 #pragma once
 
 #include "CoreMinimal.h"
@@ -11,35 +12,35 @@
 
 namespace ModuleStateConfig
 {
-	// The per-type default globals the template returns (bool 0x149C08550, float 0x149C08568, FString 0x149C08580) are copies of the NetVars
-	// defaults made by the dynamic initializers 0x140e9f980 / 0x140e9f880 / 0x140e9f910 (GNetVarDefaultBool / Number / String).
+	// The per-type default globals the template returns (bool 0x149d23a70, float 0x149d23a88, FString 0x149d23aa0) are copies of the NetVars
+	// defaults made by the dynamic initializers 0x140e9f980[22284] / 0x140e9f880[22284] / 0x140e9f910[22284] (GNetVarDefaultBool / Number / String).
 	template<typename T> struct TConfigTraits;
 	template<> struct TConfigTraits<bool>
 	{
 		using FNode = FNetworkedBool;
-		static uint8 TypeId() { return GNetVarTypeId_Bool; }      // 0x14957CD60
+		static uint8 TypeId() { return GNetVarTypeId_Bool; }      // 0x14968def0
 		static bool Default() { return GNetVarDefaultBool; }
-		static bool Read(const FNetVarRef& Ref) { return NetVarGetBool(Ref); }      // 0x144640580
+		static bool Read(const FNetVarRef& Ref) { return NetVarGetBool(Ref); }      // 0x1446ba440
 	};
 	template<> struct TConfigTraits<float>
 	{
 		using FNode = FNetworkedNumber;
-		static uint8 TypeId() { return GNetVarTypeId_Number; }    // 0x14957CD61
+		static uint8 TypeId() { return GNetVarTypeId_Number; }    // 0x14968def1
 		static float Default() { return GNetVarDefaultNumber; }
-		static float Read(const FNetVarRef& Ref) { return NetVarGetNumber(Ref); }   // 0x1446B2280
+		static float Read(const FNetVarRef& Ref) { return NetVarGetNumber(Ref); }   // 0x14473ae70
 	};
 	template<> struct TConfigTraits<FString>
 	{
 		using FNode = FNetworkedString;
-		static uint8 TypeId() { return GNetVarTypeId_String; }    // 0x14957CD62
+		static uint8 TypeId() { return GNetVarTypeId_String; }    // 0x14968def2
 		static FString Default() { return GNetVarDefaultString; }
-		static FString Read(const FNetVarRef& Ref) { return NetVarGetString(Ref); } // 0x1446B2360
+		static FString Read(const FNetVarRef& Ref) { return NetVarGetString(Ref); } // 0x14473af60
 	};
 
-	// Leaf = ConfigRef (+0xE8).FindLeaf(FName(VariableName)) (0x14463FE20).
-	//  - missing: a new leaf named VariableName holding the default (bool: Malloc 0x40 + 0x14464C150 type 2, vtable 0x148021308; float:
+	// Leaf = ConfigRef (+0xE8).FindLeaf(FName(VariableName)) (0x1446b9ff0).
+	//  - missing: a new leaf named VariableName holding the default (bool: Malloc 0x40 + 0x1446c56f0 type 2, vtable 0x1480dfe48; float:
 	//    Malloc 0x48; FString: Malloc 0x50; allocation tracked) is linked under ConfigRef, and the default is returned. Shipping links it
-	//    through the typed add 0x14463BF00 / 0x14463BBC0 / 0x14463BD40 (store pending-insert path); FNetVarRef::AddChild 0x14463ba30 is used
+	//    through the typed add 0x1446b5d20 / 0x1446b59b0 / 0x1446b5b50 (store pending-insert path); FNetVarRef::AddChild 0x14463ba30[22284] is used
 	//    here, as in FNetVarRef::FindOrAddLeaf.
 	//  - wrong node type: Error "Tried to access the variable %s when its the wrong type", default returned.
 	//  - otherwise the node's value through the typed getter.

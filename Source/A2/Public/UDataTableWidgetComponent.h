@@ -8,7 +8,7 @@
 #include "UDataTableWidgetComponent.generated.h"
 
 
-// shipping size 0x690
+// shipping size 0x6A0
 UCLASS(Blueprintable, BlueprintType, Config=Engine, EditInlineNew)
 class A2_API UDataTableWidgetComponent : public UWidgetComponent
 {

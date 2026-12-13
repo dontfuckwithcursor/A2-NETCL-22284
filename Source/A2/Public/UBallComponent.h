@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -9,7 +9,7 @@
 
 class USphereComponent;
 
-// shipping size 0x240
+// shipping size 0x250
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UBallComponent : public USceneComponent
 {
@@ -17,12 +17,12 @@ class A2_API UBallComponent : public USceneComponent
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool inGoal = false; // 0x0230
+	bool inGoal = false; // 0x0240
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<USphereComponent> collider; // 0x0238
+	TObjectPtr<USphereComponent> collider; // 0x0248
 
-	UBallComponent(); // 0x14538a9a0
+	UBallComponent(); // 0x1453e2590
 
-	virtual void OnRegister() override; // slot 102, 0x1453b0b20
-	virtual void BeginPlay() override;  // slot 118, 0x145395310
+	virtual void OnRegister() override; // slot 102, 0x145407e10
+	virtual void BeginPlay() override;  // slot 118, 0x1453ec6f0
 };

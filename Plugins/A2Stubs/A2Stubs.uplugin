@@ -1,4 +1,4 @@
-﻿{
+{
 	"FileVersion": 3,
 	"Version": 1,
 	"VersionName": "1.0",
@@ -7,6 +7,16 @@
 	"Modules": [
 		{
 			"Name": "A2EngineFork",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		},
+		{
+			"Name": "MetaXRHaptics",
+			"Type": "Runtime",
+			"LoadingPhase": "PreDefault"
+		},
+		{
+			"Name": "SimplygonUObjects",
 			"Type": "Runtime",
 			"LoadingPhase": "PreDefault"
 		},

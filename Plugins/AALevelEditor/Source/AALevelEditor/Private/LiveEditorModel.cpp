@@ -208,44 +208,16 @@ void FLiveEditorModel::SelectGamemode(const std::string& Name)
 
 UPrefabComponent* FLiveEditorModel::FindPrefab(const std::string& Id)
 {
-	USandboxEngine* E = Engine.Get();
-	const EditorObject* Object = Find(Id);
-	if (E == nullptr || Object == nullptr)
-	{
-		return nullptr;
-	}
-	const TObjectPtr<UPrefabComponent>* Found = E->objectMap.Find(ToUE(Object->Idx)); // +0x2A0, keyed by the data idx
-	return Found != nullptr ? Found->Get() : nullptr;
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return nullptr;
 }
 
 std::string FLiveEditorModel::FindObjectIdForActor(const AActor* Actor)
 {
-	USandboxEngine* E = Engine.Get();
-	if (E == nullptr || Actor == nullptr)
-	{
-		return std::string();
-	}
-	for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : E->objectMap)
-	{
-		const UPrefabComponent* Prefab = Pair.Value.Get();
-		if (Prefab == nullptr || Prefab->actor == nullptr || Prefab->Gamemode != Gamemode.Get())
-		{
-			continue;
-		}
-		const AActor* PrefabActor = Prefab->actor;
-		if (Actor == PrefabActor || Actor->IsAttachedTo(PrefabActor) || Actor->GetOwner() == PrefabActor || Prefab->subActors.Contains(Actor))
-		{
-			const std::string Idx = ToStd(Pair.Key);
-			for (const EditorObject& Object : GetObjects())
-			{
-				if (Object.Idx == Idx)
-				{
-					return Object.Id;
-				}
-			}
-		}
-	}
-	return std::string();
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	return {};
 }
 
 // ---------------------------------------------------------------- live sync
@@ -685,3 +657,47 @@ std::vector<std::string> FLiveEditorModel::GetNativeProperties(const std::string
 	std::sort(Names.begin(), Names.end());
 	return Names;
 }
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+UPrefabComponent* FLiveEditorModel::FindPrefab(const std::string& Id)
+{
+	USandboxEngine* E = Engine.Get();
+	const EditorObject* Object = Find(Id);
+	if (E == nullptr || Object == nullptr)
+	{
+		return nullptr;
+	}
+	const TObjectPtr<UPrefabComponent>* Found = E->objectMap.Find(ToUE(Object->Idx)); // +0x2A0, keyed by the data idx
+	return Found != nullptr ? Found->Get() : nullptr;
+}
+std::string FLiveEditorModel::FindObjectIdForActor(const AActor* Actor)
+{
+	USandboxEngine* E = Engine.Get();
+	if (E == nullptr || Actor == nullptr)
+	{
+		return std::string();
+	}
+	for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : E->objectMap)
+	{
+		const UPrefabComponent* Prefab = Pair.Value.Get();
+		if (Prefab == nullptr || Prefab->actor == nullptr || Prefab->Gamemode != Gamemode.Get())
+		{
+			continue;
+		}
+		const AActor* PrefabActor = Prefab->actor;
+		if (Actor == PrefabActor || Actor->IsAttachedTo(PrefabActor) || Actor->GetOwner() == PrefabActor || Prefab->subActors.Contains(Actor))
+		{
+			const std::string Idx = ToStd(Pair.Key);
+			for (const EditorObject& Object : GetObjects())
+			{
+				if (Object.Idx == Idx)
+				{
+					return Object.Id;
+				}
+			}
+		}
+	}
+	return std::string();
+}
+#endif // CL 22284 reference (stubbed)

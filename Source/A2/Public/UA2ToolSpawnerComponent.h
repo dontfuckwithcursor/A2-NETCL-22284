@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // NOTE: bin1b: added ctor, engine overrides, new virtuals slots 325/326, SpawnTool and bPendingReset (+0x550).
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
@@ -10,39 +10,39 @@
 
 class AA2ToolBase;
 
-// shipping size 0x560
+// shipping size 0x570
 UCLASS(Blueprintable, BlueprintType, Config=Engine, EditInlineNew)
 class A2_API UA2ToolSpawnerComponent : public USphereComponent
 {
 	GENERATED_BODY()
 
 public:
+	UPROPERTY(ReplicatedUsing=OnRep_Tool, Transient)
+	TObjectPtr<AA2ToolBase> Tool; // 0x0560
 	UPROPERTY(EditAnywhere, Category="A2")
-	TSubclassOf<AA2ToolBase> ToolToSpawn; // 0x0548
-	UPROPERTY(ReplicatedUsing=OnRep_SpawnedTool)
-	TObjectPtr<AA2ToolBase> SpawnedTool; // 0x0558
+	TSubclassOf<AA2ToolBase> ToolClass; // 0x0568
 
-	UA2ToolSpawnerComponent(); // shipping 0x145497e40 (ictor 0x1453020e0)
+	UA2ToolSpawnerComponent(); // shipping 0x14555f150 (ictor 0x14534abf0)
 
-	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override; // slot 62, 0x1454aefa0
-	virtual void Activate(bool bReset = false) override; // slot 88, 0x14549d1a0
-	virtual void Deactivate() override; // slot 89, 0x1454a6a90
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1454aa1e0
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454cde50
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override; // slot 62, 0x1454aefa0[22284]
+	virtual void Activate(bool bReset = false) override; // slot 88, 0x14549d1a0[22284]
+	virtual void Deactivate() override; // slot 89, 0x1454a6a90[22284]
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1454aa1e0[22284]
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454cde50[22284]
 
-	virtual bool IsPointInside(const FVector& Point) const; // slot 325, 0x1454b3d20 (name is a guess)
-	virtual void ResetTool(); // slot 326, 0x1454c0ea0 (name is a guess)
+	virtual bool IsPointInside(const FVector& Point) const; // slot 325, 0x145571c10 (name is a guess)
+	virtual void ResetTool(); // slot 326, 0x1454c0ea0[22284] (name is a guess)
 
-	void SpawnTool(); // 0x1454ca690
-	void CheckToolLeftSpawner(); // 0x1454a3730 (TickComponent helper; name is a guess)
+	void SpawnTool(); // 0x1454ca690[22284]
+	void CheckToolLeftSpawner(); // 0x1454a3730[22284] (TickComponent helper; name is a guess)
 
 	// Non-reflected (shipping offsets)
 	bool bPendingReset = false; // +0x550
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void ServerResetTool(); // thunk 0x145304580
-	UFUNCTION()
-	void OnRep_SpawnedTool(); // thunk 0x145304110
 	UFUNCTION(Client, Reliable)
-	void ClientResetTool(); // thunk 0x145303620
+	void Client_ResetTool(); // thunk 0x14534cd60
+	UFUNCTION()
+	void OnRep_Tool() const; // thunk 0x14534d600
+	UFUNCTION(Server, Reliable)
+	void Server_ResetTool(); // thunk 0x14534db40
 };

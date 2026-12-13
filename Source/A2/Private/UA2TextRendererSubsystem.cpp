@@ -1,8 +1,9 @@
-// @reconstructed
-// NOTE: Done: ctor (0x145302000: only vtables + the +0x40 array, nothing to write), Tick (0x1453f9190), GetStatId (0x140fb5b60 = shared
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145458710): cited-game function CHANGED since CL 22284 (0x1453f9190); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor (0x14534aba0: only vtables + the +0x40 array, nothing to write), Tick (0x145458710), GetStatId (0x140fc6070 = shared
 // NOTE:   "return {}" body; RETURN_QUICK_DECLARE_CYCLE_STAT compiles to that with stats off). Initialize/Deinitialize are the USubsystem bodies.
 // NOTE: Correction to vtables.json/brief: "slot 95" of the primary vtable is really slot 0 of the FTickableGameObject vtable at +0x30
-// NOTE:   (0x1484b7238 sits right after the 95-slot primary vtable), i.e. Tick.
+// NOTE:   (0x148592428 sits right after the 95-slot primary vtable), i.e. Tick.
 // NOTE: Cross-owner (Theo-approved): UAxTextRenderComponent::bCulledByTextRenderer (+0x569).
 // NOTE: Left: whoever adds/removes entries of TextRenderComponents (presumably UAxTextRenderComponent when bShouldRegisterWithTextRendererSubsystem).
 #include "UA2TextRendererSubsystem.h"
@@ -48,7 +49,7 @@ void UA2TextRendererSubsystem::Tick(float DeltaTime)
 		}
 		if (Component->bCulledByTextRenderer != bCulled)
 		{
-			// 0x1437F2740 = SetVisibility(bool, EVisibilityPropagation::DirtyOnly) == bool API with bPropagateToChildren = false
+			// 0x1437e13f0 = SetVisibility(bool, EVisibilityPropagation::DirtyOnly) == bool API with bPropagateToChildren = false
 			Component->SetVisibility(!bCulled, false);
 			Component->bCulledByTextRenderer = bCulled;
 		}

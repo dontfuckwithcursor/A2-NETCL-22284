@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -14,36 +14,44 @@ class UBoxComponent;
 class UPrimitiveComponent;
 class USceneComponent;
 
-// shipping size 0x2C8
+// shipping size 0x2D8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2PlayerProxy : public AActor
 {
 	GENERATED_BODY()
 
 public:
-	UPROPERTY(VisibleAnywhere, Category="A2")
-	bool bFacePlayer = false; // 0x0298
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="A2")
+	bool bFacePlayer = false; // 0x02A0
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="A2")
+	bool bCopyPlayerFacing = false; // 0x02A1
 	UPROPERTY(EditAnywhere, Category="A2")
-	TSubclassOf<APlayerRenderer> PlayerRendererClass; // 0x02A0
+	TSubclassOf<APlayerRenderer> PlayerRendererClass; // 0x02A8
 	UPROPERTY(EditAnywhere, Category="A2")
-	float RenderDistanceSquared = 0.f; // 0x02A8
+	float RenderDistanceSquared = 0.f; // 0x02B0
 	UPROPERTY(EditDefaultsOnly, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> StartTickingBox; // 0x02B0
+	TObjectPtr<UBoxComponent> StartTickingBox; // 0x02B8
 	UPROPERTY(EditDefaultsOnly, Instanced, Category="A2")
-	TObjectPtr<USceneComponent> PlayerRendererParent; // 0x02B8
+	TObjectPtr<USceneComponent> PlayerRendererParent; // 0x02C0
 	UPROPERTY()
-	TObjectPtr<APlayerRenderer> PlayerRenderer; // 0x02C0
+	TObjectPtr<APlayerRenderer> PlayerRenderer; // 0x02C8
+	UPROPERTY()
+	bool bProxyHidden = false; // 0x02D0
 
+	UFUNCTION(BlueprintPure, Category="A2")
+	bool GetProxyActorActuallyHiddenInGame() const; // thunk 0x145329920
+	UFUNCTION(BlueprintCallable, Category="A2")
+	void SetProxyActorActuallyHiddenInGame(bool bNewHidden); // thunk 0x142f40b10
 	UFUNCTION()
-	void TickingBoxEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x1452f7260
+	void TickingBoxEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x14532a900
 	UFUNCTION()
-	void TickingBoxOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1452f73c0
+	void TickingBoxOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14532aa60
 
 
 	AA2PlayerProxy(const FObjectInitializer& ObjectInitializer);
-	virtual void BeginPlay() override;           // 0x145362810
-	virtual void Tick(float DeltaSeconds) override; // 0x14537a160
-	virtual void SetActorHiddenInGame(bool bNewHidden) override; // 0x145378d50 (jumps to AActor::SetActorHiddenInGame)
+	virtual void BeginPlay() override;           // 0x1453b9fb0
+	virtual void Tick(float DeltaSeconds) override; // 0x1453ceb00
+	virtual void SetActorHiddenInGame(bool bNewHidden) override; // 0x1453cd810 (jumps to AActor::SetActorHiddenInGame)
 
 protected:
 	bool IsValidLocalPlayerBody(AActor* OtherActor, UPrimitiveComponent* OtherComp) const;

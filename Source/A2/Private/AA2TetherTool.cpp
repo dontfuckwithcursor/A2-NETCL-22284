@@ -1,9 +1,27 @@
-// @reconstructed
-// NOTE: done: ctor 0x145495540, BeginPlay 0x1454a0400, EndPlay 0x1454a9ba0, Tick 0x1454cc3a0, the tool virtuals 229..235, the three Server
-// NOTE:   RPC bodies (slots 237 / 238 / 239: SetAdjustedMaxDistance 0x1454c1d90, ServerDestroy = the shared AActor-destroy thunk 0x14350cb30,
-// NOTE:   SetTetherAttached 0x1454c1da0), OnRep_AdjustedMaxDistance 0x1454ba0d0, OnRep_WallHit 0x1454ba320 and the helpers ApplyWallHit
-// NOTE:   0x1454c9040, AttachTether 0x1454a6c10, ReleaseTether 0x1454c13c0, ApplyTetherForce 0x1454ce130, SetAdjustedMaxDistance 0x1454c7460,
-// NOTE:   UpdateTracePreview 0x1454a7cd0. Log category byte_1496D89F8 = LogTemp (Warning).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145303100); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453045d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14555c3b0): owned function CHANGED since CL 22284 (0x145495540); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14555c6b0): cited-game function CHANGED since CL 22284 (0x145495740); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455632f0): owned function CHANGED since CL 22284 (0x1454a01f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144c5ffa0): owned function CHANGED since CL 22284 (0x1454a0400); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a6c10); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14556e5d0): owned function CHANGED since CL 22284 (0x1454aec50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145573a60): owned function CHANGED since CL 22284 (0x1454b7d40); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145577750): cited-game function CHANGED since CL 22284 (0x1454b9ad0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c13c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557f180): cited-game function CHANGED since CL 22284 (0x1454c1d90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c1da0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c7460); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145585300): cited-game function CHANGED since CL 22284 (0x1454c9040); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455903a0): owned function CHANGED since CL 22284 (0x1454cc3a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ce130); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: ctor 0x14555c3b0, BeginPlay 0x144c5ffa0, EndPlay 0x14556a7e0, Tick 0x1455903a0, the tool virtuals 229..235, the three Server
+// NOTE:   RPC bodies (slots 237 / 238 / 239: SetAdjustedMaxDistance 0x14557f180, ServerDestroy = the shared AActor-destroy thunk 0x1434ff000,
+// NOTE:   SetTetherAttached 0x1454c1da0[22284]), OnRep_AdjustedMaxDistance 0x145577c90, OnRep_WallHit 0x145577f30 and the helpers ApplyWallHit
+// NOTE:   0x145585300, AttachTether 0x1454a6c10[22284], ReleaseTether 0x1454c13c0[22284], ApplyTetherForce 0x1454ce130[22284], SetAdjustedMaxDistance 0x1454c7460[22284],
+// NOTE:   UpdateTracePreview 0x145569c60. Log category byte_1496D89F8 = LogTemp (Warning).
 #include "AA2TetherTool.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
@@ -21,10 +39,9 @@ static const TCHAR* TetherNetRoleName(const AActor* Actor)
 {
 	return Actor->GetLocalRole() == ROLE_Authority ? TEXT("Server") : TEXT("Client"); // actor +0x158 == 3
 }
-
-// 0x145495540
+// 0x14555c3b0
 AA2TetherTool::AA2TetherTool(const FObjectInitializer& ObjectInitializer)
-	: Super(ObjectInitializer) // 0x145495740
+	: Super(ObjectInitializer) // 0x14555c6b0
 {
 	HeldTetherMaxDistance = 500.f;    // +0x308
 	SpoolRate = 400.f;                // +0x30C
@@ -46,23 +63,22 @@ AA2TetherTool::AA2TetherTool(const FObjectInitializer& ObjectInitializer)
 	TetherTracePreviewComponent->SetupAttachment(RootComponent);
 	TetherTracePreviewComponent->SetHiddenInGame(true);
 }
-
-// vtable slot 62, shipping 0x1454aec50
+// vtable slot 62, shipping 0x14556e5d0
 void AA2TetherTool::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AA2TetherTool, WallHit);
 	DOREPLIFETIME(AA2TetherTool, AdjustedMaxDistance);
+	DOREPLIFETIME(AA2TetherTool, WallHit);
 }
 
-// slot 114, 0x1454a0400: the base BeginPlay inlined (owner pawn becomes the holder), then the constraint lookup
+// slot 114, 0x144c5ffa0: the base BeginPlay inlined (owner pawn becomes the holder), then the constraint lookup
 void AA2TetherTool::BeginPlay()
 {
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::BeginPlay();
-	PhysicsConstraint = FindComponentByClass<UPhysicsConstraintComponent>(); // +0x438 (vtable +0x6F0, checked cast)
 }
-
-// slot 115, 0x1454a9ba0: the holder's tether pull is cleared, then the base EndPlay (inlined in shipping)
+// slot 115, 0x14556a7e0: the holder's tether pull is cleared, then the base EndPlay (inlined in shipping)
 void AA2TetherTool::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (HoldingPawn != nullptr)
@@ -71,11 +87,10 @@ void AA2TetherTool::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	Super::EndPlay(EndPlayReason);
 }
-
-// slot 158, 0x1454cc3a0
+// slot 158, 0x1455903a0
 void AA2TetherTool::Tick(float DeltaSeconds)
 {
-	AActor::Tick(DeltaSeconds); // 0x14351f760 (AActor::Tick directly)
+	AActor::Tick(DeltaSeconds); // 0x143511db0 (AActor::Tick directly)
 	if (bTetherAttached)
 	{
 		ApplyTetherForce();
@@ -103,15 +118,13 @@ void AA2TetherTool::Tick(float DeltaSeconds)
 		UpdateTracePreview(DeployMethod == (ETetherDeployMethod)1 ? FiredTetherMaxDistance : ArrowComponent->ArrowLength);
 	}
 }
-
-// slot 229, 0x1454a01f0
+// slot 229, 0x1455632f0
 void AA2TetherTool::AttachToPawn()
 {
-	ReleaseTether(); // 0x1454c13c0
+	ReleaseTether(); // 0x1454c13c0[22284]
 	Super::AttachToPawn(); // base body inlined in shipping
 }
-
-// slot 230, 0x1454b3cd0
+// slot 230, 0x145571bc0
 bool AA2TetherTool::HasActiveGrabComponent(bool bSuperRelevant) const
 {
 	if (bTetherAttached && bSuperRelevant)
@@ -120,14 +133,12 @@ bool AA2TetherTool::HasActiveGrabComponent(bool bSuperRelevant) const
 	}
 	return IsValid(ActiveGrabComponent);
 }
-
-// slot 231, 0x1454a29a0
+// slot 231, 0x14534bdb0
 bool AA2TetherTool::Unknown231() const
 {
 	return bTetherAttached;
 }
-
-// slot 232, 0x1454ba800: a fired tether deploys at the previewed hit
+// slot 232, 0x145578c60: a fired tether deploys at the previewed hit
 void AA2TetherTool::OnTriggerPressed()
 {
 	if (HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled() && !bTetherAttached && DeployMethod == (ETetherDeployMethod)1 && WallHit.bBlockingHit)
@@ -135,17 +146,15 @@ void AA2TetherTool::OnTriggerPressed()
 		ApplyWallHit(WallHit);
 	}
 }
-
-// slot 233, 0x1454ba860: releasing the trigger retracts a fired tether
+// slot 233, 0x145578ce0: releasing the trigger retracts a fired tether
 void AA2TetherTool::OnTriggerReleased()
 {
 	if (HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled() && bTetherAttached && DeployMethod == (ETetherDeployMethod)1)
 	{
-		ApplyWallHit(FHitResult()); // 0x143348260 (empty hit -> release)
+		ApplyWallHit(FHitResult()); // 0x143348260[22284] (empty hit -> release)
 	}
 }
-
-// slot 234, 0x1454b7d40: the base OnGrabbed (inlined in shipping), then an attached tether is released, ticking starts for the local holder,
+// slot 234, 0x145573a60: the base OnGrabbed (inlined in shipping), then an attached tether is released, ticking starts for the local holder,
 // and the held distance becomes the adjusted maximum
 void AA2TetherTool::OnGrabbed(UGrabComponent* GrabComponent)
 {
@@ -158,13 +167,12 @@ void AA2TetherTool::OnGrabbed(UGrabComponent* GrabComponent)
 		}
 		SetActorTickEnabled(true); // vtable +0x480
 	}
-	SetAdjustedMaxDistance(HeldTetherMaxDistance); // 0x1454c7460 inlined (+0x308)
+	SetAdjustedMaxDistance(HeldTetherMaxDistance); // 0x1454c7460[22284] inlined (+0x308)
 }
-
-// slot 235, 0x1454b9a40
+// slot 235, 0x1455776a0
 void AA2TetherTool::OnReleased(UGrabComponent* GrabComponent)
 {
-	Super::OnReleased(GrabComponent); // 0x1454b9ad0
+	Super::OnReleased(GrabComponent); // 0x145577750
 	if (DeployMethod == (ETetherDeployMethod)0 && HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled())
 	{
 		// a held tether deploys where it was aimed when let go; an attached one keeps ticking off
@@ -180,57 +188,26 @@ void AA2TetherTool::OnReleased(UGrabComponent* GrabComponent)
 	}
 	SetActorTickEnabled(false);
 }
-
-// native thunk 0x1453040f0, impl 0x1454ba0d0
+// native thunk 0x14534d5e0, impl 0x145577c90
 void AA2TetherTool::OnRep_AdjustedMaxDistance()
 {
 	SetAdjustedMaxDistance(AdjustedMaxDistance);
 }
 
-// native thunk 0x145304130 -> 0x1454c9040(this, &WallHit)
+// native thunk 0x14534d620 -> 0x145585300(this, &WallHit)
 void AA2TetherTool::OnRep_WallHit()
 {
 	const FHitResult NewWallHit = WallHit;
 	ApplyWallHit(NewWallHit);
 }
 
-// native thunk 0x143ae4020 (vtable +0x770, slot 238 = the shared 0x14350cb30 body: K2_DestroyActor)
-void AA2TetherTool::ServerDestroy_Implementation()
-{
-	Destroy();
-}
-
-// native thunk 0x1453045d0, slot 237 0x1454c1d90
-void AA2TetherTool::ServerSetAdjustedMaxDistance_Implementation(float NewMaxDistance)
-{
-	AdjustedMaxDistance = NewMaxDistance; // +0x440
-}
-
-// native thunk 0x145304660, slot 239 0x1454c1da0 (thunk to 0x1454c9040)
-void AA2TetherTool::ServerSetTetherAttached_Implementation(const FHitResult& HitResult)
-{
-	ApplyWallHit(HitResult);
-}
-
-// 0x1454c9040
+// 0x145585300
 void AA2TetherTool::ApplyWallHit(const FHitResult& Hit)
 {
-	if (GetLocalRole() != ROLE_Authority)
-	{
-		ServerSetTetherAttached(Hit); // 0x145303100
-	}
-	WallHit = Hit; // +0x338
-	if (WallHit.bBlockingHit) // +0x3E5 bit0
-	{
-		AttachTether();
-	}
-	else
-	{
-		ReleaseTether();
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x1454a6c10
+// 0x1454a6c10[22284]
 void AA2TetherTool::AttachTether()
 {
 	if (bTetherAttached)
@@ -241,14 +218,14 @@ void AA2TetherTool::AttachTether()
 	if (DeployMethod == (ETetherDeployMethod)1)
 	{
 		// fired: the attach point sticks to the hit component, facing along the impact normal
-		TetherAttachPoint->AttachToComponent(WallHit.Component.Get(), FAttachmentTransformRules::KeepWorldTransform); // rules 0x14B5A3BB0 {1,1,1,0}
-		TetherAttachPoint->SetWorldRotation(WallHit.ImpactNormal.Rotation()); // 0x1410623a0, 0x143853360
-		TetherAttachPoint->SetWorldLocation(WallHit.ImpactPoint);              // 0x1438529c0
+		TetherAttachPoint->AttachToComponent(WallHit.Component.Get(), FAttachmentTransformRules::KeepWorldTransform); // rules 0x14B5A3BB0[22284] {1,1,1,0}
+		TetherAttachPoint->SetWorldRotation(WallHit.ImpactNormal.Rotation()); // 0x1410623a0[22284], 0x143841e70
+		TetherAttachPoint->SetWorldLocation(WallHit.ImpactPoint);              // 0x143841280
 	}
 	else
 	{
 		// held: the whole tool sticks to the hit actor
-		AttachToActor(WallHit.HitObjectHandle.FetchActor(), FAttachmentTransformRules::KeepWorldTransform); // 0x14393b9a0, 0x1434f6070
+		AttachToActor(WallHit.HitObjectHandle.FetchActor(), FAttachmentTransformRules::KeepWorldTransform); // 0x14393b9a0[22284], 0x1434e8360
 		SetActorRotation(WallHit.ImpactNormal.Rotation());
 		SetActorLocation(WallHit.ImpactPoint);
 	}
@@ -263,8 +240,7 @@ void AA2TetherTool::AttachTether()
 		TetherTracePreviewComponent->SetHiddenInGame(true);
 	}
 }
-
-// 0x1454c13c0
+// 0x1454c13c0[22284]
 void AA2TetherTool::ReleaseTether()
 {
 	if (!bTetherAttached)
@@ -277,11 +253,10 @@ void AA2TetherTool::ReleaseTether()
 	}
 	bTetherAttached = false;
 	WallHit = FHitResult();
-	TetherAttachPoint->AttachToComponent(SphereComponent, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // rules 0x14B5A3BB4 {2,2,1,0}
+	TetherAttachPoint->AttachToComponent(SphereComponent, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // rules 0x14B5A3BB4[22284] {2,2,1,0}
 	UE_LOG(LogTemp, Warning, TEXT("%s: Retracting tether"), TetherNetRoleName(this));
 }
-
-// 0x1454ce130
+// 0x1454ce130[22284]
 void AA2TetherTool::ApplyTetherForce()
 {
 	const FVector AttachLocation = TetherAttachPoint->GetComponentLocation(); // ComponentToWorld translation +0x1F0
@@ -297,33 +272,27 @@ void AA2TetherTool::ApplyTetherForce()
 	{
 		HoldingPawn->ConstantAcceleration = Pull;
 	}
-	if (AVRPawn* AnchorPawn = Cast<AVRPawn>(TetherAttachPoint->GetAttachmentRootActor())) // 0x143836ba0
+	if (AVRPawn* AnchorPawn = Cast<AVRPawn>(TetherAttachPoint->GetAttachmentRootActor())) // 0x143836ba0[22284]
 	{
 		AnchorPawn->ConstantAcceleration = -Pull;
 	}
 }
-
-// 0x1454c7460
+// 0x1454c7460[22284]
 void AA2TetherTool::SetAdjustedMaxDistance(float NewMaxDistance)
 {
-	if (HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled() && GetLocalRole() != ROLE_Authority)
-	{
-		ServerSetAdjustedMaxDistance(NewMaxDistance); // 0x1453030b0
-	}
-	AdjustedMaxDistance = NewMaxDistance;
-	OnTetherMaxDistanceChanged.Broadcast(AdjustedMaxDistance); // +0x318
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-
-// 0x1454a7cd0
+// 0x145569c60
 bool AA2TetherTool::UpdateTracePreview(float Distance)
 {
 	FHitResult Hit;
 	const FVector Start = ArrowComponent->GetComponentLocation();
-	const FVector End = Start + ArrowComponent->GetForwardVector() * (double)Distance; // 0x1437f1400
-	FCollisionQueryParams Params; // stat id 0x149A006B8 response defaults
+	const FVector End = Start + ArrowComponent->GetForwardVector() * (double)Distance; // 0x1437f1400[22284]
+	FCollisionQueryParams Params; // stat id 0x149b1ace8 response defaults
 	Params.AddIgnoredActor(this);
 	Params.AddIgnoredActor(HoldingPawn);
-	GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params); // 0x14371e2d0
+	GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_Visibility, Params); // 0x14370e4e0
 	FColor ArrowColor;
 	if (Hit.bBlockingHit)
 	{
@@ -348,3 +317,78 @@ bool AA2TetherTool::UpdateTracePreview(float Distance)
 	ArrowComponent->SetArrowColor(FLinearColor(ArrowColor)); // FLinearColor(FColor) through the sRGB table, then SetArrowColor (vtable +0xA08)
 	return Hit.bBlockingHit;
 }
+// native thunk 0x14534db20
+void AA2TetherTool::Server_Destroy_Implementation()
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14534db60
+void AA2TetherTool::Server_SetAdjustedMaxDistance_Implementation(const float NewMaxDistance)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x14534dbf0
+void AA2TetherTool::Server_SetTetherAttached_Implementation(const FHitResult& HitResult)
+{
+	// TODO: reconstruct from IDA
+}
+
+
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// native thunk 0x14534dbf0, slot 239 0x1454c1da0[22284] (thunk to 0x145585300)
+void AA2TetherTool::ServerSetTetherAttached_Implementation(const FHitResult& HitResult)
+{
+	ApplyWallHit(HitResult);
+}
+// native thunk 0x143ad38e0 (vtable +0x770, slot 238 = the shared 0x1434ff000 body: K2_DestroyActor)
+void AA2TetherTool::ServerDestroy_Implementation()
+{
+	Destroy();
+}
+// native thunk 0x1453045d0[22284], slot 237 0x14557f180
+void AA2TetherTool::ServerSetAdjustedMaxDistance_Implementation(float NewMaxDistance)
+{
+	AdjustedMaxDistance = NewMaxDistance; // +0x440
+}
+#endif // CL 22284 reference
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// slot 114, 0x144c5ffa0: the base BeginPlay inlined (owner pawn becomes the holder), then the constraint lookup
+void AA2TetherTool::BeginPlay()
+{
+	Super::BeginPlay();
+	PhysicsConstraint = FindComponentByClass<UPhysicsConstraintComponent>(); // +0x438 (vtable +0x6F0, checked cast)
+}
+// 0x145585300
+void AA2TetherTool::ApplyWallHit(const FHitResult& Hit)
+{
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		ServerSetTetherAttached(Hit); // 0x145303100[22284]
+	}
+	WallHit = Hit; // +0x338
+	if (WallHit.bBlockingHit) // +0x3E5 bit0
+	{
+		AttachTether();
+	}
+	else
+	{
+		ReleaseTether();
+	}
+}
+// 0x1454c7460[22284]
+void AA2TetherTool::SetAdjustedMaxDistance(float NewMaxDistance)
+{
+	if (HoldingPawn != nullptr && HoldingPawn->IsLocallyControlled() && GetLocalRole() != ROLE_Authority)
+	{
+		ServerSetAdjustedMaxDistance(NewMaxDistance); // 0x14534c3b0
+	}
+	AdjustedMaxDistance = NewMaxDistance;
+	OnTetherMaxDistanceChanged.Broadcast(AdjustedMaxDistance); // +0x318
+}
+#endif // CL 22284 reference (stubbed)

@@ -1,10 +1,11 @@
 // @reconstructed
-// NOTE: ctor 0x145453860, BeginPlay 0x14545ae30 (gate box binding), OnGateBoxBeginOverlap (broadcasts OnGateBoxBeginOverlapPawn for valid AVRPawn overlaps).
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 8 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=offsets).
+// NOTE: ctor 0x1454e4210, BeginPlay 0x1454ecdd0 (gate box binding), OnGateBoxBeginOverlap (broadcasts OnGateBoxBeginOverlapPawn for valid AVRPawn overlaps).
 #include "AA2QuestGateActor.h"
 #include "Components/BoxComponent.h"
 #include "AVRPawn.h"
 
-// native thunk 0x1452f6000, impl 0x14546fff0
+// native thunk 0x1453351e0, impl 0x1454fd580
 void AA2QuestGateActor::OnGateBoxBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (OtherActor != nullptr)
@@ -17,7 +18,7 @@ void AA2QuestGateActor::OnGateBoxBeginOverlap(UPrimitiveComponent* OverlappedCom
 	}
 }
 
-// 0x145453860
+// 0x1454e4210
 AA2QuestGateActor::AA2QuestGateActor()
 {
 	PrimaryActorTick.bCanEverTick = false; // +0x3A &= ~6
@@ -28,15 +29,15 @@ AA2QuestGateActor::AA2QuestGateActor()
 	RootComponent->SetMobility(EComponentMobility::Static); // vtable +0x5A8
 }
 
-// slot 114, 0x14545ae30: the gate box reports pawns on clients/listen/standalone (bFireEventOnClientNotServer) or on the authority;
+// slot 114, 0x1454ecdd0: the gate box reports pawns on clients/listen/standalone (bFireEventOnClientNotServer) or on the authority;
 // everywhere else its overlap events are turned off
 void AA2QuestGateActor::BeginPlay()
 {
-	Super::BeginPlay(); // 0x1434f65a0
+	Super::BeginPlay(); // 0x1434e8890
 	bool bBind;
 	if (bFireEventOnClientNotServer) // +0x2A8
 	{
-		bBind = GetNetMode() != NM_DedicatedServer; // 0x14350b680: Standalone / ListenServer / Client
+		bBind = GetNetMode() != NM_DedicatedServer; // 0x1434fdb90: Standalone / ListenServer / Client
 	}
 	else
 	{

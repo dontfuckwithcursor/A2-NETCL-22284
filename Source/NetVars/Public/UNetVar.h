@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -12,7 +13,7 @@
 // shipping size 0x98. A blueprint-facing handle on one value: either bound to a live node (Ref, set by the owner, e.g.
 // ULuauBlueprintComponent slots 193 / 199) or holding a detached node of its own (LocalNode: Make*, Clone, the default-building pass of
 // ULuauBlueprintComponent slot 202). GetValue reads the detached node first, then the bound node, else the type default (exec thunks
-// 0x14467e7a0 / ...); SetValue writes the detached node and, when bound, the store through the typed setters (0x1446443b0 / ...).
+// 0x1446fb750 / ...); SetValue writes the detached node and, when bound, the store through the typed setters (0x1446bdc30 / ...).
 UCLASS(Blueprintable, BlueprintType)
 class NETVARS_API UNetVar : public UObject
 {

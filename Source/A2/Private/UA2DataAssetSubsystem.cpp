@@ -1,7 +1,8 @@
 // @reconstructed
-// NOTE: Done: GetQuestAssets (0x1453eb350), GetQuestDataTable (0x1453eb430), ShouldCreateSubsystem (slot 87, 0x142e34620).
-// NOTE: The real vtable is 0x1484774b0 (decomp/virtuals is wrong: the ctor was inlined).
-// NOTE: Findings: 0x143fc2cd0 = UEngine::GetWorldFromContextObject; 0x1453ea3f0 = World->GetGameInstance()->GetSubsystem<UA2DataAssetSubsystem>().
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 10 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=same).
+// NOTE: Done: GetQuestAssets (0x145440930), GetQuestDataTable (0x145440a10), ShouldCreateSubsystem (slot 87, 0x142e303f0).
+// NOTE: The real vtable is 0x14852ed80 (decomp/virtuals is wrong: the ctor was inlined).
+// NOTE: Findings: 0x143faff00 = UEngine::GetWorldFromContextObject; 0x14543faf0 = World->GetGameInstance()->GetSubsystem<UA2DataAssetSubsystem>().
 // NOTE: Shipping quirk kept: GetQuestAssets' "World is invalid" message names GetQuestDataTable.
 #include "UA2DataAssetSubsystem.h"
 #include "Engine/Engine.h"
@@ -10,14 +11,14 @@
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2DataAssetSubsystem, Log, All);
 
-// slot 87, 0x142e34620
+// slot 87, 0x142e303f0
 bool UA2DataAssetSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 {
 	return CreateSubsystem;
 }
 
-// native thunk 0x1452e3990
-// impl 0x1453eb350
+// native thunk 0x1453143e0
+// impl 0x145440930
 UQuestAssets* UA2DataAssetSubsystem::GetQuestAssets(const UObject* WorldContextObject)
 {
 	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);
@@ -39,8 +40,8 @@ UQuestAssets* UA2DataAssetSubsystem::GetQuestAssets(const UObject* WorldContextO
 	return Subsystem->QuestAssets;
 }
 
-// native thunk 0x1452e3a20
-// impl 0x1453eb430
+// native thunk 0x145314470
+// impl 0x145440a10
 UDataTable* UA2DataAssetSubsystem::GetQuestDataTable(const UObject* WorldContextObject)
 {
 	UWorld* World = GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull);

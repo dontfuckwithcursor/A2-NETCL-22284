@@ -1,7 +1,9 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145326b20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14546cc10): owned function CHANGED since CL 22284 (0x1453dda90); re-reconstruct from the 31419 binary
 // NOTE: Both UFUNCTIONs done. ConnectToGrabbable spawns a UGrabbableReference proxy that forwards to this conveyor's
 // NOTE:   GrabbableComponent and snaps it onto the given scene component.
-// NOTE: ctor 0x1453d6d90 done 1:1 (mc #47): "Path" USplineComponent = root, SetMobility(Static) once (vslot 181);
+// NOTE: ctor 0x145464f40 done 1:1 (mc #47): "Path" USplineComponent = root, SetMobility(Static) once (vslot 181);
 // NOTE:   "GrabbableComponent" attached to RootComponent, bIsClimbable = true; MaxDrawDistance 2500, Speed 1, no tick.
 #include "AGrabConveyor.h"
 #include "UGrabbableReference.h"
@@ -9,7 +11,7 @@
 #include "Components/SplineComponent.h"
 #include "Components/SplineMeshComponent.h"
 
-// shipping 0x1453d6d90 (ictor 0x145325950). Default ctor: AActor::AActor() 0x1434ee930 is called with `this` only.
+// shipping 0x145464f40 (ictor 0x14537dae0). Default ctor: AActor::AActor() 0x1434e0cc0 is called with `this` only.
 AGrabConveyor::AGrabConveyor()
 {
 	PrimaryActorTick.bCanEverTick = false; // +0x3A &= ~0x02
@@ -19,18 +21,17 @@ AGrabConveyor::AGrabConveyor()
 	bGrindRail = false;                // word +0x2CC = 0
 	bAutomaticallyMergeMesh = false;
 
-	SplineComponent = CreateDefaultSubobject<USplineComponent>("Path"); // FName(ANSI) 0x14113a1b0, CDSO 0x1412cb380 (required, not transient)
+	SplineComponent = CreateDefaultSubobject<USplineComponent>("Path"); // FName(ANSI) 0x141149d20, CDSO 0x1412e33d0 (required, not transient)
 	SplineComponent->SetMobility(EComponentMobility::Static);          // vslot 181 (+0x5A8), edx = 0
-	SetRootComponent(SplineComponent);                                  // 0x14351e670
+	SetRootComponent(SplineComponent);                                  // 0x143510cc0
 
 	GrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>("GrabbableComponent");
-	GrabbableComponent->SetupAttachment(RootComponent); // 0x1437f3690, parent = this+0x1A8 (RootComponent), socket NAME_None
+	GrabbableComponent->SetupAttachment(RootComponent); // 0x1437e2330, parent = this+0x1A8 (RootComponent), socket NAME_None
 	GrabbableComponent->bIsClimbable = true;            // +0x261 = 1
 
 	Speed = 1.0f; // +0x2C8 = 0x3F800000 (last store)
 }
-
-// native thunk 0x1453266f0, impl 0x1453e6400
+// native thunk 0x14537eef0, impl 0x145473c50
 void AGrabConveyor::ConnectToGrabbable(USceneComponent* SceneComponent)
 {
 	if (SceneComponent != nullptr)
@@ -43,16 +44,18 @@ void AGrabConveyor::ConnectToGrabbable(USceneComponent* SceneComponent)
 	}
 }
 
-// native thunk 0x145326b20 (inlined: returns the byte at +0x2CC)
+// native thunk 0x142f34030
+// native thunk 0x145326b20[22284] (inlined: returns the byte at +0x2CC)
 bool AGrabConveyor::IsGrindRail()
 {
 	return bGrindRail;
 }
 
-// 0x1453dda90
+
+// 0x14546cc10
 void AGrabConveyor::BeginPlay()
 {
-	Super::BeginPlay(); // 0x1435565a0
+	Super::BeginPlay(); // 0x143548e40
 	// every spline mesh segment gets a grab proxy forwarding to GrabbableComponent (+0x230 = it, +0x238 = true)
 	TArray<USplineMeshComponent*> Segments;
 	GetComponents<USplineMeshComponent>(Segments);
@@ -65,33 +68,32 @@ void AGrabConveyor::BeginPlay()
 		UGrabbableReference* Reference = NewObject<UGrabbableReference>(this);
 		Reference->BaseGrabbable = GrabbableComponent;
 		Reference->bFollowRefEvenIfAlreadyGrabbed = true;
-		Reference->RegisterComponent(); // 0x143723c40
+		Reference->RegisterComponent(); // 0x143713e90
 		Reference->AttachToComponent(Segment, FAttachmentTransformRules::SnapToTargetNotIncludingScale, NAME_None); // vtable +0x4B8
 	}
 	if (GrabbableComponent == nullptr)
 	{
 		return;
 	}
-	// the four hooks of the grabbable (lambdas 0x1453e2810 / 0x1453e2880 / 0x140b9c1f0 / 0x1453e28d0)
+	// the four hooks of the grabbable (lambdas 0x1454704b0 / 0x145470550 / 0x140b9c1f0 / 0x145470560)
 	GrabbableComponent->ConveyorVelocityFunc = [this](const FVector& HandLocation, const FVector& PlayerVelocity)
 	{
 		return ComputeConveyorVelocity(HandLocation, PlayerVelocity);
 	};
 	GrabbableComponent->IsConveyorGrindRailFunc = [this]() { return bGrindRail; };
 	GrabbableComponent->IsGrabConveyorFunc = []() { return true; };
-	// 0x1453db550: the climb ends at either end of an open spline
+	// 0x145469fe0: the climb ends at either end of an open spline
 	GrabbableComponent->ShouldEndClimbFunc = [this](const FVector& Location)
 	{
-		if (SplineComponent->IsClosedLoop()) // 0x14382e160
+		if (SplineComponent->IsClosedLoop()) // 0x14381d300
 		{
 			return false;
 		}
 		const float Key = SplineComponent->FindInputKeyClosestToWorldLocation(Location);
-		return Key <= 0.f || Key >= (float)(SplineComponent->GetNumberOfSplinePoints() - 1); // 0x143795670
+		return Key <= 0.f || Key >= (float)(SplineComponent->GetNumberOfSplinePoints() - 1); // 0x1437854c0
 	};
 }
-
-// 0x1453e82e0: the hooks capture this, so they are dropped with the actor
+// 0x145476f60: the hooks capture this, so they are dropped with the actor
 void AGrabConveyor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (GrabbableComponent != nullptr)
@@ -103,13 +105,12 @@ void AGrabConveyor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 	Super::EndPlay(EndPlayReason);
 }
-
-// 0x1453d97a0
+// 0x145467b00
 FVector AGrabConveyor::ComputeConveyorVelocity(const FVector& HandLocation, const FVector& PlayerVelocity)
 {
 	const float Key = SplineComponent->FindInputKeyClosestToWorldLocation(HandLocation);
-	const float Distance = SplineComponent->GetDistanceAlongSplineAtSplineInputKey(Key); // 0x143820c10
-	const FVector Closest = SplineComponent->GetLocationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World); // 0x143822f00
+	const float Distance = SplineComponent->GetDistanceAlongSplineAtSplineInputKey(Key); // 0x14380fff0
+	const FVector Closest = SplineComponent->GetLocationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World); // 0x1438122d0
 	Direction = SplineComponent->GetWorldDirectionAtDistanceAlongSpline(Distance);   // +0x2D0
 	const FVector VelocityDir = PlayerVelocity.GetSafeNormal();
 	const float Dot = (float)FVector::DotProduct(VelocityDir, Direction);
@@ -121,7 +122,7 @@ FVector AGrabConveyor::ComputeConveyorVelocity(const FVector& HandLocation, cons
 	{
 		Direction = (Closest - HandLocation).GetSafeNormal(); // more than 10 cm off the line: pull back onto it first
 	}
-	double SpeedValue = 100.f * Speed; // flt 0x1495df4ec = 100
+	double SpeedValue = 100.f * Speed; // flt 0x1496f9458 = 100
 	if (bGrindRail || SpeedValue <= PlayerVelocity.Size())
 	{
 		SpeedValue = PlayerVelocity.Size() * FMath::Abs(Dot);

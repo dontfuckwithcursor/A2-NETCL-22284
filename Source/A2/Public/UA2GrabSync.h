@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -21,9 +21,9 @@ public:
 	TObjectPtr<UGrabbableComponent> grabbableComponent; // 0x00A8
 
 	UFUNCTION()
-	void OnGrab(UGrabComponent* grabComponent); // thunk 0x1452e3ea0
+	void OnGrab(UGrabComponent* grabComponent); // thunk 0x14531df10
 	UFUNCTION()
-	void OnRelease(UGrabComponent* grabComponent); // thunk 0x1452e42f0
+	void OnRelease(UGrabComponent* grabComponent); // thunk 0x14531e0c0
 
 	UA2GrabSync();
 	virtual void BeginPlay() override;

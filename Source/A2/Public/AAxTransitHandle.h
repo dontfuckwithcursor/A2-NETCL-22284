@@ -10,7 +10,7 @@
 class UBoxComponent;
 class UGrabbableComponent;
 
-// shipping size 0x2A8
+// shipping size 0x2B0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AAxTransitHandle : public AActor
 {
@@ -18,9 +18,9 @@ class A2_API AAxTransitHandle : public AActor
 
 public:
 	UPROPERTY(Instanced)
-	TObjectPtr<UBoxComponent> CollisionComponent; // 0x0298
+	TObjectPtr<UBoxComponent> CollisionComponent; // 0x02A0
 	UPROPERTY(Instanced)
-	TObjectPtr<UGrabbableComponent> GrabbableComponent; // 0x02A0
+	TObjectPtr<UGrabbableComponent> GrabbableComponent; // 0x02A8
 
 	AAxTransitHandle();
 };

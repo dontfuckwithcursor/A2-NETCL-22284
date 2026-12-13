@@ -8,7 +8,7 @@
 #include "AAModuleParent.generated.h"
 
 
-// shipping size 0x298
+// shipping size 0x2A0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class SANDBOXENGINE_API AAModuleParent : public AActor
 {

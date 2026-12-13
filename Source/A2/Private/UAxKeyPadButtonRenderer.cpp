@@ -1,12 +1,13 @@
-// @reconstructed
-// NOTE: done: all own code. Overrides of the UAxBatchRenderer game virtuals: RegisterRenderable 0x14547b990,
-// NOTE: UnregisterRenderable 0x14548d830, IsRenderableSupported 0x14546ad90, IsMeshComponentCompatible 0x140b9c1f0 (shared
-// NOTE: "return true" body), UpdateRenderer 0x14548e600, Initialize 0x1454691b0; factory 0x14544f9e0 (CreateKeyPadButtonRenderer,
-// NOTE: post-increments UAxBatchRenderer::RendererCounter). Ctor 0x145455580 = UObject() + member defaults (parent's inlined,
-// NOTE: bBatchRenderingEnabled +0xF0 = 1), so no user ctor; slot 0 dtor 0x14532b410 is the implicit one (TMap teardown).
-// NOTE: Findings: 0x1453ea4e0(World) = Cast<UA2GameInstance>(World->OwningGameInstance) (null-world check); Initialize takes the
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145509dd0): owned function CHANGED since CL 22284 (0x14547b990); re-reconstruct from the 31419 binary
+// NOTE: done: all own code. Overrides of the UAxBatchRenderer game virtuals: RegisterRenderable 0x145509dd0,
+// NOTE: UnregisterRenderable 0x145518860, IsRenderableSupported 0x1454fac00, IsMeshComponentCompatible 0x140b9c1f0 (shared
+// NOTE: "return true" body), UpdateRenderer 0x145519780, Initialize 0x1454f9df0; factory 0x1454e05f0 (CreateKeyPadButtonRenderer,
+// NOTE: post-increments UAxBatchRenderer::RendererCounter). Ctor 0x1454e61c0 = UObject() + member defaults (parent's inlined,
+// NOTE: bBatchRenderingEnabled +0xF0 = 1), so no user ctor; slot 0 dtor 0x1453837f0 is the implicit one (TMap teardown).
+// NOTE: Findings: 0x14543fc30(World) = Cast<UA2GameInstance>(World->OwningGameInstance) (null-world check); Initialize takes the
 // NOTE: ISM materials from UA2GameInstance::KeypadButtonOff/OnMaterial and writes ISM NumCustomDataFloats (+0x6A0) = 0 directly;
-// NOTE: cull distance 3000.f (float global 0x1476bf300). UnregisterRenderable does not remove the ButtonStateMap entry (shipping).
+// NOTE: cull distance 3000.f (float global 0x1476bf300[22284]). UnregisterRenderable does not remove the ButtonStateMap entry (shipping).
 // NOTE: The ISM names print `this` with %08X (pointer passed as the vararg).
 #include "UAxKeyPadButtonRenderer.h"
 
@@ -29,7 +30,7 @@ static_assert(STRUCT_OFFSET(UAxKeyPadButtonRenderer, bBatchRenderingEnabled) == 
 static_assert(sizeof(UAxKeyPadButtonRenderer) == 0xF8, "UAxKeyPadButtonRenderer shipping size 0xF8");
 #endif
 
-// Shared out-of-line helper 0x1453ea4e0 (7 callers; owner not identified): the world's game instance as UA2GameInstance.
+// Shared out-of-line helper 0x14543fc30 (7 callers; owner not identified): the world's game instance as UA2GameInstance.
 static UA2GameInstance* GetA2GameInstance(UWorld* World)
 {
 	if (World == nullptr)
@@ -39,7 +40,7 @@ static UA2GameInstance* GetA2GameInstance(UWorld* World)
 	return Cast<UA2GameInstance>(World->GetGameInstance());
 }
 
-// 0x14544f9e0
+// 0x1454e05f0
 UAxBatchRenderer* UAxKeyPadButtonRenderer::CreateKeyPadButtonRenderer(AActor* InOwner, AActor* Renderable)
 {
 	if (Renderable == nullptr)
@@ -70,7 +71,7 @@ UAxBatchRenderer* UAxKeyPadButtonRenderer::CreateKeyPadButtonRenderer(AActor* In
 	return nullptr;
 }
 
-// slot 87, 0x14547b990
+// slot 87, 0x145509dd0
 bool UAxKeyPadButtonRenderer::RegisterRenderable(AActor* Renderable)
 {
 	if (Renderable == nullptr)
@@ -97,7 +98,7 @@ bool UAxKeyPadButtonRenderer::RegisterRenderable(AActor* Renderable)
 	return true;
 }
 
-// slot 88, 0x14548d830
+// slot 88, 0x145518860
 void UAxKeyPadButtonRenderer::UnregisterRenderable(AActor* Renderable)
 {
 	if (Renderable == nullptr)
@@ -119,7 +120,7 @@ void UAxKeyPadButtonRenderer::UnregisterRenderable(AActor* Renderable)
 	}
 }
 
-// slot 89, 0x14546ad90
+// slot 89, 0x1454fac00
 bool UAxKeyPadButtonRenderer::IsRenderableSupported(AActor* Renderable)
 {
 	if (Renderable != nullptr)
@@ -139,7 +140,7 @@ bool UAxKeyPadButtonRenderer::IsMeshComponentCompatible(UStaticMeshComponent* Me
 	return true;
 }
 
-// slot 91, 0x14548e600
+// slot 91, 0x145519780
 void UAxKeyPadButtonRenderer::UpdateRenderer()
 {
 	GetWorld(); // shipping makes this virtual call (vtable +0x188) and ignores the result
@@ -191,7 +192,7 @@ void UAxKeyPadButtonRenderer::UpdateRenderer()
 
 			Button->buttonMesh->SetHiddenInGame(bBatchRenderingEnabled);
 			Button->buttonMesh->SetVisibility(bBatchRenderingEnabled == false);
-			Button->buttonMesh->SetCullDistance(3000.f); // float global 0x1476bf300
+			Button->buttonMesh->SetCullDistance(3000.f); // float global 0x1476bf300[22284]
 		}
 		else
 		{
@@ -210,7 +211,7 @@ void UAxKeyPadButtonRenderer::UpdateRenderer()
 	}
 }
 
-// slot 92, 0x1454691b0
+// slot 92, 0x1454f9df0
 void UAxKeyPadButtonRenderer::Initialize(AActor* InOwner, AActor* Renderable)
 {
 	GetWorld(); // shipping makes this virtual call (vtable +0x188) and ignores the result
@@ -232,7 +233,7 @@ void UAxKeyPadButtonRenderer::Initialize(AActor* InOwner, AActor* Renderable)
 		{
 			ButtonOffISMComponent = NewObject<UInstancedStaticMeshComponent>(this, OffName);
 			ButtonOffISMComponent->RegisterComponent();
-			ButtonOffISMComponent->AttachToComponent(Owner->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); // rules global 0x149a072b4
+			ButtonOffISMComponent->AttachToComponent(Owner->GetRootComponent(), FAttachmentTransformRules::KeepRelativeTransform); // rules global 0x149b21694
 			ButtonOffISMComponent->SetStaticMesh(StaticMesh);
 			ButtonOffISMComponent->SetMaterial(0, OffMaterial);
 			ButtonOffISMComponent->SetHiddenInGame(false);
@@ -246,7 +247,7 @@ void UAxKeyPadButtonRenderer::Initialize(AActor* InOwner, AActor* Renderable)
 			ButtonOnISMComponent->SetHiddenInGame(false);
 			ButtonOnISMComponent->NumCustomDataFloats = 0;
 
-			ButtonOnISMComponent->SetCullDistance(3000.f); // float global 0x1476bf300
+			ButtonOnISMComponent->SetCullDistance(3000.f); // float global 0x1476bf300[22284]
 			ButtonOffISMComponent->SetCullDistance(3000.f);
 		}
 	}

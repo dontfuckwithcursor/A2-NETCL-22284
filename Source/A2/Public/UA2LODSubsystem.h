@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -31,11 +31,11 @@ public:
 	UPROPERTY()
 	TObjectPtr<UA2GameInstance> GameInstance; // 0x0068
 
-	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x1454ba8c0
-	virtual void Tick(float DeltaTime) override; // FTickableGameObject slot 0, 0x1454cd820
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override; // slot 91, 0x145578d40
+	virtual void Tick(float DeltaTime) override; // FTickableGameObject slot 0, 0x145590be0
 	virtual TStatId GetStatId() const override;
 
-	// 0x1454a47a0: refreshes one component's distance/visibility and the entry's update rate.
+	// 0x1455678b0: refreshes one component's distance/visibility and the entry's update rate.
 	void UpdateLODComponent(FA2LODSubsystemEntry& Entry, const FVector& ViewerLocation, bool bForceVisible);
 
 	// Public because UA2LODComponent::BeginPlay/EndPlay (inlined in shipping) add/remove their entries directly.

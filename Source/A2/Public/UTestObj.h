@@ -16,17 +16,17 @@ class A2_API UTestObj : public UObject
 public:
 
 	UFUNCTION()
-	void Test(const FString& Name, const FString& Name2); // thunk 0x145355f90
+	void Test(const FString& Name, const FString& Name2); // thunk 0x1453b05f0
 	UFUNCTION()
-	void Test2(bool Num, const FString& Name); // thunk 0x145355950
+	void Test2(bool Num, const FString& Name); // thunk 0x1453affb0
 	UFUNCTION()
-	void Test3(float Num, const FVector& Vector, const TArray<FString>& List); // thunk 0x145355a90
+	void Test3(float Num, const FVector& Vector, const TArray<FString>& List); // thunk 0x1453b00f0
 	UFUNCTION()
-	void Test4(bool Bool, bool Bool2); // thunk 0x145355c30
+	void Test4(bool Bool, bool Bool2); // thunk 0x1453b0290
 	UFUNCTION()
-	void Test5(bool Bool, int32 Bool2); // thunk 0x145355d00
+	void Test5(bool Bool, int32 Bool2); // thunk 0x1453b0360
 	UFUNCTION()
-	void Test6(bool Bool, int32 Bool2); // thunk 0x145355dd0
+	void Test6(bool Bool, int32 Bool2); // thunk 0x1453b0430
 	UFUNCTION()
-	FVector Test7(bool Bool, int32 Bool2); // thunk 0x145355ea0
+	FVector Test7(bool Bool, int32 Bool2); // thunk 0x1453b0500
 };

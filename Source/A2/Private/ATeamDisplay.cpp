@@ -1,12 +1,24 @@
+// @wip (CL 31419 delta)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145349920); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14542e720): owned function CHANGED since CL 22284 (0x14538a0d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538dfd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538eac0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145395180); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453979d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14539eb80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539f120); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539f340); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14545bb10): cited-game function CHANGED since CL 22284 (0x1453caf60); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: (mc #55) NOT complete (see "left"), so no @reconstructed marker (the earlier one was premature).
-// NOTE: done: ctor (0x14538a0d0), BeginPlay (slot 114, 0x145395180) with its ModuleState-ready lambda (invoker 0x1453979D0 -> body
-// NOTE:   0x14538eac0; the earlier "0x1453979c0" was 0x10 low, the old selector-base bug), EndPlay (slot 115, 0x14539eb80; shipping does NOT
+// NOTE: done: ctor (0x14542e720), BeginPlay (slot 114, 0x145395180[22284]) with its ModuleState-ready lambda (invoker 0x1453979D0[22284] -> body
+// NOTE:   0x14538eac0[22284]; the earlier "0x1453ef1f0" was 0x10 low, the old selector-base bug), EndPlay (slot 115, 0x14539eb80[22284]; shipping does NOT
 // NOTE:   call AActor::EndPlay), non-reflected layout (asserted below).
 // NOTE: ctor FIX: the subobject names are the ANSI literals "objectPrefabComponent" / "displayText" / "teamName" (FName_Ansi; they match the
 // NOTE:   cooked BP_TeamDisplay CDO subobjects in cdo_subobjects.json). The old "teamDisplay" / "teamNameText" were wrong ("teamDisplay" is
 // NOTE:   the LuauClassName literal stored at +0x2C0).
-// NOTE: Lambda Execute bodies: ModuleState +0x760 -> 0x14538dfd0 (instance vtable 0x1485572B0); +0x6B8 and +0x6E8 share the ICF'd
-// NOTE:   instance vtable 0x148557318 whose Execute 0x14539f120 is `UpdateColors impl 0x1453caf60`; +0x700 -> 0x14539f340 (TicketManager = null).
+// NOTE: Lambda Execute bodies: ModuleState +0x760 -> 0x14538dfd0[22284] (instance vtable 0x1485572B0[22284]); +0x6B8 and +0x6E8 share the ICF'd
+// NOTE:   instance vtable 0x148557318[22284] whose Execute 0x14539f120[22284] is `UpdateColors impl 0x14545bb10`; +0x700 -> 0x14539f340[22284] (TicketManager = null).
 #include "ATeamDisplay.h"
 #include "A2LuauClasses.h"
 #include "AModuleSlot.h"
@@ -18,51 +30,49 @@
 #include "NetworkedVariable.h"
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(ATeamDisplay, LuauClassName) == 0x2C0, "ATeamDisplay::LuauClassName +0x2C0");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TeamDisplayStringsChangedHandle) == 0x2C8, "ATeamDisplay +0x2C8 (EndPlay 0x14539eb80)");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TicketManagerSpawnedHandle) == 0x2D0, "ATeamDisplay +0x2D0 (EndPlay 0x14539eb80)");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TicketManagerRemovedHandle) == 0x2D8, "ATeamDisplay +0x2D8 (EndPlay 0x14539eb80)");
-static_assert(STRUCT_OFFSET(ATeamDisplay, ObjectPrefabComp) == 0x2E0, "ATeamDisplay::ObjectPrefabComp 0x2E0");
-static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown2E8) == 0x2E8, "ATeamDisplay +0x2E8");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TicketManager) == 0x2F8, "ATeamDisplay::TicketManager 0x2F8");
-static_assert(STRUCT_OFFSET(ATeamDisplay, DisplayText) == 0x300, "ATeamDisplay::DisplayText 0x300");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TeamNameText) == 0x308, "ATeamDisplay::TeamNameText 0x308");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TeamDisplay) == 0x310, "ATeamDisplay::TeamDisplay 0x310");
-static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown318) == 0x318, "ATeamDisplay +0x318");
-static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown320) == 0x320, "ATeamDisplay +0x320 TSet");
-static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown370) == 0x370, "ATeamDisplay +0x370");
-static_assert(STRUCT_OFFSET(ATeamDisplay, TeamIndex) == 0x378, "ATeamDisplay::TeamIndex 0x378");
-static_assert(sizeof(ATeamDisplay) == 0x380, "ATeamDisplay shipping size 0x380");
+static_assert(STRUCT_OFFSET(ATeamDisplay, LuauClassName) == 0x2D0, "ATeamDisplay::LuauClassName +0x2D0");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TeamDisplayStringsChangedHandle) == 0x2D8, "ATeamDisplay +0x2D8 (EndPlay 0x14539eb80[22284])");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TicketManagerSpawnedHandle) == 0x2E0, "ATeamDisplay +0x2E0 (EndPlay 0x14539eb80[22284])");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TicketManagerRemovedHandle) == 0x2E8, "ATeamDisplay +0x2E8 (EndPlay 0x14539eb80[22284])");
+static_assert(STRUCT_OFFSET(ATeamDisplay, ObjectPrefabComp) == 0x2F0, "ATeamDisplay::ObjectPrefabComp 0x2F0");
+static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown2E8) == 0x2F8, "ATeamDisplay +0x2F8");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TicketManager) == 0x308, "ATeamDisplay::TicketManager 0x308");
+static_assert(STRUCT_OFFSET(ATeamDisplay, DisplayText) == 0x310, "ATeamDisplay::DisplayText 0x310");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TeamNameText) == 0x318, "ATeamDisplay::TeamNameText 0x318");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TeamDisplay) == 0x320, "ATeamDisplay::TeamDisplay 0x320");
+static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown318) == 0x328, "ATeamDisplay +0x328");
+static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown320) == 0x330, "ATeamDisplay +0x330 TSet");
+static_assert(STRUCT_OFFSET(ATeamDisplay, Unknown370) == 0x380, "ATeamDisplay +0x380");
+static_assert(STRUCT_OFFSET(ATeamDisplay, TeamIndex) == 0x388, "ATeamDisplay::TeamIndex 0x388");
+static_assert(sizeof(ATeamDisplay) == 0x390, "ATeamDisplay shipping size 0x390");
 #endif
-
-// 0x14538a0d0 (FObjectInitializer forwarded). Member init: LuauClassName "teamDisplay", +0x2C8..+0x2D8 / +0x2E8 / +0x2F0 / +0x318 zeroed,
+// 0x14542e720 (FObjectInitializer forwarded). Member init: LuauClassName "teamDisplay", +0x2C8..+0x2D8 / +0x2E8 / +0x2F0 / +0x318 zeroed,
 // default TSet at +0x320, +0x370 = 0. SetMobility is vtable +0x5A8 with 0 (Static).
 ATeamDisplay::ATeamDisplay(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>("objectPrefabComponent");
-	SetRootComponent(ObjectPrefabComp);
-	ObjectPrefabComp->SetMobility(EComponentMobility::Static);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ObjectPrefabComp->SetMobility(EComponentMobility::Static);
 
 	DisplayText = CreateDefaultSubobject<UAxTextRenderComponent>("displayText");
 	DisplayText->SetMobility(EComponentMobility::Static);
-	DisplayText->SetupAttachment(ObjectPrefabComp);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): DisplayText->SetupAttachment(ObjectPrefabComp);
 
 	TeamNameText = CreateDefaultSubobject<UAxTextRenderComponent>("teamName");
 	TeamNameText->SetMobility(EComponentMobility::Static);
-	TeamNameText->SetupAttachment(ObjectPrefabComp);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): TeamNameText->SetupAttachment(ObjectPrefabComp);
 
 	PrimaryActorTick.bCanEverTick = false; // byte +0x3A &= ~2
 }
-
-// slot 114, 0x145395180. The slot is passed to CallWhenModuleStateReady 0x1446dd8f0 without a null check (as shipping does).
+// slot 114, 0x145395180[22284]. The slot is passed to CallWhenModuleStateReady 0x14475ff20 without a null check (as shipping does).
 void ATeamDisplay::BeginPlay()
 {
-	AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor()); // 0x1435045b0
-	// TFunction functor vtable 0x14733D608, invoker 0x1453979D0 -> body 0x14538eac0 (captures this).
+	AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor()); // 0x1434f69a0
+	// TFunction functor vtable 0x1473e9738, invoker 0x1453979D0[22284] -> body 0x14538eac0[22284] (captures this).
 	Slot->CallWhenModuleStateReady([this](UModuleState* State)
 	{
-		// State +0x760 (instance vtable 0x1485572B0, Execute -> 0x14538dfd0); handle -> +0x2C8
+		// State +0x760 (instance vtable 0x1485572B0[22284], Execute -> 0x14538dfd0[22284]); handle -> +0x2C8
 		TeamDisplayStringsChangedHandle = State->OnTeamDisplayStringsChanged.AddLambda([this](const TArray<FString>& TeamDisplayStrings)
 		{
 			GetWorld(); // result unused in shipping
@@ -74,28 +84,27 @@ void ATeamDisplay::BeginPlay()
 					DisplayText->SetText(FText::FromString(DisplayString)); // UTextRenderComponent::SetText
 				}
 			}
-			UpdateColors(); // impl 0x1453caf60
+			UpdateColors(); // impl 0x14545bb10
 		});
 		// State +0x6B8: the returned handle is discarded in shipping (never removed).
 		State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& TeamColors)
 		{
-			UpdateColors(); // Execute 0x14539f120 -> impl 0x1453caf60
+			UpdateColors(); // Execute 0x14539f120[22284] -> impl 0x14545bb10
 		});
 		// State +0x6E8; handle -> +0x2D0
 		TicketManagerSpawnedHandle = State->OnTicketManagerSpawned.AddLambda([this](ATicketManager* Manager)
 		{
-			UpdateColors(); // same ICF'd Execute 0x14539f120
+			UpdateColors(); // same ICF'd Execute 0x14539f120[22284]
 		});
 		// State +0x700; handle -> +0x2D8
 		TicketManagerRemovedHandle = State->OnTicketManagerRemoved.AddLambda([this]()
 		{
-			TicketManager = nullptr; // Execute 0x14539f340: +0x2F8 = 0
+			TicketManager = nullptr; // Execute 0x14539f340[22284]: +0x2F8 = 0
 		});
 	});
-	Super::BeginPlay(); // tail jmp AActor::BeginPlay 0x1434f65a0
+	Super::BeginPlay(); // tail jmp AActor::BeginPlay 0x1434e8890
 }
-
-// slot 115, 0x14539eb80. Shipping returns without calling AActor::EndPlay.
+// slot 115, 0x14539eb80[22284]. Shipping returns without calling AActor::EndPlay.
 void ATeamDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	if (AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor()))
@@ -104,7 +113,7 @@ void ATeamDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		{
 			if (TeamDisplayStringsChangedHandle.IsValid())
 			{
-				Slot->ModuleState->OnTeamDisplayStringsChanged.Remove(TeamDisplayStringsChangedHandle); // +0x760, 0x140fed760
+				Slot->ModuleState->OnTeamDisplayStringsChanged.Remove(TeamDisplayStringsChangedHandle); // +0x760, 0x140ffde10
 				TeamDisplayStringsChangedHandle.Reset();
 			}
 			if (TicketManagerSpawnedHandle.IsValid())
@@ -120,18 +129,23 @@ void ATeamDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		}
 	}
 }
-
-// native thunk 0x14534d900
+// native thunk 0x1453a73a0
 void ATeamDisplay::BindLuauClasses(ULuauVM* luauVM)
 {
 	// _G.teamDisplay with "getTeamDisplay" returning the instance (shipping closures over the class table)
 	A2LuauClasses::ClassWithInstanceGetter(luauVM, "teamDisplay", "getTeamDisplay", ATeamDisplay::StaticClass());
 }
 
-// native thunk 0x1453563c0, impl 0x1453caf60
+// native thunk 0x1453af790
+void ATeamDisplay::Setup()
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x1453b0a00, impl 0x14545bb10
 void ATeamDisplay::UpdateColors()
 {
-	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // 0x1455645b0
+	AModuleSlot* Slot = Cast<AModuleSlot>(GetOwner()); // 0x1455645b0[22284]
 	if (Slot == nullptr || Slot->TicketManager == nullptr || Slot->ModuleState == nullptr || Slot->ModuleState->ConfigRef.Holder == nullptr)
 	{
 		return;
@@ -160,7 +174,7 @@ void ATeamDisplay::UpdateColors()
 		}
 		if (!ConfigName.IsEmpty())
 		{
-			TeamNameText->SetText(FText::FromString(ConfigName + Suffix)); // 0x14588e450
+			TeamNameText->SetText(FText::FromString(ConfigName + Suffix)); // 0x145923cb0
 		}
 		else if (Color.TeamName == FName("NoPreference"))
 		{
@@ -173,3 +187,6 @@ void ATeamDisplay::UpdateColors()
 	}
 	TicketManager->TeamDisplays.AddUnique(this); // manager +0x3B0
 }
+
+
+

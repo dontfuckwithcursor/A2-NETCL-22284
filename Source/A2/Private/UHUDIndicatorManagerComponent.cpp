@@ -1,8 +1,9 @@
-// @reconstructed
-// NOTE: (mc helper #27) done: ctor 0x1453d82c0, BeginPlay (slot 118) and TickComponent (slot 121) 0x1453fd290; layout asserted.
-// NOTE: Slots verified against the UActorComponent vtable 0x147c947a0: only 0 (implicit dtor 0x14532b5b0), 118 and 121 differ.
-// NOTE: The class is byte-identical to UReactiveHitManagerComponent: ctor, ictor 0x14532a900, dtor and vtable 0x1484fc710 are all
-// NOTE:   ICF-folded between the two. No UFUNCTIONs. Components are added/removed by UHUDIndicatorComponent (BeginPlay / 0x145404550).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145492940): cited-game function CHANGED since CL 22284 (0x145404550); re-reconstruct from the 31419 binary
+// NOTE: (mc helper #27) done: ctor 0x145466830, BeginPlay (slot 118) and TickComponent (slot 121) 0x14548c0b0; layout asserted.
+// NOTE: Slots verified against the UActorComponent vtable 0x147d43300: only 0 (implicit dtor 0x14537e780), 118 and 121 differ.
+// NOTE: The class is byte-identical to UReactiveHitManagerComponent: ctor, ictor 0x14537dda0, dtor and vtable 0x1485f0130 are all
+// NOTE:   ICF-folded between the two. No UFUNCTIONs. Components are added/removed by UHUDIndicatorComponent (BeginPlay / 0x145492940).
 // NOTE: Tick manually ticks every registered UHUDIndicatorComponent whose own tick is disabled and whose bSubsystemTickEnabled is set.
 #include "UHUDIndicatorManagerComponent.h"
 #include "UHUDIndicatorComponent.h"
@@ -13,21 +14,21 @@ static_assert(STRUCT_OFFSET(UHUDIndicatorManagerComponent, Components) == 0xA8, 
 static_assert(sizeof(UHUDIndicatorManagerComponent) == 0xB8, "UHUDIndicatorManagerComponent shipping size 0xB8");
 #endif
 
-// 0x1453d82c0: default ctor (FObjectInitializer::Get()). `or byte [this+0x42], 2` = PrimaryComponentTick.bCanEverTick; then
-// 0x143729730(this, 5), which stores byte +0x40 (PrimaryComponentTick.TickGroup) = UActorComponent::SetTickGroup(TG_PostUpdateWork).
+// 0x145466830: default ctor (FObjectInitializer::Get()). `or byte [this+0x42], 2` = PrimaryComponentTick.bCanEverTick; then
+// 0x143719a40(this, 5), which stores byte +0x40 (PrimaryComponentTick.TickGroup) = UActorComponent::SetTickGroup(TG_PostUpdateWork).
 UHUDIndicatorManagerComponent::UHUDIndicatorManagerComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;
 	SetTickGroup(TG_PostUpdateWork);
 }
 
-// slot 118, 0x1446cc040: jmp UActorComponent::BeginPlay 0x143709dd0
+// slot 118, 0x144752a70: jmp UActorComponent::BeginPlay 0x1436f9ba0
 void UHUDIndicatorManagerComponent::BeginPlay()
 {
 	Super::BeginPlay();
 }
 
-// slot 121, 0x1453fd290. Components.Num() and the data pointer are re-read every iteration; no IsValid, only the null check.
+// slot 121, 0x14548c0b0. Components.Num() and the data pointer are re-read every iteration; no IsValid, only the null check.
 // Child calls: vtable +0x3E8 (slot 125 IsComponentTickEnabled), byte +0xA8 (bSubsystemTickEnabled), vtable +0x3C8 (slot 121
 // TickComponent) with TickType 0 and the child's own PrimaryComponentTick (+0x38).
 void UHUDIndicatorManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

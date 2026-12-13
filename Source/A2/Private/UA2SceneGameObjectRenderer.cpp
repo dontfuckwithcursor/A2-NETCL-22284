@@ -1,5 +1,7 @@
-// @reconstructed
-// NOTE: (mc #60) Done: ctor 0x1453d7da0 (and its non-reflected members). The destructor 0x1452e27b0 only destroys members.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453dbfd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e7470); re-reconstruct from the 31419 binary
+// NOTE: (mc #60) Done: ctor 0x145466500 (and its non-reflected members). The destructor 0x145318790 only destroys members.
 #include "UA2SceneGameObjectRenderer.h"
 
 // Shipping layout; editor builds grow UObject (case-preserving FName), as in the other A2 classes.
@@ -17,7 +19,7 @@ static_assert(STRUCT_OFFSET(UA2SceneGameObjectRenderer, LODStats) == 0x98, "UA2S
 static_assert(sizeof(UA2SceneGameObjectRenderer) == 0xA8, "UA2SceneGameObjectRenderer shipping size 0xA8");
 #endif
 
-// 0x1453d7da0: ISMComponent = nullptr, the three weak pointers reset, BoundsRadius = 1.0f, both flags (one uint16 store) false,
+// 0x145466500: ISMComponent = nullptr, the three weak pointers reset, BoundsRadius = 1.0f, both flags (one uint16 store) false,
 // both arrays empty. Bounds (+0x48..+0x7F) is left as is.
 UA2SceneGameObjectRenderer::UA2SceneGameObjectRenderer()
 {

@@ -1,7 +1,12 @@
-// @reconstructed
-// NOTE: Complete: ctor (0x1453d46c0, default ctor via ictor 0x1452f3a30), BeginPlay (slot 114, 0x1453dca70),
-// NOTE:   OnOverlapBegin (0x1453f07d0), OnOverlapEnd (0x1453f0930). Real vtable 0x14849ee58 (only slots 0/114 differ from AActor).
-// NOTE: Findings: Bounds ShapeColor = FColor(169,7,228) (0x14735cc14), LineThickness 10 via SetLineThickness (0x1437ee970);
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145464530): owned function CHANGED since CL 22284 (0x1453d46c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453dca70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547e1e0): cited-game function CHANGED since CL 22284 (0x1453f07d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547e7d0): cited-game function CHANGED since CL 22284 (0x1453f0930); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Complete: ctor (0x145464530, default ctor via ictor 0x14532c100), BeginPlay (slot 114, 0x1453dca70[22284]),
+// NOTE:   OnOverlapBegin (0x14547e1e0), OnOverlapEnd (0x14547e7d0). Real vtable 0x14849ee58[22284] (only slots 0/114 differ from AActor).
+// NOTE: Findings: Bounds ShapeColor = FColor(169,7,228) (0x14735cc14[22284]), LineThickness 10 via SetLineThickness (0x1437dd610);
 // NOTE:   Volume = box extents product * 0.125 from GetComponentsBoundingBox (AActor slot +0x628).
 #include "AA2PresenceZone.h"
 #include "AAxPlayerState.h"
@@ -11,7 +16,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
 
-// shipping 0x1453d46c0
+// shipping 0x145464530
 AA2PresenceZone::AA2PresenceZone()
 {
 	ZoneName = TEXT("Space");
@@ -32,7 +37,7 @@ AA2PresenceZone::AA2PresenceZone()
 	Bounds->SetHiddenInGame(true);
 }
 
-// slot 114, shipping 0x1453dca70
+// slot 114, shipping 0x1453dca70[22284]
 void AA2PresenceZone::BeginPlay()
 {
 	Super::BeginPlay();
@@ -44,8 +49,26 @@ void AA2PresenceZone::BeginPlay()
 	Volume = static_cast<float>((Box.Max.Y - Box.Min.Y) * (Box.Max.X - Box.Min.X) * ((Box.Max.Z - Box.Min.Z) * 0.125));
 }
 
-// native thunk 0x1452f6560
-// impl 0x1453f07d0
+// native thunk 0x14532ef90
+// impl 0x14547e1e0
+void AA2PresenceZone::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+// native thunk 0x14532f1f0
+// impl 0x14547e7d0
+void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x14532ef90
+// impl 0x14547e1e0
 void AA2PresenceZone::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!OtherActor || !OtherComp)
@@ -67,9 +90,8 @@ void AA2PresenceZone::OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor
 		PlayerState->SetPresenceString(ZoneName);
 	}
 }
-
-// native thunk 0x1452f67c0
-// impl 0x1453f0930
+// native thunk 0x14532f1f0
+// impl 0x14547e7d0
 void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	if (!OtherActor || !OtherComp)
@@ -128,3 +150,4 @@ void AA2PresenceZone::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* 
 		PlayerState->SetPresenceString(BestZone->ZoneName);
 	}
 }
+#endif // CL 22284 reference (stubbed)

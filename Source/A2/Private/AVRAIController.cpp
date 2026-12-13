@@ -7,7 +7,7 @@
 #include "Engine/World.h"
 
 
-// 0x14535e780 (+0x8A0.. names below; +0x9F8 = 5.0f unnamed)
+// 0x1453b7890 (+0x8A0.. names below; +0x9F8 = 5.0f unnamed)
 AVRAIController::AVRAIController()
 {
 	bRandomMovement = false;        // word +0x860 = 0
@@ -25,7 +25,7 @@ AVRAIController::AVRAIController()
 	head->SetupAttachment(RootComponent);
 }
 
-// slot 114, 0x145363800: APlayerController::BeginPlay (0x143d13920); unless the BeginPlay setup is overridden, random movement starts with
+// slot 114, 0x1453ba230: APlayerController::BeginPlay (0x143d04fb0); unless the BeginPlay setup is overridden, random movement starts with
 // HomePos cleared (it is taken from the pawn on the first tick).
 void AVRAIController::BeginPlay()
 {
@@ -37,7 +37,7 @@ void AVRAIController::BeginPlay()
 	}
 }
 
-// slot 249, 0x1453749f0: APlayerController::OnPossess (0x143d2b180); unless overridden, random movement starts at the possessed pawn's
+// slot 249, 0x1453ca750: APlayerController::OnPossess (0x143d1bdf0); unless overridden, random movement starts at the possessed pawn's
 // location (GetPawn() +0x2D8 root component location).
 void AVRAIController::OnPossess(APawn* InPawn)
 {
@@ -50,7 +50,7 @@ void AVRAIController::OnPossess(APawn* InPawn)
 	}
 }
 
-// 0x1453722a0 (Direction is passed but unused by shipping's body)
+// 0x1453c7af0 (Direction is passed but unused by shipping's body)
 void AVRAIController::SendControllerState(const FVector& Direction)
 {
 	ControllerState.LeftHandLocation = leftHand->GetRelativeLocation();   // +0x940 <- comp +0x130
@@ -73,12 +73,12 @@ void AVRAIController::SendControllerState(const FVector& Direction)
 		ControllerState.bBrake = true;
 		if (APawn* MyPawn = GetPawn())
 		{
-			MyPawn->AddActorLocalRotation(FRotator(180.0, 0.0, 180.0)); // 0x143553e20
+			MyPawn->AddActorLocalRotation(FRotator(180.0, 0.0, 180.0)); // 0x143553e20[22284]
 		}
 	}
 	if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
 	{
-		VRPawn->SetControllerState(ControllerState, FVector::ZeroVector); // 0x1454dbb40
+		VRPawn->SetControllerState(ControllerState, FVector::ZeroVector); // 0x1455a4940
 	}
 }
 
@@ -96,10 +96,10 @@ namespace
 	}
 }
 
-// slot 158, 0x14537b010
+// slot 158, 0x1453cfe60
 void AVRAIController::Tick(float DeltaSeconds)
 {
-	Super::Tick(DeltaSeconds); // 0x14351f760
+	Super::Tick(DeltaSeconds); // 0x143511db0
 	APawn* MyPawn = GetPawn(); // +0x2D8
 	if (MyPawn == nullptr)
 	{
@@ -125,7 +125,7 @@ void AVRAIController::Tick(float DeltaSeconds)
 			else
 			{
 				// first decision: a point 11586.63 units from home, perpendicular to gravity and the pawn's forward
-				UA2GravityComponent* Gravity = Cast<UA2GravityComponent>(MyPawn->GetComponentByClass(UA2GravityComponent::StaticClass())); // 0x143505790
+				UA2GravityComponent* Gravity = Cast<UA2GravityComponent>(MyPawn->GetComponentByClass(UA2GravityComponent::StaticClass())); // 0x1434f7b60
 				if (Gravity != nullptr)
 				{
 					const FVector Up = -Gravity->TotalGravity.GravityDir; // +0x170
@@ -149,7 +149,7 @@ void AVRAIController::Tick(float DeltaSeconds)
 			ControllerState.bRightThruster = AIRandomBit();
 			ControllerState.bRightBTouch = ControllerState.bLeftThruster && AIRandomBit();
 
-			// a random other AVRPawn within 10 m (GetAllActorsOfClass 0x14391cc90)
+			// a random other AVRPawn within 10 m (GetAllActorsOfClass 0x143909fa0)
 			TArray<AActor*> Pawns;
 			UGameplayStatics::GetAllActorsOfClass(GetWorld(), AVRPawn::StaticClass(), Pawns);
 			const FVector MyLocation = AIComponentLocation(MyPawn);
@@ -177,7 +177,7 @@ void AVRAIController::Tick(float DeltaSeconds)
 		{
 			if (FVector::DistSquared(AIComponentLocation(MyPawn), AIComponentLocation(randomPlayer)) < 10000.0)
 			{
-				rightHand->SetWorldLocation(AIComponentLocation(randomPlayer)); // 0x1437f29c0
+				rightHand->SetWorldLocation(AIComponentLocation(randomPlayer)); // 0x1437e1670
 				ControllerState.bRightGrip = true;
 				bReachedTarget = true;
 			}
@@ -196,8 +196,8 @@ void AVRAIController::Tick(float DeltaSeconds)
 			}
 		}
 		// hands and head turn toward the direction (RInterpTo speed 2 / 2 / 5)
-		const FRotator Look = Direction.Rotation(); // 0x1410a23a0
-		leftHand->SetWorldRotation(UKismetMathLibrary::RInterpTo(leftHand->GetComponentRotation(), Look, DeltaSeconds, 2.f));   // 0x1437f3360
+		const FRotator Look = Direction.Rotation(); // 0x1410b2650
+		leftHand->SetWorldRotation(UKismetMathLibrary::RInterpTo(leftHand->GetComponentRotation(), Look, DeltaSeconds, 2.f));   // 0x1437e2000
 		rightHand->SetWorldRotation(UKismetMathLibrary::RInterpTo(rightHand->GetComponentRotation(), Look, DeltaSeconds, 2.f));
 		head->SetRelativeRotation(UKismetMathLibrary::RInterpTo(head->GetComponentRotation(), Look, DeltaSeconds, 5.f));
 		SendControllerState(Direction);
@@ -210,13 +210,13 @@ void AVRAIController::Tick(float DeltaSeconds)
 		{
 			bReachedTarget = true;
 		}
-		// hands held at fixed offsets (relative rotation unchanged; 0x1437ef950)
+		// hands held at fixed offsets (relative rotation unchanged; 0x1437de610)
 		leftHand->SetRelativeLocation(FVector(-25.0, 0.0, -50.0));
 		rightHand->SetRelativeLocation(FVector(25.0, 0.0, -50.0));
 		if (NextDecisionTime <= DecisionTimer)
 		{
 			MoveTarget = AIComponentLocation(MyPawn) + head->GetForwardVector() * (double)PatrolForwardDistance; // +0x864
-			UE_LOG(LogTemp, Error, TEXT("X=%3.3f Y=%3.3f Z=%3.3f"), MoveTarget.X, MoveTarget.Y, MoveTarget.Z); // record 0x14a5b2638 (category 0x1496d89f8)
+			UE_LOG(LogTemp, Error, TEXT("X=%3.3f Y=%3.3f Z=%3.3f"), MoveTarget.X, MoveTarget.Y, MoveTarget.Z); // record 0x14a5b2638[22284] (category 0x1497f2c88)
 			ControllerState.bLeftGrip = false;
 			ControllerState.bRightGrip = false;
 			DecisionTimer = 0.f;

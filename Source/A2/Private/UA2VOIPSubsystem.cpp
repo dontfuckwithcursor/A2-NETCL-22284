@@ -1,4 +1,11 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145351220): owned function CHANGED since CL 22284 (0x145307bb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14530a560); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145421070); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14542fdc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145433990); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454c80f0): cited-game function CHANGED since CL 22284 (0x145433a10); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: First pass. MutePawnForMe: logging/validation and search flow reconstructed with the real log strings
 // NOTE:   (A2VOIPSubsystem.cpp:750/754/788, category LogA2VOIPSubsystem). The voice-SDK calls cannot be reconstructed: the objects
 // NOTE:   behind the non-reflected pointers at +0x110 (Vivox channel session) and +0x158 (voice user) come from the Vivox SDK, which is
@@ -9,15 +16,7 @@
 #include "AVRPawn.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2VOIPSubsystem, Log, All);
-
-// native thunk 0x14530a560, impl 0x145433990
-void UA2VOIPSubsystem::MuteInput(const bool bMute)
-{
-	// NOTE (0x145433990, Vivox SDK not available): shipping does if (VoiceObject at +0x158) VoiceObject->vfunc(+0x28)()->vfunc(+0x58)(bMute);
-	// the voice object only exists with the Vivox SDK, so the pointer would always be null here: no-op.
-}
-
-// native thunk 0x14530a5f0, impl 0x145433a10
+// native thunk 0x1453532c0, impl 0x1454c80f0
 void UA2VOIPSubsystem::MutePawnForMe(AVRPawn* Pawn, bool bMute)
 {
 	if (Pawn->VivoxParticipantID.Len() == 0)
@@ -29,7 +28,7 @@ void UA2VOIPSubsystem::MutePawnForMe(AVRPawn* Pawn, bool bMute)
 	// NOTE: the arguments of this log were not verified in IDA (pawn name / participant id assumed).
 	UE_LOG(LogA2VOIPSubsystem, Error, TEXT("Starting mute for pawn: %s ID: %s"), *Pawn->GetName(), *Pawn->VivoxParticipantID);
 
-	// NOTE (0x145433a10, Vivox SDK not available): shipping builds a completion delegate capturing (this, bMute, Pawn) (vtable off_1485687C8), copies the
+	// NOTE (0x1454c80f0, Vivox SDK not available): shipping builds a completion delegate capturing (this, bMute, Pawn) (vtable off_1485687C8), copies the
 	// participant map returned by (+0x110)->vfunc(+0x28)() and, for the first participant whose id (vfunc +0x90) equals
 	// Pawn->VivoxParticipantID (case-insensitive), calls participant->vfunc(+0x58)(bMute, delegate) and returns.
 	const bool bFound = false;
@@ -39,7 +38,8 @@ void UA2VOIPSubsystem::MutePawnForMe(AVRPawn* Pawn, bool bMute)
 	}
 }
 
-// ctor 0x145307bb0 (shipping; UGameInstanceSubsystem() first)
+
+// ctor 0x145351220 (shipping; UGameInstanceSubsystem() first)
 UA2VOIPSubsystem::UA2VOIPSubsystem()
 {
 	LocalUserAudioPeakInDecibels = -100.0; // +0x50
@@ -48,3 +48,13 @@ UA2VOIPSubsystem::UA2VOIPSubsystem()
 	ConversationalDistance = 50;           // +0xC8
 	// NOTE: shipping also stores qword +0x148 = 1 (past SigningKey +0x138); no member models it.
 }
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// native thunk 0x14530a560[22284], impl 0x145433990[22284]
+void UA2VOIPSubsystem::MuteInput(const bool bMute)
+{
+	// NOTE (0x145433990[22284], Vivox SDK not available): shipping does if (VoiceObject at +0x158) VoiceObject->vfunc(+0x28)()->vfunc(+0x58)(bMute);
+	// the voice object only exists with the Vivox SDK, so the pointer would always be null here: no-op.
+}
+#endif // CL 22284 reference

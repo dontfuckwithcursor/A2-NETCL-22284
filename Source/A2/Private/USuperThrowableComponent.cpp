@@ -1,6 +1,7 @@
-// @reconstructed
-// NOTE: done: ApplySuperThrowOnRelease (impl 0x1454a0010), SaveVelocityAndTimeOnGrab (impl 0x1454c1a30).
-// NOTE: done: ctor (0x1453418b0: minimumSuperThrowVelocity 500, window 0.5 s, scale 2), BeginPlay (0x1454a2520: binds both handlers to the owner's
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1455262f0): owned function CHANGED since CL 22284 (0x1454a2520); re-reconstruct from the 31419 binary
+// NOTE: done: ApplySuperThrowOnRelease (impl 0x145524c20), SaveVelocityAndTimeOnGrab (impl 0x14554c370).
+// NOTE: done: ctor (0x14539a5f0: minimumSuperThrowVelocity 500, window 0.5 s, scale 2), BeginPlay (0x1455262f0: binds both handlers to the owner's
 // NOTE: UGrabbableComponent OnGrabbed/OnReleased with AddDynamic, sub_144d0b7f0).
 #include "USuperThrowableComponent.h"
 #include "UPropMovementComponent.h"
@@ -27,7 +28,7 @@ void USuperThrowableComponent::BeginPlay()
 	}
 }
 
-// native thunk 0x1453425d0
+// native thunk 0x14539b3e0
 void USuperThrowableComponent::ApplySuperThrowOnRelease(UGrabComponent* grabComponent)
 {
 	if (GetWorld()->TimeSeconds - GrabTime <= SuperThrowWindow)
@@ -42,7 +43,7 @@ void USuperThrowableComponent::ApplySuperThrowOnRelease(UGrabComponent* grabComp
 	}
 }
 
-// native thunk 0x145342d50
+// native thunk 0x14539be40
 void USuperThrowableComponent::SaveVelocityAndTimeOnGrab(UGrabComponent* grabComponent)
 {
 	GrabTime = GetWorld()->TimeSeconds;

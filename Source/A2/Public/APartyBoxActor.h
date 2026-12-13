@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,7 +17,7 @@ class UPrimitiveComponent;
 class USceneComponent;
 class UStaticMeshComponent;
 
-// shipping size 0x308
+// shipping size 0x310
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API APartyBoxActor : public AActor
 {
@@ -25,25 +25,25 @@ class A2_API APartyBoxActor : public AActor
 
 public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<USceneComponent> MyRootComponent; // 0x0298
+	TObjectPtr<USceneComponent> MyRootComponent; // 0x02A0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UBoxComponent> BoxTrigger; // 0x02A0
+	TObjectPtr<UBoxComponent> BoxTrigger; // 0x02A8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> Button; // 0x02A8
+	TObjectPtr<UStaticMeshComponent> Button; // 0x02B0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> BoxOutline; // 0x02B0
+	TObjectPtr<UStaticMeshComponent> BoxOutline; // 0x02B8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UAxTextRenderComponent> PlayerList; // 0x02B8
+	TObjectPtr<UAxTextRenderComponent> PlayerList; // 0x02C0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UMaterialInstance> ButtonNormalMaterial; // 0x02D8
+	TObjectPtr<UMaterialInstance> ButtonNormalMaterial; // 0x02E0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UMaterialInstance> ButtonPressedMaterial; // 0x02E0
+	TObjectPtr<UMaterialInstance> ButtonPressedMaterial; // 0x02E8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UMaterialInstance> OutlineNormalMaterial; // 0x02E8
+	TObjectPtr<UMaterialInstance> OutlineNormalMaterial; // 0x02F0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TObjectPtr<UMaterialInstance> OutlineActiveMaterial; // 0x02F0
+	TObjectPtr<UMaterialInstance> OutlineActiveMaterial; // 0x02F8
 	UPROPERTY(ReplicatedUsing=OnRep_PlayerList)
-	TArray<TObjectPtr<AVRPawn>> ImpactedPawns; // 0x02F8
+	TArray<TObjectPtr<AVRPawn>> ImpactedPawns; // 0x0300
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	APartyBoxActor(const FObjectInitializer& ObjectInitializer);
@@ -55,13 +55,13 @@ public:
 	double ButtonCooldown = 1.0; // shipping +0x2D0
 
 	UFUNCTION()
-	void OnLocalButtonBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1453312d0
+	void OnLocalButtonBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x145388e70
 	UFUNCTION()
-	void OnLocalButtonEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x145331530
+	void OnLocalButtonEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x1453890d0
 	UFUNCTION()
-	void OnOverlapBegin(AActor* OverlappedActor, AActor* OtherActor); // thunk 0x145331760
+	void OnOverlapBegin(AActor* OverlappedActor, AActor* OtherActor); // thunk 0x145389230
 	UFUNCTION()
-	void OnOverlapEnd(AActor* OverlappedActor, AActor* OtherActor); // thunk 0x145331900
+	void OnOverlapEnd(AActor* OverlappedActor, AActor* OtherActor); // thunk 0x145389300
 	UFUNCTION()
-	void OnRep_PlayerList(); // thunk 0x1453319d0
+	void OnRep_PlayerList(); // thunk 0x1453893d0
 };

@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -9,7 +9,7 @@
 
 class UStaticMeshComponent;
 
-// shipping size 0x2A0
+// shipping size 0x2A8
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AAxTransitVehicle : public AActor
 {
@@ -17,7 +17,7 @@ class A2_API AAxTransitVehicle : public AActor
 
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UStaticMeshComponent> MeshComponent; // 0x0298
+	TObjectPtr<UStaticMeshComponent> MeshComponent; // 0x02A0
 
 	AAxTransitVehicle();
 };

@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -18,11 +18,11 @@ class A2_API UAxBatchRenderingManagerComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	UAxBatchRenderingManagerComponent(); // shipping 0x145455520 (default ctor: FObjectInitializer::Get())
+	UAxBatchRenderingManagerComponent(); // shipping 0x1454e6160 (default ctor: FObjectInitializer::Get())
 
-	virtual void BeginPlay() override; // slot 118, 0x14545b840
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1446d29b0 (folded one-jmp Super)
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454888b0
+	virtual void BeginPlay() override; // slot 118, 0x1454ed780
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x144758140 (folded one-jmp Super)
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x145515db0
 
 	UPROPERTY()
 	TObjectPtr<AActor> RenderingManagerActor; // 0x00A8
@@ -30,22 +30,22 @@ public:
 	TArray<TObjectPtr<UAxBatchRenderer>> Renderers; // 0x00B0
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	bool RegisterRenderable(AActor* Renderable); // thunk 0x145318400
+	bool RegisterRenderable(AActor* Renderable); // thunk 0x145364820
 	UFUNCTION(BlueprintCallable, Category="A2")
-	bool RegisterStaticMeshActor(AStaticMeshActor* NewStaticMeshActor); // thunk 0x145318400
+	bool RegisterStaticMeshActor(AStaticMeshActor* NewStaticMeshActor); // thunk 0x145364820
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void UnregisterRenderable(AActor* ExistingRenderable); // thunk 0x14531a760
+	void UnregisterRenderable(AActor* ExistingRenderable); // thunk 0x145365820
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void UnregisterStaticMeshActor(AStaticMeshActor* ExistingStaticMeshActor); // thunk 0x14531a760
+	void UnregisterStaticMeshActor(AStaticMeshActor* ExistingStaticMeshActor); // thunk 0x145365820
 
 
 public:
-	// shipping 0x1454654a0: finds the renderer that accepts Renderable (UAxBatchRenderer virtual slot 89) or creates one
+	// shipping 0x1454f6c60: finds the renderer that accepts Renderable (UAxBatchRenderer virtual slot 89) or creates one
 	UAxBatchRenderer* FindOrCreateRenderer(AActor* Renderable);
 
 
 protected:
-	// shipping 0x145483cb0 (called by BeginPlay and FindOrCreateRenderer): spawns RenderingManagerActor with a
+	// shipping 0x1455117c0 (called by BeginPlay and FindOrCreateRenderer): spawns RenderingManagerActor with a
 	// "Batch Renderer Root Component" root if it doesn't exist yet. Name inferred.
 	void EnsureRenderingManagerActor();
 };

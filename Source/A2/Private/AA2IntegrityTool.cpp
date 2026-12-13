@@ -1,0 +1,81 @@
+#include "AA2IntegrityTool.h"
+
+// native thunk 0x1453225e0
+TArray<AActor*> AA2IntegrityTool::CollectFrustumActors(const FMatrix& ViewProjectionMatrix)
+{
+	// TODO: reconstruct from IDA
+	return TArray<AActor*>();
+}
+
+// native thunk 0x1453227b0
+bool AA2IntegrityTool::DeletePhoto(const FString& CompleteFilePath)
+{
+	// TODO: reconstruct from IDA
+	return bool();
+}
+
+// native thunk 0x145322890
+bool AA2IntegrityTool::FindReportCategoryByName(const TArray<FNameReportCategoryPair>& Pairs, const FName& FindName, EReportCategory& OutCategory)
+{
+	// TODO: reconstruct from IDA
+	return bool();
+}
+
+// native thunk 0x145322b30
+TArray<FIntegrityPhotoData> AA2IntegrityTool::GetPhotoPage(const FString& FilePath, int32 PageIndex, int32 PageSize, bool& OutIsLastPage)
+{
+	// TODO: reconstruct from IDA
+	return TArray<FIntegrityPhotoData>();
+}
+
+// native thunk 0x145322e60
+TArray<FIntegrityCapturedActor> AA2IntegrityTool::GetProjectedFrustumActors()
+{
+	// TODO: reconstruct from IDA
+	return TArray<FIntegrityCapturedActor>();
+}
+
+// native thunk 0x145322ee0
+TArray<EReportCategory> AA2IntegrityTool::GetReportCategoryArray(const TArray<FNameReportCategoryPair>& Pairs)
+{
+	// TODO: reconstruct from IDA
+	return TArray<EReportCategory>();
+}
+
+// native thunk 0x145323060
+TArray<FName> AA2IntegrityTool::GetReportNameArray(const TArray<FNameReportCategoryPair>& Pairs)
+{
+	// TODO: reconstruct from IDA
+	return TArray<FName>();
+}
+
+// native thunk 0x145324010
+void AA2IntegrityTool::SavePhoto(UTextureRenderTarget2D* RenderTarget, const FString& FilePath, const FString& FileName)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x145324140
+void AA2IntegrityTool::SaveTimeStampedPhoto(UTextureRenderTarget2D* RenderTarget, const FString& FilePath)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x145324210
+void AA2IntegrityTool::SetPlayerSortingType(const EA2SettingsAndSafetyPlayerSortType Type)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x145324290
+void AA2IntegrityTool::UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersionOfServerOnlySettingsAndSafety)
+{
+	// TODO: reconstruct from IDA
+}
+
+// native thunk 0x145324340
+void AA2IntegrityTool::UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries)
+{
+	// TODO: reconstruct from IDA
+}
+

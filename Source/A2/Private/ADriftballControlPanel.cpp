@@ -1,10 +1,16 @@
-// @reconstructed
-// NOTE: Done: ctor (0x145389670), BeginPlay (0x145393e90), Tick (0x1453c6c90), HandScannerOverlapped/HandScannerEndOverlapped
-// NOTE: (both thunks share impl 0x1453a2810), PracticeButtonOverlapped (0x1453b3c70), RestartButtonOverlapped (0x1453bbc60).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1447236c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e1180): owned function CHANGED since CL 22284 (0x145389670); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145393e90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540dc70): cited-game function CHANGED since CL 22284 (0x1453b3c70); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145414f60): cited-game function CHANGED since CL 22284 (0x1453bbc60); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: Done: ctor (0x1453e1180), BeginPlay (0x145393e90[22284]), Tick (0x14541d640), HandScannerOverlapped/HandScannerEndOverlapped
+// NOTE: (both thunks share impl 0x1453fbf60), PracticeButtonOverlapped (0x14540dc70), RestartButtonOverlapped (0x145414f60).
 // NOTE: EndPlay is not overridden (slot 115 is AActor's). (mc helper #44) The button net events are the component's
-// NOTE: *EmitNetEvent bodies, inlined in shipping (prefab Idx 0x1447236c0 + suffix, UNetEventsManager::SendEvent 0x1453c9ee0).
-// NOTE: Findings: 0x1437ee370 = USceneComponent::SetHiddenInGame(bool, EVisibilityPropagation);
-// NOTE: 0x1437a8bb0 = UPrimitiveComponent::SetScalarParameterValueOnMaterials. Non-reflected +0x2B8..+0x2D8 names are guesses.
+// NOTE: *EmitNetEvent bodies, inlined in shipping (prefab Idx 0x1447236c0[22284] + suffix, UNetEventsManager::SendEvent 0x14541f9d0).
+// NOTE: Findings: 0x1437dd010 = USceneComponent::SetHiddenInGame(bool, EVisibilityPropagation);
+// NOTE: 0x1437987e0 = UPrimitiveComponent::SetScalarParameterValueOnMaterials. Non-reflected +0x2B8..+0x2D8 names are guesses.
 #include "ADriftballControlPanel.h"
 #include "AVRPawn.h"
 #include "UDriftballControlPanelComponent.h"
@@ -18,7 +24,7 @@
 ADriftballControlPanel::ADriftballControlPanel()
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("objectPrefabComponent"));
-	SetRootComponent(ObjectPrefabComp);
+	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
 
 	ControlPanelComp = CreateDefaultSubobject<UDriftballControlPanelComponent>(TEXT("DriftballControlPanelComponent"));
 	ControlPanelComp->SetupAttachment(RootComponent);
@@ -132,8 +138,8 @@ void ADriftballControlPanel::Tick(float DeltaSeconds)
 	}
 }
 
-// native thunk 0x14531eb80
-// impl 0x1453a2810 (shared with HandScannerOverlapped)
+// native thunk 0x14536a200
+// impl 0x1453fbf60 (shared with HandScannerOverlapped)
 void ADriftballControlPanel::HandScannerEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
 	if (AVRPawn* Pawn = Cast<AVRPawn>(OtherActor))
@@ -146,8 +152,8 @@ void ADriftballControlPanel::HandScannerEndOverlapped(UPrimitiveComponent* Overl
 	}
 }
 
-// native thunk 0x14531ece0
-// impl 0x1453a2810 (shared with HandScannerEndOverlapped)
+// native thunk 0x14536a360
+// impl 0x1453fbf60 (shared with HandScannerEndOverlapped)
 void ADriftballControlPanel::HandScannerOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (AVRPawn* Pawn = Cast<AVRPawn>(OtherActor))
@@ -160,8 +166,8 @@ void ADriftballControlPanel::HandScannerOverlapped(UPrimitiveComponent* Overlapp
 	}
 }
 
-// native thunk 0x14531f170
-// impl 0x1453b3c70
+// native thunk 0x14536aa70
+// impl 0x14540dc70
 void ADriftballControlPanel::PracticeButtonOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!bUnlocked)
@@ -175,7 +181,7 @@ void ADriftballControlPanel::PracticeButtonOverlapped(UPrimitiveComponent* Overl
 		if (Pawn && Pawn->IsLocallyControlled() && OtherComp != Pawn->rootCollision)
 		{
 			SavedPawn = Pawn;
-			// Inlined in shipping (manager of ControlPanelComp's world, <prefab Idx 0x1447236c0> + suffix, SendEvent 0x1453c9ee0).
+			// Inlined in shipping (manager of ControlPanelComp's world, <prefab Idx 0x1447236c0[22284]> + suffix, SendEvent 0x14541f9d0).
 			ControlPanelComp->PracticeModeButtonEmitNetEvent();
 			TimeLastButtonUsed = (float)Now;
 			PlayPracticeButtonSound();
@@ -183,8 +189,8 @@ void ADriftballControlPanel::PracticeButtonOverlapped(UPrimitiveComponent* Overl
 	}
 }
 
-// native thunk 0x14531f430
-// impl 0x1453bbc60
+// native thunk 0x14536acd0
+// impl 0x145414f60
 void ADriftballControlPanel::RestartButtonOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
 	if (!bUnlocked)
@@ -198,10 +204,12 @@ void ADriftballControlPanel::RestartButtonOverlapped(UPrimitiveComponent* Overla
 		if (Pawn && Pawn->IsLocallyControlled() && OtherComp != Pawn->rootCollision)
 		{
 			SavedPawn = Pawn;
-			// Inlined in shipping (manager of ControlPanelComp's world, <prefab Idx 0x1447236c0> + suffix, SendEvent 0x1453c9ee0).
+			// Inlined in shipping (manager of ControlPanelComp's world, <prefab Idx 0x1447236c0[22284]> + suffix, SendEvent 0x14541f9d0).
 			ControlPanelComp->RestartButtonEmitNetEvent();
 			TimeLastButtonUsed = (float)Now;
 			PlayRestartButtonSound();
 		}
 	}
 }
+
+

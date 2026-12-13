@@ -1,4 +1,6 @@
-// Dev-only (not in shipping): level.json -> net var nodes (decoders) -> JSON (encoders, NetVarWriteJsonFile 0x144677a40) round trip over
+// @wip (CL 31419 delta)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144677a40); re-reconstruct from the 31419 binary
+// Dev-only (not in shipping): level.json -> net var nodes (decoders) -> JSON (encoders, NetVarWriteJsonFile 0x144677a40[22284]) round trip over
 // every Content/LevelDefinitions/*/level.json. Number nodes are floats, so numbers compare with a float tolerance.
 // Run: -ExecCmds="Automation RunTests SandboxEngine.LevelJsonRoundTrip;Quit"
 #include "CoreMinimal.h"

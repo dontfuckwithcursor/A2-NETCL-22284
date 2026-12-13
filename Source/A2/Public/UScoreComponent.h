@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -16,13 +17,12 @@ UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UScoreComponent : public ULuauBehavior, public ILuauPlugin, public IImGuiDebuggable
 {
 	GENERATED_BODY()
-
 public:
-	UScoreComponent(); // 0x14538c310
-	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateMostPassesGoal, int32, passes, const FString&, playerScored, int32, scoringTeam);
-	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateMostBouncesGoal, int32, bounces, const FString&, playerScored, int32, scoringTeam);
-	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateLongestGoal, float, goalDistance, const FString&, playerScored, int32, scoringTeam);
-	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateFastestGoal, const FVector&, goalSpeed, const FString&, playerScored, int32, scoringTeam);
+	UScoreComponent(); // 0x1453e3f90
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateMostPassesGoal, const int32, passes, const FString&, playerScored, const int32, scoringTeam);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateMostBouncesGoal, const int32, bounces, const FString&, playerScored, const int32, scoringTeam);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateLongestGoal, const float, goalDistance, const FString&, playerScored, const int32, scoringTeam);
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FDelegateFastestGoal, const FVector&, goalSpeed, const FString&, playerScored, const int32, scoringTeam);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDelegateOnScored, const FGoalInfo&, goalInfo);
 	UPROPERTY(VisibleAnywhere, BlueprintAssignable, BlueprintCallable, Category="A2")
 	FDelegateOnScored OnScored; // 0x0478
@@ -78,32 +78,32 @@ public:
 	int32 TeamCount = 0; // 0x05A8
 
 	UFUNCTION()
-	static void BindLuauClasses(ULuauVM* LuauVM); // thunk 0x14533d6f0
+	static void BindLuauClasses(ULuauVM* LuauVM); // thunk 0x145396f80
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BlueTest(); // thunk 0x14533d770
+	void BlueTest(); // thunk 0x145397000
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void DecrementScoreBlue(); // thunk 0x1452e3e80
+	void DecrementScoreBlue(); // thunk 0x14531db40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void DecrementScoreRed(); // thunk 0x1452e3e80
+	void DecrementScoreRed(); // thunk 0x14531db40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	int32 GetTeamPoints(int32 TeamIndex); // thunk 0x14533dc30
+	int32 GetTeamPoints(const int32 TeamIndex); // thunk 0x1453974c0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void IncrementScore(const FGoalInfo& GoalInfo); // thunk 0x14533dd70
+	void IncrementScore(const FGoalInfo& GoalInfo); // thunk 0x1453976d0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void IncrementScoreBlue(); // thunk 0x1452e3e80
+	void IncrementScoreBlue(); // thunk 0x14531db40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void IncrementScoreRed(); // thunk 0x1452e3e80
+	void IncrementScoreRed(); // thunk 0x14531db40
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void IncrementScoresTest(const TArray<FGoalInfo>& GoalInfo); // thunk 0x14533df10
+	void IncrementScoresTest(const TArray<FGoalInfo>& GoalInfo); // thunk 0x145397870
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void RedTest(); // thunk 0x14533e360
+	void RedTest(); // thunk 0x145397c30
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ResetScore(); // thunk 0x14533e4c0
+	void ResetScore(); // thunk 0x145397d70
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetTeamPoints(int32 TeamIndex, int32 Points); // thunk 0x14533fda0
+	void SetTeamPoints(const int32 TeamIndex, const int32 Points); // thunk 0x145398b30
 
 	// ULuauBehavior overrides (plain virtuals)
-	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ac370 (no Super call)
-	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x1453984b0
-	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4980 (no Super call)
+	virtual void LuauSlot195_OnGameDataChanged() override;                                  // slot 195, 0x1453ac370[22284] (no Super call)
+	virtual void LuauSlot200_UnbindNetVars() override;                                      // slot 200, 0x1453efdc0
+	virtual void LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 202, 0x1453a4980[22284] (no Super call)
 };

@@ -1,12 +1,15 @@
-// @reconstructed
-// NOTE: Done (mc helper #7, offline capstone reads; IDA was down): ctor (ictor 0x1451e9630), all 14 own vtable overrides (the 4 engine thunks
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144adec30): owned function CHANGED since CL 22284 (0x1451ec580); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144adf350): owned function CHANGED since CL 22284 (0x1451ecb90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144ae1c50): owned function CHANGED since CL 22284 (0x1451ef660); re-reconstruct from the 31419 binary
+// NOTE: Done (mc helper #7, offline capstone reads; IDA was down): ctor (ictor 0x144adbb60), all 14 own vtable overrides (the 4 engine thunks
 // NOTE:   OnRegister/OnUnregister/SendRenderTransform/SendRenderDynamicData are Super-only), the non-virtual API called by
-// NOTE:   UA2CharacterSceneManagerComponent (InitFromStaticMeshComponent 0x1451f00d0, SetInstanceCounts 0x1451ec1d0, GetInstance 0x1451ef5a0,
-// NOTE:   FlushInstanceData 0x1451ee1a0, FA2InstancedStaticMeshInstance setters 0x1451f1480/0x1451f1550), FA2InstancedMeshMaterialInfo
-// NOTE:   (Init 0x1451efda0, UpdateTexture 0x1451f3420 + cleanup lambda 0x1451ea4d0), the scene proxy (ctor inlined in 0x1451ed2e0, GetTypeHash,
-// NOTE:   GetViewRelevance, GetMemoryFootprint) and the render data ctor 0x1451e9ec0 / ReleaseResources 0x1451f13b0. Layout asserted (0x590).
+// NOTE:   UA2CharacterSceneManagerComponent (InitFromStaticMeshComponent 0x1451f00d0[22284], SetInstanceCounts 0x1451ec1d0[22284], GetInstance 0x1451ef5a0[22284],
+// NOTE:   FlushInstanceData 0x1451ee1a0[22284], FA2InstancedStaticMeshInstance setters 0x1451f1480[22284]/0x1451f1550[22284]), FA2InstancedMeshMaterialInfo
+// NOTE:   (Init 0x1451efda0[22284], UpdateTexture 0x144ae57f0 + cleanup lambda 0x144adc9e0), the scene proxy (ctor inlined in 0x144adf9a0, GetTypeHash,
+// NOTE:   GetViewRelevance, GetMemoryFootprint) and the render data ctor 0x1451e9ec0[22284] / ReleaseResources 0x144ae3860. Layout asserted (0x590).
 // NOTE: Render side (cluster F; Maya decoded the VF, InitResources and GetDynamicMeshElements; Theo the count block,
-// NOTE:   upload and update path from IDA 0x1451ec1d0 / 0x1451f04d0 / 0x1451f2080 / 0x1451f2fe0 / 0x1451f2b70): done 1:1.
+// NOTE:   upload and update path from IDA 0x1451ec1d0[22284] / 0x1451f04d0[22284] / 0x144ae44a0 / 0x144ae53b0 / 0x144ae4f50): done 1:1.
 // NOTE:   Shipping quirk kept: only section 0 of each LOD gets the per-frame instance buffer.
 // NOTE: Findings: CalcBounds returns a 1e7 box at the owner's location with a FRandRange(-0.1, 0.1) Z jitter (shared with the skinning
 // NOTE:   component); the material-data buffer index advances as (Index + 1) & 0x11, i.e. it alternates 0/1 although 3 textures exist.
@@ -39,7 +42,7 @@
 
 // FA2InstancedTextureUpload (0x28 bytes) is declared in A2InstancedRenderPools.h (shared with the skinning render data).
 
-// 0x1451efda0
+// 0x1451efda0[22284]
 void FA2InstancedMeshMaterialInfo::Init(UObject* Outer, int32 InRowBytes, int32 InHeight, EPixelFormat InPixelFormat)
 {
 	const FName TextureName = MakeUniqueObjectName(Outer, UTexture2D::StaticClass(), NAME_Package); // shipping passes EName 207
@@ -65,7 +68,7 @@ void FA2InstancedMeshMaterialInfo::Init(UObject* Outer, int32 InRowBytes, int32 
 	}
 }
 
-// 0x1451f3420 (cleanup lambda 0x1451ea4d0)
+// 0x144ae57f0 (cleanup lambda 0x144adc9e0)
 void FA2InstancedMeshMaterialInfo::UpdateTexture(FA2InstancedTextureUpload* Upload)
 {
 	MaterialTexture->UpdateTextureRegions(0, 1, &Upload->Region, BytesPerPixel * Width, BytesPerPixel, Upload->Data.GetData(),
@@ -80,13 +83,13 @@ void FA2InstancedMeshMaterialInfo::UpdateTexture(FA2InstancedTextureUpload* Uplo
 // Instance records
 // ---------------------------------------------------------------------------------------------------------------------
 
-// 0x1451f1480
+// 0x1451f1480[22284]
 void FA2InstancedStaticMeshInstance::SetCustomData(int32 Index, const FVector4f& Value)
 {
 	CustomData[Index] = Value;
 }
 
-// 0x1451f1550
+// 0x1451f1550[22284]
 void FA2InstancedStaticMeshInstance::SetCustomData4(const FVector4f& Value)
 {
 	CustomData[4] = Value;
@@ -150,7 +153,7 @@ TGlobalResource<FA2MatrixBufferPool> GA2SkinningMatrixBufferPool;
 TA2CountBlockPool<FA2InstanceCountBlock> GA2InstanceCountBlockPool;
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Render data (0x80 bytes, vtable 0x1483f0e20: [0] dtor 0x1451eb0f0, [1] ReleaseResources 0x1451f13b0)
+// Render data (0x80 bytes, vtable 0x14823e488: [0] dtor 0x144add630, [1] ReleaseResources 0x144ae3860)
 // ---------------------------------------------------------------------------------------------------------------------
 
 // One entry per mesh LOD (0x28 bytes).
@@ -170,7 +173,7 @@ struct FA2InstancedStaticMeshLOD
 	{
 	}
 
-	// 0x1451f0ae0 (render command lambda 0x1451ea710, "InitA2InstancedStaticMeshVertexFactory"; decoded by Maya, cluster F)
+	// 0x1451f0ae0[22284] (render command lambda 0x144adcc40, "InitA2InstancedStaticMeshVertexFactory"; decoded by Maya, cluster F)
 	// One vertex factory per section, all identical. No vertex colour stream (ColorComponentsSRV stays null).
 	void InitResources(int32 InLODIndex, FStaticMeshLODResources& LODResource, ERHIFeatureLevel::Type InFeatureLevel)
 	{
@@ -196,7 +199,7 @@ struct FA2InstancedStaticMeshLOD
 					VertexFactory->SetData(RHICmdList, Data);
 					VertexFactory->InitResource(RHICmdList);
 				});
-			BeginInitResource(VertexFactory);              // 0x142d53350(VF, 0)
+			BeginInitResource(VertexFactory);              // 0x142d51c80(VF, 0)
 		}
 	}
 };
@@ -204,7 +207,7 @@ struct FA2InstancedStaticMeshLOD
 class FA2InstancedStaticMeshRenderData : public FDeferredCleanupInterface
 {
 public:
-	// 0x1451e9ec0
+	// 0x1451e9ec0[22284]
 	FA2InstancedStaticMeshRenderData(UA2InstancedStaticMeshComponent* InComponent, FStaticMeshRenderData* InMeshRenderData, ERHIFeatureLevel::Type InFeatureLevel)
 		: FeatureLevel(InFeatureLevel)
 		, Component(InComponent)
@@ -221,7 +224,7 @@ public:
 		}
 	}
 
-	// 0x1451f13b0
+	// 0x144ae3860
 	virtual void ReleaseResources()
 	{
 		for (int32 LODIndex = 0; LODIndex < LODs.Num(); ++LODIndex)
@@ -233,7 +236,7 @@ public:
 		}
 	}
 
-	// Inlined into UA2InstancedStaticMeshComponent::SetInstanceCounts 0x1451ec1d0 (0x1451ec212..0x1451ec477).
+	// Inlined into UA2InstancedStaticMeshComponent::SetInstanceCounts 0x1451ec1d0[22284] (0x1451ec212[22284]..0x1451ec477[22284]).
 	void SetInstanceCounts(const TArray<int32>& InCountsPerLOD)
 	{
 		FA2InstanceCountBlock* Block = GA2InstanceCountBlockPool.Pop();
@@ -263,7 +266,7 @@ public:
 		InitInstanceRecords();
 	}
 
-	// 0x1451f04d0: one 32-byte record per instance, pointing into the pending block's transform array (48 bytes per instance) and
+	// 0x1451f04d0[22284]: one 32-byte record per instance, pointing into the pending block's transform array (48 bytes per instance) and
 	// custom data (80 bytes per instance; the pointer is advanced from CustomData even when it is null, as in shipping).
 	void InitInstanceRecords()
 	{
@@ -289,7 +292,7 @@ public:
 		}
 	}
 
-	// 0x1451f2080
+	// 0x144ae44a0
 	void UpdateDynamicData()
 	{
 		FA2InstanceCountBlock* Block = PendingInstanceCounts;
@@ -310,7 +313,7 @@ public:
 		PendingInstanceCounts = nullptr;
 	}
 
-	// 0x1451f2fe0
+	// 0x144ae53b0
 	void UpdateDynamicData_RenderThread(FRHICommandListBase& RHICmdList, FA2InstanceCountBlock* NewCounts)
 	{
 		check(IsInRenderingThread());
@@ -325,13 +328,13 @@ public:
 		{
 			// Only section 0's vertex factory gets the per-frame data (shipping; GetDynamicMeshElements draws every section).
 			FA2BaseInstancedStaticMeshVertexFactory* VertexFactory = static_cast<FA2BaseInstancedStaticMeshVertexFactory*>(LODs[LODIndex].Resources[0]);
-			VertexFactory->InstanceMatrices = InstanceMatricesBuffer;   // 0x1451ea430
+			VertexFactory->InstanceMatrices = InstanceMatricesBuffer;   // 0x144adc940
 			VertexFactory->LightingScale = RenderInstanceCounts->LightingScale;
 			VertexFactory->InstanceBaseOffset = RenderInstanceCounts->Counts[LODIndex].InstanceBaseOffset;
 		}
 	}
 
-	// 0x1451f2b70
+	// 0x144ae4f50
 	void UploadInstanceBuffer(FRHICommandListBase& RHICmdList)
 	{
 		const int32 NumMatrices = RenderInstanceCounts->Matrices.Num();
@@ -350,18 +353,18 @@ public:
 	FA2InstanceCountBlock* RenderInstanceCounts = nullptr;        // +0x40 render-thread count block (read by GetDynamicMeshElements)
 	TArray<TArray<FA2InstancedStaticMeshInstance>> LODInstances;  // +0x48
 	FA2InstancedTextureUpload* PendingUpload = nullptr;           // +0x58 handed to FA2InstancedMeshMaterialInfo::UpdateTexture
-	FVertexBufferAndSRV InstanceMatricesBuffer;                   // +0x60 matrix pool buffer (released by the dtor helper 0x1451ea2a0)
-	TArray<uint8> Unknown70;                                      // +0x70 only freed (by 0x1451ea2a0); element type unknown, no writer in the decoded code
+	FVertexBufferAndSRV InstanceMatricesBuffer;                   // +0x60 matrix pool buffer (released by the dtor helper 0x144adc7b0)
+	TArray<uint8> Unknown70;                                      // +0x70 only freed (by 0x144adc7b0); element type unknown, no writer in the decoded code
 };
 
 // ---------------------------------------------------------------------------------------------------------------------
-// Scene proxy (0x260 bytes, vtable 0x1483f2110)
+// Scene proxy (0x260 bytes, vtable 0x14823f770)
 // ---------------------------------------------------------------------------------------------------------------------
 
 class FA2InstancedStaticMeshSceneProxy final : public FPrimitiveSceneProxy
 {
 public:
-	// Inlined into UA2InstancedStaticMeshComponent::CreateSceneProxy 0x1451ed2e0.
+	// Inlined into UA2InstancedStaticMeshComponent::CreateSceneProxy 0x144adf9a0.
 	FA2InstancedStaticMeshSceneProxy(UA2InstancedStaticMeshComponent* InComponent, UStaticMesh* InStaticMesh, FA2InstancedStaticMeshRenderData* InRenderData)
 		: FPrimitiveSceneProxy(InComponent)
 		, Component(InComponent)
@@ -373,14 +376,14 @@ public:
 	{
 	}
 
-	// 0x1451efcb0
+	// 0x144ae2120
 	virtual SIZE_T GetTypeHash() const override
 	{
 		static size_t UniquePointer;
 		return reinterpret_cast<size_t>(&UniquePointer);
 	}
 
-	// 0x1451eee30 (decoded by Maya from the disassembly, cluster F)
+	// 0x144ae14b0 (decoded by Maya from the disassembly, cluster F)
 	virtual void GetDynamicMeshElements(const TArray<const FSceneView*>& Views, const FSceneViewFamily& ViewFamily, uint32 VisibilityMap, FMeshElementCollector& Collector) const override
 	{
 		if (!RenderData || !RenderData->RenderInstanceCounts)
@@ -440,7 +443,7 @@ public:
 		}
 	}
 
-	// 0x1451efd10 (shared with the skinning proxy)
+	// 0x144ae2180 (shared with the skinning proxy)
 	virtual FPrimitiveViewRelevance GetViewRelevance(const FSceneView* View) const override
 	{
 		FPrimitiveViewRelevance Result;
@@ -457,7 +460,7 @@ public:
 		return Result;
 	}
 
-	// 0x1451ef6b0 (shared with the skinning proxy)
+	// 0x144ae1cb0 (shared with the skinning proxy)
 	virtual uint32 GetMemoryFootprint() const override
 	{
 		return (uint32)(sizeof(*this) + GetAllocatedSize());
@@ -472,15 +475,15 @@ public:
 };
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, MeshAsset) == 0x550, "UA2InstancedStaticMeshComponent::MeshAsset +0x550");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, MID) == 0x558, "UA2InstancedStaticMeshComponent::MID +0x558");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, DynamicDataMaterialInfo) == 0x560, "UA2InstancedStaticMeshComponent::DynamicDataMaterialInfo +0x560");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, CurrentMaterialInfoIndex) == 0x570, "UA2InstancedStaticMeshComponent::CurrentMaterialInfoIndex +0x570");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, bUseDynamicData) == 0x574, "UA2InstancedStaticMeshComponent::bUseDynamicData +0x574");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, RenderData) == 0x578, "UA2InstancedStaticMeshComponent::RenderData +0x578");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, TotalInstanceCount) == 0x580, "UA2InstancedStaticMeshComponent::TotalInstanceCount +0x580");
-static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, LightingScale) == 0x584, "UA2InstancedStaticMeshComponent::LightingScale +0x584");
-static_assert(sizeof(UA2InstancedStaticMeshComponent) == 0x590, "UA2InstancedStaticMeshComponent shipping size 0x590");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, MeshAsset) == 0x560, "UA2InstancedStaticMeshComponent::MeshAsset +0x560");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, MID) == 0x568, "UA2InstancedStaticMeshComponent::MID +0x568");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, DynamicDataMaterialInfo) == 0x570, "UA2InstancedStaticMeshComponent::DynamicDataMaterialInfo +0x570");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, CurrentMaterialInfoIndex) == 0x580, "UA2InstancedStaticMeshComponent::CurrentMaterialInfoIndex +0x580");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, bUseDynamicData) == 0x584, "UA2InstancedStaticMeshComponent::bUseDynamicData +0x584");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, RenderData) == 0x588, "UA2InstancedStaticMeshComponent::RenderData +0x588");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, TotalInstanceCount) == 0x590, "UA2InstancedStaticMeshComponent::TotalInstanceCount +0x590");
+static_assert(STRUCT_OFFSET(UA2InstancedStaticMeshComponent, LightingScale) == 0x594, "UA2InstancedStaticMeshComponent::LightingScale +0x594");
+static_assert(sizeof(UA2InstancedStaticMeshComponent) == 0x5A0, "UA2InstancedStaticMeshComponent shipping size 0x5A0");
 static_assert(STRUCT_OFFSET(FA2InstancedMeshMaterialInfo, PixelFormat) == 0x08, "FA2InstancedMeshMaterialInfo::PixelFormat +0x08");
 static_assert(STRUCT_OFFSET(FA2InstancedMeshMaterialInfo, Width) == 0x0C, "FA2InstancedMeshMaterialInfo::Width +0x0C");
 static_assert(STRUCT_OFFSET(FA2InstancedMeshMaterialInfo, Height) == 0x10, "FA2InstancedMeshMaterialInfo::Height +0x10");
@@ -511,7 +514,7 @@ static_assert(sizeof(FA2InstancedStaticMeshSceneProxy) == 0x260, "FA2InstancedSt
 // UA2InstancedStaticMeshComponent
 // ---------------------------------------------------------------------------------------------------------------------
 
-// ictor 0x1451e9630
+// ictor 0x144adbb60
 UA2InstancedStaticMeshComponent::UA2InstancedStaticMeshComponent()
 {
 	bAutoActivate = true;
@@ -520,7 +523,7 @@ UA2InstancedStaticMeshComponent::UA2InstancedStaticMeshComponent()
 	Mobility = EComponentMobility::Movable;
 }
 
-// 0x1451f00d0
+// 0x1451f00d0[22284]
 void UA2InstancedStaticMeshComponent::InitFromStaticMeshComponent(UStaticMeshComponent* InComponent, bool bInUseDynamicData)
 {
 	UStaticMesh* SourceMesh = InComponent->GetStaticMesh();
@@ -546,7 +549,7 @@ void UA2InstancedStaticMeshComponent::InitFromStaticMeshComponent(UStaticMeshCom
 	MarkRenderStateDirty();
 }
 
-// 0x1451ec1d0
+// 0x1451ec1d0[22284]
 void UA2InstancedStaticMeshComponent::SetInstanceCounts(const TArray<int32>& InCountsPerLOD)
 {
 	TotalInstanceCount = 0;
@@ -560,7 +563,7 @@ void UA2InstancedStaticMeshComponent::SetInstanceCounts(const TArray<int32>& InC
 	}
 }
 
-// 0x1451ef5a0 (shipping does no range checks)
+// 0x1451ef5a0[22284] (shipping does no range checks)
 FA2InstancedStaticMeshInstance* UA2InstancedStaticMeshComponent::GetInstance(int32 LODIndex, int32 InstanceIndex)
 {
 	if (RenderData == nullptr)
@@ -570,7 +573,7 @@ FA2InstancedStaticMeshInstance* UA2InstancedStaticMeshComponent::GetInstance(int
 	return &RenderData->LODInstances[LODIndex][InstanceIndex];
 }
 
-// 0x1451ee1a0
+// 0x1451ee1a0[22284]
 void UA2InstancedStaticMeshComponent::FlushInstanceData()
 {
 	if (RenderData)
@@ -585,13 +588,13 @@ void UA2InstancedStaticMeshComponent::FlushInstanceData()
 				static const FName MaterialInstanceDataTextureName(TEXT("MaterialInstanceDataTexture"));
 				MID->SetVectorParameterValue(MaterialInstanceDataInfoName, FLinearColor((float)TotalInstanceCount, (float)Info->Width, (float)Info->Height, 1.0f));
 				MID->SetTextureParameterValue(MaterialInstanceDataTextureName, Info->MaterialTexture);
-				CurrentMaterialInfoIndex = (CurrentMaterialInfoIndex + 1) & 0x11; // shipping literal (0x1451ee30c)
+				CurrentMaterialInfoIndex = (CurrentMaterialInfoIndex + 1) & 0x11; // shipping literal (0x1451ee30c[22284])
 			}
 		}
 	}
 }
 
-// 0x1451ec580 (shared with UA2InstancedSkinningMeshComponent)
+// 0x144adec30 (shared with UA2InstancedSkinningMeshComponent)
 FBoxSphereBounds UA2InstancedStaticMeshComponent::CalcBounds(const FTransform& LocalToWorld) const
 {
 	FBoxSphereBounds NewBounds(FVector::ZeroVector, FVector(10000000.0), 10000000.0);
@@ -601,13 +604,13 @@ FBoxSphereBounds UA2InstancedStaticMeshComponent::CalcBounds(const FTransform& L
 	return NewBounds;
 }
 
-// 0x1451e20e0 (ICF-shared with UA2WorldBatchingComponent::UpdateBounds)
+// 0x144ad8630 (ICF-shared with UA2WorldBatchingComponent::UpdateBounds)
 void UA2InstancedStaticMeshComponent::UpdateBounds()
 {
 	Bounds = CalcBounds(FTransform::Identity); // shipping passes a global identity transform
 }
 
-// 0x1451f1ea0 (shared)
+// 0x144ae42a0 (shared)
 void UA2InstancedStaticMeshComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -615,13 +618,13 @@ void UA2InstancedStaticMeshComponent::TickComponent(float DeltaTime, ELevelTick 
 	MarkRenderDynamicDataDirty();
 }
 
-// 0x140f9a580 (shared "return false")
+// 0x140faaeb0 (shared "return false")
 bool UA2InstancedStaticMeshComponent::RequiresGameThreadEndOfFrameRecreate() const
 {
 	return false;
 }
 
-// 0x1451ef660
+// 0x144ae1c50
 UMaterialInterface* UA2InstancedStaticMeshComponent::GetMaterial(int32 ElementIndex) const
 {
 	UMaterialInterface* Material = MeshAsset->GetMaterial(ElementIndex);
@@ -632,19 +635,19 @@ UMaterialInterface* UA2InstancedStaticMeshComponent::GetMaterial(int32 ElementIn
 	return Material;
 }
 
-// 0x1451efcc0 (shared)
+// 0x144ae2130 (shared)
 void UA2InstancedStaticMeshComponent::GetUsedMaterials(TArray<UMaterialInterface*>& OutMaterials, bool bGetDebugMaterials) const
 {
 	OutMaterials.Add(MID);
 }
 
-// 0x1451ef6e0 (shared)
+// 0x144ae1ce0 (shared)
 int32 UA2InstancedStaticMeshComponent::GetNumMaterials() const
 {
 	return MeshAsset != nullptr ? 1 : 0;
 }
 
-// 0x1451ed2e0
+// 0x144adf9a0
 FPrimitiveSceneProxy* UA2InstancedStaticMeshComponent::CreateSceneProxy()
 {
 	if (MeshAsset == nullptr || MeshAsset->GetRenderData() == nullptr)
@@ -654,19 +657,19 @@ FPrimitiveSceneProxy* UA2InstancedStaticMeshComponent::CreateSceneProxy()
 	return new FA2InstancedStaticMeshSceneProxy(this, MeshAsset, RenderData);
 }
 
-// 0x142e059c0 (tail jump to the parent)
+// 0x142e02060 (tail jump to the parent)
 void UA2InstancedStaticMeshComponent::OnRegister()
 {
 	Super::OnRegister();
 }
 
-// 0x14382f870 (tail jump to the parent)
+// 0x14381ea40 (tail jump to the parent)
 void UA2InstancedStaticMeshComponent::OnUnregister()
 {
 	Super::OnUnregister();
 }
 
-// 0x1451ecb90
+// 0x144adf350
 void UA2InstancedStaticMeshComponent::CreateRenderState_Concurrent(FRegisterComponentContext* Context)
 {
 	if (MeshAsset && FApp::CanEverRender())
@@ -678,19 +681,19 @@ void UA2InstancedStaticMeshComponent::CreateRenderState_Concurrent(FRegisterComp
 	Super::CreateRenderState_Concurrent(Context);
 }
 
-// 0x1451f1450 (tail jump to the parent)
+// 0x144ae3900 (tail jump to the parent)
 void UA2InstancedStaticMeshComponent::SendRenderTransform_Concurrent()
 {
 	Super::SendRenderTransform_Concurrent();
 }
 
-// 0x1451f1440 (tail jump to the parent)
+// 0x144ae38f0 (tail jump to the parent)
 void UA2InstancedStaticMeshComponent::SendRenderDynamicData_Concurrent()
 {
 	Super::SendRenderDynamicData_Concurrent();
 }
 
-// 0x1451edf70
+// 0x144ae05f0
 void UA2InstancedStaticMeshComponent::DestroyRenderState_Concurrent()
 {
 	Super::DestroyRenderState_Concurrent();

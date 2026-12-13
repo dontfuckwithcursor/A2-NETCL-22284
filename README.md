@@ -1,6 +1,12 @@
-# A2-NETCL-22284
+# A2-NETCL-31419
 
-Reconstructed Unreal Engine source for **A2**, rebuilt against `A2-Win64-Shipping.exe`.
+Reconstructed Unreal Engine source for **A2** at changelist **31419** (`++A2+release-apr-2025-CL-31419`,
+UE 5.4.2), rebuilt against that build's `A2-Win64-Shipping.exe`.
+
+This tree was forked from the CL 22284 reconstruction. Code whose shipping functions are unchanged in 31419 was
+carried over. Code that changed is marked `// @wip (CL 31419 delta ...)`, with one `TODO(ida31419 <address>)`
+per function that has to be reconstructed again from the 31419 binary. See "Carried code from CL 22284" in
+`CODE_DEVIATIONS.md`.
 The goal is 1:1 parity with the shipping binary: code, class layouts and project config.
 
 This is a private working repository. It holds **source and config only** — no engine,
@@ -20,8 +26,9 @@ from the shipping build.
 
 | Path | Contents |
 |---|---|
-| `Source/` | The ten game modules (`A2`, `SandboxEngine`, `AAProgression`, `NetVars`, `Luau`, `A2ImGui`, `AAFileWatcher`, `AAMass`, `AALevelEditor_Minimal`, `OculusUtils`) plus `ThirdParty/LuauLib` |
-| `Plugins/` | `A2Stubs`, `A2InstancedRendering`, `A2Rendering`, `A2Shaders`, `A2DevTools`, `A2ForkCompat`, `A2ViewerAids`, `UnrealImGui` |
+| `Source/` | The game modules as in the 31419 `A2.uproject` (`A2`, `A2Async`, `SandboxEngine`, `AAProgression`, `AAItems`, `NetVars`, `NetConfig`, `Luau`, `AAFileWatcher`, `AALevelEditor_Minimal`) plus `ThirdParty/LuauLib` |
+| `Plugins/` | Shipping `Engine/Plugins` game plugins `A2InstancedRendering`, `A2Rendering`, `A2Shaders`, `AxCore`; stand-ins `A2Stubs`; tooling `A2DevTools`, `A2ForkCompat`, `A2ViewerAids`, `AALevelEditor` |
+| `SharedPlugins/` | Shipping `SharedPlugins` (`AxImGui`, `AxMass`, `AxOnline`, `OculusUtils`, `OnlineSubsystemMothership`, `UnrealImGui`, `Wwise`; stand-ins `MetaXRPlatform`, `VivoxCore`) |
 | `Config/` | Project `.ini` files, kept shipping-verbatim except where `CONFIG_DIFFS.md` records a deviation |
 | `A2.uproject` | Module and plugin manifest |
 | `CODE_DEVIATIONS.md` | Every deliberate difference between this code and the shipping binary, with a removal plan |

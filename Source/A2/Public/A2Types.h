@@ -3,43 +3,50 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "AAItemsTypes.h"
+#include "AAProgressionTypes.h"
 #include "Curves/CurveFloat.h"
-#include "Framework/Text/TextLayout.h"
 #include "Engine/DataTable.h"
 #include "Engine/EngineBaseTypes.h"
+#include "Engine/EngineTypes.h"
 #include "Engine/EngineTypes.h"
 #include "CollisionShape.h"
 #include "Engine/HitResult.h"
 #include "Engine/NetSerialization.h"
 #include "Framework/Text/TextLayout.h"
-#include "GameplayTagContainer.h"
 #include "InstanceDataTypes.h" // FPrimitiveInstanceId (mc helper #13, UA2VisualEffectsSubsystem)
 #include "InputCoreTypes.h"
+#include "Iris/Serialization/NetSerializerConfig.h"
 #include "MassEntityTypes.h"
+#include "OnlineSubsystemMothershipTypes.h"
 #include "SandboxEngineTypes.h"
 #include "UObject/NoExportTypes.h"
 #include "A2Types.generated.h"
 
-class AA2OutOfBoundsRecoverySpot;
+class AA2CTFBase;
 class AA2ProgressionButtonActor;
-class AA2RecoveryNavNode;
 class AA2RedCoinActor;
 class AA2RedCoinTimedQuestActor;
 class AActor;
 class AAxPlayerState;
+class AAxWidgetView;
+class ACTFBall;
 class ADiscEntity;
 class ATicketManager;
 class AVRPawn;
 class UA2LODComponent;
 class UA2PhysicsSync;
 class UA2PlayerEntity;
+class UA2RollbackPlayer;
+class UA2RollbackProp;
 class UActorComponent;
 class UDataTableEntry;
 class UDataTableGrid;
+class UGrabbableComponent;
 class UInstancedStaticMeshComponent;
 class UMaterialInstance;
+class UMaterialInstanceDynamic;
 class UMaterialInterface;
-class UObject;
 class UPoseAsset;
 class UPrimitiveComponent;
 class UReplayBuffer;
@@ -47,43 +54,29 @@ class USceneComponent;
 class USkinnedAsset;
 class USpectatorCamera;
 class UStaticMesh;
+class UTextRenderComponent;
 class UTexture2D;
 class UTexture2DArray;
 class UWidgetTree;
 
 UENUM(BlueprintType)
-enum class A2ChannelType : uint8
-{
-	PTT = 0,
-	Positional = 1,
-	Echo = 2,
-};
-
-UENUM(BlueprintType)
-enum class EA2CatalogItemCategory : uint8
-{
-	Generic = 0,
-	Cosmetic = 1,
-	Bundle = 2,
-	Metagame = 3,
-	Count = 4,
-};
-
-UENUM(BlueprintType)
 enum class EA2CosmeticMaterialScalarParam : uint8
 {
 	BlinkValue = 0,
-	CommsValue = 1,
-	BadgeTextureIndex = 2,
-	EyesTextureIndex = 3,
-	Max = 4,
+	DynamicEmissiveValue = 1,
+	FadeValue = 2,
+	BaseColorTextureIndex = 3,
+	PatternTextureIndex = 4,
+	BadgeTextureIndex = 5,
+	EyesTextureIndex = 6,
+	Max = 7,
 };
 
 UENUM(BlueprintType)
 enum class EA2CosmeticMaterialVec2Param : uint8
 {
-	MaskAtlasUVOffsets = 0,
-	NumberAtlasUVOffsets = 1,
+	UVOffsets0 = 0,
+	PlayerId = 1,
 	Max = 2,
 };
 
@@ -91,10 +84,11 @@ UENUM(BlueprintType)
 enum class EA2CosmeticMaterialVec4Param : uint8
 {
 	BaseColor = 0,
-	MaskColor1 = 1,
-	MaskColor2 = 2,
-	MaskColor3 = 3,
-	Max = 4,
+	Color1 = 1,
+	Color2 = 2,
+	Color3 = 3,
+	Emissive = 4,
+	Max = 5,
 };
 
 UENUM(BlueprintType)
@@ -124,65 +118,29 @@ enum class EA2HandPose : uint8
 };
 
 UENUM(BlueprintType)
-enum class EA2ItemFlag : uint8
+enum class EA2InteractionButtonState : uint8
 {
-	NoFlags = 0,
-	AllowMultiple = 1,
+	Hidden = 0,
+	ActivateQuestLine = 1,
+	TurnInQuestLine = 2,
+	TurnInQuest = 3,
 };
 
 UENUM(BlueprintType)
-enum class EA2ItemSlot : uint8
+enum class EA2MicSetting : uint8
 {
-	Chassis = 0,
-	ChassisColorPrimary = 1,
-	ChassisColorSecondary = 2,
-	ChassisPattern = 3,
-	ChassisEyes = 4,
-	HeartballColor = 5,
-	HeartballPattern = 6,
-	ColorPalette = 7,
-	ColorPreset = 8,
-	Head = 9,
-	Face = 10,
-	BackLeft = 11,
-	BackRight = 12,
-	LeftForearm = 13,
-	RightForearm = 14,
-	LeftHand = 15,
-	RightHand = 16,
-	Badge = 17,
-	PreferredTeam = 18,
-	CurrentTeam = 19,
-	Count = 20,
+	AlwaysOn = 0,
+	AlwaysOff = 1,
+	PushToTalk = 2,
+	PushToMute = 3,
 };
 
 UENUM(BlueprintType)
-enum class EA2ItemType : uint8
+enum class EA2NameTagDecoration : uint8
 {
-	Generic = 0,
-	Color = 1,
-	ColorPalette = 2,
-	ColorPreset = 3,
-	ChassisType = 4,
-	ChassisPattern = 5,
-	ChassisEyes = 6,
-	HeartballPattern = 7,
-	Wearable = 8,
-	Badge = 9,
-	Team = 10,
-	Bundle = 11,
-	Metagame = 12,
-	Count = 13,
-};
-
-UENUM(BlueprintType)
-enum class EA2NetMode : uint8
-{
-	Standalone = 0,
-	DedicatedServer = 1,
-	ListenServer = 2,
-	Client = 3,
-	Count = 4,
+	Exp = 0,
+	Pronoun = 1,
+	Count = 2,
 };
 
 UENUM(BlueprintType)
@@ -201,6 +159,16 @@ enum class EA2PersistenceSubsystemLoadDataFailed : uint8
 	UniquePlayerIdFail = 2,
 	NetIdFail = 3,
 	KeyFail = 4,
+	KeyMissing = 5,
+};
+
+UENUM(BlueprintType)
+enum class EA2PersonalBubbleSize : uint8
+{
+	Small = 0,
+	Medium = 1,
+	Large = 2,
+	Count = 3,
 };
 
 UENUM(BlueprintType)
@@ -212,6 +180,20 @@ enum class EA2PlayerZoneType : uint8
 };
 
 UENUM(BlueprintType)
+enum class EA2PreventQuestCheatingGrabResponse : uint8
+{
+	PreventGrabbingOtherPlayers = 0,
+	AllowGrabbingOtherPlayers = 1,
+};
+
+UENUM(BlueprintType)
+enum class EA2PreventQuestCheatingThrusterResponse : uint8
+{
+	PreventThrustersAndFailAfterDuration = 0,
+	AllowThrusters = 1,
+};
+
+UENUM(BlueprintType)
 enum class EA2RedCoinThrusterResponseType : uint8
 {
 	PreventThrusters = 0,
@@ -220,11 +202,15 @@ enum class EA2RedCoinThrusterResponseType : uint8
 };
 
 UENUM(BlueprintType)
-enum class EA2RedCoinTimedQuestManagerThrusterResponseType : uint8
+enum class EA2RendererVisibilityFlags : uint8
 {
-	FailOnThrusters = 0,
-	PreventThrusters = 1,
-	AllowThrusters = 2,
+	NoFlags = 0,
+	Chassis = 2,
+	ChassisAttachments = 4,
+	Cosmetics = 8,
+	SFX = 16,
+	VFX = 32,
+	All = 62,
 };
 
 UENUM(BlueprintType)
@@ -251,10 +237,34 @@ enum class EA2SettingsAndSafetyPlayerSortType : uint8
 };
 
 UENUM(BlueprintType)
+enum class EA2SharedSASPlayerSortType : uint8
+{
+	Alphabetic = 0,
+	Proximity = 1,
+};
+
+UENUM(BlueprintType)
 enum class EA2StationSortingMode : uint8
 {
-	Population = 0,
-	Name = 1,
+	PopulationDescending = 0,
+	PopulationAscending = 1,
+	NameAZ = 2,
+	NameZA = 3,
+	DistrictDriftball = 4,
+	DistrictParkour = 5,
+	DistrictClub = 6,
+	DistrictScrap = 7,
+	DistrictSpine = 8,
+	DistrictSpace = 9,
+	SearchByName = 10,
+};
+
+UENUM(BlueprintType)
+enum class EA2TodoType : uint8
+{
+	TurnInQuest = 0,
+	TurnInQuestLine = 1,
+	UnlockQuestLine = 2,
 };
 
 UENUM(BlueprintType)
@@ -268,15 +278,19 @@ enum class EA2TowBotState : uint8
 };
 
 UENUM(BlueprintType)
-enum class EA2WearableSlot : uint8
+enum class EAnnouncementWhen : uint8
 {
-	Head = 0,
-	Face = 1,
-	BackLeft = 2,
-	BackRight = 3,
-	LeftForearm = 4,
-	RightForearm = 5,
-	Count = 6,
+	StartingIn5Minutes = 0,
+	StartingNow = 1,
+};
+
+UENUM(BlueprintType)
+enum EArenaPopulationState : int
+{
+	Active = 0,
+	Full = 1,
+	Empty = 2,
+	Players = 3,
 };
 
 UENUM()
@@ -306,6 +320,7 @@ enum EBallSimContactType : int
 	HAND = 0,
 	HEAD = 1,
 	BODY = 2,
+	RACKET = 3,
 };
 
 UENUM(BlueprintType)
@@ -320,16 +335,103 @@ enum EBallType : int
 	BALL_Corn = 6,
 	BALL_BigBall = 7,
 	BALL_TestBall = 8,
+	BALL_Beacon = 9,
+};
+
+UENUM(BlueprintType)
+enum class ECTFFlagPlantResult : uint8
+{
+	CanPlant = 0,
+	TooClose = 1,
+	OutOfBounds = 2,
+	OverlappingGeo = 3,
+	OutsideVolume = 4,
+	TooFarFromSocket = 5,
+};
+
+UENUM(BlueprintType)
+enum class ECTFGameEndReason : uint8
+{
+	Victory = 0,
+	TimeOut = 1,
+	Forfeit = 2,
+};
+
+UENUM(BlueprintType)
+enum class ECTFGameState : uint8
+{
+	Idle = 0,
+	Setup = 1,
+	PreGame = 2,
+	InGame = 3,
+	PostGame = 4,
+};
+
+UENUM(BlueprintType)
+enum class ECTFTeamState : uint8
+{
+	Unplanted = 0,
+	PreGame_Planted = 1,
+	InGame_AtBase = 2,
+	InGame_CarriedByEnemy = 3,
+	InGame_Dropped = 4,
+	InGame_Returned = 5,
+	InGame_Scored = 6,
+	PostGame = 7,
 };
 
 UENUM(BlueprintType)
 enum class EDistrictAudioZone : uint8
 {
 	GENERAL = 0,
-	DRIFTBALL = 1,
-	PARKOUR = 2,
-	CLUB = 3,
-	NUM = 4,
+	DRIFTBALLDISTRICT = 1,
+	DRIFTBALLANNEX = 2,
+	PARKOUR = 3,
+	CLUB = 4,
+	SCRAPRUN = 5,
+	STATIONSPINE = 6,
+	NUM = 7,
+};
+
+UENUM(BlueprintType)
+enum EDistrictZone : int
+{
+	Space = 0,
+	Driftball = 1,
+	Parkour = 2,
+	Club = 3,
+	Scraprun = 4,
+	Spine = 5,
+};
+
+UENUM(BlueprintType)
+enum class EEffectMode : uint8
+{
+	Mine = 0,
+	Scan = 1,
+	Attract = 2,
+	Repel = 3,
+};
+
+UENUM(BlueprintType)
+enum class EEventLocation : uint8
+{
+	None = 0,
+	DriftballDistrict = 1,
+	DriftballAnnex = 2,
+	ClubDistrict = 3,
+	ScraprunDistrict = 4,
+	ParkourDistrict = 5,
+	StationSpine = 6,
+};
+
+UENUM(BlueprintType)
+enum class EGatekeeperType : uint8
+{
+	Circuit = 0,
+	Driftplex = 1,
+	Complex = 2,
+	Office = 3,
 };
 
 UENUM(BlueprintType)
@@ -337,6 +439,23 @@ enum EGolfClientMode : int
 {
 	GOLF_Inactive = 0,
 	GOLF_Playing = 1,
+};
+
+UENUM()
+enum class EGrabbableConstrainedMovement : int32
+{
+	Free = 0,
+	TranslateOneAxis = 1,
+	TranslateTwoAxis = 2,
+	RotateOneAxis = 3,
+	RotateTwoAxis = 4,
+	RotateFree = 5,
+};
+
+UENUM()
+enum class EGrabbableHandFollow : int32
+{
+	Pull = 0,
 };
 
 UENUM(BlueprintType)
@@ -364,12 +483,38 @@ enum class EHeartBallInReceptacleState : uint8
 };
 
 UENUM(BlueprintType)
-enum class EHeartCoreStateNew : uint8
+enum class EHeartCoreState : uint8
 {
-	Available = 0,
-	Activating = 1,
-	Active = 2,
-	Complete = 3,
+	Idle = 0,
+	Grabbing = 1,
+	Pledging = 2,
+	Pulled = 3,
+};
+
+UENUM(BlueprintType)
+enum class EMinableState : uint8
+{
+	Buried = 0,
+	Visible = 1,
+	Floating = 2,
+	Refined = 3,
+	Count = 4,
+};
+
+UENUM(BlueprintType)
+enum EMoveMode : int
+{
+	NoUpdate = 0,
+	WPOMove = 1,
+	ComponentMove = 2,
+};
+
+UENUM(BlueprintType)
+enum class EOcclusionType : uint8
+{
+	NONE = 0,
+	MUTED = 1,
+	MUFFLED = 2,
 };
 
 UENUM(BlueprintType)
@@ -411,6 +556,15 @@ enum EPlayerMovementAnchor : int
 };
 
 UENUM(BlueprintType)
+enum class EPledgeCoreState : uint8
+{
+	Idle = 0,
+	Grabbing = 1,
+	Pledging = 2,
+	Pulled = 3,
+};
+
+UENUM(BlueprintType)
 enum class EPooledObjectState : uint8
 {
 	Pooled = 0,
@@ -424,7 +578,8 @@ enum EPropBouncePhysicsMode : int
 	NoSlipFrictionalBounces = 1,
 	FrictionalBounces = 2,
 	DaishModelBounces = 3,
-	EPropBouncePhysicsModeLast = 4,
+	SimpleBounce = 4,
+	EPropBouncePhysicsModeLast = 5,
 };
 
 UENUM(BlueprintType)
@@ -446,6 +601,25 @@ enum EPropMassMode : int
 };
 
 UENUM(BlueprintType)
+enum class EReplicatedTimerGranularity : uint8
+{
+	Seconds = 0,
+	TenthsOfSecond = 1,
+	Milliseconds = 2,
+};
+
+UENUM(BlueprintType)
+enum class EReturnState : uint8
+{
+	Hidden = 0,
+	VisibleAndAttracting = 1,
+	TowBotSpawnedWaitingForGrab = 2,
+	TowBotGrabbed = 3,
+	TowBotReleased = 4,
+	TowBotDestroyed = 5,
+};
+
+UENUM(BlueprintType)
 enum ERotationMode : int
 {
 	SNAP = 0,
@@ -458,6 +632,14 @@ enum ERotationMode : int
 	MANUAL_ANALOG_SNAP = 7,
 	MANUAL_HAND_PUSH = 8,
 	TOUCH = 9,
+};
+
+UENUM(BlueprintType)
+enum class EServerRegion : uint8
+{
+	NA = 0,
+	EU = 1,
+	OCE = 2,
 };
 
 UENUM(BlueprintType)
@@ -486,6 +668,74 @@ enum EStateNames : int
 };
 
 UENUM(BlueprintType)
+enum class EStationDashboardPermission : uint8
+{
+	None = 0,
+	Admin = 1,
+	StationCreate = 2,
+	StationDelete = 3,
+	StationWrite = 4,
+	StationRead = 5,
+	StationConfigWrite = 6,
+	StationConfigRead = 7,
+	StationKeyCreate = 8,
+	GlobalKeyCreate = 9,
+	GlobalKeyDelete = 10,
+	RoleRead = 11,
+	RoleWrite = 12,
+	GlobalFleetCreate = 13,
+	GlobalFleetDelete = 14,
+	FleetRead = 15,
+	FleetJoin = 16,
+	FleetWrite = 17,
+	FleetConfigRead = 18,
+	FleetConfigWrite = 19,
+	ConfigNetvarsWrite = 20,
+	CustomConfigWrite = 21,
+	SelfKeyCreate = 22,
+	ServerLogin = 23,
+	ServerEventRead = 24,
+	ServerEventWrite = 25,
+	UserCreate = 26,
+	UserDelete = 27,
+	GlobalUserData = 28,
+	UserDataRead = 29,
+	UserDataWrite = 30,
+	UserLogin = 31,
+	UserPermissionsRead = 32,
+	UserRolesRead = 33,
+	UserRolesWrite = 34,
+	UserBanWrite = 35,
+	GlobalVoip = 36,
+	DevInputs = 37,
+	KeyHolder = 38,
+	KeyHolderCircuitLounge = 39,
+	KeyHolderDriftplex = 40,
+	KeyHolderComplex = 41,
+	KeyHolderOffice = 42,
+	EventHost = 43,
+	LevelEditor = 44,
+	AnonymousMode = 45,
+	ColorRed = 46,
+	ColorYellow = 47,
+	ColorGreen = 48,
+};
+
+UENUM(BlueprintType)
+enum class EStationEventType : uint8
+{
+	None = 0,
+	Competitive = 1,
+	Social = 2,
+	Driftball = 3,
+	Parkour = 4,
+	Climbing = 5,
+	Racing = 6,
+	CaptureTheBeacon = 7,
+	Scraprun = 8,
+};
+
+UENUM(BlueprintType)
 enum class ETetherDeployMethod : uint8
 {
 	GrabRelease = 0,
@@ -503,14 +753,6 @@ enum ETrainingBlock : int
 };
 
 UENUM(BlueprintType)
-enum class OcclusionType : uint8
-{
-	NONE = 0,
-	MUTED = 1,
-	MUFFLED = 2,
-};
-
-UENUM(BlueprintType)
 enum class OptimizationType : uint8
 {
 	None = 0,
@@ -524,7 +766,7 @@ struct A2_API FA2AnimAttachment
 {
 	GENERATED_BODY()
 
-	// Non-reflected (mc helper #46; shipping layout from UA2AnimationSubsystem::AttachToSocket 0x1453623c0 / DetachFromSocket 0x14536afa0;
+	// Non-reflected (mc helper #46; shipping layout from UA2AnimationSubsystem::AttachToSocket 0x1453b98b0 / DetachFromSocket 0x14536afa0[22284];
 	// the default ctor stores dword -1 at +0x00 and 0 at +0x90). Names INFERRED. Asserted in UA2AnimationSubsystem.cpp.
 	int16 InstanceId = -1;   // +0x00
 	int16 SocketIndex = -1;  // +0x02 index into the baked data's socket table (-1 = not found)
@@ -534,48 +776,70 @@ struct A2_API FA2AnimAttachment
 	TObjectPtr<USceneComponent> Component; // 0x0090
 };
 
-// size 0x10
+// size 0x38
 USTRUCT(BlueprintType)
-struct A2_API FA2MetadataTableRowBase : public FTableRowBase
+struct A2_API FA2CTFMatchConfig
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FName Id; // 0x0008
+	int32 PointsToWin = 0; // 0x0000
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="A2")
+	TSubclassOf<AA2CTFBase> BaseActor; // 0x0008
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float MinimumDistanceBetweenBases = 0.f; // 0x0010
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float SetupLength = 0.f; // 0x0014
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float StaleSetupWarning = 0.f; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float BoostRefillOnBaseEnterAmount = 0.f; // 0x001C
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bRequireFlagAtBaseToScore = false; // 0x0020
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bDisableFlagCarrierThrusters = false; // 0x0021
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float FlagOutOfPlayDuration = 0.f; // 0x0024
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float FlagGrabInvulnOnPickup = 0.f; // 0x0028
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bRequireSocketToPlant = false; // 0x002C
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float FlagThrusterDisableTime = 0.f; // 0x0030
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bLeaveGameWhenExitInclusionVolume = false; // 0x0034
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bCapTeamSizes = false; // 0x0035
 };
 
-// size 0x60
+// size 0x30
 USTRUCT(BlueprintType)
-struct A2_API FA2DisplayableItemMetadata : public FA2MetadataTableRowBase
+struct A2_API FA2CTFTeamConfig
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UTexture2D> Icon; // 0x0010
+	int32 TeamIndex = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UTexture2D> SmallIcon; // 0x0038
+	FColor TeamColor; // 0x0004
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	TArray<TObjectPtr<ACTFBall>> Flags; // 0x0008
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	int32 MaxTeamSize = 0; // 0x0018
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
+	TArray<FString> AllowList; // 0x0020
 };
 
-// size 0x20
+// size 0x18
 USTRUCT(BlueprintType)
-struct A2_API FA2ItemMetadataTableRowReference
+struct A2_API FA2CTFTeamRuntime
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FDataTableRowHandle TableRowHandle; // 0x0000
-};
-
-// size 0x88
-USTRUCT(BlueprintType)
-struct A2_API FA2CatalogItemMetadata : public FA2DisplayableItemMetadata
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2CatalogItemCategory ItemCategory = static_cast<EA2CatalogItemCategory>(0); // 0x0060
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2ItemMetadataTableRowReference ItemMetadataHandle; // 0x0068
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
+	int32 Points = 0; // 0x0000
+	UPROPERTY(VisibleInstanceOnly, BlueprintReadOnly, Category="A2")
+	TArray<TObjectPtr<AVRPawn>> TeamMembers; // 0x0008
 };
 
 // size 0x4
@@ -612,30 +876,14 @@ struct A2_API FA2CompressedVector5000_0 : public FA2CompressedVectorUBase
 
 };
 
-// size 0x48
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemMetadataBase : public FA2MetadataTableRowBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FString DisplayName; // 0x0010
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemType ItemType = static_cast<EA2ItemType>(0); // 0x0020
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 Flags = 0; // 0x0024
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FGameplayTagContainer GameplayTagContainer; // 0x0028
-};
-
-// size 0x58
+// size 0x68
 USTRUCT(BlueprintType)
 struct A2_API FA2CosmeticMaskMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FVector2D MaskAtlasUVOffsets = FVector2D(ForceInit); // 0x0048
+	FVector2D MaskAtlasUVOffsets = FVector2D(ForceInit); // 0x0058
 };
 
 // size 0x70
@@ -670,45 +918,45 @@ struct A2_API FA2CosmeticMeshLODInfo
 	TArray<float> LODDistances; // 0x0000
 };
 
-// size 0xB0
+// size 0xC0
 USTRUCT(BlueprintType)
 struct A2_API FA2CosmeticMeshMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<USkinnedAsset> FirstPersonMesh; // 0x0048
+	TSoftObjectPtr<USkinnedAsset> FirstPersonMesh; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<USkinnedAsset> ThirdPersonMesh; // 0x0070
+	TSoftObjectPtr<USkinnedAsset> ThirdPersonMesh; // 0x0080
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FName AnimAssetName; // 0x0098
+	FName AnimAssetName; // 0x00A8
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2CosmeticMeshLODInfo ThirdPersonMeshLODInfo; // 0x00A0
+	FA2CosmeticMeshLODInfo ThirdPersonMeshLODInfo; // 0x00B0
 };
 
-// size 0x78
+// size 0x88
 USTRUCT(BlueprintType)
 struct A2_API FA2CosmeticTextureArrayMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UTexture2DArray> TextureArray; // 0x0048
+	TSoftObjectPtr<UTexture2DArray> TextureArray; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	int32 ArrayIndex = 0; // 0x0070
+	int32 ArrayIndex = 0; // 0x0080
 };
 
-// size 0xC0
+// size 0xE0
 USTRUCT(BlueprintType)
 struct A2_API FA2CosmeticPatternMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2CosmeticTextureArrayMetadata TextureArrayMetadataHandle; // 0x0048
+	FA2CosmeticTextureArrayMetadata TextureArrayMetadataHandle; // 0x0058
 };
 
-// size 0x58
+// size 0x68
 USTRUCT(BlueprintType)
 struct A2_API FA2CosmeticWearableMeshSlotToBone : public FA2ItemMetadataBase
 {
@@ -717,23 +965,23 @@ struct A2_API FA2CosmeticWearableMeshSlotToBone : public FA2ItemMetadataBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	EA2ItemSlot ItemSlot = static_cast<EA2ItemSlot>(0); // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FName BoneName; // 0x004C
+	FName BoneName; // 0x005C
 };
 
-// size 0xB0
+// size 0xC0
 USTRUCT(BlueprintType)
 struct A2_API FA2CosmeticWearableStaticMeshMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UStaticMesh> FirstPersonMesh; // 0x0048
+	TSoftObjectPtr<UStaticMesh> FirstPersonMesh; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UStaticMesh> ThirdPersonMesh; // 0x0070
+	TSoftObjectPtr<UStaticMesh> ThirdPersonMesh; // 0x0080
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	float MaxRenderDistanceInMeters = 0.f; // 0x0098
+	float MaxRenderDistanceInMeters = 0.f; // 0x00A8
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<FA2ItemMetadataTableRowReference> ItemSlotMetadata; // 0x00A0
+	TArray<FA2ItemMetadataTableRowReference> ItemSlotMetadata; // 0x00B0
 };
 
 // size 0xA0
@@ -802,6 +1050,42 @@ struct A2_API FA2FeatureFlagValue
 	float FloatVal = 0.f; // 0x0024
 };
 
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FA2FleetResult
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString FleetId; // 0x0000
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString FleetName; // 0x0010
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 FleetOrderPriority = 0; // 0x0020
+};
+
+// size 0x60
+USTRUCT(BlueprintType)
+struct A2_API FA2Friend
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString PlayerName; // 0x0000
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString ID; // 0x0010
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString DestinationID; // 0x0020
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	int32 PartyID = 0; // 0x0030
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString SessionID; // 0x0038
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString Deeplink; // 0x0048
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	bool bIsOnline = false; // 0x0058
+};
+
 // size 0x20
 USTRUCT(BlueprintType)
 struct A2_API FA2Gravity
@@ -850,52 +1134,6 @@ struct A2_API FA2HandPoseSet
 	TObjectPtr<UPoseAsset> FingerGun; // 0x0050
 };
 
-// size 0x30
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemTextureArrayEntry
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UTexture2DArray> TextureArray; // 0x0000
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	int32 TextureIndex = 0; // 0x0028
-};
-
-// size 0x78
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemBadgeMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0048
-};
-
-// size 0x40
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemState
-{
-	GENERATED_BODY()
-
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FName ItemId; // 0x0000
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FString DisplayName; // 0x0008
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 Count = 0; // 0x0018
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bIsEquipped = false; // 0x001C
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EA2ItemType ItemType = static_cast<EA2ItemType>(0); // 0x001D
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	TArray<EA2ItemSlot> SupportedSlots; // 0x0020
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 ItemFlags = 0; // 0x0030
-	UPROPERTY()
-	TObjectPtr<UObject> InitContext; // 0x0038
-};
-
 // size 0x50
 USTRUCT(BlueprintType)
 struct A2_API FA2ItemCatalog
@@ -904,84 +1142,6 @@ struct A2_API FA2ItemCatalog
 
 	UPROPERTY()
 	TMap<FName, FA2ItemState> Catalog; // 0x0000
-};
-
-// size 0x78
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemChassisEyesMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0048
-};
-
-// size 0xB0
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemChassisMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<USkinnedAsset> FirstPersonMesh; // 0x0048
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<USkinnedAsset> ThirdPersonMesh; // 0x0070
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FName AnimAssetName; // 0x0098
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<float> LODDistances; // 0x00A0
-};
-
-// size 0x58
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemChassisPatternMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FVector2D UVOffsets = FVector2D(ForceInit); // 0x0048
-};
-
-// size 0x58
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemColorMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor Color = FLinearColor(ForceInit); // 0x0048
-};
-
-// size 0x58
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemColorPaletteMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<FA2ItemMetadataTableRowReference> ColorPalette; // 0x0048
-};
-
-// size 0x68
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemColorPresetMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor PrimaryColor = FLinearColor(ForceInit); // 0x0048
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor SecondaryColor = FLinearColor(ForceInit); // 0x0058
-};
-
-// size 0x78
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemHeartballPatternMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0048
 };
 
 // size 0x10
@@ -994,56 +1154,84 @@ struct A2_API FA2ItemSlots
 	TArray<FName> Slots; // 0x0000
 };
 
-// size 0xA8
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemTeamMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor PrimaryColor = FLinearColor(ForceInit); // 0x0048
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor SecondaryColor = FLinearColor(ForceInit); // 0x0058
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0068
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FString TeamName; // 0x0098
-};
-
-// size 0xB0
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemWearableMetadata : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UStaticMesh> FirstPersonMesh; // 0x0048
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TSoftObjectPtr<UStaticMesh> ThirdPersonMesh; // 0x0070
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	float MaxRenderDistanceInMeters = 0.f; // 0x0098
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<FA2ItemMetadataTableRowReference> ItemSlotMetadata; // 0x00A0
-};
-
-// size 0x58
-USTRUCT(BlueprintType)
-struct A2_API FA2ItemWearableSlotToSocket : public FA2ItemMetadataBase
-{
-	GENERATED_BODY()
-
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemSlot ItemSlot = static_cast<EA2ItemSlot>(0); // 0x0048
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FName SocketName; // 0x004C
-};
-
 // size 0x1
 USTRUCT(BlueprintType)
 struct A2_API FA2MassLocalPlayerTag : public FMassTag
 {
 	GENERATED_BODY()
 
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2MassMeshDef
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	TObjectPtr<UStaticMesh> Mesh; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	TObjectPtr<UMaterialInterface> Material; // 0x0008
+};
+
+// size 0x90
+USTRUCT(BlueprintType)
+struct A2_API FA2MassMinableFragment : public FMassFragment
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x1
+USTRUCT(BlueprintType)
+struct A2_API FA2MassMinableIsFloating : public FMassTag
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x1
+USTRUCT(BlueprintType)
+struct A2_API FA2MassMinableIsUpdating : public FMassTag
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x1
+USTRUCT(BlueprintType)
+struct A2_API FA2MassMinableIsVisible : public FMassTag
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x48
+USTRUCT(BlueprintType)
+struct A2_API FA2MassMiningEffectData
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x80
+USTRUCT(BlueprintType)
+struct A2_API FA2MinimapEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString PlayerName; // 0x0000
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FTransform Transform; // 0x0010
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FColor RoleColor; // 0x0070
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	bool bParty = false; // 0x0074
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	bool bFriend = false; // 0x0075
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	bool bLocalPlayer = false; // 0x0076
 };
 
 // size 0x48
@@ -1064,14 +1252,28 @@ struct A2_API FA2MothershipEntitlementDeltaSummary
 	int32 Delta = 0; // 0x0040
 };
 
-// size 0x58
+// size 0x20
 USTRUCT(BlueprintType)
-struct A2_API FA2OnlineBundleMetadata : public FA2ItemMetadataBase
+struct A2_API FA2NameTagEntry
 {
 	GENERATED_BODY()
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	TArray<FA2ItemMetadataTableRowReference> CatalogItems; // 0x0048
+	UPROPERTY(Instanced)
+	TObjectPtr<UTextRenderComponent> TextComp; // 0x0000
+	UPROPERTY(Instanced)
+	TObjectPtr<USceneComponent> ParentComp; // 0x0008
+	UPROPERTY()
+	TObjectPtr<UMaterialInterface> OriginalMaterial; // 0x0010
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> MID; // 0x0018
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FA2ObjectPool
+{
+	GENERATED_BODY()
+
 };
 
 // size 0x98
@@ -1104,6 +1306,26 @@ struct A2_API FA2OnlineStoreMothershipOffer
 	TArray<FA2MothershipEntitlementDeltaSummary> PersonalDebits; // 0x0088
 };
 
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FA2PersistenceReadState
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x8
+USTRUCT(BlueprintType)
+struct A2_API FA2PersonalBubbleConfig
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	float OuterRadius = 0.f; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	float InnerRadius = 0.f; // 0x0004
+};
+
 // size 0x8
 USTRUCT(BlueprintType)
 struct A2_API FA2PhysicsSyncFragment : public FMassFragment
@@ -1134,12 +1356,12 @@ struct A2_API FTimestamp
 	uint16 fractional = 0; // 0x0004
 };
 
-// size 0xF0
+// size 0xF8
 USTRUCT(BlueprintType)
 struct A2_API FA2PlayerCosmeticsFragment : public FMassFragment
 {
 	GENERATED_BODY()
-	FA2PlayerCosmeticsFragment(); // 0x1452ec720 (out-of-line; defined in APlayerRenderer.cpp)
+	FA2PlayerCosmeticsFragment(); // 0x1452ec720[22284] (out-of-line; defined in APlayerRenderer.cpp)
 
 	UPROPERTY()
 	FTimestamp timestamp; // 0x0000
@@ -1161,9 +1383,37 @@ struct A2_API FA2PlayerCosmeticsFragment : public FMassFragment
 	FTeamColor CurrentTeamColor; // 0x00D0
 	UPROPERTY()
 	FColor RoleColor; // 0x00EC
+	UPROPERTY()
+	bool bEnableGhost = false; // 0x00F0
+	UPROPERTY()
+	float PersonalBubbleValue = 0.f; // 0x00F4
 };
 
-// size 0x30
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2PlayerFrequentDataNetSerializerConfig : public FNetSerializerConfig
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FReplicatedClimbingData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool leftClimbing = false; // 0x0000
+	UPROPERTY()
+	bool rightClimbing = false; // 0x0001
+	UPROPERTY()
+	TObjectPtr<AActor> climbingActor; // 0x0008
+	UPROPERTY()
+	FVector_NetQuantize localClimbOffset; // 0x0010
+};
+
+// size 0x20
 USTRUCT(BlueprintType)
 struct A2_API FReplicatedTransformData
 {
@@ -1172,87 +1422,86 @@ struct A2_API FReplicatedTransformData
 	UPROPERTY()
 	FVector_NetQuantize10 position; // 0x0000
 	UPROPERTY()
-	FRotator rotation = FRotator(ForceInit); // 0x0018
+	FA2CompressedQuat rotation; // 0x0018
+	// TODO(31419 merge): type changed since CL 22284; hand declaration was: FRotator rotation = FRotator(ForceInit); // 0x0018
 };
 
-// size 0x110
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FReplicatedLocalTransform : public FReplicatedTransformData
+{
+	GENERATED_BODY()
+
+};
+
+// size 0xA0
 USTRUCT(BlueprintType)
 struct A2_API FReplicatedFrequentData
 {
 	GENERATED_BODY()
-	FReplicatedFrequentData(); // 0x1452ecbb0 (out-of-line; defined in APlayerRenderer.cpp)
+	FReplicatedFrequentData(); // 0x145326c80 (out-of-line; defined in APlayerRenderer.cpp)
 
 	UPROPERTY()
 	FTimestamp timestamp; // 0x0000
 	UPROPERTY()
-	float ping = 0.f; // 0x0008
+	FReplicatedTransformData root; // 0x0008
 	UPROPERTY()
-	FReplicatedTransformData root; // 0x0010
+	FA2CompressedQuat hmdRotation; // 0x0028
 	UPROPERTY()
-	FRotator hmdRotation; // 0x0040
+	FReplicatedLocalTransform leftHand; // 0x0030
 	UPROPERTY()
-	FReplicatedTransformData leftHand; // 0x0058
+	FReplicatedLocalTransform rightHand; // 0x0050
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FVector_NetQuantize baseVelocity; // 0x0070
 	UPROPERTY()
-	FReplicatedTransformData rightHand; // 0x0088
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector_NetQuantize baseVelocity; // 0x00B8
+	uint8 PlayerIndex = 0; // 0x0088
 	UPROPERTY()
-	uint8 CommsData = 0; // 0x00D0
+	uint8 CommsData = 0; // 0x0089
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool leftThrusterActive = false; // 0x00D1
+	bool leftThrusterActive = false; // 0x008A
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool rightThrusterActive = false; // 0x00D2
+	bool rightThrusterActive = false; // 0x008B
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool isShielding = false; // 0x00D3
+	bool isShielding = false; // 0x008C
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool isStunned = false; // 0x00D4
+	bool isStunned = false; // 0x008D
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool isBraking = false; // 0x00D5
+	bool isBraking = false; // 0x008E
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool isBigBoosting = false; // 0x00D6
+	bool isBigBoosting = false; // 0x008F
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool leftClimbing = false; // 0x00D7
+	bool leftColliding = false; // 0x0090
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool rightClimbing = false; // 0x00D8
+	bool rightColliding = false; // 0x0091
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool leftColliding = false; // 0x00D9
+	bool lowerBodyColliding = false; // 0x0092
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool rightColliding = false; // 0x00DA
+	bool leftSliding = false; // 0x0093
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool lowerBodyColliding = false; // 0x00DB
+	bool rightSliding = false; // 0x0094
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool leftSliding = false; // 0x00DC
+	bool leftSlideBrake = false; // 0x0095
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool rightSliding = false; // 0x00DD
+	bool rightSlideBrake = false; // 0x0096
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool leftSlideBrake = false; // 0x00DE
+	bool leftSlidePaddling = false; // 0x0097
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool rightSlideBrake = false; // 0x00DF
+	bool rightSlidePaddling = false; // 0x0098
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool leftSlidePaddling = false; // 0x00E0
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool rightSlidePaddling = false; // 0x00E1
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bCanHoldBall = false; // 0x00E2
+	bool bCanHoldBall = false; // 0x0099
 	UPROPERTY()
-	int8 tackleGeneration = 0; // 0x00E3
+	int8 tackleGeneration = 0; // 0x009A
 	UPROPERTY()
-	uint8 leftHandPose = 0; // 0x00E4
+	uint8 leftHandPose = 0; // 0x009B
 	UPROPERTY()
-	uint8 rightHandPose = 0; // 0x00E5
+	uint8 rightHandPose = 0; // 0x009C
 	UPROPERTY()
-	uint8 headToFloorDistance = 0; // 0x00E6
+	uint8 CurrentBigChinDistance = 0; // 0x009D
 	UPROPERTY()
-	uint8 CurrentBigChinDistance = 0; // 0x00E7
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	TObjectPtr<AActor> climbingActor; // 0x00E8
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector_NetQuantize localClimbOffset; // 0x00F0
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	float boostPercentage = 0.f; // 0x0108
+	uint16 headToFloorDistance = 0; // 0x009E
 };
 
-// size 0x118
+// size 0xD0
 USTRUCT(BlueprintType)
 struct A2_API FA2PlayerReplicatedDataFragment : public FMassFragment
 {
@@ -1261,7 +1510,9 @@ struct A2_API FA2PlayerReplicatedDataFragment : public FMassFragment
 	UPROPERTY(Transient)
 	FReplicatedFrequentData FrequentData; // 0x0000
 	UPROPERTY(Transient)
-	float LastTimeGotRepData = 0.f; // 0x0110
+	FReplicatedClimbingData ClimbingData; // 0x00A0
+	UPROPERTY(Transient)
+	float LastTimeGotRepData = 0.f; // 0x00C8
 };
 
 // size 0x20
@@ -1278,70 +1529,86 @@ struct A2_API FA2PlayerStateFragment : public FMassFragment
 	bool bIsLocalPlayer = false; // 0x0018
 };
 
-// size 0x370
+// size 0x380
 USTRUCT(BlueprintType)
 struct A2_API FA2PlayerTransformsFragment : public FMassFragment
 {
 	GENERATED_BODY()
-	FA2PlayerTransformsFragment(); // 0x1452ec840 (out-of-line; defined in APlayerRenderer.cpp)
+	FA2PlayerTransformsFragment(); // 0x1452ec840[22284] (out-of-line; defined in APlayerRenderer.cpp)
 
 	UPROPERTY(Transient)
-	FTransform CurrentPawnTrans; // 0x0000
+	float Scale = 0.f; // 0x0000
 	UPROPERTY(Transient)
-	FTransform PrevPawnTrans; // 0x0060
+	FTransform CurrentPawnTrans; // 0x0010
 	UPROPERTY(Transient)
-	FTransform CurrentLeftHandTrans; // 0x00C0
+	FTransform PrevPawnTrans; // 0x0070
 	UPROPERTY(Transient)
-	FTransform CurrentRightHandTrans; // 0x0120
+	FTransform CurrentLeftHandTrans; // 0x00D0
 	UPROPERTY(Transient)
-	FRotator CurrentHMDRotation; // 0x0180
+	FTransform CurrentRightHandTrans; // 0x0130
 	UPROPERTY(Transient)
-	FTransform CurrentHeadTransWorld; // 0x01A0
+	FRotator CurrentHMDRotation; // 0x0190
 	UPROPERTY(Transient)
-	FTransform CurrentLeftHandTransWorld; // 0x0200
+	FTransform CurrentHeadTransWorld; // 0x01B0
 	UPROPERTY(Transient)
-	FTransform CurrentRightHandTransWorld; // 0x0260
+	FTransform CurrentLeftHandTransWorld; // 0x0210
 	UPROPERTY(Transient)
-	bool localVelocityClampActive = false; // 0x02C0
+	FTransform CurrentRightHandTransWorld; // 0x0270
 	UPROPERTY(Transient)
-	bool localVelocityOverrideActive = false; // 0x02C1
+	bool localVelocityClampActive = false; // 0x02D0
 	UPROPERTY(Transient)
-	double localVelocityClampStartTime = 0.0; // 0x02C8
+	bool localVelocityOverrideActive = false; // 0x02D1
 	UPROPERTY(Transient)
-	double localVelocityClampDuration = 0.0; // 0x02D0
+	double localVelocityClampStartTime = 0.0; // 0x02D8
 	UPROPERTY(Transient)
-	float localVelocityClampAmount = 0.f; // 0x02D8
+	double localVelocityClampDuration = 0.0; // 0x02E0
+	UPROPERTY(Transient)
+	float localVelocityClampAmount = 0.f; // 0x02E8
 	UPROPERTY(Transient)
 	FVector localVelocityOverrideImpulse = FVector(ForceInit); // 0x02E0
 	UPROPERTY(Transient)
-	int8 clearVelocityOverrideOnGeneration = 0; // 0x02F8
+	int8 clearVelocityOverrideOnGeneration = 0; // 0x0308
 	UPROPERTY(Transient)
 	FVector repPositionCorrectionNeeded = FVector(ForceInit); // 0x0300
 	UPROPERTY(Transient)
-	float lastGrabNewPlayerTimer = 0.f; // 0x0318
+	float lastGrabNewPlayerTimer = 0.f; // 0x0328
 	UPROPERTY(Transient)
-	TObjectPtr<AActor> lastGrabbedPlayer; // 0x0320
+	float LastPushOffLocalPlayerTime = 0.f; // 0x032C
 	UPROPERTY(Transient)
-	TArray<TObjectPtr<UA2PlayerEntity>> playersGrabbingPlayer; // 0x0328
+	TObjectPtr<AActor> lastGrabbedPlayer; // 0x0330
 	UPROPERTY(Transient)
-	uint64 UpdateRemotePawnTransformsLastFrame = 0; // 0x0338
+	TArray<TObjectPtr<UA2PlayerEntity>> playersGrabbingPlayer; // 0x0338
+	UPROPERTY(Transient)
+	uint64 UpdateRemotePawnTransformsLastFrame = 0; // 0x0348
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float playerinterpSpeed = 0.f; // 0x0340
+	float playerinterpSpeed = 0.f; // 0x0350
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float bodyPartInterpSpeed = 0.f; // 0x0344
+	float bodyPartInterpSpeed = 0.f; // 0x0354
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float repPositionCorrectionRate = 0.f; // 0x0348
+	float repPositionCorrectionRate = 0.f; // 0x0358
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float maxExtrapolationTime = 0.f; // 0x034C
+	float maxExtrapolationTime = 0.f; // 0x035C
 	UPROPERTY(EditDefaultsOnly, Category="A2")
-	float multiLerpGrabbingPlayers = 0.f; // 0x0350
+	float multiLerpGrabbingPlayers = 0.f; // 0x0360
 
-	// Non-reflected tail (bin1 #11). Written only by the ctor 0x1452ec840; readers not identified, names unknown.
+	// Non-reflected tail (bin1 #11). Written only by the ctor 0x1452ec840[22284]; readers not identified, names unknown.
 	// Natural alignment puts them at +0x354..+0x360 (no pad needed); static_asserts in APlayerRenderer.cpp.
 	float Unknown354 = 0.f; // +0x354 (ctor 0.05f)
 	float Unknown358 = 0.f; // +0x358 (ctor 100.0f)
 	float Unknown35C = 0.f; // +0x35C (ctor 500.0f)
 	bool bUnknown360 = false; // +0x360 (ctor true)
+};
+
+// size 0x2
+USTRUCT(BlueprintType)
+struct A2_API FA2PreventQuestCheatingParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2PreventQuestCheatingGrabResponse GrabResponse; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2PreventQuestCheatingThrusterResponse ThrusterResponse; // 0x0001
 };
 
 // size 0x10
@@ -1367,8 +1634,141 @@ struct A2_API FA2RedCoinTimedQuestArray
 };
 
 class FOnlineSessionSearchResult; // OnlineSubsystem (OnlineSessionSettings.h); forward-declared, A2Types.h is included widely
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2ReplicatedTimerDelegate
+{
+	GENERATED_BODY()
 
-// size 0x60
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FName Name; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float TimeToFire = 0.f; // 0x0008
+	UPROPERTY(VisibleInstanceOnly, Category="A2")
+	bool bFired = false; // 0x000C
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UA2RollbackPlayer> Player; // 0x0008
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackBigChinMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackClimbingMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackGrabbingMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackGravityMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackPaddleMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackThrusterMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackTurnMovement : public FA2RollbackMovementBase
+{
+	GENERATED_BODY()
+
+};
+
+// size 0xC8
+USTRUCT(BlueprintType)
+struct A2_API FA2RollbackVelocityTracker
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 CurrentIndex = 0; // 0x0000
+	UPROPERTY()
+	FVector Deltas[8]; // 0x0008
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FA2RosterEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	bool bFriend = false; // 0x0000
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	bool bParty = false; // 0x0001
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString PlayerName; // 0x0008
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString ZoneName; // 0x0018
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FA2ServerOnlySettingsAndSafetyPlayerEntry
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bGhosted : 1; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	FString MothershipID; // 0x0008
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bMuted : 1; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bMutedForAll : 1; // 0x0018
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FA2ServerOnlyStructForArray
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	TArray<FA2ServerOnlySettingsAndSafetyPlayerEntry> Entries; // 0x0000
+};
+
+// size 0x100
 USTRUCT(BlueprintType)
 struct A2_API FA2SessionSearchResult
 {
@@ -1379,26 +1779,36 @@ struct A2_API FA2SessionSearchResult
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString Name; // 0x0010
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FString SessionId; // 0x0020
+	FString DisplayName; // 0x0020
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FString FleetName; // 0x0030
+	FString SessionId; // 0x0030
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString StationId; // 0x0040
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString FleetName; // 0x0050
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	EA2SessionFleetCategory FleetCategory = static_cast<EA2SessionFleetCategory>(0); // 0x0040
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 AvailableSlots = 0; // 0x0044
+	FString FleetId; // 0x0068
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 TotalSlots = 0; // 0x0048
+	FString Region; // 0x0078
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 BuildId = 0; // 0x004C
+	TMap<FString, int32> DistrictPopulations; // 0x0088
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 AvailableSlots = 0; // 0x00D8
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 TotalSlots = 0; // 0x00DC
 
-	// Non-reflected (bin0 #2, approved by Theo 2026-12-05): set by UA2SessionSubsystem::OnFindSessionsComplete 0x145429520,
-	// copied by the copy ctor 0x14540daf0, null-checked by A2JoinSession 0x145412c30 ("Join session invalid").
+	// Non-reflected (bin0 #2, approved by Theo 2026-12-05): set by UA2SessionSubsystem::OnFindSessionsComplete 0x145429520[22284],
+	// copied by the copy ctor 0x14540daf0[22284], null-checked by A2JoinSession 0x145412c30[22284] ("Join session invalid").
 	TSharedPtr<FOnlineSessionSearchResult> OnlineResult; // 0x0050
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString Version; // 0x00E0
 };
-static_assert(sizeof(FA2SessionSearchResult) == 0x60, "FA2SessionSearchResult: shipping size 0x60");
-static_assert(STRUCT_OFFSET(FA2SessionSearchResult, OnlineResult) == 0x50, "FA2SessionSearchResult::OnlineResult: shipping +0x50");
+static_assert(sizeof(FA2SessionSearchResult) == 0x100, "FA2SessionSearchResult: shipping size 0x100");
+// static_assert(STRUCT_OFFSET(FA2SessionSearchResult, OnlineResult) == 0x50, "FA2SessionSearchResult::OnlineResult: shipping +0x50");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
 
-// size 0x14
+// size 0x24
 USTRUCT(BlueprintType)
 struct A2_API FA2SettingsAndSafety
 {
@@ -1407,43 +1817,141 @@ struct A2_API FA2SettingsAndSafety
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float AnnouncerVolume = 0.f; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float MusicVolume = 0.f; // 0x0004
+	EA2MicSetting MicSetting; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bMuteMicrophone = false; // 0x0008
+	float MusicVolume = 0.f; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float SoundEffectsVolume = 0.f; // 0x000C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float VOIPVolume = 0.f; // 0x0010
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bUseAnonymousMode = false; // 0x0014
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	int32 AnonymousModeSeed = 0; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bShowHUDBrackets = false; // 0x001C
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bThumbstickTurn = false; // 0x001D
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bHideSpectators = false; // 0x001E
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	bool bPersonalBubble = false; // 0x001F
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	EA2PersonalBubbleSize PersonalBubbleSize; // 0x0020
 };
 
-// size 0x20
+// size 0x10
 USTRUCT(BlueprintType)
 struct A2_API FA2SettingsAndSafetyPlayerEntry
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bGhosted = false; // 0x0000
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bMuted = false; // 0x0001
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FString Name; // 0x0008
-	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
-	TObjectPtr<AVRPawn> Pawn; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bGhosted : 1; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bMuted : 1; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bMutedForAll : 1; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	uint8 bMuteDirty : 1; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	TObjectPtr<AVRPawn> Pawn; // 0x0008
 };
 
-// size 0x20
+// size 0x50
 USTRUCT(BlueprintType)
-struct A2_API FA2TimedQuestActivePlayer
+struct A2_API FA2TackleEvent
 {
 	GENERATED_BODY()
 
-	UPROPERTY(Transient)
-	FString Name; // 0x0000
-	UPROPERTY(Transient)
-	float Time = 0.f; // 0x0010
-	UPROPERTY(Transient)
-	TObjectPtr<AVRPawn> VRPawn; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	TObjectPtr<AActor> Tackler; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	TObjectPtr<AActor> Tacklee; // 0x0008
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float TacklersSpeed = 0.f; // 0x0010
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	float TackleesSpeed = 0.f; // 0x0014
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FVector MomentumTransferImpulse; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FVector PointOfContact; // 0x0030
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bForceRelease = false; // 0x0048
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bFailedTackle = false; // 0x0049
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	bool bLeeching = false; // 0x004A
+};
+
+// size 0x24
+USTRUCT(BlueprintType)
+struct A2_API FA2UniversalQuestKioskToDo
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x30
+USTRUCT(BlueprintType)
+struct A2_API FA2UniversalQuestLineTask
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	int64 BestTimeMilliseconds = 0; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString Description; // 0x0008
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FGuid ID; // 0x0018
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2QuestState State; // 0x0028
+};
+
+// size 0x48
+USTRUCT(BlueprintType)
+struct A2_API FA2UniversalQuestLineQuest
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString Description; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FGuid ID; // 0x0010
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	uint8 Progress = 0; // 0x0020
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2QuestState State; // 0x0021
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	TArray<FA2UniversalQuestLineTask> Tasks; // 0x0028
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString Title; // 0x0038
+};
+
+// size 0x70
+USTRUCT(BlueprintType)
+struct A2_API FA2UniversalQuestLineData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString Description; // 0x0000
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FGuid FirstPrerequisiteID; // 0x0010
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2QuestState FirstPrerequisiteState; // 0x0020
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FGuid ID; // 0x0024
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	TArray<FA2UniversalQuestLineQuest> Quests; // 0x0038
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	TArray<FItemReward> Rewards; // 0x0048
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2QuestState State; // 0x0058
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	uint8 Progress = 0; // 0x0059
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString Title; // 0x0060
 };
 
 // size 0x20
@@ -1460,31 +1968,29 @@ struct A2_API FA2VisualEffectsMeshKey
 	TObjectPtr<UStaticMesh> StaticMesh; // 0x0018
 
 	// Non-reflected helpers (mc helper #13), defined in UA2VisualEffectsSubsystem.cpp.
-	// 0x145309820: StaticMesh's material slots, each replaced by the non-null override at the same index.
+	// 0x145352730: StaticMesh's material slots, each replaced by the non-null override at the same index.
 	TArray<UMaterialInterface*> GetMaterials() const;
-	// 0x14549a690 (TMap/TSet key compare).
+	// 0x145560630 (TMap/TSet key compare).
 	bool operator==(const FA2VisualEffectsMeshKey& Other) const;
 };
-// Hash used by the TMap/TSet lookups inlined at 0x1454af420 / 0x1454a6e50 (defined in UA2VisualEffectsSubsystem.cpp).
+// Hash used by the TMap/TSet lookups inlined at 0x1454af420[22284] / 0x145568f60 (defined in UA2VisualEffectsSubsystem.cpp).
 A2_API uint32 GetTypeHash(const FA2VisualEffectsMeshKey& Key);
 
 // Non-reflected (mc helper #13): 8-byte {time, instance id} entries of FA2VisualEffectsSlideBrakeProperties::Instances
-// (Time = world-time end, 0x1454ce9b0) and FA2VisualEffectsSpeedLinesProperties::Lines (Time = remaining life, 0x1454cf1e0).
+// (Time = world-time end, 0x145592150) and FA2VisualEffectsSpeedLinesProperties::Lines (Time = remaining life, 0x145592b80).
 struct FA2VisualEffectsTimedInstance
 {
 	float Time = 0.f;                 // +0x00
 	FPrimitiveInstanceId InstanceId;  // +0x04
 };
-
 // Non-reflected (mc helper #13): 0x38-byte trail sample of FA2VisualEffectsTrailProperties::Samples
-// (RemoveTrailingComponent 0x1454c05c0 reads InstanceId at +0x18; TickTrails 0x1454cffc0 appends {ZeroVector, -1, location}).
+// (RemoveTrailingComponent 0x14557c960 reads InstanceId at +0x18; TickTrails 0x145593960 appends {ZeroVector, -1, location}).
 struct FA2VisualEffectsTrailSample
 {
 	FVector Segment = FVector::ZeroVector;   // +0x00
 	FPrimitiveInstanceId InstanceId;         // +0x18
 	FVector Location = FVector::ZeroVector;  // +0x20
 };
-
 // size 0x90
 USTRUCT(BlueprintType)
 struct A2_API FA2VisualEffectsMeshProperties
@@ -1495,16 +2001,19 @@ struct A2_API FA2VisualEffectsMeshProperties
 	float InitialScale = 0.f; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float LifeSpan = 0.f; // 0x0004
-	// Non-reflected (bin1 #13). TCppStructOps<FA2VisualEffectsMeshProperties>::Construct 0x145306d40 stores dword -1 here and
-	// zeroes +0x0C. Meaning unknown (copied as part of the struct by APlayerRenderer 0x145441ce0).
+	// Non-reflected (bin1 #13). TCppStructOps<FA2VisualEffectsMeshProperties>::Construct 0x145306d40[22284] stores dword -1 here and
+	// zeroes +0x0C. Meaning unknown (copied as part of the struct by APlayerRenderer 0x145441ce0[22284]).
 	int32 Unknown08 = -1; // +0x08
 	uint8 Pad_0C[0x4] = {}; // +0x0C (Construct writes 0)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	float MaximumRenderDistanceSquared = 0.f; // 0x0008
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FA2VisualEffectsMeshKey StaticMeshKey; // 0x0010
-	// Non-reflected (bin1 #13). Construct 0x145306d40 copies the 0x60-byte runtime-initialised global at 0x1496ad0d0
-	// (FTransform::Identity) here; APlayerRenderer 0x145441ce0 overwrites it with the spawn transform before AddMeshEffect.
+	// Non-reflected (bin1 #13). Construct 0x145306d40[22284] copies the 0x60-byte runtime-initialised global at 0x1497c7360
+	// (FTransform::Identity) here; APlayerRenderer 0x145441ce0[22284] overwrites it with the spawn transform before AddMeshEffect.
 	FTransform Transform = FTransform::Identity; // +0x30
 };
+
 // Layout checks for FA2VisualEffectsMeshProperties are in APlayerRenderer.cpp (bin1 #13).
 
 // size 0x10
@@ -1513,37 +2022,42 @@ struct A2_API FA2VisualEffectsMeshPropertiesArray
 {
 	GENERATED_BODY()
 
-	// Non-reflected (mc helper #13): the only member (reflected size 0x10). Element stride 0x90 (0x14549d2b0, 0x1454ce3e0).
+	// Non-reflected (mc helper #13): the only member (reflected size 0x10). Element stride 0x90 (0x145561630, 0x145591b80).
 	TArray<FA2VisualEffectsMeshProperties> MeshProperties; // +0x00
 };
 
-// size 0x58
+// size 0x8
+USTRUCT(BlueprintType)
+struct A2_API FA2VisualEffectsSlideBrakeInstance
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x50
 USTRUCT(BlueprintType)
 struct A2_API FA2VisualEffectsSlideBrakeProperties
 {
 	GENERATED_BODY()
 
-	// Non-reflected (mc helper #13, TickSlideBraking 0x1454ce9b0): spawning enabled. Writer not reconstructed yet.
+	// Non-reflected (mc helper #13, TickSlideBraking 0x145592150): spawning enabled. Writer not reconstructed yet.
 	bool bActive = false; // +0x00
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float Cooldown = 0.f; // 0x0004
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float GravityScalar = 0.f; // 0x0008
 	// Non-reflected (mc helper #13): selects the APlayerRenderer vector used as spawn orientation
 	// (false = renderer shipping +0x580, true = +0x598). Writer not reconstructed yet.
 	bool bUseSecondRendererVector = false; // +0x0C
+
 	UPROPERTY(Transient, Instanced)
-	TObjectPtr<UInstancedStaticMeshComponent> InstancedStaticMeshComponent; // 0x0010
+	TObjectPtr<UInstancedStaticMeshComponent> InstancedStaticMeshComponent; // 0x0008
 	// Non-reflected (mc helper #13): live instances {end time, id}.
 	TArray<FA2VisualEffectsTimedInstance> Instances; // +0x18
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float LifeSpan = 0.f; // 0x0028
+	UPROPERTY(EditAnywhere, Category="A2")
+	float LifeSpan = 0.f; // 0x0020
 	// Non-reflected (mc helper #13): world time of the next allowed spawn (TimeSeconds + Cooldown).
 	float NextSpawnTime = 0.f; // +0x2C
-	UPROPERTY(Transient)
-	TObjectPtr<AVRPawn> VRPawn; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FA2VisualEffectsMeshKey StaticMeshKey; // 0x0038
+	FA2VisualEffectsMeshKey StaticMeshKey; // 0x0028
+	UPROPERTY(Transient)
+	TObjectPtr<AVRPawn> VRPawn; // 0x0048
 };
 
 // size 0xB0
@@ -1552,7 +2066,7 @@ struct A2_API FA2VisualEffectsSpeedLinesProperties
 {
 	GENERATED_BODY()
 
-	// Non-reflected (mc helper #13, TickSpeedLines 0x1454cf1e0): accumulated speed gain, clamped to AccumulatedVelocityMaximum.
+	// Non-reflected (mc helper #13, TickSpeedLines 0x145592b80): accumulated speed gain, clamped to AccumulatedVelocityMaximum.
 	float AccumulatedVelocity = 0.f; // +0x00
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float AccumulatedVelocityLossInterpolationSpeed = 0.f; // 0x0004
@@ -1595,21 +2109,21 @@ struct A2_API FA2VisualEffectsTrailProperties
 {
 	GENERATED_BODY()
 
-	// Non-reflected members (mc helper #13); defaults from the AddTrailingComponent exec thunk 0x145309ea0.
+	// Non-reflected members (mc helper #13); defaults from the AddTrailingComponent exec thunk 0x145353090.
 	TArray<FA2VisualEffectsTrailSample> Samples; // +0x00
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<UInstancedStaticMeshComponent> InstancedStaticMeshComponent; // 0x0010
-	FVector LastLocation = FVector::ZeroVector; // +0x18 (previous component location, TickTrails 0x1454cffc0)
+	FVector LastLocation = FVector::ZeroVector; // +0x18 (previous component location, TickTrails 0x145593960)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float LocationSamplePeriod = 0.f; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FVector2D NumberOfInstancesRange = FVector2D(ForceInit); // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float Radius = 0.f; // 0x0048
-	float InitialComponentScale = 1.f; // +0x4C (component scale X when added, 0x14549de60)
+	float InitialComponentScale = 1.f; // +0x4C (component scale X when added, 0x145562970)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FA2VisualEffectsMeshKey StaticMeshKey; // 0x0050
-	float SampleTimer = 0.f; // +0x70 (time toward the next sample, TickTrails 0x1454cffc0)
+	float SampleTimer = 0.f; // +0x70 (time toward the next sample, TickTrails 0x145593960)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bUseGetComponentVelocity = false; // 0x0074
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1644,16 +2158,6 @@ struct A2_API FApiKeyData
 
 // size 0x10
 USTRUCT(BlueprintType)
-struct A2_API FApiKeyInformation
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FString api_key; // 0x0000
-};
-
-// size 0x10
-USTRUCT(BlueprintType)
 struct A2_API FApiKeyResponse
 {
 	GENERATED_BODY()
@@ -1681,12 +2185,20 @@ struct A2_API FAxBatchRenderMeshDesc
 	UPROPERTY()
 	TWeakObjectPtr<AActor> RefActor; // 0x0000
 
-	// Non-reflected (mc helper #16): built by UAxBatchRenderer::RegisterRenderable 0x14547b770 (defaults from FVector::ZeroVector
-	// global 0x1494bc2e0, 0.f, -1). Offsets asserted in UAxBatchRenderer.cpp.
+	// Non-reflected (mc helper #16): built by UAxBatchRenderer::RegisterRenderable 0x145509ba0 (defaults from FVector::ZeroVector
+	// global 0x1495cc2e0, 0.f, -1). Offsets asserted in UAxBatchRenderer.cpp.
 	FVector Origin = FVector::ZeroVector;    // shipping +0x08 (AActor::GetActorBounds origin)
 	FVector BoxExtent = FVector::ZeroVector; // shipping +0x20 (AActor::GetActorBounds extent)
 	float Radius = 0.f;                      // shipping +0x38 (max extent component)
 	int32 InstanceIndex = -1;                // shipping +0x3C (ISM instance index, written by UpdateRenderer)
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FAxLocalTransformNetSerializerConfig : public FNetSerializerConfig
+{
+	GENERATED_BODY()
+
 };
 
 // size 0x30
@@ -1703,38 +2215,66 @@ struct TStructOpsTypeTraits<FAxTickFunction> : public TStructOpsTypeTraitsBase2<
 	enum { WithCopy = false };
 };
 
-// size 0xD0
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FAxWorldTransformNetSerializerConfig : public FNetSerializerConfig
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x50
+USTRUCT(BlueprintType)
+struct A2_API FBallRendererData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FVector Position; // 0x0000
+	UPROPERTY()
+	FQuat Rotation; // 0x0020
+	UPROPERTY()
+	bool bOutlineEnabled = false; // 0x0040
+	UPROPERTY()
+	bool bActorHidden = false; // 0x0041
+	UPROPERTY()
+	float CalculatedScale = 0.f; // 0x0044
+};
+
+// size 0xD8
 USTRUCT(BlueprintType)
 struct A2_API FBallSimBallState
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector_NetQuantize100 Position; // 0x0000
+	int32 CommandFrame = 0; // 0x0000
 	UPROPERTY()
-	FA2CompressedQuat Rotation; // 0x0018
+	FVector_NetQuantize100 Position; // 0x0008
 	UPROPERTY()
-	FVector_NetQuantize10 Velocity; // 0x0020
+	FA2CompressedQuat Rotation; // 0x0020
 	UPROPERTY()
-	FVector_NetQuantize10 AngVelocity; // 0x0038
+	FVector_NetQuantize10 Velocity; // 0x0028
 	UPROPERTY()
-	bool bSimulationEnabled = false; // 0x0050
+	FVector_NetQuantize10 AngVelocity; // 0x0040
 	UPROPERTY()
-	bool bIsSliding = false; // 0x0051
+	bool bSimulationEnabled = false; // 0x0058
 	UPROPERTY()
-	float PreviousHitTime = 0.f; // 0x0054
+	bool bIsSliding = false; // 0x0059
 	UPROPERTY()
-	FVector_NetQuantizeNormal PreviousHitNormal; // 0x0058
+	float PreviousHitTime = 0.f; // 0x005C
 	UPROPERTY()
-	FVector_NetQuantize10 PreviousLocation; // 0x0070
+	FVector_NetQuantizeNormal PreviousHitNormal; // 0x0060
 	UPROPERTY()
-	FVector_NetQuantize10 QueuedSetVelocity; // 0x0088
+	FVector_NetQuantize10 PreviousLocation; // 0x0078
 	UPROPERTY()
-	bool bIsRolling = false; // 0x00A0
+	FVector_NetQuantize10 QueuedSetVelocity; // 0x0090
 	UPROPERTY()
-	FVector_NetQuantizeNormal PreviousRollingNormal; // 0x00A8
+	bool bIsRolling = false; // 0x00A8
 	UPROPERTY()
-	TArray<FVector_NetQuantize> AppliedVels; // 0x00C0
+	FVector_NetQuantizeNormal PreviousRollingNormal; // 0x00B0
+	UPROPERTY()
+	TArray<FVector_NetQuantize> AppliedVels; // 0x00C8
 };
 
 // size 0x50
@@ -1795,7 +2335,7 @@ struct A2_API FBallSimManagerStats
 	int32 ServerFurthestExtrap = 0; // 0x0008
 };
 
-// size 0x58
+// size 0x70
 USTRUCT(BlueprintType)
 struct A2_API FBallSimOfflineContactState
 {
@@ -1827,9 +2367,11 @@ struct A2_API FBallSimOfflineContactState
 	double LastPropCollisionSoundTime = 0.0; // 0x0048
 	UPROPERTY()
 	double LastPropCollisionVolume = 0.0; // 0x0050
+	UPROPERTY()
+	FVector PositionOffset; // 0x0058
 };
 
-// size 0x30
+// size 0x38
 USTRUCT(BlueprintType)
 struct A2_API FBallSimPlayer
 {
@@ -1843,9 +2385,13 @@ struct A2_API FBallSimPlayer
 	TArray<FBallSimContactState> Contacts; // 0x0010
 	UPROPERTY()
 	TArray<FBallSimOfflineContactState> OfflineContacts; // 0x0020
+	UPROPERTY()
+	uint32 MissedInputs = 0; // 0x0030
+	UPROPERTY()
+	uint32 TotalInputs = 0; // 0x0034
 };
 
-// size 0x148
+// size 0x168
 USTRUCT(BlueprintType)
 struct A2_API FBallSimPlayerInputs
 {
@@ -1858,19 +2404,23 @@ struct A2_API FBallSimPlayerInputs
 	UPROPERTY()
 	int32 CommandFrame = 0; // 0x0004
 	UPROPERTY()
-	FVector_NetQuantize BaseVelocity; // 0x0008
+	FVector_NetQuantize10 RootPos; // 0x0008
 	UPROPERTY()
-	FVector_NetQuantize HMDVelocity; // 0x0020
+	FA2CompressedQuat RootRot; // 0x0020
 	UPROPERTY()
-	FBallSimContactInput LeftHand; // 0x0038
+	FVector_NetQuantize BaseVelocity; // 0x0028
 	UPROPERTY()
-	FBallSimContactInput RightHand; // 0x0088
+	FVector_NetQuantize HMDVelocity; // 0x0040
 	UPROPERTY()
-	FBallSimContactInput Head; // 0x00D8
+	FBallSimContactInput LeftHand; // 0x0058
 	UPROPERTY()
-	FVector_NetQuantize BodyPos; // 0x0128
+	FBallSimContactInput RightHand; // 0x00A8
 	UPROPERTY()
-	FA2CompressedQuat BodyRot; // 0x0140
+	FBallSimContactInput Head; // 0x00F8
+	UPROPERTY()
+	FVector_NetQuantize BodyPos; // 0x0148
+	UPROPERTY()
+	FA2CompressedQuat BodyRot; // 0x0160
 };
 
 // size 0x18
@@ -1975,7 +2525,8 @@ struct A2_API FBallSimReplay
 	TMap<int32, FBallSimReplayFrame> Frames; // 0x0028
 };
 
-// size 0xE8. Non-reflected members from ABallSimManager 0x14545ccb0 (create/update), Tick 0x1454863c0 and Step 0x145464630.
+// size 0xE8. Non-reflected members from ABallSimManager 0x14545ccb0[22284] (create/update), Tick 0x145513ba0 and Step 0x145464630[22284].
+// size 0xF0
 USTRUCT(BlueprintType)
 struct A2_API FBallSimulation
 {
@@ -1988,19 +2539,20 @@ struct A2_API FBallSimulation
 	double TimeAccumulator = 0.0;      // +0x10
 	bool bUnknown18 = false;           // +0x18
 	bool bUnknown19 = false;           // +0x19
+
 	UPROPERTY()
-	TObjectPtr<ATicketManager> TicketMan; // 0x0020
+	TObjectPtr<ATicketManager> TicketMan; // 0x0010
 	TArray<uint8> PlayerIndexes;       // +0x28
 	UPROPERTY()
-	TArray<FBallSimPlayer> Players; // 0x0038
+	TArray<FBallSimPlayer> Players; // 0x0028
 	UPROPERTY()
-	TArray<TObjectPtr<UPrimitiveComponent>> Balls; // 0x0048
+	TArray<TObjectPtr<ADiscEntity>> Discs; // 0x0038
 	UPROPERTY()
-	TArray<FBallSimState> States; // 0x0058
+	TArray<FBallSimState> States; // 0x0048
 	TMap<uint8, TArray<FBallSimPlayerInputs>> PlayerInputs; // +0x68 (keyed by player index; 32-byte pairs)
 	TArray<uint8> UnknownA8;           // +0xA8 (moved with the sim; element type not identified)
 	bool bUnknownB8 = false;           // +0xB8
-	FBallSimState PendingServerState;  // +0xC0 (applied by Tick 0x14548fc40 when CommandFrame >= 0, then set to -1)
+	FBallSimState PendingServerState;  // +0xC0 (applied by Tick 0x14548fc40[22284] when CommandFrame >= 0, then set to -1)
 };
 
 // size 0x30
@@ -2027,13 +2579,13 @@ struct A2_API FBallSpawnParameters
 {
 	GENERATED_BODY()
 
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite, Category="A2")
 	bool IsPersonalBall = false; // 0x0000
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite, Category="A2")
 	int32 TargetPlayerIndex = 0; // 0x0004
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FVector Position = FVector(ForceInit); // 0x0008
-	UPROPERTY()
+	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FString Type; // 0x0020
 };
 
@@ -2047,7 +2599,7 @@ struct A2_API FBanRequest
 	FString reason; // 0x0000
 };
 
-// size 0x48
+// size 0x40
 USTRUCT(BlueprintType)
 struct A2_API FBanResponse
 {
@@ -2056,13 +2608,31 @@ struct A2_API FBanResponse
 	UPROPERTY()
 	FString user_id; // 0x0000
 	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FDateTime expiration; // 0x0020
+	UPROPERTY()
+	FString reason; // 0x0028
+	UPROPERTY()
+	bool revoked = false; // 0x0038
+};
+
+// size 0x40
+USTRUCT(BlueprintType)
+struct A2_API FBanResponseLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString user_id; // 0x0000
+	UPROPERTY()
 	FString station_id; // 0x0010
 	UPROPERTY()
-	FString expiration; // 0x0020
+	FDateTime expiration; // 0x0020
 	UPROPERTY()
-	FString reason; // 0x0030
+	FString reason; // 0x0028
 	UPROPERTY()
-	bool revoked = false; // 0x0040
+	bool revoked = false; // 0x0038
 };
 
 // size 0x10
@@ -2075,13 +2645,25 @@ struct A2_API FBansResponse
 	TArray<FBanResponse> bans; // 0x0000
 };
 
+// size 0x100
+USTRUCT(BlueprintType)
+struct A2_API FBigChinContactPoint
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FHitResult Hit; // 0x0000
+	UPROPERTY()
+	bool Colliding = false; // 0x00F8
+};
+
 // size 0xA8
 USTRUCT(BlueprintType)
 struct A2_API FBoostEconomyConfig
 {
 	GENERATED_BODY()
 
-	FBoostEconomyConfig(); // shipping 0x14530cfe0 (UBasicBoostComponent.cpp)
+	FBoostEconomyConfig(); // shipping 0x145361ac0 (UBasicBoostComponent.cpp)
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bEnabled = false; // 0x0000
@@ -2169,7 +2751,7 @@ struct A2_API FCellStyles
 {
 	GENERATED_BODY()
 
-	// Native members only (no reflected properties, so nothing is serialized by name). Layout per 0x145390d50.
+	// Native members only (no reflected properties, so nothing is serialized by name). Layout per 0x1454326b0.
 	TOptional<FLinearColor> BackgroundColor;                 // +0x00 (set +0x10)
 	TOptional<FLinearColor> TextColor;                       // +0x14 (set +0x24)
 	TOptional<FString> DefaultText;                          // +0x28 (set +0x38)
@@ -2182,7 +2764,7 @@ struct A2_API FCellStyles
 
 // size 0x58
 USTRUCT(BlueprintType)
-struct A2_API FClientLoginDeployment
+struct A2_API FClientLoginDeploymentLegacy
 {
 	GENERATED_BODY()
 
@@ -2199,11 +2781,9 @@ struct A2_API FClientLoginDeployment
 	UPROPERTY()
 	bool is_whitelist = false; // 0x0050
 	UPROPERTY()
-	bool is_allowlist = false; // 0x0051
+	bool is_public = false; // 0x0051
 	UPROPERTY()
-	bool is_public = false; // 0x0052
-	UPROPERTY()
-	bool is_joinable = false; // 0x0053
+	bool is_joinable = false; // 0x0052
 };
 
 // size 0x50
@@ -2226,7 +2806,7 @@ struct A2_API FClientLoginRequest
 
 // size 0x38
 USTRUCT(BlueprintType)
-struct A2_API FClientLoginResponse
+struct A2_API FClientLoginResponseLegacy
 {
 	GENERATED_BODY()
 
@@ -2237,7 +2817,61 @@ struct A2_API FClientLoginResponse
 	UPROPERTY()
 	FString org_scoped_id; // 0x0018
 	UPROPERTY()
-	TArray<FClientLoginDeployment> server_deployments; // 0x0028
+	TArray<FClientLoginDeploymentLegacy> server_deployments; // 0x0028
+};
+
+// size 0x58
+USTRUCT(BlueprintType)
+struct A2_API FClientLoginStation
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString station_id; // 0x0000
+	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FString fleet_name; // 0x0020
+	UPROPERTY()
+	FString station_name; // 0x0030
+	UPROPERTY()
+	FString ip; // 0x0040
+	UPROPERTY()
+	bool is_whitelist = false; // 0x0050
+	UPROPERTY()
+	bool is_public = false; // 0x0051
+	UPROPERTY()
+	bool is_joinable = false; // 0x0052
+};
+
+// size 0x38
+USTRUCT(BlueprintType)
+struct A2_API FClientLoginV1Response
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool success = false; // 0x0000
+	UPROPERTY()
+	FString api_key; // 0x0008
+	UPROPERTY()
+	FString org_scoped_id; // 0x0018
+	UPROPERTY()
+	TArray<FClientLoginStation> stations; // 0x0028
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FClientLoginV2Response
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool success = false; // 0x0000
+	UPROPERTY()
+	FString api_key; // 0x0008
+	UPROPERTY()
+	FString org_scoped_id; // 0x0018
 };
 
 // size 0x18
@@ -2254,25 +2888,19 @@ struct A2_API FCoinType
 	TObjectPtr<UMaterialInterface> Material; // 0x0010
 };
 
-// size 0xB0
+// size 0x10
 USTRUCT(BlueprintType)
-struct A2_API FCosmeticData
+struct A2_API FCosmeticDataOutsideInventorySystem
 {
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FA2CosmeticMaterialMetadata MaterialMetadata; // 0x0000
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FName MeshNameMetadata; // 0x0070
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FTeamColor PreferredTeamColor; // 0x0078
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FTeamColor CustomTeamColor; // 0x0094
+	FVector2D PlayerIdAtlasUVOffsets; // 0x0000
 };
 
-// size 0x20
+// size 0x60
 USTRUCT(BlueprintType)
-struct A2_API FCreateDeploymentResponse
+struct A2_API FCreateDeploymentResponseLegacy
 {
 	GENERATED_BODY()
 
@@ -2280,6 +2908,36 @@ struct A2_API FCreateDeploymentResponse
 	FString api_key; // 0x0000
 	UPROPERTY()
 	FString deployment_id; // 0x0010
+	UPROPERTY()
+	FString session_id; // 0x0020
+	UPROPERTY()
+	FString deployment_name; // 0x0030
+	UPROPERTY()
+	FString region; // 0x0040
+	UPROPERTY()
+	FString version; // 0x0050
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FCreateFleetRequest
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_name; // 0x0000
+	UPROPERTY()
+	FString fleet_id; // 0x0010
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FCreateFleetResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
 };
 
 // size 0x20
@@ -2296,7 +2954,7 @@ struct A2_API FCreateRoleRequest
 
 // size 0x20
 USTRUCT(BlueprintType)
-struct A2_API FCreateStationRequest
+struct A2_API FCreateStationRequestLegacy
 {
 	GENERATED_BODY()
 
@@ -2306,9 +2964,29 @@ struct A2_API FCreateStationRequest
 	FString station_id; // 0x0010
 };
 
-// size 0x10
+// size 0x60
 USTRUCT(BlueprintType)
 struct A2_API FCreateStationResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString api_key; // 0x0000
+	UPROPERTY()
+	FString station_id; // 0x0010
+	UPROPERTY()
+	FString session_id; // 0x0020
+	UPROPERTY()
+	FString station_name; // 0x0030
+	UPROPERTY()
+	FString region; // 0x0040
+	UPROPERTY()
+	FString version; // 0x0050
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FCreateStationResponseLegacy
 {
 	GENERATED_BODY()
 
@@ -2338,27 +3016,9 @@ struct A2_API FDataTableSpan
 	int32 ColumnSpan = 0; // 0x002C
 };
 
-// size 0x50
+// size 0x70
 USTRUCT(BlueprintType)
-struct A2_API FDeploymentConfigData
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FString deployment_id; // 0x0000
-	UPROPERTY()
-	FString key; // 0x0010
-	UPROPERTY()
-	FString value; // 0x0020
-	UPROPERTY()
-	FString created; // 0x0030
-	UPROPERTY()
-	FString updated; // 0x0040
-};
-
-// size 0x50
-USTRUCT(BlueprintType)
-struct A2_API FDeploymentRequest
+struct A2_API FDeploymentRequestLegacy
 {
 	GENERATED_BODY()
 
@@ -2372,23 +3032,15 @@ struct A2_API FDeploymentRequest
 	FString version; // 0x0030
 	UPROPERTY()
 	FString station_id; // 0x0040
+	UPROPERTY()
+	FString session_id; // 0x0050
+	UPROPERTY()
+	FString deployment_cl; // 0x0060
 };
 
-// size 0x20
+// size 0xB0
 USTRUCT(BlueprintType)
-struct A2_API FDeploymentRequestIpAndVersion
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FString ip; // 0x0000
-	UPROPERTY()
-	FString version; // 0x0010
-};
-
-// size 0xE0
-USTRUCT(BlueprintType)
-struct A2_API FServerDeploymentResponse
+struct A2_API FDeploymentResponseLegacy
 {
 	GENERATED_BODY()
 
@@ -2397,38 +3049,44 @@ struct A2_API FServerDeploymentResponse
 	UPROPERTY()
 	FString station_id; // 0x0010
 	UPROPERTY()
-	FString deployment_name; // 0x0020
+	FString session_id; // 0x0020
 	UPROPERTY()
-	FString region; // 0x0030
+	FString deployment_name; // 0x0030
 	UPROPERTY()
-	FString ip; // 0x0040
+	FString region; // 0x0040
 	UPROPERTY()
-	FString version; // 0x0050
+	FString ip; // 0x0050
 	UPROPERTY()
-	FString created; // 0x0060
+	FString version; // 0x0060
 	UPROPERTY()
-	bool online = false; // 0x0070
+	FString deployment_cl; // 0x0070
 	UPROPERTY()
-	FString last_event; // 0x0078
+	FDateTime created; // 0x0080
 	UPROPERTY()
-	int32 player_count = 0; // 0x0088
+	bool online = false; // 0x0088
 	UPROPERTY()
-	TMap<FString, FString> config; // 0x0090
+	FDateTime last_event; // 0x0090
+	UPROPERTY()
+	int32 player_count = 0; // 0x0098
+	UPROPERTY()
+	bool disabled = false; // 0x009C
+	UPROPERTY()
+	FString config; // 0x00A0
 };
 
 // size 0x20
 USTRUCT(BlueprintType)
-struct A2_API FDeploymentsResponsePage
+struct A2_API FDeploymentsResponsePageLegacy
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
 	FString station_id; // 0x0000
 	UPROPERTY()
-	TArray<FServerDeploymentResponse> items; // 0x0010
+	TArray<FDeploymentResponseLegacy> items; // 0x0010
 };
 
-// size 0x90
+// size 0x80
 USTRUCT(BlueprintType)
 struct A2_API FDetachedLODChildInfo
 {
@@ -2437,11 +3095,339 @@ struct A2_API FDetachedLODChildInfo
 	UPROPERTY(Instanced)
 	TObjectPtr<USceneComponent> Parent; // 0x0000
 
-	// Non-reflected (mc helper #46; shipping layout from UA2LODComponent::DetachLODChild 0x1454a7840 / ReattachLODChild 0x1454bd7a0;
+	// Non-reflected (mc helper #46; shipping layout from UA2LODComponent::DetachLODChild 0x1454a7840[22284] / ReattachLODChild 0x1454bd7a0[22284];
 	// map pair stride 0xB0). Names INFERRED. Asserted in UA2LODComponent.cpp.
 	FTransform RelativeTransform;  // +0x10 the child's relative transform when it was detached
 	bool bWasActive = false;       // +0x70 IsActive() when it was detached (Activate(false) on reattach)
 	TArray<bool> HiddenStates;     // +0x78 [0] = the child's bHiddenInGame, then one per non-null attach child
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FEventCreationResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString event_id; // 0x0000
+};
+
+// size 0x18
+USTRUCT(BlueprintType)
+struct A2_API FEventSignupResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool user_signed_up = false; // 0x0000
+	UPROPERTY()
+	FString signup_id; // 0x0008
+};
+
+// size 0xA0
+USTRUCT(BlueprintType)
+struct A2_API FFastRollbackPlayerInputs
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 CommandFrame = 0; // 0x0000
+	UPROPERTY()
+	FVector_NetQuantize10 FinalPosition; // 0x0008
+	UPROPERTY()
+	FA2CompressedQuat FinalRotation; // 0x0020
+	UPROPERTY()
+	FVector_NetQuantize FinalVelocity; // 0x0028
+	UPROPERTY()
+	FVector_NetQuantize10 LeftHandPosition; // 0x0040
+	UPROPERTY()
+	FA2CompressedQuat LeftHandRotation; // 0x0058
+	UPROPERTY()
+	FVector_NetQuantize10 RightHandPosition; // 0x0060
+	UPROPERTY()
+	FA2CompressedQuat RightHandRotation; // 0x0078
+	UPROPERTY()
+	FA2CompressedQuat HMDRotationCompressed; // 0x007C
+	UPROPERTY()
+	FVector_NetQuantize BodyPos; // 0x0080
+	UPROPERTY()
+	FA2CompressedQuat BodyRot; // 0x0098
+};
+
+// size 0x38
+USTRUCT(BlueprintType)
+struct A2_API FFastRollbackPlayerState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 CommandFrame = 0; // 0x0000
+	UPROPERTY()
+	FVector_NetQuantize100 Position; // 0x0008
+	UPROPERTY()
+	FVector_NetQuantize100 Velocity; // 0x0020
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FFleet
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	FString fleet_name; // 0x0010
+};
+
+// size 0x50
+USTRUCT(BlueprintType)
+struct A2_API FFleetConfig
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool is_whitelist = false; // 0x0000
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool is_allowlist = false; // 0x0001
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool is_public = false; // 0x0002
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString logo; // 0x0008
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 max_players = 0; // 0x0018
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 num_reserved_slots = 0; // 0x001C
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString reserved_slots_list; // 0x0020
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString featured_cosmetic_transaction_id; // 0x0030
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString featured_cosmetic_name; // 0x0040
+};
+
+// size 0x50
+USTRUCT(BlueprintType)
+struct A2_API FFleetConfigData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	FString key; // 0x0010
+	UPROPERTY()
+	FString value; // 0x0020
+	UPROPERTY()
+	FString created; // 0x0030
+	UPROPERTY()
+	FString updated; // 0x0040
+};
+
+// size 0x30
+USTRUCT(BlueprintType)
+struct A2_API FFleetData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	FString fleet_name; // 0x0010
+	UPROPERTY()
+	FString created; // 0x0020
+};
+
+// size 0x80
+USTRUCT(BlueprintType)
+struct A2_API FFleetEventInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString event_id; // 0x0000
+	UPROPERTY()
+	FString title; // 0x0010
+	UPROPERTY()
+	FString description; // 0x0020
+	UPROPERTY()
+	FDateTime start_time; // 0x0030
+	UPROPERTY()
+	int32 duration = 0; // 0x0038
+	UPROPERTY()
+	bool _public = false; // 0x003C
+	UPROPERTY()
+	bool signups_open = false; // 0x003D
+	UPROPERTY()
+	FString fleet_id; // 0x0040
+	UPROPERTY()
+	FString station_id; // 0x0050
+	UPROPERTY()
+	FString event_type; // 0x0060
+	UPROPERTY()
+	FString event_location; // 0x0070
+};
+
+// size 0x18
+USTRUCT(BlueprintType)
+struct A2_API FFleetEventLocationResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool active = false; // 0x0000
+	UPROPERTY()
+	bool station_specific = false; // 0x0001
+	UPROPERTY()
+	FString event_id; // 0x0008
+};
+
+// size 0x38
+USTRUCT(BlueprintType)
+struct A2_API FFleetEventSignupInfo
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString signup_id; // 0x0000
+	UPROPERTY()
+	FString user_id; // 0x0010
+	UPROPERTY()
+	FDateTime timestamp; // 0x0020
+	UPROPERTY()
+	FString data; // 0x0028
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FFleetEventSignups
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FFleetEventSignupInfo> signups; // 0x0000
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FFleetEvents
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FFleetEventInfo> events; // 0x0000
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FFleetPerm
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	FString permission; // 0x0010
+};
+
+// size 0xC
+USTRUCT(BlueprintType)
+struct A2_API FFleetPermEnum
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FName FleetId; // 0x0000
+	UPROPERTY()
+	EStationDashboardPermission Permission; // 0x0008
+};
+
+// size 0x100
+USTRUCT(BlueprintType)
+struct A2_API FStationResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString station_id; // 0x0000
+	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FString session_id; // 0x0020
+	UPROPERTY()
+	FString station_name; // 0x0030
+	UPROPERTY()
+	FString region; // 0x0040
+	UPROPERTY()
+	FString ip; // 0x0050
+	UPROPERTY()
+	FString version; // 0x0060
+	UPROPERTY()
+	FString deployment_cl; // 0x0070
+	UPROPERTY()
+	FDateTime created; // 0x0080
+	UPROPERTY()
+	bool online = false; // 0x0088
+	UPROPERTY()
+	FDateTime last_event; // 0x0090
+	UPROPERTY()
+	int32 player_count = 0; // 0x0098
+	UPROPERTY()
+	bool disabled = false; // 0x009C
+	UPROPERTY()
+	FString config; // 0x00A0
+	UPROPERTY()
+	TMap<FString, int32> district_populations; // 0x00B0
+};
+
+// size 0x48
+USTRUCT(BlueprintType)
+struct A2_API FFleetResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	FString fleet_name; // 0x0010
+	UPROPERTY()
+	FDateTime created; // 0x0020
+	UPROPERTY()
+	TArray<FStationResponse> stations; // 0x0028
+	UPROPERTY()
+	FString config; // 0x0038
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FFleetStationsResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	TArray<FStationResponse> stations; // 0x0010
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FFleetsResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FFleetResponse> fleets; // 0x0000
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FFleetsResponsePage
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FFleetResponse> items; // 0x0000
 };
 
 // size 0x70
@@ -2473,13 +3459,51 @@ struct A2_API FGoalInfo
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	double Timestamp = 0.0; // 0x0068
 };
-// 0x14538da30: net-event payload order (UGoalComponent "_GoalComponent_PostGoalWithDisc").
+// 0x1453e58d0: net-event payload order (UGoalComponent "_GoalComponent_PostGoalWithDisc").
 inline FArchive& operator<<(FArchive& Ar, FGoalInfo& Info)
 {
 	Ar << Info.ScoringTeam << Info.Velocity << Info.Distance << Info.GoalPosition << Info.PlayerScored << Info.GoalPoints << Info.Bounces
 	   << Info.Passes << Info.PlayerScoredTeam << Info.PlayerScoredID << Info.Timestamp;
 	return Ar;
 }
+
+// size 0x18
+USTRUCT(BlueprintType)
+struct A2_API FGolfPlayer
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	uint8 CurrentHole = 0; // 0x0000
+	UPROPERTY()
+	uint32 PlayerID = 0; // 0x0004
+	UPROPERTY()
+	TArray<uint32> Scores; // 0x0008
+};
+
+// size 0x48
+USTRUCT(BlueprintType)
+struct A2_API FGravityReorientationState
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x278
+USTRUCT(BlueprintType)
+struct A2_API FHandContactPoint
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FHandGravityReorientationState
+{
+	GENERATED_BODY()
+
+};
 
 // size 0x1C
 USTRUCT(BlueprintType)
@@ -2517,18 +3541,17 @@ struct A2_API FImageLoaderMapping
 	TArray<FString> ParameterNames; // 0x0018
 };
 
-// Non-reflected (bin1 #7): FInstantReplayPlayback::State values (UInstantReplaySubsystem::Tick 0x145487810 switch). Names inferred.
+// Non-reflected (bin1 #7): FInstantReplayPlayback::State values (UInstantReplaySubsystem::Tick 0x145514ea0 switch). Names inferred.
 enum class EInstantReplayPlaybackState : int32
 {
 	NotPlaying = 0,     // Tick logs "Instant Replay NotPlaying" (InstantReplaySubsystem.cpp:156)
-	WaitingToStart = 1, // StartInstantReplay 0x145484b00 sets this; StartDelay counts down
+	WaitingToStart = 1, // StartInstantReplay 0x145512b80 sets this; StartDelay counts down
 	Playing = 2,        // UReplayBuffer::TickPlayback until EndTime / end of buffer
-	Finished = 3        // EndDelay counts down; RemoveAll 0x1454516f0 drops the entry once it is <= 0
+	Finished = 3        // EndDelay counts down; RemoveAll 0x1454e26c0 drops the entry once it is <= 0
 };
-
 // size 0x80
-// Non-reflected layout (bin1 #7): StartInstantReplay 0x145484b00 (entry init), UInstantReplaySubsystem::Tick 0x145487810
-// (state machine), notable-player scan 0x145473880, RemoveAll predicate 0x1454516f0. Only Replay is reflected.
+// Non-reflected layout (bin1 #7): StartInstantReplay 0x145512b80 (entry init), UInstantReplaySubsystem::Tick 0x145514ea0
+// (state machine), notable-player scan 0x145502150, RemoveAll predicate 0x1454e26c0. Only Replay is reflected.
 USTRUCT(BlueprintType)
 struct A2_API FInstantReplayPlayback
 {
@@ -2543,7 +3566,7 @@ struct A2_API FInstantReplayPlayback
 	TObjectPtr<UReplayBuffer> Replay; // 0x0018
 
 	EInstantReplayPlaybackState State = EInstantReplayPlaybackState::NotPlaying; // +0x20
-	TSet<int32> NotablePlayerIndices; // +0x28 (0x50 bytes; indices into FReplayFrame::Players, filled by 0x145473880)
+	TSet<int32> NotablePlayerIndices; // +0x28 (0x50 bytes; indices into FReplayFrame::Players, filled by 0x145502150)
 	int32 Arena = 0; // +0x78 (params +0x18; -1 = any arena)
 };
 #if !WITH_CASE_PRESERVING_NAME
@@ -2553,6 +3576,96 @@ static_assert(STRUCT_OFFSET(FInstantReplayPlayback, NotablePlayerIndices) == 0x2
 static_assert(STRUCT_OFFSET(FInstantReplayPlayback, Arena) == 0x78, "FInstantReplayPlayback layout");
 static_assert(sizeof(FInstantReplayPlayback) == 0x80, "FInstantReplayPlayback size");
 #endif
+
+// size 0x38
+USTRUCT(BlueprintType)
+struct A2_API FIntegrityCapturedActor
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	TObjectPtr<AActor> Actor; // 0x0000
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	TObjectPtr<AVRPawn> Pawn; // 0x0008
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FBox2D ProjectedScreenBox; // 0x0010
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FIntegrityPhotoData
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString CompleteFilePath; // 0x0000
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FString FileName; // 0x0010
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	TObjectPtr<UTexture2D> Texture; // 0x0020
+};
+
+// size 0x140
+USTRUCT(BlueprintType)
+struct A2_API FJoinableStationResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString station_id; // 0x0000
+	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FString session_id; // 0x0020
+	UPROPERTY()
+	FString station_name; // 0x0030
+	UPROPERTY()
+	FString region; // 0x0040
+	UPROPERTY()
+	FString ip; // 0x0050
+	UPROPERTY()
+	FString version; // 0x0060
+	UPROPERTY()
+	FString deployment_cl; // 0x0070
+	UPROPERTY()
+	FDateTime created; // 0x0080
+	UPROPERTY()
+	bool online = false; // 0x0088
+	UPROPERTY()
+	FDateTime last_event; // 0x0090
+	UPROPERTY()
+	int32 player_count = 0; // 0x0098
+	UPROPERTY()
+	bool disabled = false; // 0x009C
+	UPROPERTY()
+	TMap<FString, FString> config; // 0x00A0
+	UPROPERTY()
+	TMap<FString, int32> district_populations; // 0x00F0
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FJoinableStationsResponsePage
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FJoinableStationResponse> items; // 0x0000
+};
+
+// size 0x30
+USTRUCT(BlueprintType)
+struct A2_API FKeyProperties
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString key_id; // 0x0000
+	UPROPERTY()
+	FString key_type; // 0x0010
+	UPROPERTY()
+	FString owner_id; // 0x0020
+};
 
 // size 0x10
 USTRUCT(BlueprintType)
@@ -2613,7 +3726,7 @@ struct A2_API FLayoutSettings
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	TArray<float> ColumnFill; // 0x0008
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	float DefaultColumnFill = 1.f; // 0x0018 (shipping default ctor 0x145315ffc)
+	float DefaultColumnFill = 1.f; // 0x0018 (shipping default ctor 0x145315ffc[22284])
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	TArray<float> RowFill; // 0x0020
 	UPROPERTY(BlueprintReadWrite, Category="A2")
@@ -2664,37 +3777,25 @@ struct A2_API FLogInServerRequest
 	FString device; // 0x0030
 };
 
-// size 0x50
+// size 0x48
 USTRUCT(BlueprintType)
 struct A2_API FLogResponse
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FString timestamp; // 0x0000
+	FDateTime timestamp; // 0x0000
 	UPROPERTY()
-	FString key_id; // 0x0010
+	FString key_id; // 0x0008
 	UPROPERTY()
-	FString station_id; // 0x0020
+	FString fleet_id; // 0x0018
 	UPROPERTY()
-	FString event_type; // 0x0030
+	FString event_type; // 0x0028
 	UPROPERTY()
-	FString event_data; // 0x0040
+	FString event_data; // 0x0038
 };
 
-// size 0x20
-USTRUCT(BlueprintType)
-struct A2_API FStationPerm
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FString station_id; // 0x0000
-	UPROPERTY()
-	FString permission; // 0x0010
-};
-
-// size 0x60
+// size 0x50
 USTRUCT(BlueprintType)
 struct A2_API FStationUserData
 {
@@ -2709,9 +3810,9 @@ struct A2_API FStationUserData
 	UPROPERTY()
 	FString platform; // 0x0030
 	UPROPERTY()
-	FString created; // 0x0040
+	FDateTime created; // 0x0040
 	UPROPERTY()
-	FString last_login; // 0x0050
+	FDateTime last_login; // 0x0048
 };
 
 // size 0x80
@@ -2725,7 +3826,35 @@ struct A2_API FLoginServerResponse
 	UPROPERTY()
 	FStationUserData user; // 0x0010
 	UPROPERTY()
-	TArray<FStationPerm> permissions; // 0x0070
+	TArray<FFleetPerm> permissions; // 0x0060
+	UPROPERTY()
+	TArray<FBanResponse> bans; // 0x0070
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FStationPermLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString station_id; // 0x0000
+	UPROPERTY()
+	FString permission; // 0x0010
+};
+
+// size 0x70
+USTRUCT(BlueprintType)
+struct A2_API FLoginServerResponseLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString api_key; // 0x0000
+	UPROPERTY()
+	FStationUserData user; // 0x0010
+	UPROPERTY()
+	TArray<FStationPermLegacy> permissions; // 0x0060
 };
 
 // size 0x10
@@ -2781,13 +3910,53 @@ struct A2_API FMatchStatsData
 	UPROPERTY()
 	FString timestamp; // 0x0010
 	UPROPERTY()
-	FString deployment_id; // 0x0020
+	FString station_id; // 0x0020
 	UPROPERTY()
 	FString match_id; // 0x0030
 	UPROPERTY()
 	FString game_mode_id; // 0x0040
 	UPROPERTY()
 	FString match_data; // 0x0050
+};
+
+// size 0x18
+USTRUCT(BlueprintType)
+struct A2_API FMkbParameters
+{
+	GENERATED_BODY()
+
+};
+
+// size 0xC
+USTRUCT(BlueprintType)
+struct A2_API FNameReportCategoryPair
+{
+	GENERATED_BODY()
+
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	FName Name; // 0x0000
+	UPROPERTY(BlueprintReadWrite, Category="A2")
+	EReportCategory Category; // 0x0008
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FObjectPoolSettings
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	int32 InitialCount = 0; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	TSubclassOf<AActor> TargetClass; // 0x0008
+};
+
+// size 0x3C
+USTRUCT(BlueprintType)
+struct A2_API FPaddlingSettings
+{
+	GENERATED_BODY()
+
 };
 
 // size 0x14
@@ -2818,20 +3987,34 @@ struct A2_API FPageModel
 	FPageData page; // 0x0000
 };
 
-// size 0x40
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FPawnHandOverlaps
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<TObjectPtr<AActor>> Actors; // 0x0000
+	UPROPERTY()
+	TArray<TObjectPtr<UPrimitiveComponent>> Primitives; // 0x0010
+};
+
+// size 0x50
 USTRUCT(BlueprintType)
 struct A2_API FPermList
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	TArray<FStationPerm> perms; // 0x0000
+	TArray<FFleetPerm> perms; // 0x0000
 	UPROPERTY()
 	FString key_id; // 0x0010
 	UPROPERTY()
 	FString key_type; // 0x0020
 	UPROPERTY()
 	FString owner_id; // 0x0030
+	UPROPERTY()
+	FString requested_fleet_id; // 0x0040
 };
 
 // size 0x50
@@ -2845,7 +4028,7 @@ struct A2_API FPlayerEventData
 	UPROPERTY()
 	FString timestamp; // 0x0010
 	UPROPERTY()
-	FString deployment_id; // 0x0020
+	FString station_id; // 0x0020
 	UPROPERTY()
 	FString event_type; // 0x0030
 	UPROPERTY()
@@ -2914,16 +4097,16 @@ struct A2_API FRayHit
 	FVector Normal = FVector(ForceInit); // 0x0020
 };
 
-// size 0x10
+// size 0x20
 USTRUCT(BlueprintType)
-struct A2_API FRecoverySpotInfo
+struct A2_API FRegionResponse
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	TObjectPtr<AA2OutOfBoundsRecoverySpot> RecoverySpot; // 0x0000
+	FString continent_code; // 0x0000
 	UPROPERTY()
-	TObjectPtr<AA2RecoveryNavNode> NavNode; // 0x0008
+	FString country_code; // 0x0010
 };
 
 // size 0x40
@@ -2932,8 +4115,8 @@ struct A2_API FReplayTransform
 {
 	GENERATED_BODY()
 
-	FReplayTransform(); // inlined: Position 0 + Rotation (0,0,0,1) stores in 0x145454e60 / 0x145483550 / 0x145455010 (defined in UReplayBuffer.cpp)
-	FReplayTransform(const FReplicatedTransformData& Data); // 0x145455300 (defined in UReplayBuffer.cpp)
+	FReplayTransform(); // inlined: Position 0 + Rotation (0,0,0,1) stores in 0x1454e58c0 / 0x145483550[22284] / 0x1454e5ab0 (defined in UReplayBuffer.cpp)
+	FReplayTransform(const FReplicatedTransformData& Data); // 0x145455300[22284] (defined in UReplayBuffer.cpp)
 
 	UPROPERTY()
 	FVector Position; // 0x0000
@@ -2947,7 +4130,7 @@ struct A2_API FReplayBall
 {
 	GENERATED_BODY()
 
-	FReplayBall(); // 0x145483550 (defined in UReplayBuffer.cpp)
+	FReplayBall(); // 0x145483550[22284] (defined in UReplayBuffer.cpp)
 
 	UPROPERTY()
 	FReplayTransform Transform; // 0x0000
@@ -2973,7 +4156,7 @@ struct A2_API FReplayCosmeticMaterialMetadata
 {
 	GENERATED_BODY()
 
-	FReplayCosmeticMaterialMetadata(); // inlined: colours = xmmword 0x14735cb50 (1,1,1,1), UVs 0 in 0x145454e60 (defined in UReplayBuffer.cpp)
+	FReplayCosmeticMaterialMetadata(); // inlined: colours = xmmword 0x147408c50 (1,1,1,1), UVs 0 in 0x1454e58c0 (defined in UReplayBuffer.cpp)
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FLinearColor BaseColor; // 0x0000
@@ -2989,28 +4172,14 @@ struct A2_API FReplayCosmeticMaterialMetadata
 	FVector2D LogoAtlasUVOffsets; // 0x0050
 };
 
-// size 0xC
-USTRUCT(BlueprintType)
-struct A2_API FReplayGameState
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	int32 Team1Score = 0; // 0x0000
-	UPROPERTY()
-	int32 Team2Score = 0; // 0x0004
-	UPROPERTY()
-	float GameClock = 0.f; // 0x0008
-};
-
 // size 0x1C
 USTRUCT(BlueprintType)
 struct A2_API FReplayTeamColor
 {
 	GENERATED_BODY()
 
-	FReplayTeamColor(); // inlined: "NoPreference" stores in 0x145454e60 / 0x145455230 / 0x145482f80 (defined in UReplayBuffer.cpp)
-	FReplayTeamColor(const FTeamColor& TeamColor); // 0x145455230 (defined in UReplayBuffer.cpp)
+	FReplayTeamColor(); // inlined: "NoPreference" stores in 0x1454e58c0 / 0x145455230[22284] / 0x145482f80[22284] (defined in UReplayBuffer.cpp)
+	FReplayTeamColor(const FTeamColor& TeamColor); // 0x145455230[22284] (defined in UReplayBuffer.cpp)
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FColor Primary; // 0x0000
@@ -3030,11 +4199,11 @@ struct A2_API FReplayPlayer
 {
 	GENERATED_BODY()
 
-	FReplayPlayer(); // 0x145454e60 (defined in UReplayBuffer.cpp)
-	// Recording fills called by UA2PlayerEntity 0x145427ef0 (defined in UReplayBuffer.cpp; names inferred)
-	void SetFromReplicatedData(const FA2PlayerReplicatedDataFragment& Fragment); // 0x145483950
-	void SetFromCosmetics(const FA2PlayerCosmeticsFragment& Fragment);           // 0x145482f80
-	void SetFromPlayerState(const FA2PlayerStateFragment& Fragment);             // 0x145483830
+	FReplayPlayer(); // 0x1454e58c0 (defined in UReplayBuffer.cpp)
+	// Recording fills called by UA2PlayerEntity 0x145427ef0[22284] (defined in UReplayBuffer.cpp; names inferred)
+	void SetFromReplicatedData(const FA2PlayerReplicatedDataFragment& Fragment); // 0x1455114b0
+	void SetFromCosmetics(const FA2PlayerCosmeticsFragment& Fragment);           // 0x145482f80[22284]
+	void SetFromPlayerState(const FA2PlayerStateFragment& Fragment);             // 0x145483830[22284]
 
 	UPROPERTY()
 	int32 PlayerId = 0; // 0x0000
@@ -3102,7 +4271,7 @@ struct A2_API FReplaySpectator
 {
 	GENERATED_BODY()
 
-	FReplaySpectator(); // 0x1454836d0 (defined in UReplayBuffer.cpp)
+	FReplaySpectator(); // 0x1455111f0 (defined in UReplayBuffer.cpp)
 
 	UPROPERTY()
 	int32 PlayerId = 0; // 0x0000
@@ -3122,7 +4291,7 @@ struct A2_API FReplayFrame
 {
 	GENERATED_BODY()
 
-	FReplayFrame(); // 0x145454e10 (defined in UA2ReplaySystem.cpp)
+	FReplayFrame(); // 0x1454e57f0 (defined in UA2ReplaySystem.cpp)
 
 	UPROPERTY()
 	bool Interpolated = false; // 0x0000
@@ -3133,13 +4302,27 @@ struct A2_API FReplayFrame
 	UPROPERTY()
 	uint32 GameVersion = 0; // 0x0010
 	UPROPERTY()
-	FReplayGameState GameState; // 0x0014
+	TArray<FReplayPlayer> Players; // 0x0018
 	UPROPERTY()
-	TArray<FReplayPlayer> Players; // 0x0020
+	TArray<FReplaySpectator> Spectators; // 0x0028
 	UPROPERTY()
-	TArray<FReplaySpectator> Spectators; // 0x0030
+	TArray<FReplayBall> Balls; // 0x0038
 	UPROPERTY()
-	TArray<FReplayBall> Balls; // 0x0040
+	float WorldTime = 0.f; // 0x0048
+};
+
+// size 0xC
+USTRUCT(BlueprintType)
+struct A2_API FReplayGameState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 Team1Score = 0; // 0x0000
+	UPROPERTY()
+	int32 Team2Score = 0; // 0x0004
+	UPROPERTY()
+	float GameClock = 0.f; // 0x0008
 };
 
 // size 0x10
@@ -3152,7 +4335,47 @@ struct A2_API FReplayListResponse
 	TArray<FString> replays; // 0x0000
 };
 
-// size 0x88
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FReplayNetVarAdded
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x68
+USTRUCT(BlueprintType)
+struct A2_API FReplayNetVarChange
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FReplayNetVarRemoved
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x30
+USTRUCT(BlueprintType)
+struct A2_API FReplayNetVarTransaction
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct A2_API FReplayNetVarUpdated
+{
+	GENERATED_BODY()
+
+};
+
+// size 0x90
 USTRUCT(BlueprintType)
 struct A2_API FReplicatedPhysicsObjectData
 {
@@ -3163,57 +4386,66 @@ struct A2_API FReplicatedPhysicsObjectData
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	TObjectPtr<AActor> owningActor; // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool isHolding = false; // 0x0010
+	FVector_NetQuantize100 OffsetPosition; // 0x0010
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool isLeftHandHeld = false; // 0x0011
+	FVector_NetQuantize100 position; // 0x0028
+	UPROPERTY()
+	FA2CompressedQuat rotation; // 0x0040
+	// TODO(31419 merge): type changed since CL 22284; hand declaration was: FRotator rotation = FRotator(ForceInit); // 0x0030
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FVector_NetQuantize100 position; // 0x0018
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FRotator rotation = FRotator(ForceInit); // 0x0030
+	float scale = 0.f; // 0x0044
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FVector_NetQuantize10 velocity; // 0x0048
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FVector_NetQuantize10 angVelocity; // 0x0060
+	UPROPERTY()
+	FA2CompressedQuat OffsetRotation; // 0x0078
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 bounces = 0; // 0x0078
+	int32 bounces = 0; // 0x007C
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	int32 hitsCount = 0; // 0x007C
+	int32 hitsCount = 0; // 0x0080
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool simulationEnabled = false; // 0x0080
+	bool simulationEnabled = false; // 0x0084
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bShouldUpdate = false; // 0x0081
+	bool bShouldUpdate = false; // 0x0085
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool isHolding = false; // 0x0086
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool isLeftHandHeld = false; // 0x0087
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	float EffectiveRadius = 0.f; // 0x0088
 };
 
-// size 0xB0
+// size 0xA8
 USTRUCT(BlueprintType)
 struct A2_API FRequestLogResponse
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FString timestamp; // 0x0000
+	FDateTime timestamp; // 0x0000
 	UPROPERTY()
-	FString method; // 0x0010
+	FString method; // 0x0008
 	UPROPERTY()
-	FString path; // 0x0020
+	FString path; // 0x0018
 	UPROPERTY()
-	int32 status_code = 0; // 0x0030
+	int32 status_code = 0; // 0x0028
 	UPROPERTY()
-	FString headers; // 0x0038
+	FString headers; // 0x0030
 	UPROPERTY()
-	FString request_body; // 0x0048
+	FString request_body; // 0x0040
 	UPROPERTY()
-	FString response_body; // 0x0058
+	FString response_body; // 0x0050
 	UPROPERTY()
-	FString client_ip; // 0x0068
+	FString client_ip; // 0x0060
 	UPROPERTY()
-	FString key_id; // 0x0078
+	FString key_id; // 0x0070
 	UPROPERTY()
-	FString key_type; // 0x0088
+	FString key_type; // 0x0080
 	UPROPERTY()
-	FString owner_id; // 0x0098
+	FString owner_id; // 0x0090
 	UPROPERTY()
-	float duration = 0.f; // 0x00A8
+	float duration = 0.f; // 0x00A0
 };
 
 // size 0x10
@@ -3229,6 +4461,22 @@ struct A2_API FRequestLogsResponse
 // size 0x40
 USTRUCT(BlueprintType)
 struct A2_API FRoleData
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString role_id; // 0x0000
+	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FString role_name; // 0x0020
+	UPROPERTY()
+	FString role_description; // 0x0030
+};
+
+// size 0x40
+USTRUCT(BlueprintType)
+struct A2_API FRoleDataLegacy
 {
 	GENERATED_BODY()
 
@@ -3263,6 +4511,24 @@ struct A2_API FRoleResponse
 	UPROPERTY()
 	FString role_id; // 0x0000
 	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FString role_name; // 0x0020
+	UPROPERTY()
+	FString role_description; // 0x0030
+	UPROPERTY()
+	TArray<FString> permissions; // 0x0040
+};
+
+// size 0x50
+USTRUCT(BlueprintType)
+struct A2_API FRoleResponseLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString role_id; // 0x0000
+	UPROPERTY()
 	FString station_id; // 0x0010
 	UPROPERTY()
 	FString role_name; // 0x0020
@@ -3282,6 +4548,386 @@ struct A2_API FRolesResponse
 	TArray<FRoleResponse> roles; // 0x0000
 };
 
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FRolesResponseLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FRoleResponseLegacy> roles; // 0x0000
+};
+
+// size 0x90
+USTRUCT(BlueprintType)
+struct A2_API FRollbackPlayerGrabberState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool bQueuedToBecomeValidToGrabAgain = false; // 0x0000
+	UPROPERTY(Instanced)
+	TObjectPtr<UGrabbableComponent> CurrentGrabbable; // 0x0008
+	UPROPERTY()
+	FTransform GrabToHandTransform; // 0x0010
+	UPROPERTY()
+	TArray<TObjectPtr<UPrimitiveComponent>> PotentialGrabs; // 0x0070
+	UPROPERTY()
+	float timeQueuedToGrabPhysics = 0.f; // 0x0080
+	UPROPERTY(Instanced)
+	TObjectPtr<UA2PhysicsSync> queuedToGrabPhysics; // 0x0088
+};
+
+// size 0x40
+USTRUCT(BlueprintType)
+struct A2_API FRollbackPlayerHandState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FVector Position; // 0x0000
+	UPROPERTY()
+	FQuat Rotation; // 0x0020
+};
+
+// size 0x70
+USTRUCT(BlueprintType)
+struct A2_API FRollbackPlayerTrackedDeviceInput
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FVector_NetQuantize100 Position; // 0x0000
+	UPROPERTY()
+	FA2CompressedQuat Rotation; // 0x0018
+	UPROPERTY()
+	FVector_NetQuantize100 RawUnpredictLinVel; // 0x0020
+	UPROPERTY()
+	FVector_NetQuantize100 RawUnpredictAngVel; // 0x0038
+	UPROPERTY()
+	FVector_NetQuantize100 RawUnpredictLinAccel; // 0x0050
+	UPROPERTY()
+	float Thruster = 0.f; // 0x0068
+	UPROPERTY()
+	bool bGrab = false; // 0x006C
+	UPROPERTY()
+	bool bBrake = false; // 0x006D
+};
+
+// size 0x1D0
+USTRUCT(BlueprintType)
+struct A2_API FRollbackPlayerInputs
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 CommandFrame = 0; // 0x0000
+	UPROPERTY()
+	bool bMissedInputCaughtInBuffer = false; // 0x0004
+	UPROPERTY()
+	bool bMissedInput = false; // 0x0005
+	UPROPERTY()
+	double Timestamp = 0.0; // 0x0008
+	UPROPERTY()
+	FVector FinalPosition; // 0x0010
+	UPROPERTY()
+	FQuat FinalRotation; // 0x0030
+	UPROPERTY()
+	FVector FinalVelocity; // 0x0050
+	UPROPERTY()
+	FRollbackPlayerTrackedDeviceInput LeftHand; // 0x0068
+	UPROPERTY()
+	FRollbackPlayerTrackedDeviceInput RightHand; // 0x00D8
+	UPROPERTY()
+	FQuat HMDRotation; // 0x0150
+	UPROPERTY()
+	FA2CompressedQuat HMDRotationCompressed; // 0x0170
+	UPROPERTY()
+	FVector HMDDelta; // 0x0178
+	UPROPERTY()
+	bool bIsMKBInput = false; // 0x0190
+	UPROPERTY()
+	FMkbParameters MKBParams; // 0x0194
+	UPROPERTY()
+	float TurnX = 0.f; // 0x01AC
+	UPROPERTY()
+	FVector_NetQuantize BodyPos; // 0x01B0
+	UPROPERTY()
+	FA2CompressedQuat BodyRot; // 0x01C8
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FRollbackPlayerOfflineState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FBallSimOfflineContactState> Contacts; // 0x0000
+};
+
+// size 0xF10
+USTRUCT(BlueprintType)
+struct A2_API FRollbackPlayerState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	double DT = 0.0; // 0x0000
+	UPROPERTY()
+	double WorldTime = 0.0; // 0x0008
+	UPROPERTY()
+	FVector QueuedImpulse; // 0x0010
+	UPROPERTY()
+	FA2RollbackVelocityTracker HeadVelTracker; // 0x0028
+	UPROPERTY()
+	FA2RollbackVelocityTracker HMDVelTracker; // 0x00F0
+	UPROPERTY()
+	FVector PendingHeadMoveDelta; // 0x01B8
+	UPROPERTY()
+	int32 CommandFrame = 0; // 0x01D0
+	UPROPERTY()
+	FVector Position; // 0x01D8
+	UPROPERTY()
+	FQuat Rotation; // 0x01F0
+	UPROPERTY()
+	FQuat HMDRotation; // 0x0210
+	UPROPERTY()
+	FRollbackPlayerHandState LeftHandState; // 0x0230
+	UPROPERTY()
+	FRollbackPlayerHandState RightHandState; // 0x0270
+	UPROPERTY()
+	TArray<FBallSimContactState> Contacts; // 0x02B0
+	UPROPERTY()
+	FA2RollbackVelocityTracker LeftHandContactVelTracker; // 0x02C0
+	UPROPERTY()
+	FA2RollbackVelocityTracker RightHandContactVelTracker; // 0x0388
+	UPROPERTY()
+	FVector_NetQuantize Velocity; // 0x0450
+	UPROPERTY()
+	FVector PreviousHeadLocation; // 0x0468
+	UPROPERTY()
+	float SpeedLimit = 0.f; // 0x0480
+	UPROPERTY()
+	FBigChinContactPoint BigChinContact; // 0x0488
+	UPROPERTY()
+	bool bWasBigChinColliding = false; // 0x0588
+	UPROPERTY()
+	bool bWasBigChinLookAheadHit = false; // 0x0589
+	UPROPERTY()
+	float CurrentBigChinDistance = 0.f; // 0x058C
+	UPROPERTY()
+	FVector GravityDir; // 0x0590
+	UPROPERTY()
+	bool bGravityIsZeroG = false; // 0x05A8
+	UPROPERTY()
+	bool bReorientOnTouch = false; // 0x05A9
+	UPROPERTY()
+	TEnumAsByte<ERotationMode> RotationMode; // 0x05AA
+	UPROPERTY()
+	TEnumAsByte<ERotationMode> QueuedRotationMode; // 0x05AB
+	UPROPERTY()
+	TEnumAsByte<ERotationMode> DefaultRotationMode; // 0x05AC
+	UPROPERTY()
+	FGravityReorientationState gravityReorientationState; // 0x05B0
+	UPROPERTY()
+	float manualReorientScale = 0.f; // 0x05F8
+	UPROPERTY()
+	bool bQueuedToUpdateRotationMode = false; // 0x05FC
+	UPROPERTY()
+	FPaddlingSettings PaddlingSettings[2]; // 0x0600
+	UPROPERTY()
+	FHandContactPoint HandContacts[2]; // 0x0678
+	UPROPERTY()
+	FVector currentPushOffMomentum; // 0x0B68
+	UPROPERTY()
+	FVector startingPushOffMomentum; // 0x0B80
+	UPROPERTY()
+	float DisableMagnetHandsTimer = 0.f; // 0x0B98
+	UPROPERTY()
+	float SlipperyHandsTimer = 0.f; // 0x0B9C
+	UPROPERTY()
+	FVector ProjectionBoostLastPushOffVector; // 0x0BA0
+	UPROPERTY()
+	double ProjectionBoostLastPushOffTime = 0.0; // 0x0BB8
+	UPROPERTY()
+	float TimeSinceGotFullPushOffSpeed = 0.f; // 0x0BC0
+	UPROPERTY()
+	float timeSinceFloating = 0.f; // 0x0BC4
+	UPROPERTY()
+	float FrictionClimbSlipTimer = 0.f; // 0x0BF8
+	UPROPERTY()
+	float FrictionClimbTimer = 0.f; // 0x0BFC
+	UPROPERTY()
+	bool bFrictionClimbActive = false; // 0x0C00
+	UPROPERTY()
+	FRollbackPlayerGrabberState LeftGrabber; // 0x0C10
+	UPROPERTY()
+	FRollbackPlayerGrabberState RightGrabber; // 0x0CA0
+	UPROPERTY()
+	float DisableGrabTimer = 0.f; // 0x0D30
+	UPROPERTY()
+	int8 CurrentClimber = 0; // 0x0D34
+	UPROPERTY()
+	FVector velocityOnStartedClimbing; // 0x0D38
+	UPROPERTY()
+	FVector ClimbableToHandOffset; // 0x0D50
+	UPROPERTY()
+	FVector ClimbableReferenceVel; // 0x0D68
+	UPROPERTY()
+	FVector climbablePreviousVel; // 0x0D80
+	UPROPERTY()
+	FVector climbablePreviousTotalVel; // 0x0D98
+	UPROPERTY()
+	FVector ClimbablePrevGrabLocation; // 0x0DB0
+	UPROPERTY()
+	bool bIsClimbing = false; // 0x0DC8
+	UPROPERTY()
+	float InitialClimbableToHandOffsetLength = 0.f; // 0x0DCC
+	UPROPERTY()
+	float InitialHandCollisionToHandSceneOffsetLength = 0.f; // 0x0DD0
+	UPROPERTY()
+	double timeBeganClimbing = 0.0; // 0x0DD8
+	UPROPERTY()
+	TObjectPtr<AVRPawn> lastMomentumTransferPlayer; // 0x0DE0
+	UPROPERTY()
+	double LastLeftClimbingTime = 0.0; // 0x0DE8
+	UPROPERTY()
+	double LastRightClimbingTime = 0.0; // 0x0DF0
+	UPROPERTY()
+	FVector LeftHandCollisionPos; // 0x0DF8
+	UPROPERTY()
+	FVector RightHandCollisionPos; // 0x0E10
+	UPROPERTY()
+	float ControllerHapticsOutput[2]; // 0x0E28
+	UPROPERTY()
+	FVector OutputHandTranslation[2]; // 0x0E30
+	UPROPERTY()
+	FVector OutputHandNormal[2]; // 0x0E60
+	UPROPERTY()
+	bool bHeadImpact = false; // 0x0E90
+	UPROPERTY()
+	FVector HeadImpactVelocity; // 0x0E98
+	UPROPERTY()
+	bool bOnPlayerTackled = false; // 0x0EB0
+	UPROPERTY()
+	FA2TackleEvent OnPlayerTackled; // 0x0EB8
+	UPROPERTY()
+	bool bOutputConveyorStateChanged = false; // 0x0F08
+	UPROPERTY()
+	bool bOutputConveyorIsGrindRail = false; // 0x0F09
+	UPROPERTY()
+	bool bOutputIsOnConveyor = false; // 0x0F0A
+};
+
+// size 0x98
+USTRUCT(BlueprintType)
+struct A2_API FRollbackSimulation
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<ATicketManager> TicketMan; // 0x0000
+	UPROPERTY()
+	int32 SimIndex = 0; // 0x0008
+	UPROPERTY()
+	bool bIsOfflineSim = false; // 0x000C
+	UPROPERTY()
+	bool bSyncCommandFrameWithManager = false; // 0x000D
+	UPROPERTY()
+	bool bFastPathForNonLocalPlayers = false; // 0x000E
+	UPROPERTY()
+	int32 CommandFrame = 0; // 0x0010
+	UPROPERTY()
+	double Accumulator = 0.0; // 0x0018
+	UPROPERTY()
+	bool bShouldCatchUpNextSim = false; // 0x0020
+	UPROPERTY()
+	TArray<TObjectPtr<UA2RollbackPlayer>> Players; // 0x0078
+	UPROPERTY()
+	TArray<TObjectPtr<UA2RollbackProp>> Props; // 0x0088
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FRollbackSimulationOutline
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 SimIndex = 0; // 0x0000
+	UPROPERTY()
+	TArray<uint8> Players; // 0x0008
+	UPROPERTY()
+	TArray<TObjectPtr<ADiscEntity>> Discs; // 0x0018
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FRollbackSimulationState
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 CommandFrame = 0; // 0x0000
+	UPROPERTY()
+	TArray<FRollbackPlayerState> PlayerStates; // 0x0008
+	UPROPERTY()
+	TArray<FBallSimBallState> BallStates; // 0x0018
+};
+
+// size 0x28
+USTRUCT(BlueprintType)
+struct A2_API FRotateFreeParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Pivot; // 0x0000
+};
+
+// size 0x68
+USTRUCT(BlueprintType)
+struct A2_API FRotateOneAxisParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Pivot; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	bool bUseCustomOrigin = false; // 0x0028
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Origin; // 0x0030
+	UPROPERTY(EditAnywhere, Category="A2")
+	TEnumAsByte<EAxis::Type> Axis; // 0x0058
+	UPROPERTY(EditAnywhere, Category="A2")
+	float DegreesOfRotation = 0.f; // 0x005C
+	UPROPERTY(EditAnywhere, Category="A2")
+	EGrabbableHandFollow HandFollowType; // 0x0060
+};
+
+// size 0x68
+USTRUCT(BlueprintType)
+struct A2_API FRotateTwoAxisParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Pivot; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	bool bUseCustomOrigin = false; // 0x0028
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Origin; // 0x0030
+	UPROPERTY(EditAnywhere, Category="A2")
+	TEnumAsByte<EAxis::Type> FirstAxis; // 0x0058
+	UPROPERTY(EditAnywhere, Category="A2")
+	float FirstAxisDegreesOfRotation = 0.f; // 0x005C
+	UPROPERTY(EditAnywhere, Category="A2")
+	TEnumAsByte<EAxis::Type> SecondAxis; // 0x0060
+	UPROPERTY(EditAnywhere, Category="A2")
+	float SecondAxisDegreesOfRotation = 0.f; // 0x0064
+};
+
 // size 0x18
 USTRUCT(BlueprintType)
 struct A2_API FSafeMoveUtil
@@ -3289,48 +4935,26 @@ struct A2_API FSafeMoveUtil
 	GENERATED_BODY()
 
 	// The game's copy of UMovementComponent's move helpers, bodies in FSafeMoveUtil.cpp (pawn helper #9).
-	// vftable 0x1484D6AA0, 5 slots in shipping order (the next vftable starts at 0x1484D6AC8):
-	//   [0] 0x1453156A0 scalar deleting dtor (dtor 0x14549A340 only resets the vptr)
-	//   [1] 0x1454AF920 GetPenetrationAdjustment   [2] 0x1454C0FC0 ResolvePenetration
-	//   [3] 0x1454BAC10 OverlapTest                 [4] 0x1454B5B40 MoveUpdatedComponent
-	// Owners' ctors (e.g. AVRPawn 0x1454D7950) store the vptr and null UpdatedPrimitive; MoveComponentFlags is left unwritten.
+	// vftable 0x148575b10, 5 slots in shipping order (the next vftable starts at 0x1485c5b00):
+	//   [0] 0x14533af70 scalar deleting dtor (dtor 0x1455604c0 only resets the vptr)
+	//   [1] 0x14556f750 GetPenetrationAdjustment   [2] 0x14557d840 ResolvePenetration
+	//   [3] 0x145579100 OverlapTest                 [4] 0x1455720f0 MoveUpdatedComponent
+	// Owners' ctors (e.g. AVRPawn 0x14559ee10) store the vptr and null UpdatedPrimitive; MoveComponentFlags is left unwritten.
 	virtual ~FSafeMoveUtil() {}
 	virtual FVector GetPenetrationAdjustment(const FHitResult& Hit) const;
 	virtual bool ResolvePenetration(const FVector& ProposedAdjustment, const FHitResult& Hit, const FQuat& NewRotationQuat);
 	virtual bool OverlapTest(const FVector& Location, const FQuat& RotationQuat, const ECollisionChannel CollisionChannel, const FCollisionShape& CollisionShape, const AActor* IgnoreActor) const;
 	virtual bool MoveUpdatedComponent(const FVector& Delta, const FQuat& NewRotation, bool bSweep, FHitResult* OutHit = nullptr, ETeleportType Teleport = ETeleportType::None);
 
-	void Init(EMoveComponentFlags InMoveComponentFlags, TObjectPtr<UPrimitiveComponent> InUpdatedPrimitive); // 0x1454C9350 (name inferred)
-	bool SafeMoveUpdatedComponent(const FVector& Delta, const FQuat& NewRotation, bool bSweep, FHitResult& OutHit, ETeleportType Teleport = ETeleportType::None); // 0x1454C1800
-	bool SafeMoveUpdatedComponent(const FVector& Delta, const FRotator& NewRotation, bool bSweep, FHitResult& OutHit, ETeleportType Teleport = ETeleportType::None); // 0x1454C19C0
+	void Init(EMoveComponentFlags InMoveComponentFlags, TObjectPtr<UPrimitiveComponent> InUpdatedPrimitive); // 0x145585ba0 (name inferred)
+	bool SafeMoveUpdatedComponent(const FVector& Delta, const FQuat& NewRotation, bool bSweep, FHitResult& OutHit, ETeleportType Teleport = ETeleportType::None); // 0x14557e1a0
+	bool SafeMoveUpdatedComponent(const FVector& Delta, const FRotator& NewRotation, bool bSweep, FHitResult& OutHit, ETeleportType Teleport = ETeleportType::None); // 0x14557e360
 
 	// Non-reflected; the vptr takes +0x00. offsetof static_asserts in FSafeMoveUtil.cpp.
 	EMoveComponentFlags MoveComponentFlags; // shipping +0x08 (4 bytes, then 4 bytes alignment padding)
 
 	UPROPERTY(Instanced)
 	TObjectPtr<UPrimitiveComponent> UpdatedPrimitive; // 0x0010
-};
-
-// size 0x70
-USTRUCT(BlueprintType)
-struct A2_API FServerDeploymentData
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FString deployment_id; // 0x0000
-	UPROPERTY()
-	FString station_id; // 0x0010
-	UPROPERTY()
-	FString deployment_name; // 0x0020
-	UPROPERTY()
-	FString region; // 0x0030
-	UPROPERTY()
-	FString ip; // 0x0040
-	UPROPERTY()
-	FString version; // 0x0050
-	UPROPERTY()
-	FString created; // 0x0060
 };
 
 // size 0x40
@@ -3340,7 +4964,7 @@ struct A2_API FServerEventData
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FString deployment_id; // 0x0000
+	FString station_id; // 0x0000
 	UPROPERTY()
 	FString timestamp; // 0x0010
 	UPROPERTY()
@@ -3364,6 +4988,24 @@ struct A2_API FServerEventRequest
 // size 0x48
 USTRUCT(BlueprintType)
 struct A2_API FServerEventResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	int32 idx = 0; // 0x0000
+	UPROPERTY()
+	FString event_type; // 0x0008
+	UPROPERTY()
+	FString station_id; // 0x0018
+	UPROPERTY()
+	FString event_data; // 0x0028
+	UPROPERTY()
+	FString timestamp; // 0x0038
+};
+
+// size 0x48
+USTRUCT(BlueprintType)
+struct A2_API FServerEventResponseLegacy
 {
 	GENERATED_BODY()
 
@@ -3401,40 +5043,30 @@ struct A2_API FServerEventsResponsePage
 
 // size 0x10
 USTRUCT(BlueprintType)
+struct A2_API FServerEventsResponsePageLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FServerEventResponseLegacy> items; // 0x0000
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
 struct A2_API FSpeedRecord
 {
 	GENERATED_BODY()
 
 };
 
-// size 0x20
+// size 0x10
 USTRUCT(BlueprintType)
-struct A2_API FStation
+struct A2_API FStationBanResponse
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FString station_id; // 0x0000
-	UPROPERTY()
-	FString station_name; // 0x0010
-};
-
-// size 0x28
-USTRUCT(BlueprintType)
-struct A2_API FStationConfig
-{
-	GENERATED_BODY()
-
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool is_whitelist = false; // 0x0000
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool is_allowlist = false; // 0x0001
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool is_public = false; // 0x0002
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FString motd; // 0x0008
-	UPROPERTY(BlueprintReadOnly, Category="A2")
-	FString logo; // 0x0018
+	FString success; // 0x0000
 };
 
 // size 0x50
@@ -3455,7 +5087,7 @@ struct A2_API FStationConfigData
 	FString updated; // 0x0040
 };
 
-// size 0x30
+// size 0x98
 USTRUCT(BlueprintType)
 struct A2_API FStationData
 {
@@ -3464,26 +5096,140 @@ struct A2_API FStationData
 	UPROPERTY()
 	FString station_id; // 0x0000
 	UPROPERTY()
+	FString fleet_id; // 0x0010
+	UPROPERTY()
+	FString session_id; // 0x0020
+	UPROPERTY()
+	FString station_name; // 0x0030
+	UPROPERTY()
+	FString region; // 0x0040
+	UPROPERTY()
+	FString ip; // 0x0050
+	UPROPERTY()
+	FString version; // 0x0060
+	UPROPERTY()
+	FString deployment_cl; // 0x0070
+	UPROPERTY()
+	bool disabled = false; // 0x0080
+	UPROPERTY()
+	FString created; // 0x0088
+};
+
+// size 0x60
+USTRUCT(BlueprintType)
+struct A2_API FStationEventInfoLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString event_id; // 0x0000
+	UPROPERTY()
+	FString title; // 0x0010
+	UPROPERTY()
+	FString description; // 0x0020
+	UPROPERTY()
+	FDateTime start_time; // 0x0030
+	UPROPERTY()
+	int32 duration = 0; // 0x0038
+	UPROPERTY()
+	bool _public = false; // 0x003C
+	UPROPERTY()
+	bool signups_open = false; // 0x003D
+	UPROPERTY()
+	FString station_id; // 0x0040
+	UPROPERTY()
+	FString deployment_id; // 0x0050
+};
+
+// size 0x80
+USTRUCT(BlueprintType)
+struct A2_API FStationEventResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString event_id; // 0x0000
+	UPROPERTY()
+	FString title; // 0x0010
+	UPROPERTY()
+	FString description; // 0x0020
+	UPROPERTY()
+	FDateTime start_time; // 0x0030
+	UPROPERTY()
+	float duration = 0.f; // 0x0038
+	UPROPERTY()
+	bool is_public = false; // 0x003C
+	UPROPERTY()
+	bool signups_open = false; // 0x003D
+	UPROPERTY()
+	FString fleet_id; // 0x0040
+	UPROPERTY()
+	FString station_id; // 0x0050
+	UPROPERTY()
+	FString event_type; // 0x0060
+	UPROPERTY()
+	FString event_location; // 0x0070
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FStationEventsLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FStationEventInfoLegacy> events; // 0x0000
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FStationEventsResponse
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FStationEventResponse> events; // 0x0000
+};
+
+// size 0x78
+USTRUCT(BlueprintType)
+struct A2_API FStationRequest
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString ip; // 0x0000
+	UPROPERTY()
 	FString station_name; // 0x0010
 	UPROPERTY()
-	FString created; // 0x0020
+	FString region; // 0x0020
+	UPROPERTY()
+	FString version; // 0x0030
+	UPROPERTY()
+	FString fleet_id; // 0x0040
+	UPROPERTY()
+	FString session_id; // 0x0050
+	UPROPERTY()
+	FString deployment_cl; // 0x0060
+	UPROPERTY()
+	bool ensure_name_is_unique = false; // 0x0070
 };
 
 // size 0x20
 USTRUCT(BlueprintType)
-struct A2_API FStationDeploymentsResponse
+struct A2_API FStationRequestIpAndVersion
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FString station_id; // 0x0000
+	FString ip; // 0x0000
 	UPROPERTY()
-	TArray<FServerDeploymentResponse> deployments; // 0x0010
+	FString version; // 0x0010
 };
 
-// size 0x50
+// size 0x48
 USTRUCT(BlueprintType)
-struct A2_API FStationResponse
+struct A2_API FStationResponseLegacy
 {
 	GENERATED_BODY()
 
@@ -3492,31 +5238,33 @@ struct A2_API FStationResponse
 	UPROPERTY()
 	FString station_name; // 0x0010
 	UPROPERTY()
-	FString created; // 0x0020
+	FDateTime created; // 0x0020
 	UPROPERTY()
-	TArray<FServerDeploymentResponse> deployments; // 0x0030
+	TArray<FDeploymentResponseLegacy> deployments; // 0x0028
 	UPROPERTY()
-	FString config; // 0x0040
+	FString config; // 0x0038
 };
 
-// size 0x10
-USTRUCT(BlueprintType)
-struct A2_API FStationsResponse
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	TArray<FStationResponse> stations; // 0x0000
-};
-
-// size 0x10
+// size 0x20
 USTRUCT(BlueprintType)
 struct A2_API FStationsResponsePage
 {
 	GENERATED_BODY()
 
 	UPROPERTY()
-	TArray<FStationResponse> items; // 0x0000
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	TArray<FStationResponse> items; // 0x0010
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FStationsResponsePageLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FStationResponseLegacy> items; // 0x0000
 };
 
 // size 0x58
@@ -3575,9 +5323,51 @@ struct A2_API FTransition
 	TObjectPtr<USpectatorCamera> previousCamera; // 0x0068
 };
 
+// size 0x80
+USTRUCT(BlueprintType)
+struct A2_API FTranslateOneAxisParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference From; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference To; // 0x0028
+	UPROPERTY(EditAnywhere, Category="A2")
+	bool bUseCustomOrigin = false; // 0x0050
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Origin; // 0x0058
+};
+
+// size 0x80
+USTRUCT(BlueprintType)
+struct A2_API FTranslateTwoAxisParams
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference TopLeft; // 0x0000
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference BottomRight; // 0x0028
+	UPROPERTY(EditAnywhere, Category="A2")
+	bool bUseCustomOrigin = false; // 0x0050
+	UPROPERTY(EditAnywhere, Category="A2")
+	FComponentReference Origin; // 0x0058
+};
+
 // size 0x10
 USTRUCT(BlueprintType)
-struct A2_API FUpdateStationRequest
+struct A2_API FUpdateFleetRequest
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_name; // 0x0000
+};
+
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FUpdateStationRequestLegacy
 {
 	GENERATED_BODY()
 
@@ -3585,7 +5375,7 @@ struct A2_API FUpdateStationRequest
 	FString station_name; // 0x0000
 };
 
-// size 0x80
+// size 0x70
 USTRUCT(BlueprintType)
 struct A2_API FUserDataResponse
 {
@@ -3600,13 +5390,51 @@ struct A2_API FUserDataResponse
 	UPROPERTY()
 	FString platform; // 0x0030
 	UPROPERTY()
-	FString created; // 0x0040
+	FDateTime created; // 0x0040
 	UPROPERTY()
-	FString last_login; // 0x0050
+	FDateTime last_login; // 0x0048
 	UPROPERTY()
-	TArray<FRoleResponse> roles; // 0x0060
+	TArray<FRoleResponse> roles; // 0x0050
 	UPROPERTY()
-	TArray<FBanResponse> ban; // 0x0070
+	TArray<FBanResponse> ban; // 0x0060
+};
+
+// size 0x70
+USTRUCT(BlueprintType)
+struct A2_API FUserDataResponseLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString user_id; // 0x0000
+	UPROPERTY()
+	FString username; // 0x0010
+	UPROPERTY()
+	FString discord_id; // 0x0020
+	UPROPERTY()
+	FString platform; // 0x0030
+	UPROPERTY()
+	FDateTime created; // 0x0040
+	UPROPERTY()
+	FDateTime last_login; // 0x0048
+	UPROPERTY()
+	TArray<FRoleResponseLegacy> roles; // 0x0050
+	UPROPERTY()
+	TArray<FBanResponseLegacy> ban; // 0x0060
+};
+
+// size 0x30
+USTRUCT(BlueprintType)
+struct A2_API FUserFleetInformation
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	FString fleet_id; // 0x0000
+	UPROPERTY()
+	FString fleet_name; // 0x0010
+	UPROPERTY()
+	TArray<FString> permissions; // 0x0020
 };
 
 // size 0x80
@@ -3675,20 +5503,6 @@ struct A2_API FUserRoleData
 	FString role_id; // 0x0010
 };
 
-// size 0x30
-USTRUCT(BlueprintType)
-struct A2_API FUserStationInformation
-{
-	GENERATED_BODY()
-
-	UPROPERTY()
-	FString station_id; // 0x0000
-	UPROPERTY()
-	FString station_name; // 0x0010
-	UPROPERTY()
-	TArray<FString> permissions; // 0x0020
-};
-
 // size 0x10
 USTRUCT(BlueprintType)
 struct A2_API FUsersResponse
@@ -3709,15 +5523,25 @@ struct A2_API FUsersResponsePage
 	TArray<FUserDataResponse> items; // 0x0000
 };
 
-// size 0x110
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FUsersResponsePageLegacy
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TArray<FUserDataResponseLegacy> items; // 0x0000
+};
+
+// size 0x158
 USTRUCT(BlueprintType)
 struct A2_API FVRControllerState
 {
 	GENERATED_BODY()
 
 	// Non-reflected members (the reflected struct has no properties). Filled every frame by AVRPlayerController::Tick
-	// (0x145514370, at AVRPlayerController+0xB08) and by its EnhancedInput handlers; consumed by AVRPawn (0x1454dbb40,
-	// copy at pawn+0x358), AVRGorillaPawn (0x1454dba80, by value), APlayerRenderer (+0x5E0) and the controller's listeners.
+	// (0x145514370[22284], at AVRPlayerController+0xB08) and by its EnhancedInput handlers; consumed by AVRPawn (0x1455a4940,
+	// copy at pawn+0x358), AVRGorillaPawn (0x1454dba80[22284], by value), APlayerRenderer (+0x5E0) and the controller's listeners.
 	FVRControllerState()
 		: bLeftGrip(false), bLeftTrigger(false), bLeftBrake(false), bLeftThruster(false)
 		, bLeftXTouch(false), bLeftYTouch(false), bLeftThumbsUp(false), bLeftPoint(false)
@@ -3729,7 +5553,7 @@ struct A2_API FVRControllerState
 
 	FVector HeadLocation;            // +0x00 vrCamera relative location
 	FRotator HeadRotation;           // +0x18 vrCamera relative rotation
-	uint8 UnknownGap30[0x30];        // +0x30 never read/written: scanned AVRPlayerController (0x145500000..0x145530000), AVRPawn (0x1454d0000..), AVRGorillaPawn and APlayerRenderer code; only copied with the struct
+	uint8 UnknownGap30[0x30];        // +0x30 never read/written: scanned AVRPlayerController (0x145500000[22284]..0x145530000[22284]), AVRPawn (0x1454d0000[22284]..), AVRGorillaPawn and APlayerRenderer code; only copied with the struct
 	FVector LeftHandLocation;        // +0x60 leftMotionController relative location (made head-relative in Tick when the pawn is an AVRPawn)
 	FRotator LeftHandRotation;       // +0x78
 	FVector RightHandLocation;       // +0x90 rightMotionController relative location (head-relative, see above)
@@ -3771,7 +5595,7 @@ struct A2_API FVRControllerState
 
 // Element of the non-reflected TSet that ATeamDisplay (+0x320) and AWhitelistDisplay (+0x310) embed (same layout as SandboxEngine's
 // FLuauUnknownStringKeyedSetElement used for ULuauBehavior +0x3D8).
-// From the shared TSparseArray::Empty 0x1417d2200 used by their dtors (0x145349920 / 0x145361940): the sparse element stride is
+// From the shared TSparseArray::Empty 0x1417db0b0 used by their dtors (0x145349920[22284] / 0x1453b8c70): the sparse element stride is
 // 48 bytes (40-byte value + FSetElementId link + hash index) and each element only frees the heap pointer at value +0 (an
 // FString/TArray), the remaining 24 bytes are trivially destructible. No code besides the ctors/dtors touches the sets, so the
 // real key/value types are not recoverable; this keeps the exact layout and destruction behaviour.
@@ -3784,6 +5608,17 @@ struct FA2UnknownStringKeyedSetElement
 	friend uint32 GetTypeHash(const FA2UnknownStringKeyedSetElement& Element) { return GetTypeHash(Element.Key); }
 };
 static_assert(sizeof(FA2UnknownStringKeyedSetElement) == 40, "40-byte value (48-byte sparse element)");
+// size 0x10
+USTRUCT(BlueprintType)
+struct A2_API FWidgetView
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TObjectPtr<AAxWidgetView> View; // 0x0000
+	UPROPERTY()
+	bool bIsCheckedIn = false; // 0x0008
+};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2GateBoxBeginOverlapPawn, AVRPawn*, VRPawn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2OnHeartBallFinishedInterpolation, ADiscEntity*, HeartBall);
@@ -3792,6 +5627,132 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2OnInventoryItemAdded, const FA2It
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FA2OnInventoryItemChanged, const FA2ItemState&, OldItemState, const FA2ItemState&, NewItemState);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FA2OnInventoryItemRemoved, const FA2ItemState&, OldItemState);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FA2OnRefreshOnlineInventoryComplete);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FCTFDelegate);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FCTFFlagActorDelegate);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FCTFFlagDelegate, ACTFBall*, Flag);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FCTFTeamDelegate, int32, TeamIndex);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FCTFTeamMemberDelegate, int32, TeamIndex, AVRPawn*, Pawn);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FDelegateLaunchOneParam, const FVector&, ballLaunchLocation);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnA2ButtonClickedEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnA2ButtonHoverEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnA2ButtonPressedEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnA2ButtonReleasedEvent);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnArenaSettingsChanged, bool, State);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnCTFFlagStateChanged, ECTFTeamState, State, ECTFTeamState, LastState);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnCTFMatchEndedDelegate, int32, WinningTeam, float, GameTime, bool, bWasTie, ECTFGameEndReason, Reason);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnFlagPlantFailed, ECTFFlagPlantResult, Reason);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnReplicatedTimerFinished);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnStartedBlockingSignature);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnStunnedSignature);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnUnlocked);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FReplicatedTimerDelegate, FName, DelegateName);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTimerTextUpdated, const FText&, Text);
+
+
+#if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name
+       // (UFUNCTION/type renamed or removed). Kept as reference for the 31419 equivalent; not compiled.
+// size 0x88
+USTRUCT(BlueprintType)
+struct A2_API FA2CatalogItemMetadata : public FA2DisplayableItemMetadata
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2CatalogItemCategory ItemCategory = static_cast<EA2CatalogItemCategory>(0); // 0x0060
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FA2ItemMetadataTableRowReference ItemMetadataHandle; // 0x0068
+};
+// size 0x48
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemMetadataBase : public FA2MetadataTableRowBase
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString DisplayName; // 0x0020
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2ItemType ItemType = static_cast<EA2ItemType>(0); // 0x0020
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
+	int32 Flags = 0; // 0x0024
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FGameplayTagContainer GameplayTagContainer; // 0x0028
+};
+// size 0x40
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemState
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FName ItemId; // 0x0000
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	FString DisplayName; // 0x0020
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 Count = 0; // 0x0018
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool bIsEquipped = false; // 0x001C
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	EA2ItemType ItemType = static_cast<EA2ItemType>(0); // 0x001D
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	TArray<EA2ItemSlot> SupportedSlots; // 0x0020
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	int32 ItemFlags = 0; // 0x0030
+	UPROPERTY()
+	TObjectPtr<UObject> InitContext; // 0x0038
+};
+// size 0x58
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemChassisPatternMetadata : public FA2ItemMetadataBase
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FVector2D UVOffsets = FVector2D(ForceInit); // 0x0048
+};
+// size 0x58
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemColorMetadata : public FA2ItemMetadataBase
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FLinearColor Color = FLinearColor(ForceInit); // 0x0048
+};
+// size 0x68
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemColorPresetMetadata : public FA2ItemMetadataBase
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FLinearColor PrimaryColor = FLinearColor(ForceInit); // 0x0048
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FLinearColor SecondaryColor = FLinearColor(ForceInit); // 0x0058
+};
+// size 0xA8
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemTeamMetadata : public FA2ItemMetadataBase
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FLinearColor PrimaryColor = FLinearColor(ForceInit); // 0x0048
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FLinearColor SecondaryColor = FLinearColor(ForceInit); // 0x0058
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0068
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FString TeamName; // 0x0098
+};
+// size 0x58
+USTRUCT(BlueprintType)
+struct A2_API FA2ItemWearableSlotToSocket : public FA2ItemMetadataBase
+{
+	/*GENERATED_BODY()*/
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	EA2ItemSlot ItemSlot = static_cast<EA2ItemSlot>(0); // 0x0048
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
+	FName SocketName; // 0x004C
+};
+#endif // CL 22284 reference

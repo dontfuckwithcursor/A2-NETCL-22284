@@ -1,13 +1,29 @@
-// @reconstructed
-// NOTE: The ctor (inlined into the ictor 0x14532f380) only sets OfflineSimIndex (+0x30) to -2 (member initializer in the header).
-// NOTE: RefreshOfflineSimulation 0x14547ad70 is called by ABallSimManager (BeginPlay / Tick), AVRPawn::BeginPlay (after setting
-// NOTE:   LocalPlayer, 0x14547b6e0) and UPropMovementComponent (after editing Props, 0x14547b700).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145382ee0): owned function CHANGED since CL 22284 (0x14532f380); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14545ccb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454689b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547ad70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547b6e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547b700); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: The ctor (inlined into the ictor 0x145382ee0) only sets OfflineSimIndex (+0x30) to -2 (member initializer in the header).
+// NOTE: RefreshOfflineSimulation 0x14547ad70[22284] is called by ABallSimManager (BeginPlay / Tick), AVRPawn::BeginPlay (after setting
+// NOTE:   LocalPlayer, 0x14547b6e0[22284]) and UPropMovementComponent (after editing Props, 0x14547b700[22284]).
 #include "UOfflineBallSimSubsystem.h"
 #include "ABallSimManager.h"
 #include "AVRPawn.h"
 #include "UPropMovementComponent.h"
 
-// shipping 0x14547ad70
+// shipping 0x14547ad70[22284]
+void UOfflineBallSimSubsystem::RefreshOfflineSimulation()
+{
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+}
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// shipping 0x14547ad70[22284]
 void UOfflineBallSimSubsystem::RefreshOfflineSimulation()
 {
 	ABallSimManager* Manager = BallSimManager.Get();
@@ -22,8 +38,8 @@ void UOfflineBallSimSubsystem::RefreshOfflineSimulation()
 		PlayerIndexes.Add(Pawn->PlayerIndex); // +0x1C22
 		LocalPlayerIndex = Pawn->PlayerIndex;
 	}
-	Manager->CreateOrUpdateSimulation(OfflineSimIndex, 0, PlayerIndexes, nullptr, nullptr, LocalPlayerIndex); // 0x14545ccb0
-	FBallSimulation* Sim = Manager->FindSimulation(OfflineSimIndex); // 0x1454689b0
+	Manager->CreateOrUpdateSimulation(OfflineSimIndex, 0, PlayerIndexes, nullptr, nullptr, LocalPlayerIndex); // 0x14545ccb0[22284]
+	FBallSimulation* Sim = Manager->FindSimulation(OfflineSimIndex); // 0x1454689b0[22284]
 	Sim->bUnknown08 = true;
 	Sim->bFixedTimeStep = true;
 	Sim->Balls.Reset();
@@ -36,3 +52,4 @@ void UOfflineBallSimSubsystem::RefreshOfflineSimulation()
 		}
 	}
 }
+#endif // CL 22284 reference (stubbed)

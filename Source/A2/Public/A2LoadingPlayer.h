@@ -9,7 +9,7 @@
 
 class APawn;
 
-// shipping size 0x330
+// shipping size 0x338
 UCLASS(Blueprintable, BlueprintType, Config=Game)
 class A2_API A2LoadingPlayer : public APawn
 {
@@ -17,7 +17,7 @@ class A2_API A2LoadingPlayer : public APawn
 
 public:
 	UPROPERTY(BlueprintReadOnly, Replicated, Category="A2")
-	TObjectPtr<APawn> TargetPlayer; // 0x0320
+	TObjectPtr<APawn> TargetPlayer; // 0x0328
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 

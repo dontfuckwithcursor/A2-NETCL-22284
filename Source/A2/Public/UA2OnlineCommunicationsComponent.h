@@ -1,47 +1,31 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
-#include "Components/ActorComponent.h"
+#include "UAxOnlineCommunicationsComponent.h"
 #include "InputActionValue.h"
 #include "UA2OnlineCommunicationsComponent.generated.h"
 
+class AVRPawn;
 
 class IConsoleObject;
-
-// shipping size 0x1A0
+// shipping size 0x1B0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
-class A2_API UA2OnlineCommunicationsComponent : public UActorComponent
+class A2_API UA2OnlineCommunicationsComponent : public UAxOnlineCommunicationsComponent
 {
 	GENERATED_BODY()
-
 public:
-	UPROPERTY(EditAnywhere, Category="A2")
-	bool DrawDebug = false; // 0x00A8
 
-	UFUNCTION(Server, Reliable, WithValidation)
-	void RequestVivoxLoginToken(const FString& AccountId); // thunk 0x1452efe00
-	UFUNCTION(Client, Reliable)
-	void ReceiveVivoxLoginToken(const FString& LoginToken); // thunk 0x1452efca0
-	UFUNCTION(Server, Reliable, WithValidation)
-	void RequestChannelJoinTokens(const FString& AccountId); // thunk 0x1452efd40
-	UFUNCTION(Client, Reliable)
-	void ReceiveChannelJoinTokens(const FString& spatialJoinToken, const FString& spatialChannelId, const FString& pTTJoinToken, const FString& pTTChannelId, const FString& echoJoinToken, const FString& echoChannelId); // thunk 0x1452efa40
-	UFUNCTION(Server, Reliable)
-	void UpdateVivoxPositionalSettings(const int32 AudibleDistnace, const int32 ConversationDistance, const double FadeIntenisty, const int32 FadeModel); // thunk 0x1452f0550
-	UFUNCTION(Client, Reliable)
-	void ForceVivoxReconnect(); // thunk 0x14401eba0
-
-	UA2OnlineCommunicationsComponent(); // 0x14540dc20 (default ctor via FObjectInitializer::Get)
-	virtual void BeginPlay() override; // 0x145418580
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x145421f70
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x145445330
+	UA2OnlineCommunicationsComponent(); // 0x14520b780 (default ctor via FObjectInitializer::Get)
+	virtual void BeginPlay() override; // 0x1454b1720
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x1454bb080
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x1452178e0
 
 	// Non-reflected members (shipping offsets; names are guesses from use)
 	uint8 Pad_00A9[0x7] = {};
-	FDelegateHandle LoginStateChangedHandle; // shipping +0xB0 (set when the login token arrives, 0x14543b8a0)
+	FDelegateHandle LoginStateChangedHandle; // shipping +0xB0 (set when the login token arrives, 0x145216150)
 	FDelegateHandle VOIPSubsystemDelegateHandle; // shipping +0xB8 (BeginPlay binds to UA2VOIPSubsystem +0x70; EndPlay removes it)
 	uint8 Pad_00C0[0x8] = {};
 	bool bLoginTokenReceived = false; // shipping +0xC8
@@ -61,8 +45,10 @@ public:
 	IConsoleObject* PositionalSettingsCommand = nullptr; // shipping +0x198: the "a2.ChangeVoipPositionalSettings" command registered in BeginPlay
 	                                                    // for the local player controller, unregistered in EndPlay. Name INFERRED.
 
-	/** shipping 0x1454438a0: push-to-talk pressed; bound by AVRPlayerController::SetupInputComponent to inputPTT (Triggered). */
+	/** shipping 0x1454438a0[22284]: push-to-talk pressed; bound by AVRPlayerController::SetupInputComponent to inputPTT (Triggered). */
 	void StartPushToTalk(const FInputActionValue& Value);
-	/** shipping 0x1454221b0: push-to-talk released; bound to inputPTT (Completed). */
+	/** shipping 0x1454221b0[22284]: push-to-talk released; bound to inputPTT (Completed). */
 	void StopPushToTalk(const FInputActionValue& Value);
+	UPROPERTY(Transient)
+	TObjectPtr<AVRPawn> LocalVRPawn; // 0x01A8
 };

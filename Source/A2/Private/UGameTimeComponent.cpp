@@ -1,5 +1,36 @@
-// @reconstructed
-// NOTE: done: all 21 UFUNCTIONs (BindLuauClasses is empty in shipping) and the clock helpers 0x1453a0960 / 0x1453a10f0 / 0x1453a11d0.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bd840): cited-game function CHANGED since CL 22284 (0x144643f30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bdc30): cited-game function CHANGED since CL 22284 (0x1446443b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477d6c0): cited-game function CHANGED since CL 22284 (0x1446cb640); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e7ca0): cited-game function CHANGED since CL 22284 (0x1446cd5e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447534f0): cited-game function CHANGED since CL 22284 (0x1446e4b00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144767990): cited-game function CHANGED since CL 22284 (0x1446e56d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145374ea0): owned function CHANGED since CL 22284 (0x1453223c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145392610); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145398340); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453f9e10): cited-game function CHANGED since CL 22284 (0x1453a07e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453f9e90): cited-game function CHANGED since CL 22284 (0x1453a08a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453f9f50): cited-game function CHANGED since CL 22284 (0x1453a0960); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fa140): cited-game function CHANGED since CL 22284 (0x1453a0b90); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fb190): cited-game function CHANGED since CL 22284 (0x1453a10f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a1160); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453efba0): owned function CHANGED since CL 22284 (0x1453a4580); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fe670): owned function CHANGED since CL 22284 (0x1453a7380); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453aaae0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14540b4a0): cited-game function CHANGED since CL 22284 (0x1453b2e20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145412370): owned function CHANGED since CL 22284 (0x1453b8260); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145414b40): cited-game function CHANGED since CL 22284 (0x1453bacb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145416a30): cited-game function CHANGED since CL 22284 (0x1453c0410); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145418090): cited-game function CHANGED since CL 22284 (0x1453c17b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145418310): cited-game function CHANGED since CL 22284 (0x1453c1a20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541aee0): cited-game function CHANGED since CL 22284 (0x1453c3de0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541b140): cited-game function CHANGED since CL 22284 (0x1453c3f80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541b230): cited-game function CHANGED since CL 22284 (0x1453c4060); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145458600): cited-game function CHANGED since CL 22284 (0x1453c8040); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14541e780): owned function CHANGED since CL 22284 (0x1453c8af0); re-reconstruct from the 31419 binary
+// TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
+// NOTE: done: all 21 UFUNCTIONs (BindLuauClasses is empty in shipping) and the clock helpers 0x1453f9f50 / 0x1453fb190 / 0x1453fb200.
 // NOTE: The clock fields (ClockStartedAt, ...) are Luau-replicated: the C++ writes go through the ULuauBehavior property bag by name, and
 // NOTE: Server time = GameState->GetServerWorldTimeSeconds() (AGameStateBase slot 228) * 1000, truncated to float as in shipping.
 // NOTE: Overrides from the vtable: TickComponent (slot 121) and ULuauBehavior slots 195/199/200/202/203/206.
@@ -15,7 +46,6 @@ double UGameTimeComponent::GetServerTimeMs() const
 {
 	return (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0);
 }
-
 double UGameTimeComponent::GetElapsedGameMs() const
 {
 	if (ClockStartedAt == 0.0)
@@ -33,7 +63,6 @@ double UGameTimeComponent::GetElapsedGameMs() const
 	}
 	return ClockProgress;
 }
-
 double UGameTimeComponent::GetCountdownElapsedMs(float NowMs) const
 {
 	if (SecondaryStartedAt == 0.0)
@@ -43,7 +72,6 @@ double UGameTimeComponent::GetCountdownElapsedMs(float NowMs) const
 	const float Now = (NowMs == 0.f) ? (float)GetServerTimeMs() : NowMs;
 	return (double)Now - SecondaryStartedAt;
 }
-
 double UGameTimeComponent::GetGameClockMs(float NowMs) const
 {
 	const double Elapsed = (NowMs == 0.f) ? GetElapsedGameMs() : (double)NowMs;
@@ -61,23 +89,20 @@ double UGameTimeComponent::GetGameClockMs(float NowMs) const
 	}
 	return Elapsed;
 }
-
 void UGameTimeComponent::SetLuauNumber(FName Field, float Value)
 {
-	SetGameDataNumber(Field, Value); // 0x14463fe20 + 0x144643f30
+	SetGameDataNumber(Field, Value); // 0x1446b9ff0 + 0x1446bd840
 }
-
 void UGameTimeComponent::SetLuauBool(FName Field, bool Value)
 {
-	SetGameDataBool(Field, Value); // 0x14463fe20 + 0x1446443b0
+	SetGameDataBool(Field, Value); // 0x1446b9ff0 + 0x1446bdc30
 }
-
-// native thunk 0x145322790 (empty body)
+// native thunk 0x145375130 (empty body)
 void UGameTimeComponent::BindLuauClasses(ULuauVM* LuauVM)
 {
 }
 
-// native thunk 0x145322960, impl 0x1453a07e0
+// native thunk 0x145375610, impl 0x1453f9e10
 FText UGameTimeComponent::GetCountdownMinutes()
 {
 	const double Elapsed = GetCountdownElapsedMs();
@@ -94,7 +119,7 @@ FText UGameTimeComponent::GetCountdownMinutes()
 	return FText::FromString(FString::Printf(TEXT("%02d"), (int32)Minutes));
 }
 
-// native thunk 0x1453229b0, impl 0x1453a08a0
+// native thunk 0x145375660, impl 0x1453f9e90
 FText UGameTimeComponent::GetCountdownSeconds()
 {
 	const double Elapsed = GetCountdownElapsedMs();
@@ -111,21 +136,21 @@ FText UGameTimeComponent::GetCountdownSeconds()
 	return FText::FromString(FString::Printf(TEXT("%02d"), (int32)Seconds));
 }
 
-// native thunk 0x145322a00, impl 0x1453a0a90
+// native thunk 0x1453756b0, impl 0x1453fa040
 FText UGameTimeComponent::GetGameMinutes()
 {
 	const float Minutes = FMath::Fmod(GetGameClockMs() * 0.00001666666666666667, 99.0);
 	return FText::FromString(FString::Printf(TEXT("%02d"), (int32)Minutes));
 }
 
-// native thunk 0x145322a50, impl 0x1453a0b10
+// native thunk 0x145375700, impl 0x1453fa0c0
 FText UGameTimeComponent::GetGameSeconds()
 {
 	const float Seconds = FMath::Fmod(GetGameClockMs() * 0.001, 60.0);
 	return FText::FromString(FString::Printf(TEXT("%02d"), (int32)Seconds));
 }
 
-// native thunk 0x145322aa0, impl 0x1453a0b90
+// native thunk 0x145375750, impl 0x1453fa140
 FText UGameTimeComponent::GetGameTime()
 {
 	const double ClockMs = GetGameClockMs();
@@ -139,13 +164,13 @@ FText UGameTimeComponent::GetGameTime()
 	return FText::FromString(MinutesString + TEXT(":") + SecondsString + TEXT(".") + CentisecondsString);
 }
 
-// native thunk 0x145322af0, impl 0x1453a10b0
+// native thunk 0x145375a20, impl 0x1453fa840
 float UGameTimeComponent::GetMsInGameClock()
 {
 	return (float)GetGameClockMs();
 }
 
-// native thunk 0x145322b70, impl 0x1453a35f0
+// native thunk 0x145375ac0, impl 0x1453fd5d0
 bool UGameTimeComponent::IsCountdownRunning()
 {
 	if (SecondaryStartedAt == 0.0)
@@ -159,13 +184,13 @@ bool UGameTimeComponent::IsCountdownRunning()
 	return GetCountdownElapsedMs() < SecondaryEndLength;
 }
 
-// native thunk 0x145322be0, impl 0x1453a8ef0
+// native thunk 0x145375bf0, impl 0x145401920
 void UGameTimeComponent::LuaSetGameBegun(bool HasBegun)
 {
 	SetLuauBool(FName("HasGameBegunTemp"), HasBegun);
 }
 
-// native thunk 0x145323290, impl 0x1453b2e20
+// native thunk 0x145376040, impl 0x14540b4a0
 void UGameTimeComponent::PauseTimer()
 {
 	const double Progress = GetElapsedGameMs();
@@ -175,7 +200,7 @@ void UGameTimeComponent::PauseTimer()
 	SetLuauNumber(FName("ClockProgress"), (float)Progress);
 }
 
-// native thunk 0x1453236e0, impl 0x1453bacb0
+// native thunk 0x145376760, impl 0x145414b40
 void UGameTimeComponent::ResetTimer()
 {
 	SetLuauNumber(FName("ClockStartedAt"), 0.f);
@@ -184,37 +209,44 @@ void UGameTimeComponent::ResetTimer()
 	SetLuauNumber(FName("ClockProgress"), 0.f);
 }
 
-// native thunk 0x145323700, impl 0x1453be150
+// native thunk 0x1453768a0, impl 0x145415ad0
 void UGameTimeComponent::SetClockBounce(bool HasBegun)
 {
 	SetLuauBool(FName("ShouldClockBounce"), HasBegun);
 }
 
-// native thunk 0x145323bc0, impl 0x1453c0410
+// native thunk 0x145376c40, impl 0x145416a30
 void UGameTimeComponent::SetRoundTime(double ms)
 {
 	SetLuauNumber(FName("ClockEndLength"), (float)ms);
 }
 
-// native thunk 0x145323c40
+// native thunk 0x145376cc0
 void UGameTimeComponent::SetTimer10Min()
 {
 	SetRoundTime(600000.0);
 }
 
-// native thunk 0x145323c70
+// native thunk 0x145376cf0
 void UGameTimeComponent::SetTimer1Min()
 {
 	SetRoundTime(60000.0);
 }
 
-// native thunk 0x145323ca0
+// native thunk 0x145376d20
 void UGameTimeComponent::SetTimer5Min()
 {
 	SetRoundTime(300000.0);
 }
 
-// native thunk 0x145323d30, impl 0x1453c17b0
+// native thunk 0x145376d50
+bool UGameTimeComponent::ShouldBeTicking()
+{
+	// TODO: reconstruct from IDA
+	return bool();
+}
+
+// native thunk 0x145376da0, impl 0x145418090
 void UGameTimeComponent::SkipCountdown()
 {
 	SetLuauNumber(FName("ClockStartedAt"), (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0));
@@ -223,7 +255,7 @@ void UGameTimeComponent::SkipCountdown()
 	SetLuauNumber(FName("ClockProgress"), (float)GetElapsedGameMs());
 }
 
-// native thunk 0x145323d70, impl 0x1453c1a20
+// native thunk 0x145376de0, impl 0x145418310
 void UGameTimeComponent::SkipTimerToEnd()
 {
 	SetLuauNumber(FName("ClockStartedAt"), (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0));
@@ -232,20 +264,20 @@ void UGameTimeComponent::SkipTimerToEnd()
 	SetLuauNumber(FName("ClockProgress"), (float)ClockEndLength);
 }
 
-// native thunk 0x145323db0, impl 0x1453c3de0
+// native thunk 0x145376e20, impl 0x14541aee0
 void UGameTimeComponent::StartCountdown(double ms)
 {
 	SetLuauNumber(FName("SecondaryStartedAt"), (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0));
 	SetLuauNumber(FName("SecondaryEndLength"), (float)ms);
 }
 
-// native thunk 0x145323e30, impl 0x1453c3f80
+// native thunk 0x145376ea0, impl 0x14541b140
 void UGameTimeComponent::StartTimer()
 {
 	SetLuauNumber(FName("ClockStartedAt"), (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0));
 }
 
-// native thunk 0x145323e50, impl 0x1453c4060
+// native thunk 0x145376ec0, impl 0x14541b230
 void UGameTimeComponent::StartTimerWithCountdown(double ms)
 {
 	SetLuauNumber(FName("ClockStartedAt"), (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0));
@@ -255,7 +287,8 @@ void UGameTimeComponent::StartTimerWithCountdown(double ms)
 	SetLuauNumber(FName("SecondaryEndLength"), (float)ms);
 }
 
-// shipping 0x1453a1160: the countdown (secondary) clock. Counting down: the time left (0 once past the end); counting up: the elapsed
+
+// shipping 0x1453a1160[22284]: the countdown (secondary) clock. Counting down: the time left (0 once past the end); counting up: the elapsed
 // time, capped at SecondaryEndLength when one is set.
 double UGameTimeComponent::GetCountdownClockMs(float NowMs) const
 {
@@ -274,8 +307,7 @@ double UGameTimeComponent::GetCountdownClockMs(float NowMs) const
 	}
 	return 0.0;
 }
-
-// slot 121, 0x1453c8af0. Super first. Countdown: crossing its end fires OnCountdownEnd once (not on clients); on the authority each new
+// slot 121, 0x14541e780. Super first. Countdown: crossing its end fires OnCountdownEnd once (not on clients); on the authority each new
 // countdown second (compared against the previous tick) under one minute fires OnGetCountdownTime. Main clock: while running, each new
 // second fires OnGetGameTime (authority); crossing ClockEndLength fires OnTimerStopped once (not on clients). The previous-tick values
 // are stored last.
@@ -283,7 +315,7 @@ void UGameTimeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 
-	const double ElapsedGameMs = GetElapsedGameMs(); // 0x1453a0960
+	const double ElapsedGameMs = GetElapsedGameMs(); // 0x1453f9f50
 	double CountdownElapsedMs;
 	if (SecondaryStartedAt == 0.0) // +0x480
 	{
@@ -355,8 +387,7 @@ void UGameTimeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 	LastElapsedGameMs = ElapsedGameMs;          // +0x4C0
 	LastCountdownElapsedMs = CountdownElapsedMs; // +0x4C8
 }
-
-// slot 195, 0x1453aaae0 (no Super call). Only with a game state: every clock field is read from game data (numbers arrive as floats);
+// slot 195, 0x1453aaae0[22284] (no Super call). Only with a game state: every clock field is read from game data (numbers arrive as floats);
 // the start times are written only when they changed.
 void UGameTimeComponent::LuauSlot195_OnGameDataChanged()
 {
@@ -373,7 +404,7 @@ void UGameTimeComponent::LuauSlot195_OnGameDataChanged()
 	};
 	auto ReadNumber = [this, &Leaf](const char* Field)
 	{
-		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x14463fe20
+		TOptional<FNetVarRef> Ref = GameDataRef.FindLeaf(FName(Field), false); // +0x288, 0x1446b9ff0
 		const float Value = static_cast<FNetworkedNumber*>(Leaf(Ref))->Value;
 		Ref.Reset();
 		return Value;
@@ -405,22 +436,19 @@ void UGameTimeComponent::LuauSlot195_OnGameDataChanged()
 		SecondaryStartedAt = NewSecondaryStartedAt;
 	}
 }
-
-// slot 199, 0x145392610: Super (0x1446cb640), then an inlined GetWorld() whose result is discarded.
+// slot 199, 0x145392610[22284]: Super (0x14477d6c0), then an inlined GetWorld() whose result is discarded.
 void UGameTimeComponent::LuauSlot199_BindGameData()
 {
 	Super::LuauSlot199_BindGameData();
 	(void)GetWorld();
 }
-
-// slot 200, 0x145398340: clears the byte at +0x4D8 (bSwapScoreSides), then the base unbind (0x1446cd5e0).
+// slot 200, 0x145398340[22284]: clears the byte at +0x4D8 (bSwapScoreSides), then the base unbind (0x1453e7ca0).
 void UGameTimeComponent::LuauSlot200_UnbindNetVars()
 {
 	bSwapScoreSides = false;
 	Super::LuauSlot200_UnbindNetVars();
 }
-
-// slot 202, 0x1453a4580: Super (0x1446e4b00), then the four replicated clock numbers (0) appended to Properties.
+// slot 202, 0x1453efba0: Super (0x1447534f0), then the four replicated clock numbers (0) appended to Properties.
 void UGameTimeComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties)
 {
 	Super::LuauSlot202_ApplyDefaults(Defaults, Properties);
@@ -432,8 +460,7 @@ void UGameTimeComponent::LuauSlot202_ApplyDefaults(FNetworkedObject* Defaults, F
 		Properties->ChildIndices.Add(Node->Name, Index);
 	}
 }
-
-// slot 203, 0x1453a7380: Super (0x1446e56d0), then the "default__" clock settings.
+// slot 203, 0x1453fe670: Super (0x144767990), then the "default__" clock settings.
 void UGameTimeComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 {
 	Super::LuauSlot203_BuildDefaults(Defaults);
@@ -461,8 +488,7 @@ void UGameTimeComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 	AddBool("default__ShouldClockBounce", true);
 	AddBool("default__HasGameBegunTemp", false);
 }
-
-// slot 206, 0x1453b8260: ImGui editors for the clock fields (edits are written straight into game data) and timer buttons.
+// slot 206, 0x145412370: ImGui editors for the clock fields (edits are written straight into game data) and timer buttons.
 void UGameTimeComponent::LuauSlot206_DrawImGuiDebug()
 {
 	double EditClockStartedAt = ClockStartedAt;
@@ -544,8 +570,7 @@ void UGameTimeComponent::LuauSlot206_DrawImGuiDebug()
 		SkipTimerToEnd();
 	}
 }
-
-// ctor 0x14538b6d0 (shipping; ULuauBehavior() 0x1446c0250 first)
+// ctor 0x1453e3180 (shipping; ULuauBehavior() 0x144748860 first)
 UGameTimeComponent::UGameTimeComponent()
 {
 	PrimaryComponentTick.bCanEverTick = true;  // byte +0x42: |= 2, &= ~4

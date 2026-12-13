@@ -1,10 +1,11 @@
 // @reconstructed
-// NOTE: (mc helper #17) all own code real: ctor 0x1453d7e30, BeginPlay 0x1453de870, TickComponent 0x1453fc450, GetAlpha 0x1453ea2b0,
-// NOTE:   GetPlaybackPos 0x1453eb280, PlayBw (thunk inlines FTimeline::Reverse 0x143fd74d0), PlayFw (thunk inlines FTimeline::Play 0x143fd1520),
-// NOTE:   TickManual 0x145402800. dtor 0x14530d9f0 is implicit (~FTimeline 0x1434ca1b0, then ~UActorComponent).
-// NOTE: Findings: the component wraps a plain (non-reflected) FTimeline at +0xB0. Engine helpers: 0x141f77e80 FTimeline::GetPlaybackPosition,
-// NOTE:   0x143fdcc30 FTimeline::TickTimeline, 0x143fda400 SetTimelineLength, 0x143fd8ee0 SetLooping, 0x143fda470 SetTimelineLengthMode.
-// NOTE:   GetAlpha = Clamp(GetRangePct(0, duration, pos), 0, 1) (IsNearlyZero 1e-8 branch, Min-then-Max, verified at 0x1453ea2b0).
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 22 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=same).
+// NOTE: (mc helper #17) all own code real: ctor 0x145466590, BeginPlay 0x14546e000, TickComponent 0x14548b5a0, GetAlpha 0x1454788a0,
+// NOTE:   GetPlaybackPos 0x145479c00, PlayBw (thunk inlines FTimeline::Reverse 0x143fc4650), PlayFw (thunk inlines FTimeline::Play 0x143fbe4c0),
+// NOTE:   TickManual 0x145490ed0. dtor 0x145356ae0 is implicit (~FTimeline 0x1434bc6e0, then ~UActorComponent).
+// NOTE: Findings: the component wraps a plain (non-reflected) FTimeline at +0xB0. Engine helpers: 0x141f78c60 FTimeline::GetPlaybackPosition,
+// NOTE:   0x143fc9dd0 FTimeline::TickTimeline, 0x143fc7590 SetTimelineLength, 0x143fc6070 SetLooping, 0x143fc7600 SetTimelineLengthMode.
+// NOTE:   GetAlpha = Clamp(GetRangePct(0, duration, pos), 0, 1) (IsNearlyZero 1e-8 branch, Min-then-Max, verified at 0x1454788a0).
 // NOTE:   bDebug output: the strings are built, but their consumer (a debug print/draw call) is compiled out of shipping. Only its argument
 // NOTE:   calls survive (GetPlaybackPosition, GetWorld), and they are kept 1:1 below.
 #include "UASimpleTimelineComponent.h"
@@ -19,7 +20,7 @@ static_assert(STRUCT_OFFSET(UASimpleTimelineComponent, Timeline) == 0xB0, "shipp
 static_assert(sizeof(UASimpleTimelineComponent) == 0x148, "UASimpleTimelineComponent shipping size 0x148");
 #endif
 
-// ctor 0x1453d7e30
+// ctor 0x145466590
 UASimpleTimelineComponent::UASimpleTimelineComponent()
 {
 	duration = 0.5f;
@@ -29,7 +30,7 @@ UASimpleTimelineComponent::UASimpleTimelineComponent()
 	PrimaryComponentTick.bCanEverTick = !bManualTick;
 }
 
-// slot 118, 0x1453de870
+// slot 118, 0x14546e000
 void UASimpleTimelineComponent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -38,7 +39,7 @@ void UASimpleTimelineComponent::BeginPlay()
 	Timeline.SetTimelineLengthMode(TL_TimelineLength);
 }
 
-// slot 121, 0x1453fc450
+// slot 121, 0x14548b5a0
 void UASimpleTimelineComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	if (!bManualTick)
@@ -57,31 +58,31 @@ void UASimpleTimelineComponent::TickComponent(float DeltaTime, ELevelTick TickTy
 	}
 }
 
-// native thunk 0x14530f100, impl 0x1453ea2b0
+// native thunk 0x1453575b0, impl 0x1454788a0
 float UASimpleTimelineComponent::GetAlpha() const
 {
 	return FMath::Clamp(FMath::GetRangePct(0.f, duration, Timeline.GetPlaybackPosition()), 0.f, 1.f);
 }
 
-// native thunk 0x14530f200, impl 0x1453eb280
+// native thunk 0x145357600, impl 0x145479c00
 float UASimpleTimelineComponent::GetPlaybackPos() const
 {
 	return Timeline.GetPlaybackPosition();
 }
 
-// native thunk 0x14530f830 (FTimeline::Reverse 0x143fd74d0 inlined into the thunk)
+// native thunk 0x145358990 (FTimeline::Reverse 0x143fc4650 inlined into the thunk)
 void UASimpleTimelineComponent::PlayBw()
 {
 	Timeline.Reverse();
 }
 
-// native thunk 0x14530f850 (FTimeline::Play 0x143fd1520 inlined into the thunk)
+// native thunk 0x1453589b0 (FTimeline::Play 0x143fbe4c0 inlined into the thunk)
 void UASimpleTimelineComponent::PlayFw()
 {
 	Timeline.Play();
 }
 
-// native thunk 0x1453104c0, impl 0x145402800
+// native thunk 0x145358af0, impl 0x145490ed0
 void UASimpleTimelineComponent::TickManual(float DeltaTime)
 {
 	Timeline.TickTimeline(DeltaTime);

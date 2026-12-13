@@ -1,12 +1,22 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1446b9ff0): cited-game function CHANGED since CL 22284 (0x14463fe20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446401d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446bdc30): cited-game function CHANGED since CL 22284 (0x1446443b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e0e80): cited-game function CHANGED since CL 22284 (0x144664a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e2a00): cited-game function CHANGED since CL 22284 (0x1446670d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446e33f0): cited-game function CHANGED since CL 22284 (0x144667ad0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1446b1ef0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554c910): cited-game function CHANGED since CL 22284 (0x1454c3a80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554dad0): cited-game function CHANGED since CL 22284 (0x1454c74c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554e3e0): cited-game function CHANGED since CL 22284 (0x1454c8860); re-reconstruct from the 31419 binary
 // NOTE: Done: SetGoalExplosions. Also SetBallScaleMultiplier, SetPlaceBallHereEnabled, SetSpinners.
 // NOTE: SetBallScaleMultiplier writes UA2ReplaySystem::BallRendererScale (+0x84).
-// NOTE: SetPlaceBallHereEnabled (0x1454c74c0) / SetSpinners (0x1454c8860) walk the NetVars tree (UNetVarsManager via 0x14470dc80,
+// NOTE: SetPlaceBallHereEnabled (0x14554dad0) / SetSpinners (0x14554e3e0) walk the NetVars tree (UNetVarsManager via 0x144794cd0,
 // NOTE: netVarSystem root): for every "loadedGamemodes"/<mode>/"objects"/<obj> whose "prefabType" string equals
 // NOTE: "PrimitiveCylinderPurpleTrigger" (resp. "TrapSpinner"), they set ".../gameData/isVisible" (resp. ".../gameData/Blueprint/bCanMove")
-// NOTE: to bEnabled (0x1446443b0), through the NetVars accessors (SpectatorDebugSetPrefabBools).
+// NOTE: to bEnabled (0x1446bdc30), through the NetVars accessors (SpectatorDebugSetPrefabBools).
 // NOTE: The ctor in decomp/virtuals is a shared inlined UObject ctor; USpectatorDebug has no native ctor/overrides.
-// NOTE: Original source: A2/Private/Spectator/SpectatorDebug.cpp. Finding: 0x14391cc90 = UGameplayStatics::GetAllActorsOfClass.
+// NOTE: Original source: A2/Private/Spectator/SpectatorDebug.cpp. Finding: 0x143909fa0 = UGameplayStatics::GetAllActorsOfClass.
 #include "USpectatorDebug.h"
 #include "ULuauCameraPlugin.h"
 #include "UToggleableComponent.h"
@@ -19,11 +29,11 @@
 #include "NetVarStore.h"
 
 
-// The NetVars walk shared by SetPlaceBallHereEnabled 0x1454c74c0 and SetSpinners 0x1454c8860 (inlined in both): for every
-// loadedGamemodes/<mode>/objects/<object> whose "prefabType" string equals PrefabType (FCString compare 0x140ff4540, case-insensitive),
-// the bool leaf at loadedGamemodes/<mode>/objects/<object>/gameData/<LeafPath...> is set to bEnabled (NetVarSetBool 0x1446443b0).
-// Each path is rebuilt from the root ref (FindChild 0x1446401d0, last step FindLeaf 0x14463fe20); children are listed with 0x1446670d0 /
-// GetChildIds 0x144667ad0. Runs only when the NetVars system exists and is ready (+0x41).
+// The NetVars walk shared by SetPlaceBallHereEnabled 0x14554dad0 and SetSpinners 0x14554e3e0 (inlined in both): for every
+// loadedGamemodes/<mode>/objects/<object> whose "prefabType" string equals PrefabType (FCString compare 0x141004ab0, case-insensitive),
+// the bool leaf at loadedGamemodes/<mode>/objects/<object>/gameData/<LeafPath...> is set to bEnabled (NetVarSetBool 0x1446bdc30).
+// Each path is rebuilt from the root ref (FindChild 0x1446401d0[22284], last step FindLeaf 0x1446b9ff0); children are listed with 0x1446e2a00 /
+// GetChildIds 0x1446e33f0. Runs only when the NetVars system exists and is ready (+0x41).
 // NOTE: shipping dereferences each optional ref without checking it; the IsSet checks here skip a missing node instead of crashing.
 static FName SpectatorDebugNodeName(const FNetVarId& Id)
 {
@@ -33,12 +43,12 @@ static FName SpectatorDebugNodeName(const FNetVarId& Id)
 
 static void SpectatorDebugSetPrefabBools(UWorld* World, const TCHAR* PrefabType, std::initializer_list<FName> LeafPath, bool bEnabled)
 {
-	UNetVarsManager* Manager = World->GetGameInstance()->GetSubsystem<UNetVarsManager>(); // 0x14470dc80 (World +0x1D8)
+	UNetVarsManager* Manager = World->GetGameInstance()->GetSubsystem<UNetVarsManager>(); // 0x144794cd0 (World +0x1D8)
 	if (!Manager || !Manager->netVarSystem || !Manager->netVarSystem->bIsReady)
 	{
 		return;
 	}
-	const FNetVarRef Root(Manager->netVarSystem->GetRootRef()); // copy, registered (0x1446b1ef0)
+	const FNetVarRef Root(Manager->netVarSystem->GetRootRef()); // copy, registered (0x1446b1ef0[22284])
 	const FName NAME_LoadedGamemodes(TEXT("loadedGamemodes"));
 	const FName NAME_Objects(TEXT("objects"));
 	TOptional<FNetVarRef> Gamemodes = Root.FindChild(NAME_LoadedGamemodes, false);
@@ -48,7 +58,7 @@ static void SpectatorDebugSetPrefabBools(UWorld* World, const TCHAR* PrefabType,
 	}
 	for (const FNetVarId& ModeId : Gamemodes.GetValue().Id.GetChildIds())
 	{
-		TOptional<FNetVarId> ObjectsId = ModeId.FindChildId(NAME_Objects); // 0x144664a00
+		TOptional<FNetVarId> ObjectsId = ModeId.FindChildId(NAME_Objects); // 0x1446e0e80
 		if (!ObjectsId.IsSet())
 		{
 			continue;
@@ -93,22 +103,22 @@ static void SpectatorDebugSetPrefabBools(UWorld* World, const TCHAR* PrefabType,
 			}
 			if (Node.IsSet())
 			{
-				NetVarSetBool(Node.GetValue(), bEnabled); // 0x1446443b0
+				NetVarSetBool(Node.GetValue(), bEnabled); // 0x1446bdc30
 			}
 		}
 	}
 }
 
-// native thunk 0x145343560
-// impl 0x1454c3a80
+// native thunk 0x1453980d0
+// impl 0x14554c910
 void USpectatorDebug::SetBallScaleMultiplier(const float BallScale)
 {
 	UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>();
 	ReplaySystem->BallRendererScale = BallScale; // +0x84 (no null check in shipping)
 }
 
-// native thunk 0x1453437b0
-// impl 0x1454c4930
+// native thunk 0x145398320
+// impl 0x14554cac0
 void USpectatorDebug::SetGoalExplosions(bool bEnabled)
 {
 	UWorld* World = GetWorld();
@@ -139,8 +149,8 @@ void USpectatorDebug::SetGoalExplosions(bool bEnabled)
 	}
 }
 
-// native thunk 0x145343f80
-// impl 0x1454c74c0
+// native thunk 0x145398a10
+// impl 0x14554dad0
 void USpectatorDebug::SetPlaceBallHereEnabled(const bool bEnabled)
 {
 	UWorld* World = GetWorld();
@@ -149,7 +159,7 @@ void USpectatorDebug::SetPlaceBallHereEnabled(const bool bEnabled)
 		UE_LOG(LogTemp, Warning, TEXT("Place ball visuals can only be toggled on the client"));
 		return;
 	}
-	UWorld* PluginWorld = CameraPlugin->GetWorld(); // CameraPlugin (+0x28) WorldPrivate (+0xA0) or GetWorld 0x14371bbd0
+	UWorld* PluginWorld = CameraPlugin->GetWorld(); // CameraPlugin (+0x28) WorldPrivate (+0xA0) or GetWorld 0x14370bda0
 	UNetVarsManager* Manager = PluginWorld->GetGameInstance()->GetSubsystem<UNetVarsManager>();
 	if (Manager && Manager->netVarSystem && Manager->netVarSystem->bIsReady)
 	{
@@ -158,8 +168,8 @@ void USpectatorDebug::SetPlaceBallHereEnabled(const bool bEnabled)
 	}
 }
 
-// native thunk 0x1453440c0
-// impl 0x1454c8860
+// native thunk 0x145398aa0
+// impl 0x14554e3e0
 void USpectatorDebug::SetSpinners(bool bEnabled)
 {
 	UWorld* World = GetWorld();

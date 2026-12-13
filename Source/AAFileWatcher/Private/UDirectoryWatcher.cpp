@@ -1,7 +1,14 @@
-// @reconstructed
-// NOTE: Real vtable 0x1480510a0 (vtdiff) overrides only the dtor and BeginDestroy. BeginDestroy cancels the pending async read and closes the directory handle.
-// NOTE: Not virtual (found through their only caller, UCameraLoader::ReloadCameras 0x145469700): StartWatching 0x14472dd80,
-// NOTE:   IssueRead 0x14472e030, CompletionRoutine 0x14472dd20, OnDirectoryChanged 0x14472d930 (source file
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1447de360): owned function CHANGED since CL 22284 (0x14472d8f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x14472d8f9); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472d930); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472dd20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472dd80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472e030); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145469700); re-reconstruct from the 31419 binary
+// NOTE: Real vtable 0x14811dcb0 (vtdiff) overrides only the dtor and BeginDestroy. BeginDestroy cancels the pending async read and closes the directory handle.
+// NOTE: Not virtual (found through their only caller, UCameraLoader::ReloadCameras 0x145469700[22284]): StartWatching 0x14472dd80[22284],
+// NOTE:   IssueRead 0x14472e030[22284], CompletionRoutine 0x14472dd20[22284], OnDirectoryChanged 0x14472d930[22284] (source file
 // NOTE:   A2/Source/AAFileWatcher/Private/DirectoryWatcher.cpp per the log records).
 // NOTE: CAVEAT: vtables.json/decomp/virtuals show the UObject parent ctor and vtable for this class.
 #include "UDirectoryWatcher.h"
@@ -13,18 +20,18 @@
 #include "Windows/HideWindowsPlatformTypes.h"
 #endif
 
-// shipping category 0x149C0A080 "LogFileWatcher" (static init 0x140ea3c10: default Log, compile-time All)
+// shipping category 0x149d25fb0 "LogFileWatcher" (static init 0x140ea66c0: default Log, compile-time All)
 DEFINE_LOG_CATEGORY_STATIC(LogFileWatcher, Log, All);
 
-// Module-global "watching active" flag (shipping byte 0x149C0A078). Set to true by StartWatching 0x14472dd80 (before it opens the
-// directory with CreateFileW), tested by the ReadDirectoryChangesW completion routine 0x14472dd20 (which only dispatches the change
-// to the watcher, 0x14472d930, while it is true), and cleared by BeginDestroy so the completion queued by CancelIoEx is ignored.
+// Module-global "watching active" flag (shipping byte 0x149d25fa8). Set to true by StartWatching 0x14472dd80[22284] (before it opens the
+// directory with CreateFileW), tested by the ReadDirectoryChangesW completion routine 0x14472dd20[22284] (which only dispatches the change
+// to the watcher, 0x14472d930[22284], while it is true), and cleared by BeginDestroy so the completion queued by CancelIoEx is ignored.
 static bool GDirectoryWatcherActive = false;
 
-// 0x14472d8f0
+// 0x1447de360
 void UDirectoryWatcher::BeginDestroy()
 {
-	GDirectoryWatcherActive = false; // 0x14472d8f9
+	GDirectoryWatcherActive = false; // 0x14472d8f9[22284]
 #if PLATFORM_WINDOWS
 	static_assert(sizeof(OverlappedStorage) == sizeof(OVERLAPPED), "OVERLAPPED size");
 	CancelIoEx((HANDLE)DirectoryHandle, reinterpret_cast<LPOVERLAPPED>(OverlappedStorage));
@@ -33,11 +40,11 @@ void UDirectoryWatcher::BeginDestroy()
 	Super::BeginDestroy();
 }
 
-// 0x14472dd80
+// 0x14472dd80[22284]
 bool UDirectoryWatcher::StartWatching(FString InDirectory, FOnDirectoryFileChanged InCallback)
 {
 	GDirectoryWatcherActive = true;
-	Directory = InDirectory; // +0x28 (0x140fc1250)
+	Directory = InDirectory; // +0x28 (0x140fd16e0)
 	Callback = MoveTemp(InCallback); // +0x38
 #if PLATFORM_WINDOWS
 	FMemory::Memzero(Buffer, sizeof(Buffer)); // +0x70, 0x1000 bytes
@@ -52,13 +59,13 @@ bool UDirectoryWatcher::StartWatching(FString InDirectory, FOnDirectoryFileChang
 		UE_LOG(LogFileWatcher, Error, TEXT("Could not open directory %s"), *InDirectory); // DirectoryWatcher.cpp:167
 		return false;
 	}
-	return IssueRead(); // 0x14472e030
+	return IssueRead(); // 0x14472e030[22284]
 #else
 	return false;
 #endif
 }
 
-// 0x14472e030
+// 0x14472e030[22284]
 bool UDirectoryWatcher::IssueRead()
 {
 #if PLATFORM_WINDOWS
@@ -76,7 +83,7 @@ bool UDirectoryWatcher::IssueRead()
 }
 
 #if PLATFORM_WINDOWS
-// 0x14472dd20
+// 0x14472dd20[22284]
 void __stdcall UDirectoryWatcher::CompletionRoutine(unsigned long ErrorCode, unsigned long BytesTransferred, struct _OVERLAPPED* Overlapped)
 {
 	if (ErrorCode != 0 || !GDirectoryWatcherActive)
@@ -84,15 +91,15 @@ void __stdcall UDirectoryWatcher::CompletionRoutine(unsigned long ErrorCode, uns
 		return;
 	}
 	UDirectoryWatcher* Watcher = static_cast<UDirectoryWatcher*>(Overlapped->hEvent);
-	// ObjectFlags & 0x40000000 (RF_MirroredGarbage) clear, then the UObject validity check 0x14137d210
+	// ObjectFlags & 0x40000000 (RF_MirroredGarbage) clear, then the UObject validity check 0x1413935b0
 	if (Watcher != nullptr && !Watcher->HasAnyFlags(RF_MirroredGarbage) && Watcher->IsValidLowLevel())
 	{
-		Watcher->OnDirectoryChanged(0, BytesTransferred); // 0x14472d930
+		Watcher->OnDirectoryChanged(0, BytesTransferred); // 0x14472d930[22284]
 	}
 }
 #endif
 
-// 0x14472d930
+// 0x14472d930[22284]
 bool UDirectoryWatcher::OnDirectoryChanged(uint32 ErrorCode, uint32 BytesTransferred)
 {
 #if PLATFORM_WINDOWS
@@ -108,8 +115,8 @@ bool UDirectoryWatcher::OnDirectoryChanged(uint32 ErrorCode, uint32 BytesTransfe
 	while (true)
 	{
 		const FILE_NOTIFY_INFORMATION* Info = reinterpret_cast<const FILE_NOTIFY_INFORMATION*>(Record);
-		const FString FileName(Info->FileNameLength / sizeof(WCHAR), Info->FileName); // 0x140fbd940
-		const FString FullPath = FPaths::Combine(Directory, FileName); // 0x141101310
+		const FString FileName(Info->FileNameLength / sizeof(WCHAR), Info->FileName); // 0x140fcdeb0
+		const FString FullPath = FPaths::Combine(Directory, FileName); // 0x141111840
 		EFileChangeAction Action = EFileChangeAction::Created;
 		bool bCheckTime = false;
 		bool bKnown = true;
@@ -164,7 +171,7 @@ bool UDirectoryWatcher::OnDirectoryChanged(uint32 ErrorCode, uint32 BytesTransfe
 		Record += Info->NextEntryOffset;
 	}
 	StoredTime = NewestTime;
-	return IssueRead(); // 0x14472e030
+	return IssueRead(); // 0x14472e030[22284]
 #else
 	return false;
 #endif

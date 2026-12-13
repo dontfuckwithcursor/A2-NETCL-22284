@@ -1,7 +1,11 @@
-// @reconstructed
-// NOTE: done: GrabBlock (0x1453a24f0), OnBallThrown (0x1453a9250), OnGoal (0x1453af720), ReleaseBlock, SetPlayerTarget.
-// NOTE: done: ResetLaunchState (0x1453c11a0), IncreaseDifficulty (0x1453a2d20).
-// NOTE: done (regenerated virtuals): ctor 0x14530ce00, BeginPlay, EndPlay, TickComponent, SpawnBall override (vtable slot 210).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453f7ed0): owned function CHANGED since CL 22284 (0x14539ecf0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453fbca0): cited-game function CHANGED since CL 22284 (0x1453a24f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453c11a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453c1d00); re-reconstruct from the 31419 binary
+// NOTE: done: GrabBlock (0x1453fbca0), OnBallThrown (0x145401fb0), OnGoal (0x145405e10), ReleaseBlock, SetPlayerTarget.
+// NOTE: done: ResetLaunchState (0x1453c11a0[22284]), IncreaseDifficulty (0x1453fcef0).
+// NOTE: done (regenerated virtuals): ctor 0x14535b5d0, BeginPlay, EndPlay, TickComponent, SpawnBall override (vtable slot 210).
 // NOTE: sub_145397a20 = SpawnedBalls.Remove(nullptr) (compaction), sub_145378b30 = disc velocity helper (see SpawnBall). EndPlay calls ULuauBehavior::EndPlay directly in shipping (it skips UBallSpawnerComponent::EndPlay).
 #include "UBallLauncherComponent.h"
 #include "UPropMovementComponent.h"
@@ -126,7 +130,7 @@ void UBallLauncherComponent::SpawnBall(bool CanSpawnMany, const FVector& Overrid
 	OnBallLaunched.Broadcast(SpawnedBalls[0]->GetActorLocation());
 }
 
-// native thunk 0x14530f350
+// native thunk 0x14535d7f0
 void UBallLauncherComponent::GrabBlock(ETrainingBlock blockGrabbed)
 {
 	KillBall(0);
@@ -168,7 +172,7 @@ void UBallLauncherComponent::GrabBlock(ETrainingBlock blockGrabbed)
 	GrabbedBlockLocation = Block->GetActorLocation();
 }
 
-// native thunk 0x14530f6a0
+// native thunk 0x14535da40
 void UBallLauncherComponent::OnBallThrown(UGrabComponent* grabComponent, const FVector& throwVelocity, const FVector& throwAngularVelocity)
 {
 	AActor* Ball = SpawnedBalls[0];
@@ -183,7 +187,7 @@ void UBallLauncherComponent::OnBallThrown(UGrabComponent* grabComponent, const F
 	}
 }
 
-// native thunk 0x14530f7d0
+// native thunk 0x14535db70
 void UBallLauncherComponent::OnGoal()
 {
 	AActor* Ball = SpawnedBalls[0];
@@ -197,13 +201,13 @@ void UBallLauncherComponent::OnGoal()
 	}
 }
 
-// native thunk 0x14530f870
+// native thunk 0x14535dd40
 void UBallLauncherComponent::ReleaseBlock()
 {
 	bBlockHeld = false;
 }
 
-// native thunk 0x14530fd70
+// native thunk 0x14535e1c0
 void UBallLauncherComponent::SetPlayerTarget(AActor* inPlayerTarget)
 {
 	playerTarget = inPlayerTarget;

@@ -1,9 +1,19 @@
-// @reconstructed
-// NOTE: done: FDashboardApiRequest ctor 0x1454a64f0 (+ completion lambda 0x14549b980), LogResponse 0x1454b54b0,
-// NOTE:   A2StationDashboardClient::LoginWithKey 0x1454b5660 (+ lambda 0x14549a9a0), GetUserRoles 0x1454b04e0 (+ lambda 0x14549ae00),
-// NOTE:   GStationDashboardStationId 0x1495DF980, LogA2StationDashboard 0x149c5cec8.
-// NOTE: left: other client endpoints used by UA2StationDashboardSubsystem timers (0x1454AD000, 0x1454ACBF0, server event 0x1454BC640/0x1454BC700).
-// NOTE: the two LogResponse verbose toggles (bytes 0x149c5d093 / 0x149c5d094) are never written in shipping (zero .bss, no refs), so false.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14549a9a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14549ae00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14549b980); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454a64f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454acbf0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454ad000); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b04e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454b5660); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454bc640); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454bc700); re-reconstruct from the 31419 binary
+// NOTE: done: FDashboardApiRequest ctor 0x1454a64f0[22284] (+ completion lambda 0x14549b980[22284]), LogResponse 0x1454c79b0,
+// NOTE:   A2StationDashboardClient::LoginWithKey 0x1454b5660[22284] (+ lambda 0x14549a9a0[22284]), GetUserRoles 0x1454b04e0[22284] (+ lambda 0x14549ae00[22284]),
+// NOTE:   GStationDashboardStationId 0x1495DF980[22284], LogA2StationDashboard 0x149d7c1c8.
+// NOTE: left: other client endpoints used by UA2StationDashboardSubsystem timers (0x1454AD000[22284], 0x1454ACBF0[22284], server event 0x1454BC640[22284]/0x1454BC700[22284]).
+// NOTE: the two LogResponse verbose toggles (bytes 0x149d7c285 / 0x149d7c286) are never written in shipping (zero .bss, no refs), so false.
 // NOTE: all string/data addresses resolved with pedis (the IDA decomp in scratchpad\bin2\ida\b2.c had rip-relative targets 0x10 low).
 #include "A2StationDashboardClient.h"
 #include "HttpModule.h"
@@ -14,12 +24,12 @@ FString GStationDashboardStationId;
 
 namespace
 {
-	// 0x149c5d093 / 0x149c5d094 (names are reconstructed; only read by LogResponse)
+	// 0x149d7c285 / 0x149d7c286 (names are reconstructed; only read by LogResponse)
 	bool bLogDashboardResponseStatus = false;
 	bool bLogDashboardSuccessResponseBody = false;
 }
 
-// 0x1454a64f0
+// 0x1454a64f0[22284]
 FDashboardApiRequest::FDashboardApiRequest(const FString& Path, const FString& Verb, FOnDashboardApiResponse OnSuccess, FOnDashboardApiResponse OnFailure)
 {
 	Request = FHttpModule::Get().CreateRequest();
@@ -31,7 +41,7 @@ FDashboardApiRequest::FDashboardApiRequest(const FString& Path, const FString& V
 	Request->SetHeader(TEXT("Accepts"), TEXT("application/json"));
 	Request->SetHeader(TEXT("x-api-key"), StationDashboardConstants::GetDashboardApiKey());
 
-	// lambda 0x14549b980 (captures this, but does not use it)
+	// lambda 0x14549b980[22284] (captures this, but does not use it)
 	Request->OnProcessRequestComplete().BindLambda(
 		[this, OnSuccess = MoveTemp(OnSuccess), OnFailure = MoveTemp(OnFailure)](FHttpRequestPtr InRequest, FHttpResponsePtr InResponse, bool bConnectedSuccessfully)
 		{
@@ -47,7 +57,7 @@ FDashboardApiRequest::FDashboardApiRequest(const FString& Path, const FString& V
 		});
 }
 
-// 0x1454b54b0
+// 0x1454c79b0
 void FDashboardApiRequest::LogResponse(const FHttpRequestPtr& Request, const FHttpResponsePtr& Response)
 {
 	if (!Response.IsValid())
@@ -75,10 +85,10 @@ void FDashboardApiRequest::LogResponse(const FHttpRequestPtr& Request, const FHt
 
 namespace A2StationDashboardClient
 {
-	// 0x1454b5660
+	// 0x1454b5660[22284]
 	void LoginWithKey(const FString& Key, FOnLoginWithKeyResponse Callback)
 	{
-		// lambda 0x14549a9a0; the same delegate is passed as both the success and the failure handler
+		// lambda 0x14549a9a0[22284]; the same delegate is passed as both the success and the failure handler
 		const FOnDashboardApiResponse ResponseHandler = FOnDashboardApiResponse::CreateLambda(
 			[Callback = MoveTemp(Callback)](FHttpResponsePtr Response)
 			{
@@ -94,7 +104,7 @@ namespace A2StationDashboardClient
 		ApiRequest.Request->ProcessRequest();
 	}
 
-	// 0x1454b04e0
+	// 0x1454b04e0[22284]
 	void GetUserRoles(const FString& UserId, FOnGetUserRolesResponse Callback)
 	{
 		if (GStationDashboardStationId == TEXT(""))
@@ -103,7 +113,7 @@ namespace A2StationDashboardClient
 			return;
 		}
 
-		// lambda 0x14549ae00
+		// lambda 0x14549ae00[22284]
 		const FOnDashboardApiResponse ResponseHandler = FOnDashboardApiResponse::CreateLambda(
 			[Callback = MoveTemp(Callback)](FHttpResponsePtr Response)
 			{

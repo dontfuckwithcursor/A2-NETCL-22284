@@ -1,8 +1,13 @@
-// @reconstructed
-// NOTE: done: GetLifetimeReplicatedProps, GrabBlock, OnBallThrown (impl 0x1454b5ff0), OnGoal, OnRep_DifficultyLevel
-// NOTE: (-> UpdateDifficulty 0x1454c4820), ReleaseBlock.
-// NOTE: ServerGrabBlock (slot 228 0x1454c1b20), ServerOnGoal (slot 227 0x1454c1cd0), ctor, BeginPlay 0x1454a15a0, Tick 0x1454cd430,
-// NOTE:   PlaceGoalAndGoalie 0x1454c9680, RespawnBall 0x1454ca270.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14530e3d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557ebf0): cited-game function CHANGED since CL 22284 (0x1454c1b20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14557ed30): cited-game function CHANGED since CL 22284 (0x1454c1cd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c9680); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14558e930): cited-game function CHANGED since CL 22284 (0x1454ca270); re-reconstruct from the 31419 binary
+// NOTE: done: GetLifetimeReplicatedProps, GrabBlock, OnBallThrown (impl 0x1455729e0), OnGoal, OnRep_DifficultyLevel
+// NOTE: (-> UpdateDifficulty 0x145581070), ReleaseBlock.
+// NOTE: ServerGrabBlock (slot 228 0x14557ebf0), ServerOnGoal (slot 227 0x14557ed30), ctor, BeginPlay 0x145563ff0, Tick 0x145590850,
+// NOTE:   PlaceGoalAndGoalie 0x1454c9680[22284], RespawnBall 0x14558e930.
 #include "ATrainingModeMiniGame.h"
 #include "UGrabbableComponent.h"
 #include "ADiscEntity.h"
@@ -12,20 +17,20 @@
 #include "UGrabComponent.h"
 #include "Net/UnrealNetwork.h"
 
-// vtable slot 62, shipping 0x14534adf0
+// vtable slot 62, shipping 0x1453a54d0
 void ATrainingModeMiniGame::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 	DOREPLIFETIME(ATrainingModeMiniGame, difficultyLevel);
 }
 
-// native thunk 0x145350e90, impl 0x1454b0ae0
+// native thunk 0x1453aa0d0, impl 0x145570b90
 void ATrainingModeMiniGame::GrabBlock(ETrainingBlock blockGrabbed)
 {
 	ServerGrabBlock(blockGrabbed);
 }
 
-// native thunk 0x145351830, impl 0x1454b5ff0
+// native thunk 0x1453aae00, impl 0x1455729e0
 void ATrainingModeMiniGame::OnBallThrown(UGrabComponent* grabComponent, const FVector& throwVelocity, const FVector& throwAngularVelocity)
 {
 	if (!ballSpawnerComponent)
@@ -44,25 +49,25 @@ void ATrainingModeMiniGame::OnBallThrown(UGrabComponent* grabComponent, const FV
 	}
 }
 
-// native thunk 0x145351a70, impl 0x1454b76c0
+// native thunk 0x1453ab040, impl 0x145573160
 void ATrainingModeMiniGame::OnGoal()
 {
 	ServerOnGoal();
 }
 
-// native thunk 0x145352310, impl 0x1454ba140
+// native thunk 0x1453ab750, impl 0x145577d00
 void ATrainingModeMiniGame::OnRep_DifficultyLevel()
 {
 	UpdateDifficulty();
 }
 
-// native thunk 0x145352c10
+// native thunk 0x1453ac610
 void ATrainingModeMiniGame::ReleaseBlock()
 {
 	bBlockHeld = false;
 }
 
-// native thunk 0x145353230, impl vtable slot 228 0x1454c1b20: the spawner's ball goes, the next round is placed, and the held block
+// native thunk 0x1453acd60, impl vtable slot 228 0x14557ebf0: the spawner's ball goes, the next round is placed, and the held block
 // sets the launch arc (degrees) and the aim point
 void ATrainingModeMiniGame::ServerGrabBlock_Implementation(ETrainingBlock blockGrabbed)
 {
@@ -71,7 +76,7 @@ void ATrainingModeMiniGame::ServerGrabBlock_Implementation(ETrainingBlock blockG
 		ballSpawnerComponent->KillBall(0); // slot 215
 	}
 	ballRespawnTimer = 0.f; // +0x2B4
-	PlaceGoalAndGoalie();   // 0x1454c9680
+	PlaceGoalAndGoalie();   // 0x1454c9680[22284]
 	bBlockHeld = true;      // +0x381
 	AActor* Block = nullptr;
 	switch (blockGrabbed)
@@ -86,38 +91,28 @@ void ATrainingModeMiniGame::ServerGrabBlock_Implementation(ETrainingBlock blockG
 	HeldBlockLocation = Block != nullptr ? Block->GetActorLocation() : FVector::ZeroVector; // +0x390
 }
 
-// native thunk 0x14345ff20, impl vtable slot 227 0x1454c1cd0: the scored ball freezes; scaling (non-challenge) mode moves up one level (1..10)
+// native thunk 0x1434525e0, impl vtable slot 227 0x14557ed30: the scored ball freezes; scaling (non-challenge) mode moves up one level (1..10)
 void ATrainingModeMiniGame::ServerOnGoal_Implementation()
 {
-	if (ballSpawnerComponent != nullptr && ballSpawnerComponent->SpawnedBalls.Num() > 0)
-	{
-		if (ADiscEntity* Ball = Cast<ADiscEntity>(ballSpawnerComponent->SpawnedBalls[0])) // +0x4F0
-		{
-			Ball->Freeze(true);
-		}
-	}
-	if (bScalingDifficulty && !bChallengeMode) // +0x2A0 / +0x2A1
-	{
-		difficultyLevel = FMath::Max((difficultyLevel + 1) % 11, 1); // +0x2A4
-		UpdateDifficulty();
-	}
+	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
+	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
-// slot 114, 0x1454a15a0
+// slot 114, 0x145563ff0
 void ATrainingModeMiniGame::BeginPlay()
 {
-	Super::BeginPlay(); // 0x1434f65a0
+	Super::BeginPlay(); // 0x1434e8890
 	const FVector Location = GetActorLocation();
 	SpawnerBase = Location; // +0x350
 	GoalBase = Location;    // +0x368
-	UpdateDifficulty();     // 0x1454c4820
-	NetModeAtBeginPlay = (int32)GetNetMode(); // +0x3A8, 0x14350b680
+	UpdateDifficulty();     // 0x145581070
+	NetModeAtBeginPlay = (int32)GetNetMode(); // +0x3A8, 0x1434fdb90
 }
 
-// slot 158, 0x1454cd430
+// slot 158, 0x145590850
 void ATrainingModeMiniGame::Tick(float DeltaSeconds)
 {
-	Super::Tick(DeltaSeconds); // 0x14351f760
+	Super::Tick(DeltaSeconds); // 0x143511db0
 	if (ballSpawnerComponent == nullptr)
 	{
 		return;
@@ -132,7 +127,7 @@ void ATrainingModeMiniGame::Tick(float DeltaSeconds)
 			ballRespawnTimer += DeltaSeconds;           // +0x2B4
 			if (ballRespawnTimer >= ballRespawnDuration) // +0x2B0
 			{
-				RespawnBall(); // 0x1454ca270
+				RespawnBall(); // 0x14558e930
 			}
 		}
 	}
@@ -153,11 +148,11 @@ void ATrainingModeMiniGame::Tick(float DeltaSeconds)
 	// the ball spawner circles SpawnerBase in the Y/Z plane
 	const float Radians = SpawnerOrbitAngle * (UE_PI / 180.f);
 	const FVector SpawnerLocation(SpawnerBase.X, FMath::Sin(Radians) * SpawnerOrbitRadius + SpawnerBase.Y, FMath::Cos(Radians) * SpawnerOrbitRadius + SpawnerBase.Z);
-	ballSpawnerComponent->SetWorldLocation(SpawnerLocation, false, nullptr, ETeleportType::None); // 0x1437f29c0
-	SpawnerOrbitAngle = FMath::Fmod(DeltaSeconds * SpawnerOrbitSpeed + SpawnerOrbitAngle, 360.f); // 0x14303f6e0
+	ballSpawnerComponent->SetWorldLocation(SpawnerLocation, false, nullptr, ETeleportType::None); // 0x1437e1670
+	SpawnerOrbitAngle = FMath::Fmod(DeltaSeconds * SpawnerOrbitSpeed + SpawnerOrbitAngle, 360.f); // 0x14303af50
 }
 
-// 0x1454c9680: places the goalie and the goal for the current level around GoalBase (+0x368). Levels 2..4 sink the goalie (Z - 670) and
+// 0x1454c9680[22284]: places the goalie and the goal for the current level around GoalBase (+0x368). Levels 2..4 sink the goalie (Z - 670) and
 // put the goal on a ring of 2 * CurrentLaunchRadius; levels 5..10 activate the goalie at the base and put the goal at random radii in
 // [goalMinRad, goalMaxRad]; other levels sink the goalie and put the goal straight in front (X - 200). Challenge scaling then levels up.
 void ATrainingModeMiniGame::PlaceGoalAndGoalie()
@@ -168,7 +163,7 @@ void ATrainingModeMiniGame::PlaceGoalAndGoalie()
 	const float RadiusZ = (float)(FMath::Rand() & 0x7FFF) * (1.f / 32767.f) * (goalMaxRad - goalMinRad) + goalMinRad;
 	const float Sin = FMath::Sin(Angle);
 	const float Cos = FMath::Cos(Angle);
-	const FVector SunkGoalie(GoalBase.X, GoalBase.Y, GoalBase.Z - 670.0); // 0x148575200 = 670
+	const FVector SunkGoalie(GoalBase.X, GoalBase.Y, GoalBase.Z - 670.0); // 0x148575200[22284] = 670
 	FVector GoalLocation(GoalBase.X - 200.0, GoalBase.Y, GoalBase.Z);
 	switch (difficultyLevel) // +0x2A4
 	{
@@ -191,7 +186,7 @@ void ATrainingModeMiniGame::PlaceGoalAndGoalie()
 	}
 	if (goal != nullptr) // +0x2D8
 	{
-		goal->SetActorLocation(GoalLocation, false, nullptr, ETeleportType::None); // 0x14351a8c0
+		goal->SetActorLocation(GoalLocation, false, nullptr, ETeleportType::None); // 0x14350cb10
 	}
 	if (bChallengeMode && bScalingDifficulty) // +0x2A1 / +0x2A0
 	{
@@ -200,7 +195,7 @@ void ATrainingModeMiniGame::PlaceGoalAndGoalie()
 	}
 }
 
-// 0x1454ca270: a new ball is spawned and launched from the spawner at the held block's arc, reaching it after ballLaunchTimeToPlayer;
+// 0x14558e930: a new ball is spawned and launched from the spawner at the held block's arc, reaching it after ballLaunchTimeToPlayer;
 // OnBallThrown is bound to its grabbable and OnBallLaunched is broadcast with the spawn location
 void ATrainingModeMiniGame::RespawnBall()
 {
@@ -219,7 +214,7 @@ void ATrainingModeMiniGame::RespawnBall()
 	float Radius = scalingBallLaunchRadius; // +0x2AC at level 1
 	if (difficultyLevel != 1)
 	{
-		// (min + rand01 * (max - min)) degrees -> radians (0x14733d7e8, 0x148557598 = 1/32767 * pi/180)
+		// (min + rand01 * (max - min)) degrees -> radians (0x14733d7e8[22284], 0x148557598[22284] = 1/32767 * pi/180)
 		Angle = (float)(FMath::Rand() & 0x7FFF) * (UE_PI / 180.f / 32767.f) * (BlockMaxAngle - BlockMinAngle) + BlockMinAngle * (UE_PI / 180.f);
 		Radius = CurrentLaunchRadius; // +0x348
 	}
@@ -227,16 +222,16 @@ void ATrainingModeMiniGame::RespawnBall()
 	const FVector BallLocation = Ball->GetActorLocation();
 	if (ADiscEntity* Disc = ballSpawnerComponent->GetSpawnedBall())
 	{
-		Disc->SetVelocity((Target - BallLocation) * (1.0 / ballLaunchTimeToPlayer)); // 0x145378b30, +0x2A8
+		Disc->SetVelocity((Target - BallLocation) * (1.0 / ballLaunchTimeToPlayer)); // 0x145415910, +0x2A8
 	}
 	if (UGrabbableComponent* Grabbable = Ball->FindComponentByClass<UGrabbableComponent>()) // vtable +0x6F0
 	{
 		Grabbable->OnThrown.AddUniqueDynamic(this, &ATrainingModeMiniGame::OnBallThrown); // +0x2D0
 	}
-	OnBallLaunched.Broadcast(Ball->GetActorLocation()); // +0x330, 0x14530e3d0
+	OnBallLaunched.Broadcast(Ball->GetActorLocation()); // +0x330, 0x14530e3d0[22284]
 }
 
-// 0x1454c4820
+// 0x145581070
 void ATrainingModeMiniGame::UpdateDifficulty()
 {
 	CurrentLaunchRadius = (float)(difficultyLevel - 1) * scalingBallLaunchRadius;
@@ -251,7 +246,7 @@ void ATrainingModeMiniGame::UpdateDifficulty()
 	}
 }
 
-// 0x145496c60 (+0x340 = 300, +0x344 = 60, +0x388 = 360: the SpawnerOrbitRadius / SpawnerOrbitSpeed / BlockMaxAngle member defaults)
+// 0x14555dab0 (+0x340 = 300, +0x344 = 60, +0x388 = 360: the SpawnerOrbitRadius / SpawnerOrbitSpeed / BlockMaxAngle member defaults)
 ATrainingModeMiniGame::ATrainingModeMiniGame()
 {
 	PrimaryActorTick.bCanEverTick = true; // +0x3A |= 2
@@ -269,3 +264,23 @@ ATrainingModeMiniGame::ATrainingModeMiniGame()
 	goalMaxRad = 700.f;                   // +0x2C8
 	ballSpawnerComponent = CreateDefaultSubobject<UBallSpawnerComponent>(TEXT("BallSpawner")); // +0x298
 }
+
+
+#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
+// native thunk 0x1434525e0, impl vtable slot 227 0x14557ed30: the scored ball freezes; scaling (non-challenge) mode moves up one level (1..10)
+void ATrainingModeMiniGame::ServerOnGoal_Implementation()
+{
+	if (ballSpawnerComponent != nullptr && ballSpawnerComponent->SpawnedBalls.Num() > 0)
+	{
+		if (ADiscEntity* Ball = Cast<ADiscEntity>(ballSpawnerComponent->SpawnedBalls[0])) // +0x4F0
+		{
+			Ball->Freeze(true);
+		}
+	}
+	if (bScalingDifficulty && !bChallengeMode) // +0x2A0 / +0x2A1
+	{
+		difficultyLevel = FMath::Max((difficultyLevel + 1) % 11, 1); // +0x2A4
+		UpdateDifficulty();
+	}
+}
+#endif // CL 22284 reference (stubbed)

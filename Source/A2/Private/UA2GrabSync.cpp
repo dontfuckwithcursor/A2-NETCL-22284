@@ -1,5 +1,6 @@
-// @reconstructed
-// NOTE: done: ctor (0x14535fc50), BeginPlay (0x145363b80), OnGrab (0x1453744e0), OnRelease (0x145374a90). Tick slot = default.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x1453ba4b0): owned function CHANGED since CL 22284 (0x145363b80); re-reconstruct from the 31419 binary
+// NOTE: done: ctor (0x1453b7db0), BeginPlay (0x1453ba4b0), OnGrab (0x1453ca440), OnRelease (0x1453ca840). Tick slot = default.
 // NOTE: sub_14371DC70 = GetOwnerRole(); sub_145361B00 = FMulticastScriptDelegate AddUnique (AddUniqueDynamic).
 #include "UA2GrabSync.h"
 #include "AVRPawn.h"
@@ -30,7 +31,7 @@ void UA2GrabSync::BeginPlay()
 	}
 }
 
-// native thunk 0x1452e3ea0
+// native thunk 0x14531df10
 void UA2GrabSync::OnGrab(UGrabComponent* grabComponent)
 {
 	if (grabComponent)
@@ -42,7 +43,7 @@ void UA2GrabSync::OnGrab(UGrabComponent* grabComponent)
 	}
 }
 
-// native thunk 0x1452e42f0
+// native thunk 0x14531e0c0
 void UA2GrabSync::OnRelease(UGrabComponent* grabComponent)
 {
 	if (grabComponent)

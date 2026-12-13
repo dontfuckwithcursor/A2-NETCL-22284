@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -23,19 +23,19 @@ public:
 	TArray<float> MaterialScalarParams; // 0x0048
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	float GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam InParamName) const; // thunk 0x1452dee40
+	float GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam InParamName) const; // thunk 0x145314210
 	UFUNCTION(BlueprintPure, Category="A2")
-	FVector2D GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param InParamName) const; // thunk 0x1452deed0
+	FVector2D GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param InParamName) const; // thunk 0x1453142a0
 	UFUNCTION(BlueprintPure, Category="A2")
-	FVector4f GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param InParamName) const; // thunk 0x1452def70
+	FVector4f GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param InParamName) const; // thunk 0x145314340
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam InParamName, float InScalarParam); // thunk 0x1452df440
+	void SetMaterialScalarParameter(EA2CosmeticMaterialScalarParam InParamName, float InScalarParam); // thunk 0x145315730
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param InParamName, const FVector2D& InVectorParam); // thunk 0x1452df510
+	void SetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param InParamName, const FVector2D& InVectorParam); // thunk 0x145315800
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param InParamName, const FVector4f& InVectorParam); // thunk 0x1452df5f0
+	void SetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param InParamName, const FVector4f& InVectorParam); // thunk 0x1453158e0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetMaterialVector4ParameterWithLinearColor(EA2CosmeticMaterialVec4Param InParamName, const FLinearColor& InLinearColorParam); // thunk 0x1452df6d0
+	void SetMaterialVector4ParameterWithLinearColor(EA2CosmeticMaterialVec4Param InParamName, const FLinearColor& InLinearColorParam); // thunk 0x1453159c0
 
 	UA2CosmeticLoadout();
 };

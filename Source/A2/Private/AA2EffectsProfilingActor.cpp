@@ -1,5 +1,8 @@
-// @reconstructed
-// NOTE: BeginPlay (slot 114, 0x14545a5a0) from the vtable.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ea580); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454e3830): owned function CHANGED since CL 22284 (0x145452f00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145433ef0): owned function CHANGED since CL 22284 (0x14545a5a0); re-reconstruct from the 31419 binary
+// NOTE: BeginPlay (slot 114, 0x145433ef0) from the vtable.
 #include "AA2EffectsProfilingActor.h"
 #include "AA2GameModeBase.h"
 #include "AVRAIController.h"
@@ -8,7 +11,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
 
-// slot 114, 0x14545a5a0: on the authority NumberOfBots bots are spawned around the actor (random unit direction, distance in
+// slot 114, 0x145433ef0: on the authority NumberOfBots bots are spawned around the actor (random unit direction, distance in
 // RandomDistanceFromCenter): the game mode's AIControllerClass and AIPlayerClass (+0x330 / +0x338) are spawned deferred (owner this,
 // always spawn), the pawn gets bSkipNetVarsSubscriptions and the next free PlayerIndex, the controller random movement around the spawn
 // point; both finish spawning, the controller possesses the pawn, and the bot's sounds can be switched off.
@@ -26,7 +29,7 @@ void AA2EffectsProfilingActor::BeginPlay()
 		const double Distance = FMath::FRand() * (RandomDistanceFromCenter.Y - RandomDistanceFromCenter.X) + RandomDistanceFromCenter.X; // +0x2A0
 		SpawnTransform.SetTranslation(SpawnTransform.GetTranslation() + Direction * Distance);
 
-		AA2GameModeBase* GameMode = GetWorld() != nullptr ? Cast<AA2GameModeBase>(GetWorld()->GetAuthGameMode()) : nullptr; // 0x1453ea580
+		AA2GameModeBase* GameMode = GetWorld() != nullptr ? Cast<AA2GameModeBase>(GetWorld()->GetAuthGameMode()) : nullptr; // 0x1453ea580[22284]
 		FActorSpawnParameters SpawnParams;
 		SpawnParams.Owner = this;
 		SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
@@ -38,7 +41,7 @@ void AA2EffectsProfilingActor::BeginPlay()
 
 		// shipping dereferences both without null checks
 		Pawn->bSkipNetVarsSubscriptions = true;             // +0x1280
-		Pawn->PlayerIndex = GameMode->GetNextFreePlayerIndex(); // +0x1C22, 0x1453eb5c0
+		Pawn->PlayerIndex = GameMode->GetNextFreePlayerIndex(); // +0x1C22, 0x145440ea0
 		Controller->bRandomMovement = true;                  // +0x860 (word store: bPatrolMovement = false)
 		Controller->bPatrolMovement = false;
 		Controller->HomePos = SpawnTransform.GetTranslation(); // +0x868
@@ -52,7 +55,7 @@ void AA2EffectsProfilingActor::BeginPlay()
 	}
 }
 
-// ctor 0x145452f00 (shipping; AActor() first)
+// ctor 0x1454e3830 (shipping; AActor() first)
 AA2EffectsProfilingActor::AA2EffectsProfilingActor()
 {
 	PrimaryActorTick.bCanEverTick = false;          // byte +0x3A &= 0xF9

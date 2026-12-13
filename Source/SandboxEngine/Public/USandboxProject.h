@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -9,7 +10,7 @@
 
 class USandboxEngine;
 
-// shipping size 0x1D8
+// shipping size 0x218
 UCLASS(Blueprintable, BlueprintType)
 class SANDBOXENGINE_API USandboxProject : public UObject, public IImGuiDebuggable
 {

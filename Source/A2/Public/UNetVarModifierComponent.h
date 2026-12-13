@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -17,8 +18,8 @@ class A2_API UNetVarModifierComponent : public ULuauBehavior, public ILuauPlugin
 	GENERATED_BODY()
 
 public:
-	UNetVarModifierComponent(); // ctor 0x14538bd50
+	UNetVarModifierComponent(); // ctor 0x1453e39c0
 
 	UFUNCTION()
-	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x1453304e0
+	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x145384710
 };

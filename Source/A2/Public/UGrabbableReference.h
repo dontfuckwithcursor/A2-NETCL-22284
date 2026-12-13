@@ -9,7 +9,7 @@
 
 class UGrabbableComponent;
 
-// shipping size 0x240
+// shipping size 0x250
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UGrabbableReference : public USceneComponent
 {
@@ -17,9 +17,9 @@ class A2_API UGrabbableReference : public USceneComponent
 
 public:
 	UPROPERTY(Instanced)
-	TObjectPtr<UGrabbableComponent> BaseGrabbable; // 0x0230
+	TObjectPtr<UGrabbableComponent> BaseGrabbable; // 0x0240
 	UPROPERTY()
-	bool bFollowRefEvenIfAlreadyGrabbed = false; // 0x0238
+	bool bFollowRefEvenIfAlreadyGrabbed = false; // 0x0248
 
 	UGrabbableReference();
 };

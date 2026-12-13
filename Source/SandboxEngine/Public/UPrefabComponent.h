@@ -1,9 +1,9 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Components/SceneComponent.h"
+#include "Components/ActorComponent.h"
 #include "SandboxEngineTypes.h"
 #include "UObject/NoExportTypes.h"
 #include "USelectableTransform.h"
@@ -23,40 +23,40 @@ class UObjectPrefabDefinition;
 class UObjectPrefabDefinitionSettings;
 class UStaticMeshComponent;
 
-// shipping size 0x460
+// shipping size 0x2D0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
-class SANDBOXENGINE_API UPrefabComponent : public USceneComponent, public ISelectableTransform
+class SANDBOXENGINE_API UPrefabComponent : public UActorComponent, public ISelectableTransform
 {
 	GENERATED_BODY()
 
 public:
 	DECLARE_DYNAMIC_DELEGATE(FGenericVoidDelegate);
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="A2")
-	bool bShouldTickWhenVisible = false; // 0x0238
+	bool bShouldTickWhenVisible = false; // 0x00B0
 	UPROPERTY(Instanced)
-	TObjectPtr<UA2Object> A2Object; // 0x0240
+	TObjectPtr<UA2Object> A2Object; // 0x00B8
 	UPROPERTY(EditAnywhere, Replicated, Category="A2")
-	FString NetworkGUId; // 0x0248
+	FPrefabComponentID NetworkGUId; // 0x00C0
 	UPROPERTY(EditAnywhere, Instanced, Category="A2")
-	TObjectPtr<UObjectPrefabDefinitionSettings> Settings; // 0x0258
+	TObjectPtr<UObjectPrefabDefinitionSettings> Settings; // 0x00D0
 	UPROPERTY()
-	TArray<TObjectPtr<UStaticMeshComponent>> StaticMeshes; // 0x0260
+	TArray<TObjectPtr<UStaticMeshComponent>> StaticMeshes; // 0x00D8
 	UPROPERTY(EditAnywhere, Replicated, Category="A2")
-	bool isLocked = false; // 0x0271
+	bool isLocked = false; // 0x00E9
 	UPROPERTY()
-	TObjectPtr<UObjectPrefabDefinition> prefabDefinition; // 0x0278
+	TObjectPtr<UObjectPrefabDefinition> prefabDefinition; // 0x00F0
 	UPROPERTY(Instanced)
-	TObjectPtr<ULuauScriptComponent> scriptComponent; // 0x0280
+	TObjectPtr<ULuauScriptComponent> scriptComponent; // 0x00F8
 	UPROPERTY()
-	TMap<FString, TObjectPtr<ULuauBehavior>> CComponentsIDTable; // 0x02F0
+	TMap<FString, TObjectPtr<ULuauBehavior>> CComponentsIDTable; // 0x0168
 	UPROPERTY()
-	TMap<FString, TObjectPtr<ULuauBehavior>> CComponentsNameTable; // 0x0340
+	TMap<FString, TObjectPtr<ULuauBehavior>> CComponentsNameTable; // 0x01B8
 	UPROPERTY()
-	TObjectPtr<AActor> actor; // 0x03E8
+	TObjectPtr<AActor> actor; // 0x0260
 	UPROPERTY()
-	TArray<TObjectPtr<AActor>> subActors; // 0x0400
+	TArray<TObjectPtr<AActor>> subActors; // 0x0278
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	TObjectPtr<ULoadedGameMode> Gamemode; // 0x0440
+	TObjectPtr<ULoadedGameMode> Gamemode; // 0x02B8
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
@@ -64,47 +64,47 @@ public:
 	TArray<ULE_ComponentGenerator*> ComponentGenerators; // shipping +0x448 (non-reflected, filled by BeginComponent)
 	bool bEditorScaleOverridden = false; // shipping +0x430 (set by BP_SetEditorAbsoluteScale)
 	// Shipping +0x290 / +0x2A8 / +0x2C0 / +0x2D8 (non-reflected): native multicast delegates every ULuauBehavior of the prefab binds in its
-	// slot 193 (0x1446dff80, AddUObject 0x141fc0530) to slots 198 / 199 / 200 / 197. Broadcast by the prefab state machine below. Names INFERRED.
+	// slot 193 (0x14476d8e0, AddUObject 0x141fc1410) to slots 198 / 199 / 200 / 197. Broadcast by the prefab state machine below. Names INFERRED.
 	FSimpleMulticastDelegate OnPrefabEvent;      // +0x290 -> LuauSlot198_OnPrefabEvent
 	FSimpleMulticastDelegate OnBindGameData;     // +0x2A8 -> LuauSlot199_BindGameData
 	FSimpleMulticastDelegate OnUnbindNetVars;    // +0x2C0 -> LuauSlot200_UnbindNetVars
 	FSimpleMulticastDelegate OnBindServerData;   // +0x2D8 -> LuauSlot197_BindServerData
 
-	// ---- spawn runtime (USandboxEngine::SpawnPrefab 0x14472a980; shipping offsets in the comments) ----
-	bool bComponentsSetUp = false;   // +0x270 (SetupBehaviors 0x1446e05d0 runs once)
+	// ---- spawn runtime (USandboxEngine::SpawnPrefab 0x14472a980[22284]; shipping offsets in the comments) ----
+	bool bComponentsSetUp = false;   // +0x270 (SetupBehaviors 0x144763430 runs once)
 	bool bIgnoreDataTransform = false; // +0x273 (when set, data changes do not move the actor)
 	int32 PrefabState = 0;           // +0x28C 0 spawned, 1 components set up, 2 active (gamemode loaded), 3 playing
 	bool bSpawned = false;           // +0x390
 	FNetVarRef RootRef;              // +0x3A0 the prefab's node under the gamemode's "objects"
 	FString PrefabName;              // +0x3F0 data "name"
 
-	// 0x1446e05d0: the behaviors' Luau type binding (bridge type by component name), then the components are marked set up (state 1).
+	// 0x144763430: the behaviors' Luau type binding (bridge type by component name), then the components are marked set up (state 1).
 	void SetupBehaviors(USandboxEngine* Engine);
-	// 0x1446e3340: the data's transform (relative to the slot) and name applied to the actor.
+	// 0x1446e3340[22284]: the data's transform (relative to the slot) and name applied to the actor.
 	void ApplyData(const FNetworkedObjectPrefabData& Data);
-	// 0x1446eb6d0: the prefab node changed: re-applies the data.
+	// 0x1446eb6d0[22284]: the prefab node changed: re-applies the data.
 	void OnPrefabDataChanged();
-	// state 1 -> 2 (0x1446ef420 when the gamemode is loaded): the LOD entry is enabled (+0xCA) and the behaviors bind their net vars.
+	// state 1 -> 2 (0x1446ef420[22284] when the gamemode is loaded): the LOD entry is enabled (+0xCA) and the behaviors bind their net vars.
 	void ActivatePrefab();
-	// state 2 -> 3 (0x1446ef420 when the gamemode plays): external references bound into the scripts, then their "BeginPlay".
+	// state 2 -> 3 (0x1446ef420[22284] when the gamemode plays): external references bound into the scripts, then their "BeginPlay".
 	void BeginPrefabPlay();
 	void StartPrefabData();
 	void RunPrefabScripts();
 	void StopPrefabPlay();
 	void ForEachBehavior(TFunctionRef<void(class ULuauBehavior*)> Function);
-	// Teardown for USandboxEngine::DespawnPrefab (0x1446efa50): subscriptions dropped, sub actors and the actor destroyed.
+	// Teardown for USandboxEngine::DespawnPrefab (0x1446efa50[22284]): subscriptions dropped, sub actors and the actor destroyed.
 	void DespawnPrefab();
-	// 0x1446FCED0 (callers: EndPlay 0x1446d29c0, AModuleSlot::EndPlay 0x1446d28c0): the prefab stops for good (state 4). Name INFERRED.
+	// 0x14477f6f0 (callers: EndPlay 0x144758150, AModuleSlot::EndPlay 0x144758050): the prefab stops for good (state 4). Name INFERRED.
 	void ShutdownPrefab();
-	// Editor transform setters (names INFERRED). The absolute ones (0x1446F8660 / 0x1446F8970) work in the attached slot's space; the relative
-	// ones are this component's ISelectableTransform I-vtable slots 17 / 19 / 18 (0x1446f8bd0 / 0x1446f8cf0 / 0x1446f8e10; I-vtable
-	// 0x148040bd8 at +0x230). Each sets bEditorScaleOverridden (+0x430), writes the value into the prefab data and moves the actor.
+	// Editor transform setters (names INFERRED). The absolute ones (0x14477b0b0 / 0x14477b4a0) work in the attached slot's space; the relative
+	// ones are this component's ISelectableTransform I-vtable slots 17 / 19 / 18 (0x14472a4a0 / 0x14472a5b0 / 0x14472a570; I-vtable
+	// 0x1481069d0 at +0x230). Each sets bEditorScaleOverridden (+0x430), writes the value into the prefab data and moves the actor.
 	void SetEditorAbsolutePosition(FVector Position);
 	void SetEditorAbsoluteRotation(const FQuat& Rotation);
 	void SetEditorRelativePosition(const FVector& Position);
 	void SetEditorRelativeRotation(const FQuat& Rotation);
 	void SetEditorRelativeScale(const FVector& Scale);
-	// The data write-back the setters share (0x1446B5780 on RootRef): see UPrefabComponent.cpp.
+	// The data write-back the setters share (0x1446B5780[22284] on RootRef): see UPrefabComponent.cpp.
 	void WritePrefabTransformLeaf(const TCHAR* ChildName, FNetVarNodePtr NewLeaf);
 
 	UPrefabComponent(const FObjectInitializer& ObjectInitializer);
@@ -114,19 +114,19 @@ public:
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	ULE_ComponentGenerator* BeginComponent(FName ComponentName); // thunk 0x1446a5700
+	ULE_ComponentGenerator* BeginComponent(FName ComponentName); // thunk 0x14472ac10
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BP_SetEditorAbsolutePosition(const FVector& position); // thunk 0x1446a53a0
+	void BP_SetEditorAbsolutePosition(const FVector& position); // thunk 0x14472a8b0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BP_SetEditorAbsoluteRotation(const FQuat& rotator); // thunk 0x1446a5430
+	void BP_SetEditorAbsoluteRotation(const FQuat& rotator); // thunk 0x14472a940
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BP_SetEditorAbsoluteScale(const FVector& scale); // thunk 0x1446a54c0
+	void BP_SetEditorAbsoluteScale(const FVector& scale); // thunk 0x14472a9d0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BP_SetEditorRelativePosition(const FVector& position); // thunk 0x1446a5550
+	void BP_SetEditorRelativePosition(const FVector& position); // thunk 0x14472aa60
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BP_SetEditorRelativeRotation(const FQuat& rotator); // thunk 0x1446a55e0
+	void BP_SetEditorRelativeRotation(const FQuat& rotator); // thunk 0x14472aaf0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void BP_SetEditorRelativeScale(const FVector& scale); // thunk 0x1446a5670
+	void BP_SetEditorRelativeScale(const FVector& scale); // thunk 0x14472ab80
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void SetupComponents();
 };

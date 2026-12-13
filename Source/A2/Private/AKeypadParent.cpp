@@ -1,10 +1,13 @@
-// @reconstructed
-// NOTE: done: CreateKeypad (0x14541f270), CreateTemplateIP (0x145420500), HandleButtonPressed (0x1454286b0).
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145474590): cited-game function CHANGED since CL 22284 (0x14541f270); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145475ad0): cited-game function CHANGED since CL 22284 (0x145420500); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14547a8a0): cited-game function CHANGED since CL 22284 (0x1454286b0); re-reconstruct from the 31419 binary
+// NOTE: done: CreateKeypad (0x145474590), CreateTemplateIP (0x145475ad0), HandleButtonPressed (0x14547a8a0).
 // NOTE: Debug IP keypad: 12 keys "1".."9", ".", "0", "<-" in a 3-wide grid (25 units + 2 spacing) plus an ENTER key; ENTER appends
 // NOTE: ":7777" when no port was typed and calls UA2SessionSubsystem::DirectConnectToServerByIPAndPort. CreateTemplateIP spawns
 // NOTE: 4 preset-address buttons. Each button's OnLocalButtonPressedNative (+0x2C0) is bound to HandleButtonPressed.
 // NOTE: The button text is placed at (Extent.X*2+1 + RelLoc.X, RelLoc.Y + Extent.Y, RelLoc.Z + Extent.Z), using the button mesh bounds.
-// NOTE: ctor 0x14540b290 (RootComp + the "Enter Server IP" text) and BeginPlay 0x145416c60 (CreateKeypad, CreateTemplateIP).
+// NOTE: ctor 0x145465460 (RootComp + the "Enter Server IP" text) and BeginPlay 0x14546d0f0 (CreateKeypad, CreateTemplateIP).
 // NOTE: the attachment rules global dword_149A072B4 is FAttachmentTransformRules::KeepRelativeTransform (verified, see KeypadAttachRules).
 #include "AKeypadParent.h"
 #include "AKeypadButton.h"
@@ -20,7 +23,7 @@ namespace
 {
 	// dword_149A072B4 = FAttachmentTransformRules::KeepRelativeTransform: an all-zero (.bss, {KeepRelative x3, bWeld false})
 	// 4-byte object that nothing writes (pedis refs: only reads/leas, ~30 engine sites). Its .data siblings decode as
-	// KeepWorldTransform 0x149543bb0 (01 01 01 00) and SnapToTargetNotIncludingScale 0x149543bb4 (02 02 01 00).
+	// KeepWorldTransform 0x149653b00 (01 01 01 00) and SnapToTargetNotIncludingScale 0x149653b04 (02 02 01 00).
 	const FAttachmentTransformRules& KeypadAttachRules()
 	{
 		return FAttachmentTransformRules::KeepRelativeTransform;
@@ -36,22 +39,22 @@ namespace
 	}
 }
 
-// native thunk 0x14532c090, impl 0x14541f270
-// 0x14540b290
+// native thunk 0x145384810, impl 0x145474590
+// 0x145465460
 AKeypadParent::AKeypadParent()
 {
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootComp"));
 	ipTextRender = CreateDefaultSubobject<UTextRenderComponent>(TEXT("ip_text")); // +0x298
 	ipTextRender->SetupAttachment(RootComponent);
-	ipTextRender->SetText(FText::FromString(TEXT("Enter Server IP"))); // 0x14588e450
+	ipTextRender->SetText(FText::FromString(TEXT("Enter Server IP"))); // 0x145923cb0
 	ipTextRender->SetHorizontalAlignment(EHTA_Center);
 	ipTextRender->SetVerticalAlignment(EVRTA_TextCenter);
-	// relative location (0, -25, 50), keeping the current relative rotation (0x14584f950)
+	// relative location (0, -25, 50), keeping the current relative rotation (0x14584f950[22284])
 	ipTextRender->SetRelativeLocationAndRotation(FVector(0.0, -25.0, 50.0), ipTextRender->GetRelativeRotation());
 	ipTextRender->SetRelativeScale3D(FVector(1.0, 1.0, 1.0));
 }
 
-// slot 114, 0x145416c60
+// slot 114, 0x14546d0f0
 void AKeypadParent::BeginPlay()
 {
 	Super::BeginPlay();
@@ -123,7 +126,7 @@ void AKeypadParent::CreateKeypad()
 	}
 }
 
-// native thunk 0x14532c0b0, impl 0x145420500
+// native thunk 0x145384830, impl 0x145475ad0
 void AKeypadParent::CreateTemplateIP()
 {
 	TArray<FString> Addresses = { TEXT("127.0.0.1:7777"), TEXT("97.99.194.243:7777"), TEXT("72.213.139.123:7777"), TEXT("76.121.98.84:7777") };
@@ -162,7 +165,7 @@ void AKeypadParent::CreateTemplateIP()
 	}
 }
 
-// native thunk 0x14532c1c0, impl 0x1454286b0
+// native thunk 0x145384970, impl 0x14547a8a0
 void AKeypadParent::HandleButtonPressed(const FString& buttonValue)
 {
 	if (buttonValue == FString("<-"))

@@ -1,10 +1,75 @@
-// @reconstructed
-// NOTE: Done: ctor 0x145455640, BeginPlay 0x14545b860 (script message hook lambda 0x145461fd0 -> 0x14544f310), TickComponent 0x145488910,
-// NOTE:   EndPlay / OnComponentDestroyed, OnKeyPressed 0x145470050, SaveCameraConfig 0x145481960 (+ Lua table -> JSON 0x14546e9b0),
-// NOTE:   ReloadCameras 0x145469700 (luau-lsp settings 0x14545fdf0, LoadCamerasFromDirectory 0x14546cf30, configs 0x145464890 / 0x14546b820,
-// NOTE:   CreateCameraBundle 0x1454603e0 + JSON -> Lua 0x14546ae00, directory watchers 0x14472dd80), the watcher callbacks
-// NOTE:   OnScriptDirectoryChanged 0x145471390 / OnConfigDirectoryChanged 0x14546f850 (config file load 0x145473740, directory
-// NOTE:   suffix strip 0x14547c4f0), debug windows 0x14547d6c0 / 0x14547c5d0 / 0x14547e500 / 0x14547ea00 (Camera Logs) / 0x14547ea20.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14445a380): cited-game function CHANGED since CL 22284 (0x144432ec0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144551100): cited-game function CHANGED since CL 22284 (0x1445110f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445c1040); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445c3e50); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445c3fc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144646340): cited-game function CHANGED since CL 22284 (0x1445e59c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1445ff8e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144601530); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144601710); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144609a40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446108d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144611bb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144613a00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144614390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144619a30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14461a510); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144694e30): cited-game function CHANGED since CL 22284 (0x144623390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14472dd80); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454339d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14544e3f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14544e4e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14544ec40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14544f310); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145450830); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14551df90): cited-game function CHANGED since CL 22284 (0x145450a20); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454515a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145451940); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14551fd80): owned function CHANGED since CL 22284 (0x145455640); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145526160): owned function CHANGED since CL 22284 (0x14545b860); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454603e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145461c00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552b960): owned function CHANGED since CL 22284 (0x145461e50); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552bc10): cited-game function CHANGED since CL 22284 (0x145461fd0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454647f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145464890); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552d610): cited-game function CHANGED since CL 22284 (0x1454655b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14552d700): cited-game function CHANGED since CL 22284 (0x1454657f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145469700); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1455337c0): cited-game function CHANGED since CL 22284 (0x14546ae00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14546bc90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14546cf30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14546e110); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145536db0): cited-game function CHANGED since CL 22284 (0x14546e9b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14546f250); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145539a90): owned function CHANGED since CL 22284 (0x14546f6e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14546f850); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14553b360): cited-game function CHANGED since CL 22284 (0x145470050); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145471390); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145473740); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547c4f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547c5d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547d6c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547e500); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547e9f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547ea00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547ea10); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14547ea20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554b8f0): cited-game function CHANGED since CL 22284 (0x145481960); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145552e20): owned function CHANGED since CL 22284 (0x145488910); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145553fb0): cited-game function CHANGED since CL 22284 (0x14548af40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14548c960); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145556960): cited-game function CHANGED since CL 22284 (0x145490520); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14554b4d0): cited-game function CHANGED since CL 22284 (0x1454c0dc0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c6750); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454cbde0); re-reconstruct from the 31419 binary
+// NOTE: Done: ctor 0x14551fd80, BeginPlay 0x145526160 (script message hook lambda 0x14552bc10 -> 0x14544f310[22284]), TickComponent 0x145552e20,
+// NOTE:   EndPlay / OnComponentDestroyed, OnKeyPressed 0x14553b360, SaveCameraConfig 0x14554b8f0 (+ Lua table -> JSON 0x145536db0),
+// NOTE:   ReloadCameras 0x145469700[22284] (luau-lsp settings 0x145528870, LoadCamerasFromDirectory 0x14546cf30[22284], configs 0x145464890[22284] / 0x1455341e0,
+// NOTE:   CreateCameraBundle 0x1454603e0[22284] + JSON -> Lua 0x1455337c0, directory watchers 0x14472dd80[22284]), the watcher callbacks
+// NOTE:   OnScriptDirectoryChanged 0x145471390[22284] / OnConfigDirectoryChanged 0x14546f850[22284] (config file load 0x145473740[22284], directory
+// NOTE:   suffix strip 0x14547c4f0[22284]), debug windows 0x14547d6c0[22284] / 0x14547c5d0[22284] / 0x14547e500[22284] / 0x14547ea00[22284] (Camera Logs) / 0x14547ea20[22284].
 #include "UCameraLoader.h"
 #include "UA2GameUserSettings.h"
 #include "Engine/Engine.h"
@@ -43,21 +108,21 @@ namespace
 {
 	void CallCameraScriptFunction(const FCameraLoaderEntry& Entry, const char* FunctionName, const TCHAR* Context, const float* DeltaTime);
 
-	// The F2-F7 window keys of TickComponent 0x145488910: toggle the window while the debug windows are shown, else show them and open it.
+	// The F2-F7 window keys of TickComponent 0x145552e20: toggle the window while the debug windows are shown, else show them and open it.
 	void ToggleDebugWindow(UImGuiManager* ImGuiManager, const char* Path)
 	{
 		if (ImGuiManager == nullptr)
 		{
 			return; // shipping passes the subsystem unchecked
 		}
-		if (UImGuiManager::IsShowingWindows()) // 0x149C078C0
+		if (UImGuiManager::IsShowingWindows()) // 0x149d22688
 		{
-			ImGuiManager->ToggleWindow(Path, true); // 0x1445c3fc0
+			ImGuiManager->ToggleWindow(Path, true); // 0x1445c3fc0[22284]
 		}
 		else
 		{
-			ImGuiManager->ToggleImGui();          // 0x1445c3e50
-			ImGuiManager->OpenWindow(Path, true); // 0x1445c1040
+			ImGuiManager->ToggleImGui();          // 0x1445c3e50[22284]
+			ImGuiManager->OpenWindow(Path, true); // 0x1445c1040[22284]
 		}
 	}
 }
@@ -78,8 +143,8 @@ void UCameraLoader::BeginPlay()
 {
 	Super::BeginPlay();
 	PlayerController = GetWorld()->GetFirstPlayerController();
-	// scriptRunner +0xB0 (the runner's script message hook) = a lambda capturing this (instance vtable 0x14856dec8, Execute 0x145461fd0,
-	// IsSafeToExecute always true) that forwards to 0x14544f310.
+	// scriptRunner +0xB0 (the runner's script message hook) = a lambda capturing this (instance vtable 0x14867d670, Execute 0x14552bc10,
+	// IsSafeToExecute always true) that forwards to 0x14544f310[22284].
 	if (scriptRunner != nullptr) // shipping dereferences it unchecked
 	{
 		scriptRunner->OnScriptMessage.BindLambda([this](uint8 Severity, FString Source, const FLuauBridgeRef& Value)
@@ -93,18 +158,18 @@ void UCameraLoader::BeginPlay()
 void UCameraLoader::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	DestroyLoadedCameras(); // inlined
-	Super::EndPlay(EndPlayReason); // 0x143715a90
+	Super::EndPlay(EndPlayReason); // 0x143705b30
 }
 
 void UCameraLoader::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14372c3c0
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
 	if (IsValid(PlayerController)) // +0xB8 (RF_MirroredGarbage check)
 	{
-		UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>(); // 0x1445be300 (looked up again per key in shipping)
-		if (PlayerController->WasInputKeyJustPressed(EKeys::F5)) // 0x143d41400
+		UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>(); // 0x14460c690 (looked up again per key in shipping)
+		if (PlayerController->WasInputKeyJustPressed(EKeys::F5)) // 0x143d31c30
 		{
-			ReloadCameras(); // 0x145469700
+			ReloadCameras(); // 0x145469700[22284]
 		}
 		if (PlayerController->WasInputKeyJustPressed(EKeys::F2))
 		{
@@ -133,9 +198,9 @@ void UCameraLoader::TickComponent(float DeltaTime, ELevelTick TickType, FActorCo
 		USpectatorCamera* Camera = Cast<USpectatorCamera>(Entry.Component);
 		if (PlayerController != nullptr && PlayerController->WasInputKeyJustPressed(Entry.Binding.Key)) // +0xB8 (shipping does not re-check it here)
 		{
-			cameraManager->SetActiveCamera(Camera, Entry.Binding.Name, 0.5f, 0.5f, 0.5f, World); // 0x1454cbde0
+			cameraManager->SetActiveCamera(Camera, Entry.Binding.Name, 0.5f, 0.5f, 0.5f, World); // 0x1454cbde0[22284]
 		}
-		// NOTE: shipping skips the script ticks while the VM's "Lua disabled" latch 0x149C07DB4 is set; that latch is file-static in
+		// NOTE: shipping skips the script ticks while the VM's "Lua disabled" latch 0x149d22d2c is set; that latch is file-static in
 		// ULuauVM.cpp (Luau module, not owned), so it is not consulted here (a disabled VM fails the calls instead).
 		bool bAlwaysTick = false;
 		if (Entry.L != nullptr && Entry.EnvRef != -1 && lua_checkstack(Entry.L, 2))
@@ -158,18 +223,18 @@ void UCameraLoader::OnComponentDestroyed(bool bDestroyingHierarchy)
 	DestroyLoadedCameras(); // inlined
 	ScriptDirectoryChanged.Unbind(); // +0xC0
 	ConfigDirectoryChanged.Unbind(); // +0xD0
-	Super::OnComponentDestroyed(bDestroyingHierarchy); // 0x14371f9d0
+	Super::OnComponentDestroyed(bDestroyingHierarchy); // 0x14370fbf0
 }
 
-// native thunk 0x1453180a0
+// native thunk 0x145364720
 void UCameraLoader::OnKeyPressed(const FKey& Key)
 {
-	// 0x145470050: only while a camera is waiting for a new key (CurrentKeybindRemappingCamera +0x150 not empty).
+	// 0x14553b360: only while a camera is waiting for a new key (CurrentKeybindRemappingCamera +0x150 not empty).
 	if (CurrentKeybindRemappingCamera.Len() <= 0)
 	{
 		return;
 	}
-	// Key details (0x1433fc630): the key must be in the keyboard menu category (global 0x1497CA9E8) and not AnyKey (0x1497C87B8).
+	// Key details (0x1433fc630[22284]): the key must be in the keyboard menu category (global 0x1498e4c28) and not AnyKey (0x1498e29f8).
 	if (Key.GetMenuCategory() != EKeys::NAME_KeyboardCategory || Key == EKeys::AnyKey)
 	{
 		return;
@@ -178,34 +243,34 @@ void UCameraLoader::OnKeyPressed(const FKey& Key)
 	{
 		return Candidate.Binding.Name.Equals(CurrentKeybindRemappingCamera, ESearchCase::IgnoreCase); // +0x18 vs +0x150
 	});
-	if (Key != EKeys::Escape) // 0x1497C8950: Escape keeps the old key
+	if (Key != EKeys::Escape) // 0x1498e2b90: Escape keeps the old key
 	{
-		Entry->Binding.Key = Key; // 0x1433fa2c0 (no null check on Entry in shipping)
+		Entry->Binding.Key = Key; // 0x1433ed400 (no null check on Entry in shipping)
 	}
 	CurrentKeybindRemappingCamera = FString(TEXT(""));
-	SaveCameraConfig(Entry->Component, FString(""), false); // 0x145481960
+	SaveCameraConfig(Entry->Component, FString(""), false); // 0x14554b8f0
 }
 
-// Inlined in EndPlay 0x145461e50 and OnComponentDestroyed 0x14546f6e0.
+// Inlined in EndPlay 0x14552b960 and OnComponentDestroyed 0x145539a90.
 void UCameraLoader::DestroyLoadedCameras()
 {
 	for (FCameraLoaderEntry& Entry : LoadedCameras)
 	{
-		Entry.Component->GetOwner()->Destroy(false, true); // component +0x98 owner, 0x14354b6e0 (no null checks)
+		Entry.Component->GetOwner()->Destroy(false, true); // component +0x98 owner, 0x14354b6e0[22284] (no null checks)
 	}
 	for (FCameraLoaderEntry& Entry : LoadedCameras)
 	{
 		if (Entry.EnvRef != -1)
 		{
-			lua_unref(Entry.L, Entry.EnvRef); // 0x144627af0
+			lua_unref(Entry.L, Entry.EnvRef); // 0x1446997f0
 		}
 	}
-	LoadedCameras.Empty(); // element dtors (strings, keybinding 0x1453149c0), then ResizeAllocation 0x14390efd0
+	LoadedCameras.Empty(); // element dtors (strings, keybinding 0x145361ef0), then ResizeAllocation 0x1438fcb60
 }
 
 namespace
 {
-	// 0x1454657f0: env.metadata.defaultKeybind of a loaded camera script (a key name string), or an empty key.
+	// 0x14552d700: env.metadata.defaultKeybind of a loaded camera script (a key name string), or an empty key.
 	FKey GetCameraDefaultKeybind(const FCameraLoaderEntry& Entry)
 	{
 		lua_State* L = Entry.L; // +0x68 (ref +0x70)
@@ -224,7 +289,7 @@ namespace
 				lua_getfield(L, -1, "defaultKeybind");
 				if (lua_type(L, -1) == LUA_TSTRING) // type 5
 				{
-					Result = FKey(FName(UTF8_TO_TCHAR(lua_tostring(L, -1)))); // 0x14544ec40 -> FName 0x143139f60
+					Result = FKey(FName(UTF8_TO_TCHAR(lua_tostring(L, -1)))); // 0x14544ec40[22284] -> FName 0x1431356b0
 				}
 			}
 		}
@@ -232,21 +297,21 @@ namespace
 		return Result;
 	}
 
-	// 0x14548af40: {"keybind" (omitted when it is the script's default), "script", "customData" (empty object when unset)} as pretty JSON.
+	// 0x145553fb0: {"keybind" (omitted when it is the script's default), "script", "customData" (empty object when unset)} as pretty JSON.
 	FString SerializeCameraConfig(const FCameraLoaderKeybinding& Config, bool bKeyIsDefault)
 	{
 		TSharedRef<FJsonObject> Object = MakeShared<FJsonObject>();
 		if (!bKeyIsDefault)
 		{
-			Object->SetStringField(TEXT("keybind"), Config.Key.ToString()); // 0x1431e89b0
+			Object->SetStringField(TEXT("keybind"), Config.Key.ToString()); // 0x1431e3010
 		}
 		Object->SetStringField(TEXT("script"), Config.Script); // +0x28
 		const TSharedPtr<FJsonObject> CustomData = (Config.CustomData.IsSet() && Config.CustomData.GetValue().IsValid())
 			? Config.CustomData.GetValue() : MakeShared<FJsonObject>();
 		Object->SetObjectField(TEXT("customData"), CustomData);
 		FString Out;
-		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out, 0); // 0x143172830
-		FJsonSerializer::Serialize(Object, Writer, true);                           // 0x143180370
+		TSharedRef<TJsonWriter<>> Writer = TJsonWriterFactory<>::Create(&Out, 0); // 0x14316db50
+		FJsonSerializer::Serialize(Object, Writer, true);                           // 0x143180370[22284]
 		return Out;
 	}
 }
@@ -255,7 +320,7 @@ namespace
 namespace
 {
 	// Strict userdata tests of the A2.Vector / A2.Vector2 / A2.New_Quat value types (shipping compares the metatable with the registry
-	// entries 0x14957c460 / 0x14957c4a0 / 0x14957c470; the reconstructed binding tags its value userdata instead).
+	// entries 0x14957c460[22284] / 0x14968c830 / 0x14968c800; the reconstructed binding tags its value userdata instead).
 	bool IsValueUserdata(lua_State* L, int Index, int Tag)
 	{
 		return lua_type(L, Index) == LUA_TUSERDATA && lua_userdatatag(L, Index) == Tag;
@@ -263,7 +328,7 @@ namespace
 
 	TSharedPtr<FJsonObject> LuaTableToJson(lua_State* L, int Index);
 
-	// 0x14548c960: a Vector / Vector2 / Quat value as {x, y[, z[, w]]}, else null.
+	// 0x14548c960[22284]: a Vector / Vector2 / Quat value as {x, y[, z[, w]]}, else null.
 	TSharedPtr<FJsonObject> LuaValueTypeToJson(lua_State* L, int Index)
 	{
 		TSharedPtr<FJsonObject> Object;
@@ -297,7 +362,7 @@ namespace
 		return Object;
 	}
 
-	// 0x14546a7f0: an empty table, or one whose first key is a number (or not a string), is an array.
+	// 0x145533400: an empty table, or one whose first key is a number (or not a string), is an array.
 	bool IsLuaArray(lua_State* L, int Index)
 	{
 		bool bArray = true;
@@ -313,7 +378,7 @@ namespace
 		return bArray;
 	}
 
-	// 0x14546e110
+	// 0x14546e110[22284]
 	TArray<TSharedPtr<FJsonValue>> LuaArrayToJson(lua_State* L, int Index)
 	{
 		TArray<TSharedPtr<FJsonValue>> Values;
@@ -354,14 +419,14 @@ namespace
 			}
 			else
 			{
-				UE_LOG(LogTemp, Error, TEXT("Failed to save config: Unsupported type in array")); // :970, record 0x14856d098
+				UE_LOG(LogTemp, Error, TEXT("Failed to save config: Unsupported type in array")); // :970, record 0x14856d098[22284]
 			}
 			lua_pop(L, 2);
 		}
 		return Values;
 	}
 
-	// 0x14546e9b0: the script's config table as a JSON object (string keys; vectors / quats as {x,y,z,w} objects).
+	// 0x145536db0: the script's config table as a JSON object (string keys; vectors / quats as {x,y,z,w} objects).
 	TSharedPtr<FJsonObject> LuaTableToJson(lua_State* L, int Index)
 	{
 		TSharedPtr<FJsonObject> Object = MakeShared<FJsonObject>();
@@ -403,7 +468,7 @@ namespace
 			}
 			else
 			{
-				UE_LOG(LogTemp, Error, TEXT("Failed to save config: Unsupported type in object")); // :917, record 0x14856d008
+				UE_LOG(LogTemp, Error, TEXT("Failed to save config: Unsupported type in object")); // :917, record 0x14856d008[22284]
 			}
 			lua_pop(L, 2);
 		}
@@ -412,7 +477,7 @@ namespace
 
 	void PushJsonObject(lua_State* L, const TSharedPtr<FJsonObject>& Object);
 
-	// 0x14546bc90
+	// 0x14546bc90[22284]
 	void PushJsonValue(lua_State* L, const TSharedPtr<FJsonValue>& Value)
 	{
 		switch (Value->Type)
@@ -421,7 +486,7 @@ namespace
 			lua_pushstring(L, TCHAR_TO_UTF8(*Value->AsString()));
 			break;
 		case EJson::Number:
-			lua_pushnumber(L, Value->AsNumber()); // 0x14546f250
+			lua_pushnumber(L, Value->AsNumber()); // 0x14546f250[22284]
 			break;
 		case EJson::Boolean:
 			lua_pushboolean(L, Value->AsBool());
@@ -446,7 +511,7 @@ namespace
 		}
 	}
 
-	// 0x14546ae00: {x,y,z} -> Vector, {x,y} -> Vector2, {x,y,z,w} -> Quat (exact field counts), else a table of the converted fields.
+	// 0x1455337c0: {x,y,z} -> Vector, {x,y} -> Vector2, {x,y,z,w} -> Quat (exact field counts), else a table of the converted fields.
 	void PushJsonObject(lua_State* L, const TSharedPtr<FJsonObject>& Object)
 	{
 		const int32 NumFields = Object->Values.Num();
@@ -474,7 +539,7 @@ namespace
 		}
 	}
 
-	// 0x145473040: loads and parses a JSON file.
+	// 0x14553bbd0: loads and parses a JSON file.
 	bool LoadJsonFile(const FString& Path, TSharedPtr<FJsonObject>& OutObject)
 	{
 		FString Text;
@@ -483,11 +548,11 @@ namespace
 		{
 			return true;
 		}
-		UE_LOG(LogTemp, Warning, TEXT("Failed to read json object")); // :49, record 0x14856cd60
+		UE_LOG(LogTemp, Warning, TEXT("Failed to read json object")); // :49, record 0x14867b240
 		return false;
 	}
 
-	// 0x145482630
+	// 0x14554c170
 	void SaveJsonFile(const FString& Path, const TSharedPtr<FJsonObject>& Object)
 	{
 		FString Out;
@@ -496,17 +561,17 @@ namespace
 		FFileHelper::SaveStringToFile(Out, *Path, FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), 0);
 	}
 
-	// 0x14546b820: a camera config JSON (FCameraInfo fields + "customData"); Name is the file's base name.
+	// 0x1455341e0: a camera config JSON (FCameraInfo fields + "customData"); Name is the file's base name.
 	TOptional<FCameraLoaderKeybinding> ParseCameraConfig(const FString& Json, const FString& Name)
 	{
 		TSharedPtr<FJsonObject> Object;
 		if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Json), Object) || !Object.IsValid())
 		{
-			UE_LOG(LogTemp, Warning, TEXT("Failed to read json object")); // :155, record 0x14856ce08
+			UE_LOG(LogTemp, Warning, TEXT("Failed to read json object")); // :155, record 0x14867b2e8
 			return {};
 		}
 		FCameraInfo Info;
-		FJsonObjectConverter::JsonObjectToUStruct(Object.ToSharedRef(), FCameraInfo::StaticStruct(), &Info, 0, 0); // 0x145312560 / 0x143fab1b0
+		FJsonObjectConverter::JsonObjectToUStruct(Object.ToSharedRef(), FCameraInfo::StaticStruct(), &Info, 0, 0); // 0x14535ec30 / 0x143fab1b0[22284]
 		FCameraLoaderKeybinding Binding;
 		Binding.Key = Info.keybind;
 		Binding.Name = Name;
@@ -522,7 +587,7 @@ namespace
 	}
 
 	// Calls env[FunctionName] (when it is a function) under pcall. Shipping runs it in a coroutine ("Native Main" / "Native Tick",
-	// 0x144601710 / 0x144601530) with an error closure (0x14544e3f0 / 0x14544e4e0) that reports to the script runner.
+	// 0x144601710[22284] / 0x144601530[22284]) with an error closure (0x14544e3f0[22284] / 0x14544e4e0[22284]) that reports to the script runner.
 	void CallCameraScriptFunction(const FCameraLoaderEntry& Entry, const char* FunctionName, const TCHAR* Context, const float* DeltaTime)
 	{
 		lua_State* L = Entry.L;
@@ -547,7 +612,7 @@ namespace
 	}
 }
 
-// 0x145481960
+// 0x14554b8f0
 bool UCameraLoader::SaveCameraConfig(UActorComponent* Component, FString Suffix, bool bReadScriptConfig)
 {
 	FCameraLoaderEntry* Entry = LoadedCameras.FindByPredicate([Component](const FCameraLoaderEntry& Candidate)
@@ -556,25 +621,25 @@ bool UCameraLoader::SaveCameraConfig(UActorComponent* Component, FString Suffix,
 	});
 	if (Entry == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to save config: Could not find camera bundle")); // :987, record 0x14856d128
+		UE_LOG(LogTemp, Error, TEXT("Failed to save config: Could not find camera bundle")); // :987, record 0x14867b578
 		return false;
 	}
-	if (Suffix.Equals(TEXT(""), ESearchCase::CaseSensitive)) // 0x142ff4540
+	if (Suffix.Equals(TEXT(""), ESearchCase::CaseSensitive)) // 0x142ff4540[22284]
 	{
 		JustSavedConfigs.Add(Entry->Binding.Name); // +0x100 (the config watcher skips the file it is about to see change)
 	}
 	if (Entry->Binding.Name.Equals(TEXT(""), ESearchCase::CaseSensitive))
 	{
-		UE_LOG(LogTemp, Error, TEXT("Failed to save config: Camera has no id")); // :998, record 0x14856d1b8
+		UE_LOG(LogTemp, Error, TEXT("Failed to save config: Camera has no id")); // :998, record 0x14867b608
 		return false;
 	}
 
 	FCameraLoaderKeybinding Config;
 	Config.Name = Entry->Binding.Name;
 	Config.Script = Entry->Binding.Script;
-	if (Suffix.Len() <= 0 || Entry->Binding.Name.EndsWith(Suffix, ESearchCase::IgnoreCase)) // 0x142fc45e0
+	if (Suffix.Len() <= 0 || Entry->Binding.Name.EndsWith(Suffix, ESearchCase::IgnoreCase)) // 0x142fc45e0[22284]
 	{
-		Config.Key = Entry->Binding.Key; // 0x1433fa2c0
+		Config.Key = Entry->Binding.Key; // 0x1433ed400
 	}
 	if (bReadScriptConfig)
 	{
@@ -584,34 +649,34 @@ bool UCameraLoader::SaveCameraConfig(UActorComponent* Component, FString Suffix,
 		lua_getfield(L, -1, "config");
 		if (lua_type(L, -1) != LUA_TTABLE)
 		{
-			UE_LOG(LogTemp, Error, TEXT("Failed to save config: Config is invalid")); // :1017, record 0x14856d230
+			UE_LOG(LogTemp, Error, TEXT("Failed to save config: Config is invalid")); // :1017, record 0x14867b680
 			lua_settop(L, Top);
 			return false;
 		}
-		TSharedPtr<FJsonObject> ScriptConfig = LuaTableToJson(L, -1); // 0x14546e9b0
+		TSharedPtr<FJsonObject> ScriptConfig = LuaTableToJson(L, -1); // 0x145536db0
 		lua_settop(L, Top);
 		if (!ScriptConfig.IsValid())
 		{
-			UE_LOG(LogTemp, Error, TEXT("Failed to save config: Config is invalid")); // :1023, record 0x14856d2a8
+			UE_LOG(LogTemp, Error, TEXT("Failed to save config: Config is invalid")); // :1023, record 0x14867b6f8
 			return false;
 		}
 		Entry->Binding.CustomData = ScriptConfig;
 	}
 	Config.CustomData = Entry->Binding.CustomData;
-	const bool bKeyIsDefault = Entry->Binding.Key.GetFName() == GetCameraDefaultKeybind(*Entry).GetFName(); // 0x1454657f0
+	const bool bKeyIsDefault = Entry->Binding.Key.GetFName() == GetCameraDefaultKeybind(*Entry).GetFName(); // 0x14552d700
 	const FString Json = SerializeCameraConfig(Config, bKeyIsDefault);
 	if (!Suffix.Equals(TEXT(""), ESearchCase::CaseSensitive))
 	{
 		Suffix = FString(".") + Suffix;
 	}
-	const FString Path = FPaths::Combine(FPaths::Combine(Entry->ConfigPath, FString("Configs")), Config.Name + Suffix + FString(".json")); // 0x1454655b0
-	FFileHelper::SaveStringToFile(Json, *Path, FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), 0); // 0x1430f1a60
-	UE_LOG(LogTemp, Warning, TEXT("Saved camera config to %s: %s"), *Path, *Json); // :1039, record 0x14856d2c8
+	const FString Path = FPaths::Combine(FPaths::Combine(Entry->ConfigPath, FString("Configs")), Config.Name + Suffix + FString(".json")); // 0x14552d610
+	FFileHelper::SaveStringToFile(Json, *Path, FFileHelper::EEncodingOptions::AutoDetect, &IFileManager::Get(), 0); // 0x1430f1a60[22284]
+	UE_LOG(LogTemp, Warning, TEXT("Saved camera config to %s: %s"), *Path, *Json); // :1039, record 0x14867b718
 	return true;
 }
 
 
-// 0x14545fdf0 (UserDir, ScriptsDir): keeps <UserDir>/Behaviors/.vscode/settings.json (copied from the scripts' one when missing) pointing
+// 0x145528870 (UserDir, ScriptsDir): keeps <UserDir>/Behaviors/.vscode/settings.json (copied from the scripts' one when missing) pointing
 // at the project's luau-lsp definition / documentation files.
 void UCameraLoader::SetupBehaviorsLuauLsp(FString UserDirectory, FString ScriptsDirectory)
 {
@@ -620,7 +685,7 @@ void UCameraLoader::SetupBehaviorsLuauLsp(FString UserDirectory, FString Scripts
 	const FString SettingsName = FString(".vscode/settings.json");
 	const FString UserSettings = FPaths::Combine(UserDirectory, SettingsName);
 	const FString ScriptSettings = FPaths::Combine(ScriptsDirectory, SettingsName);
-	if (!FPaths::FileExists(UserSettings)) // 0x1411067d0
+	if (!FPaths::FileExists(UserSettings)) // 0x141116c70
 	{
 		const FString VscodeDirectory = FPaths::Combine(UserDirectory, FString(".vscode"));
 		if (!IFileManager::Get().DirectoryExists(*VscodeDirectory)) // vtable +0x50
@@ -635,7 +700,7 @@ void UCameraLoader::SetupBehaviorsLuauLsp(FString UserDirectory, FString Scripts
 	{
 		return;
 	}
-	// 0x1454583d0: UserJson[Key] = the script settings' Key entries made absolute against the scripts' Behaviors directory.
+	// 0x145521760: UserJson[Key] = the script settings' Key entries made absolute against the scripts' Behaviors directory.
 	auto MergePaths = [&ScriptJson, &ScriptsDirectory, &UserJson](const FString& Key)
 	{
 		const TArray<TSharedPtr<FJsonValue>>* Entries = nullptr;
@@ -651,14 +716,14 @@ void UCameraLoader::SetupBehaviorsLuauLsp(FString UserDirectory, FString Scripts
 	};
 	MergePaths(FString("luau-lsp.types.definitionFiles"));
 	MergePaths(FString("luau-lsp.types.documentationFiles"));
-	SaveJsonFile(UserSettings, UserJson); // 0x145482630
+	SaveJsonFile(UserSettings, UserJson); // 0x14554c170
 }
 
-// 0x145464890: every parsable <ConfigDirectory>/*.json.
+// 0x145464890[22284]: every parsable <ConfigDirectory>/*.json.
 TArray<FCameraLoaderKeybinding> UCameraLoader::ReadCameraConfigs(const FString& ConfigDirectory)
 {
 	TArray<FCameraLoaderKeybinding> Configs;
-	if (!FPaths::DirectoryExists(ConfigDirectory)) // 0x141104d20
+	if (!FPaths::DirectoryExists(ConfigDirectory)) // 0x1411151f0
 	{
 		return Configs;
 	}
@@ -668,7 +733,7 @@ TArray<FCameraLoaderKeybinding> UCameraLoader::ReadCameraConfigs(const FString& 
 	{
 		const FString Path = FPaths::Combine(ConfigDirectory, File);
 		FString Json;
-		FFileHelper::LoadFileToString(Json, *Path); // 0x145473740
+		FFileHelper::LoadFileToString(Json, *Path); // 0x145473740[22284]
 		TOptional<FCameraLoaderKeybinding> Config = ParseCameraConfig(Json, FPaths::GetBaseFilename(Path, true));
 		if (Config.IsSet())
 		{
@@ -678,11 +743,11 @@ TArray<FCameraLoaderKeybinding> UCameraLoader::ReadCameraConfigs(const FString& 
 	return Configs;
 }
 
-// 0x1454603e0 (UCameraLoader::CreateCameraBundle per RTTI). Loads the camera script with env.config = the binding's custom data (or {}),
+// 0x1454603e0[22284] (UCameraLoader::CreateCameraBundle per RTTI). Loads the camera script with env.config = the binding's custom data (or {}),
 // takes env.camera as the camera component and appends the loaded camera; or, given ExistingEntry, reloads that camera's script.
 FCameraLoaderEntry* UCameraLoader::CreateCameraBundle(FCameraLoaderKeybinding& Binding, const FString& Directory, FCameraLoaderEntry* ExistingEntry)
 {
-	// PreLoad functor 0x145490520 (CreateCameraBundle::lambda_1)
+	// PreLoad functor 0x145556960 (CreateCameraBundle::lambda_1)
 	TSharedPtr<FJsonObject> CustomData = Binding.CustomData.IsSet() ? Binding.CustomData.GetValue() : TSharedPtr<FJsonObject>();
 	const bool bHasCustomData = Binding.CustomData.IsSet();
 	TFunction<void(ScriptInfo&)> PreLoad = [bHasCustomData, CustomData](ScriptInfo& Script)
@@ -691,7 +756,7 @@ FCameraLoaderEntry* UCameraLoader::CreateCameraBundle(FCameraLoaderKeybinding& B
 		lua_getref(L, Script.Env.Ref);
 		if (bHasCustomData && CustomData.IsValid())
 		{
-			PushJsonObject(L, CustomData); // 0x14546ae00
+			PushJsonObject(L, CustomData); // 0x1455337c0
 		}
 		else
 		{
@@ -702,7 +767,7 @@ FCameraLoaderEntry* UCameraLoader::CreateCameraBundle(FCameraLoaderKeybinding& B
 	};
 	if (ExistingEntry != nullptr)
 	{
-		// The entry's +0x58..+0x77 (ScriptName, L, EnvRef) is the ScriptInfo the runner reloads in place (0x1446108d0).
+		// The entry's +0x58..+0x77 (ScriptName, L, EnvRef) is the ScriptInfo the runner reloads in place (0x1446108d0[22284]).
 		ScriptInfo Script;
 		Script.Name = ExistingEntry->ScriptName;
 		Script.Env.L = ExistingEntry->L;
@@ -714,15 +779,15 @@ FCameraLoaderEntry* UCameraLoader::CreateCameraBundle(FCameraLoaderKeybinding& B
 		Script.Env.Ref = -1; // the entry keeps its reference
 		if (!Binding.bUnknown50)
 		{
-			Binding.Key = GetCameraDefaultKeybind(*ExistingEntry); // 0x1454657f0
+			Binding.Key = GetCameraDefaultKeybind(*ExistingEntry); // 0x14552d700
 		}
 		if (&ExistingEntry->Binding != &Binding)
 		{
-			ExistingEntry->Binding = Binding; // key 0x1433fa2c0, Name, Script, CustomData, +0x50
+			ExistingEntry->Binding = Binding; // key 0x1433ed400, Name, Script, CustomData, +0x50
 		}
 		return ExistingEntry;
 	}
-	ScriptInfo* Info = scriptRunner->LoadScript(Binding.Script, MoveTemp(PreLoad)); // 0x144611bb0
+	ScriptInfo* Info = scriptRunner->LoadScript(Binding.Script, MoveTemp(PreLoad)); // 0x144611bb0[22284]
 	if (Info == nullptr)
 	{
 		return nullptr;
@@ -730,7 +795,7 @@ FCameraLoaderEntry* UCameraLoader::CreateCameraBundle(FCameraLoaderKeybinding& B
 	lua_State* L = Info->Env.L;
 	lua_getref(L, Info->Env.Ref);
 	lua_getfield(L, -1, "camera");
-	UActorComponent* Component = Cast<UActorComponent>(LuauBinding::ToObject(L, -1)); // 0x145450a20
+	UActorComponent* Component = Cast<UActorComponent>(LuauBinding::ToObject(L, -1)); // 0x14551df90
 	lua_pop(L, 1);
 	const int32 EnvRef = lua_ref(L, -1); // the bundle's own reference to the environment
 	lua_pop(L, 1);
@@ -743,13 +808,13 @@ FCameraLoaderEntry* UCameraLoader::CreateCameraBundle(FCameraLoaderKeybinding& B
 	Entry.ConfigPath = Directory;
 	if (!Binding.bUnknown50) // no explicit keybind in the config: the script's metadata.defaultKeybind
 	{
-		Binding.Key = GetCameraDefaultKeybind(Entry); // 0x1454657f0
+		Binding.Key = GetCameraDefaultKeybind(Entry); // 0x14552d700
 	}
 	Entry.Binding = Binding;
 	return &Entry;
 }
 
-// 0x14546cf30
+// 0x14546cf30[22284]
 void UCameraLoader::LoadCamerasFromDirectory(const FString& Directory)
 {
 	TArray<FCameraLoaderKeybinding> Configs = ReadCameraConfigs(FPaths::Combine(Directory, FString("Configs")));
@@ -765,7 +830,7 @@ void UCameraLoader::LoadCamerasFromDirectory(const FString& Directory)
 	TArray<FString> NewScripts;
 	for (const FString& Script : Scripts)
 	{
-		const bool bLoaded = LoadedCameras.ContainsByPredicate([&Script](const FCameraLoaderEntry& Entry) // 0x145450830
+		const bool bLoaded = LoadedCameras.ContainsByPredicate([&Script](const FCameraLoaderEntry& Entry) // 0x145450830[22284]
 		{
 			return Entry.Binding.Script.Equals(Script, ESearchCase::IgnoreCase);
 		});
@@ -777,22 +842,22 @@ void UCameraLoader::LoadCamerasFromDirectory(const FString& Directory)
 	for (const FString& Script : NewScripts)
 	{
 		FCameraLoaderKeybinding Binding;
-		Binding.Name = FPaths::GetBaseFilename(Script, true); // 0x141109ce0
+		Binding.Name = FPaths::GetBaseFilename(Script, true); // 0x14111a1d0
 		Binding.Script = Script;
 		if (FCameraLoaderEntry* Entry = CreateCameraBundle(Binding, Directory))
 		{
-			SaveCameraConfig(Entry->Component, FString(""), false); // 0x145481960
+			SaveCameraConfig(Entry->Component, FString(""), false); // 0x14554b8f0
 		}
 	}
 }
 
-// 0x145469700
+// 0x145469700[22284]
 void UCameraLoader::ReloadCameras()
 {
-	SetupBehaviorsLuauLsp(UserCamerasDirectory, CamerasScriptDirectory); // 0x14545fdf0 (+0x110, +0x130)
+	SetupBehaviorsLuauLsp(UserCamerasDirectory, CamerasScriptDirectory); // 0x145528870 (+0x110, +0x130)
 	for (FCameraLoaderEntry& Entry : LoadedCameras)
 	{
-		Entry.Component->GetOwner()->Destroy(false, true); // 0x1434fb6e0
+		Entry.Component->GetOwner()->Destroy(false, true); // 0x1434eda20
 	}
 	ScriptDirectoryChanged.Unbind(); // +0xC0
 	ConfigDirectoryChanged.Unbind(); // +0xD0
@@ -803,17 +868,17 @@ void UCameraLoader::ReloadCameras()
 			lua_unref(Entry.L, Entry.EnvRef);
 		}
 	}
-	LoadedCameras.Empty(); // 0x145461c00
+	LoadedCameras.Empty(); // 0x145461c00[22284]
 	ScriptDirectoryWatchers.Empty();
 	ConfigDirectoryWatchers.Empty();
-	scriptRunner->UnloadScripts(); // 0x144623390
+	scriptRunner->UnloadScripts(); // 0x144694e30
 	for (const FString& Directory : CameraDirectories) // +0x140
 	{
-		scriptRunner->AddSearchDirectory(FPaths::Combine(Directory, FString("Behaviors"))); // 0x1445ff8e0
+		scriptRunner->AddSearchDirectory(FPaths::Combine(Directory, FString("Behaviors"))); // 0x1445ff8e0[22284]
 	}
 	for (const FString& Directory : CameraDirectories) // +0x140
 	{
-		LoadCamerasFromDirectory(Directory); // 0x14546cf30
+		LoadCamerasFromDirectory(Directory); // 0x14546cf30[22284]
 	}
 	UWorld* World = GetWorld();
 	for (FCameraLoaderEntry& Entry : LoadedCameras)
@@ -827,11 +892,11 @@ void UCameraLoader::ReloadCameras()
 		if (Entry.Binding.Name == GameUserSettings->DefaultCameraId) // +0x330 -> +0x168
 		{
 			UE_LOG(LogTemp, Warning, TEXT("cameraloader SWITCHING CAMERA TO cam @ %s called %s"),
-				Camera ? *Camera->cameraPosition.ToString() : TEXT(""), *Entry.Binding.Name); // :485, record 0x14856cec8
-			cameraManager->SetActiveCamera(Camera, Entry.Binding.Name, 0.5f, 0.5f, 0.5f, World); // 0x1454cbde0
+				Camera ? *Camera->cameraPosition.ToString() : TEXT(""), *Entry.Binding.Name); // :485, record 0x14856cec8[22284]
+			cameraManager->SetActiveCamera(Camera, Entry.Binding.Name, 0.5f, 0.5f, 0.5f, World); // 0x1454cbde0[22284]
 		}
 	}
-	// +0xC0 / +0xD0 -> OnScriptDirectoryChanged 0x145471390 / OnConfigDirectoryChanged 0x14546f850 (bound only when unbound)
+	// +0xC0 / +0xD0 -> OnScriptDirectoryChanged 0x145471390[22284] / OnConfigDirectoryChanged 0x14546f850[22284] (bound only when unbound)
 	if (!ScriptDirectoryChanged.IsBound())
 	{
 		ScriptDirectoryChanged.BindUObject(this, &UCameraLoader::OnScriptDirectoryChanged);
@@ -843,10 +908,10 @@ void UCameraLoader::ReloadCameras()
 	for (const FString& Directory : CameraDirectories) // +0x140
 	{
 		UDirectoryWatcher* ScriptWatcher = NewObject<UDirectoryWatcher>(GetTransientPackage());
-		ScriptWatcher->StartWatching(FPaths::Combine(Directory, FString("Behaviors")), ScriptDirectoryChanged); // 0x1454647f0, 0x14472dd80
+		ScriptWatcher->StartWatching(FPaths::Combine(Directory, FString("Behaviors")), ScriptDirectoryChanged); // 0x1454647f0[22284], 0x14472dd80[22284]
 		ScriptDirectoryWatchers.Add(ScriptWatcher);
 		UDirectoryWatcher* ConfigWatcher = NewObject<UDirectoryWatcher>(GetTransientPackage());
-		ConfigWatcher->StartWatching(FPaths::Combine(Directory, FString("Configs")), ConfigDirectoryChanged); // 0x1454655b0, 0x14472dd80
+		ConfigWatcher->StartWatching(FPaths::Combine(Directory, FString("Configs")), ConfigDirectoryChanged); // 0x14552d610, 0x14472dd80[22284]
 		ConfigDirectoryWatchers.Add(ConfigWatcher);
 	}
 	if (!bUnknown_0x160) // +0x160: the debug windows are registered once
@@ -858,7 +923,7 @@ void UCameraLoader::ReloadCameras()
 
 namespace
 {
-	// 0x14547c4f0: Directory without its trailing "/<Suffix>" (empty when Directory does not end with Suffix).
+	// 0x14547c4f0[22284]: Directory without its trailing "/<Suffix>" (empty when Directory does not end with Suffix).
 	FString DirectoryWithoutSuffix(FString Directory, FString Suffix)
 	{
 		if (!Directory.EndsWith(Suffix, ESearchCase::IgnoreCase))
@@ -868,7 +933,7 @@ namespace
 		return Directory.Left(FMath::Max(0, Directory.Len() - (Suffix.Len() + 1)));
 	}
 
-	// 0x145473740: a camera config file (named after the file's base name), unset when unreadable or invalid.
+	// 0x145473740[22284]: a camera config file (named after the file's base name), unset when unreadable or invalid.
 	TOptional<FCameraLoaderKeybinding> LoadCameraConfig(const FString& Path)
 	{
 		FString Json;
@@ -881,17 +946,17 @@ namespace
 	{
 		if (Entry.EnvRef != -1)
 		{
-			lua_unref(Entry.L, Entry.EnvRef); // 0x144627af0
+			lua_unref(Entry.L, Entry.EnvRef); // 0x1446997f0
 			Entry.EnvRef = -1;
 		}
 	}
 }
 
-// 0x145471390
+// 0x145471390[22284]
 void UCameraLoader::OnScriptDirectoryChanged(FFileChangedInfo Info)
 {
-	const FString ScriptName = FPaths::GetCleanFilename(Info.FileName); // 0x143169f40
-	scriptRunner->InvalidateScript(ScriptName); // +0x350, 0x144619a30
+	const FString ScriptName = FPaths::GetCleanFilename(Info.FileName); // 0x143169f40[22284]
+	scriptRunner->InvalidateScript(ScriptName); // +0x350, 0x144619a30[22284]
 	if (Info.Action == EFileChangeAction::Deleted)
 	{
 		for (FCameraLoaderEntry& Entry : LoadedCameras)
@@ -902,10 +967,10 @@ void UCameraLoader::OnScriptDirectoryChanged(FFileChangedInfo Info)
 				{
 					cameraManager->activeCamera = nullptr;
 				}
-				Entry.Component->GetOwner()->Destroy(false, true); // 0x1434fb6e0
+				Entry.Component->GetOwner()->Destroy(false, true); // 0x1434eda20
 			}
 		}
-		// 0x145451940: drop every camera of the script
+		// 0x145451940[22284]: drop every camera of the script
 		LoadedCameras.RemoveAll([&ScriptName](FCameraLoaderEntry& Entry)
 		{
 			if (!Entry.ScriptName.Equals(ScriptName, ESearchCase::IgnoreCase))
@@ -926,10 +991,10 @@ void UCameraLoader::OnScriptDirectoryChanged(FFileChangedInfo Info)
 		}
 		bReloaded = true;
 		const FString ConfigPath = Entry.ConfigPath; // +0x80
-		CreateCameraBundle(Entry.Binding, ConfigPath, &Entry); // 0x1454603e0 (reload)
+		CreateCameraBundle(Entry.Binding, ConfigPath, &Entry); // 0x1454603e0[22284] (reload)
 		if (cameraManager->ActiveCameraName.Equals(Entry.Binding.Name, ESearchCase::IgnoreCase)) // +0x328 vs +0x18
 		{
-			cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.5f, 0.5f, 0.5f, GetWorld()); // 0x1454cbde0
+			cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.5f, 0.5f, 0.5f, GetWorld()); // 0x1454cbde0[22284]
 		}
 	}
 	if (bReloaded)
@@ -938,25 +1003,25 @@ void UCameraLoader::OnScriptDirectoryChanged(FFileChangedInfo Info)
 	}
 	// A new script: a default binding, saved right away (as LoadCamerasFromDirectory does for scripts without a config).
 	FCameraLoaderKeybinding Binding;
-	Binding.Name = FPaths::GetBaseFilename(Info.FileName, true); // 0x143169ce0
+	Binding.Name = FPaths::GetBaseFilename(Info.FileName, true); // 0x143165300
 	Binding.Script = ScriptName;
-	const FString Directory = DirectoryWithoutSuffix(Info.Directory, FString("Behaviors")); // 0x14547c4f0
+	const FString Directory = DirectoryWithoutSuffix(Info.Directory, FString("Behaviors")); // 0x14547c4f0[22284]
 	// NOTE: as in LoadCamerasFromDirectory, LoadScript resolves the script against FolderLocation (shipping: the search directories).
 	scriptRunner->FolderLocation = FPaths::Combine(Directory, FString("Behaviors"));
 	if (FCameraLoaderEntry* Entry = CreateCameraBundle(Binding, Directory, nullptr))
 	{
-		SaveCameraConfig(Entry->Component, FString(""), false); // 0x145481960
+		SaveCameraConfig(Entry->Component, FString(""), false); // 0x14554b8f0
 	}
 }
 
-// 0x14546f850
+// 0x14546f850[22284]
 void UCameraLoader::OnConfigDirectoryChanged(FFileChangedInfo Info)
 {
-	const FString Name = FPaths::GetBaseFilename(Info.FileName, true); // 0x143169ce0
+	const FString Name = FPaths::GetBaseFilename(Info.FileName, true); // 0x143165300
 	// SaveCameraConfig's own writes are announced in JustSavedConfigs (+0x100): skipped once
 	if (JustSavedConfigs.Contains(Name))
 	{
-		JustSavedConfigs.Remove(Name); // 0x140fbcd50
+		JustSavedConfigs.Remove(Name); // 0x140fcd290
 		return;
 	}
 	if (Info.Action == EFileChangeAction::Deleted)
@@ -968,7 +1033,7 @@ void UCameraLoader::OnConfigDirectoryChanged(FFileChangedInfo Info)
 		if (Index != INDEX_NONE)
 		{
 			FCameraLoaderEntry& Entry = LoadedCameras[Index];
-			Entry.Component->GetOwner()->Destroy(false, true); // 0x1434fb6e0
+			Entry.Component->GetOwner()->Destroy(false, true); // 0x1434eda20
 			ReleaseCameraEnvironment(Entry);
 			LoadedCameras.RemoveAt(Index);
 		}
@@ -984,16 +1049,16 @@ void UCameraLoader::OnConfigDirectoryChanged(FFileChangedInfo Info)
 		bFound = true;
 		const FString ConfigPath = Entry.ConfigPath; // +0x80
 		const FString Path = FPaths::Combine(FPaths::Combine(ConfigPath, FString("Configs")), Name + FString(".json"));
-		TOptional<FCameraLoaderKeybinding> Config = LoadCameraConfig(Path); // 0x145473740
+		TOptional<FCameraLoaderKeybinding> Config = LoadCameraConfig(Path); // 0x145473740[22284]
 		if (!Config.IsSet())
 		{
 			UE_LOG(LogTemp, Error, TEXT("Failed to reload json for %s"), *Name); // CameraLoader.cpp:620
 			return;
 		}
-		CreateCameraBundle(Config.GetValue(), ConfigPath, &Entry); // 0x1454603e0 (reload)
+		CreateCameraBundle(Config.GetValue(), ConfigPath, &Entry); // 0x1454603e0[22284] (reload)
 		if (cameraManager->ActiveCameraName.Equals(Entry.Binding.Name, ESearchCase::IgnoreCase)) // +0x328 vs +0x18
 		{
-			cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.5f, 0.5f, 0.5f, GetWorld()); // 0x1454cbde0
+			cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.5f, 0.5f, 0.5f, GetWorld()); // 0x1454cbde0[22284]
 		}
 	}
 	if (bFound)
@@ -1001,62 +1066,62 @@ void UCameraLoader::OnConfigDirectoryChanged(FFileChangedInfo Info)
 		return;
 	}
 	// A new config: its camera is loaded (not saved again).
-	TOptional<FCameraLoaderKeybinding> Config = LoadCameraConfig(FPaths::Combine(Info.Directory, Info.FileName)); // 0x145473740
+	TOptional<FCameraLoaderKeybinding> Config = LoadCameraConfig(FPaths::Combine(Info.Directory, Info.FileName)); // 0x145473740[22284]
 	if (Config.IsSet())
 	{
-		const FString Directory = DirectoryWithoutSuffix(Info.Directory, FString("Configs")); // 0x14547c4f0
+		const FString Directory = DirectoryWithoutSuffix(Info.Directory, FString("Configs")); // 0x14547c4f0[22284]
 		scriptRunner->FolderLocation = FPaths::Combine(Directory, FString("Behaviors")); // NOTE: see OnScriptDirectoryChanged
 		CreateCameraBundle(Config.GetValue(), Directory, nullptr);
 	}
 }
 
-// 0x14544f310 (through the BeginPlay lambda 0x145461fd0)
+// 0x14544f310[22284] (through the BeginPlay lambda 0x14552bc10)
 void UCameraLoader::OnScriptMessage(uint8 Severity, FString Source, const FLuauBridgeRef& Value)
 {
-	const FLuauBridgeRef Copy = Value.Duplicate(); // 0x1445e62c0, released (lua_unref) on return
-	FLuauScriptLogSource* LogSource = ScriptLog.FindOrAddSource(scriptRunner, MoveTemp(Source)); // +0x168, 0x144609a40
-	ScriptLog.AddValue(LogSource, Severity, Copy); // 0x144614390
+	const FLuauBridgeRef Copy = Value.Duplicate(); // 0x144647080, released (lua_unref) on return
+	FLuauScriptLogSource* LogSource = ScriptLog.FindOrAddSource(scriptRunner, MoveTemp(Source)); // +0x168, 0x144609a40[22284]
+	ScriptLog.AddValue(LogSource, Severity, Copy); // 0x144614390[22284]
 }
 
-// 0x14547ea00
+// 0x14547ea00[22284]
 void UCameraLoader::DrawCameraLogsWindow()
 {
-	ScriptLog.Draw(); // +0x168, 0x14461a510
+	ScriptLog.Draw(); // +0x168, 0x14461a510[22284]
 }
 
-// Registered once by ReloadCameras 0x145469700 (functions 0x14547e9f0 / 0x14547c5d0 / 0x14547ea10 / 0x14547ea00 / 0x14547ea20).
+// Registered once by ReloadCameras 0x145469700[22284] (functions 0x14547e9f0[22284] / 0x14547c5d0[22284] / 0x14547ea10[22284] / 0x14547ea00[22284] / 0x14547ea20[22284]).
 void UCameraLoader::RegisterDebugWindows()
 {
-	UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>(); // 0x1445be300
+	UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>(); // 0x14460c690
 	if (ImGuiManager == nullptr)
 	{
 		return; // shipping passes the subsystem unchecked
 	}
-	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorCameras, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawCamerasWindow), FImGuiWindowInstanceNameDelegate()); // 0x1454515a0
+	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorCameras, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawCamerasWindow), FImGuiWindowInstanceNameDelegate()); // 0x1454515a0[22284]
 	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorCurrentCamera, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawCurrentCameraWindow), FImGuiWindowInstanceNameDelegate());
 	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorPostProcessing, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawPostProcessingWindow), FImGuiWindowInstanceNameDelegate());
-	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorCameraLogs, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawCameraLogsWindow), FImGuiWindowInstanceNameDelegate()); // 0x14547ea00
+	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorCameraLogs, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawCameraLogsWindow), FImGuiWindowInstanceNameDelegate()); // 0x14547ea00[22284]
 	ImGuiManager->RegisterWindow(GImGuiPath_SpectatorSettings, this, FSimpleDelegate::CreateUObject(this, &UCameraLoader::DrawSettingsWindow), FImGuiWindowInstanceNameDelegate());
 }
 
-// 0x14547d6c0 (thunk 0x14547e9f0): "Spectator/Cameras (F2)".
+// 0x14547d6c0[22284] (thunk 0x14547e9f0[22284]): "Spectator/Cameras (F2)".
 void UCameraLoader::DrawCamerasWindow()
 {
 	if (ImGui::Button("Reload All"))
 	{
-		ReloadCameras(); // 0x145469700
+		ReloadCameras(); // 0x145469700[22284]
 	}
-	if (ImGui::BeginCombo("Select default camera", TCHAR_TO_UTF8(*GameUserSettings->DefaultCameraId), 0)) // 0x144432ec0
+	if (ImGui::BeginCombo("Select default camera", TCHAR_TO_UTF8(*GameUserSettings->DefaultCameraId), 0)) // 0x14445a380
 	{
 		for (const FCameraLoaderEntry& Entry : LoadedCameras)
 		{
 			if (ImGui::Selectable(TCHAR_TO_UTF8(*Entry.Binding.Name), false, 0, ImVec2(0.0f, 0.0f)))
 			{
 				GameUserSettings->DefaultCameraId = Entry.Binding.Name; // +0x168
-				GameUserSettings->SaveConfig(CPF_Config, nullptr, GConfig, true); // 0x1433382d0
+				GameUserSettings->SaveConfig(CPF_Config, nullptr, GConfig, true); // 0x1433382d0[22284]
 			}
 		}
-		ImGui::EndCombo(); // 0x14448d880
+		ImGui::EndCombo(); // 0x1444c08b0
 	}
 	UWorld* World = GetWorld();
 	ASpectatorCameraManagerPawn* Pawn = Cast<ASpectatorCameraManagerPawn>(World->GetFirstPlayerController()->GetPawn()); // +0x2D8
@@ -1075,24 +1140,24 @@ void UCameraLoader::DrawCamerasWindow()
 		{
 			if (ImGui::Selectable(TCHAR_TO_UTF8(*Entry.Binding.Name), false, 0, ImVec2(0.0f, 0.0f)))
 			{
-				cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.0f, 0.0f, 0.0f, World); // 0x1454cbde0
+				cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.0f, 0.0f, 0.0f, World); // 0x1454cbde0[22284]
 			}
 		}
 		ImGui::EndCombo();
 	}
-	if (ImGui::BeginTable("Cameras", 4, 0x27C0, ImVec2(0.0f, 0.0f), 0.0f)) // flags: dword 0x1495df920
+	if (ImGui::BeginTable("Cameras", 4, 0x27C0, ImVec2(0.0f, 0.0f), 0.0f)) // flags: dword 0x1495df920[22284]
 	{
 		ImGui::TableSetupColumn("Switch to", 0, 0.0f, 0);
 		ImGui::TableSetupColumn("Camera ID", 0, 0.0f, 0);
 		ImGui::TableSetupColumn("Keybinds", 0, 0.0f, 0);
 		ImGui::TableSetupColumn("Edit", 0, 0.0f, 0);
-		ImGui::TableHeadersRow(); // 0x14457e100
+		ImGui::TableHeadersRow(); // 0x1445cd050
 		for (FCameraLoaderEntry& Entry : LoadedCameras)
 		{
-			ImGui::PushID(TCHAR_TO_UTF8(*Entry.Binding.Name)); // 0x1445110f0
-			ImGui::TableNextRow(0, 0.0f); // 0x14457f620
+			ImGui::PushID(TCHAR_TO_UTF8(*Entry.Binding.Name)); // 0x144551100
+			ImGui::TableNextRow(0, 0.0f); // 0x1445ce710
 			ImGui::TableNextColumn();
-			if (ImGui::SmallButton("Activate")) // 0x144569350
+			if (ImGui::SmallButton("Activate")) // 0x1445b5480
 			{
 				cameraManager->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.0f, 0.0f, 0.0f, World);
 			}
@@ -1100,22 +1165,22 @@ void UCameraLoader::DrawCamerasWindow()
 			ImGui::Text("%s", TCHAR_TO_UTF8(*Entry.Binding.Name));
 			ImGui::TableNextColumn();
 			const bool bRemapping = CurrentKeybindRemappingCamera == Entry.Binding.Name; // +0x150, case-insensitive
-			const FString KeyLabel = bRemapping ? FString("...") : Entry.Binding.Key.ToString(); // 0x1411e89b0
+			const FString KeyLabel = bRemapping ? FString("...") : Entry.Binding.Key.ToString(); // 0x1411f7df0
 			if (ImGui::SmallButton(TCHAR_TO_UTF8(*KeyLabel)))
 			{
 				CurrentKeybindRemappingCamera = bRemapping ? FString(TEXT("")) : Entry.Binding.Name; // OnKeyPressed picks the next key
 			}
-			if (Entry.Binding.Key.IsValid()) // 0x1413c2bb0
+			if (Entry.Binding.Key.IsValid()) // 0x1413da310
 			{
 				ImGui::SameLine();
-				if (ImGui::Selectable("\xef\x80\x8d", false, 0, ImVec2(0.0f, 0.0f))) // 0x147fd596c: Font Awesome "xmark" (U+F00D)
+				if (ImGui::Selectable("\xef\x80\x8d", false, 0, ImVec2(0.0f, 0.0f))) // 0x147fd596c[22284]: Font Awesome "xmark" (U+F00D)
 				{
 					if (bRemapping)
 					{
 						CurrentKeybindRemappingCamera = FString(TEXT(""));
 					}
 					Entry.Binding.Key = FKey();
-					SaveCameraConfig(Entry.Component, FString(""), false); // 0x145481960
+					SaveCameraConfig(Entry.Component, FString(""), false); // 0x14554b8f0
 				}
 			}
 			ImGui::TableNextColumn();
@@ -1123,15 +1188,15 @@ void UCameraLoader::DrawCamerasWindow()
 			{
 				const FString Path = FPaths::Combine(FPaths::Combine(Entry.ConfigPath, FString("Configs")), Entry.Binding.Name + FString(".json"));
 				const FString Url = FString("file://") + FPaths::ConvertRelativePathToFull(Path);
-				UE_LOG(LogTemp, Warning, TEXT("Opening %s"), *Url); // :99, record 0x14856cc08
-				FPlatformProcess::LaunchURL(*Url, nullptr, nullptr); // 0x14115c360
+				UE_LOG(LogTemp, Warning, TEXT("Opening %s"), *Url); // :99, record 0x14856cc08[22284]
+				FPlatformProcess::LaunchURL(*Url, nullptr, nullptr); // 0x14116cc20
 			}
 			ImGui::SameLine();
 			if (ImGui::SmallButton("Edit Script"))
 			{
 				const FString Path = FPaths::Combine(FPaths::Combine(Entry.ConfigPath, FString("Behaviors")), Entry.ScriptName);
 				const FString Url = FString("file://") + FPaths::ConvertRelativePathToFull(Path);
-				UE_LOG(LogTemp, Warning, TEXT("Opening %s"), *Url); // :106, record 0x14856cc88
+				UE_LOG(LogTemp, Warning, TEXT("Opening %s"), *Url); // :106, record 0x14856cc88[22284]
 				FPlatformProcess::LaunchURL(*Url, nullptr, nullptr);
 			}
 			ImGui::PopID();
@@ -1140,7 +1205,7 @@ void UCameraLoader::DrawCamerasWindow()
 	}
 }
 
-// 0x14547c5d0: "Spectator/Current Camera (F3)": the active cameras' env.onGui under a "CameraGUI" ID scope.
+// 0x14547c5d0[22284]: "Spectator/Current Camera (F3)": the active cameras' env.onGui under a "CameraGUI" ID scope.
 void UCameraLoader::DrawCurrentCameraWindow()
 {
 	for (const FCameraLoaderEntry& Entry : LoadedCameras)
@@ -1150,25 +1215,25 @@ void UCameraLoader::DrawCurrentCameraWindow()
 		{
 			continue;
 		}
-		ImGui::SeparatorText(TCHAR_TO_UTF8(*Entry.Binding.Name)); // 0x1445281c0
+		ImGui::SeparatorText(TCHAR_TO_UTF8(*Entry.Binding.Name)); // 0x14456b430
 		ImGui::PushID("CameraGUI");
-		// shipping: env.onGui, when a function, through the script runner's error-reporting call 0x144613a00 (named after ScriptName)
+		// shipping: env.onGui, when a function, through the script runner's error-reporting call 0x144613a00[22284] (named after ScriptName)
 		CallCameraScriptFunction(Entry, "onGui", TEXT("onGui"), nullptr);
 		ImGui::PopID();
 	}
 }
 
-// 0x14547e500 (thunk 0x14547ea10; `this` is the empty proxy at UCameraLoader +0x329): the local vrCamera's spectator post-process values.
+// 0x14547e500[22284] (thunk 0x14547ea10[22284]; `this` is the empty proxy at UCameraLoader +0x329): the local vrCamera's spectator post-process values.
 void UCameraLoader::DrawPostProcessingWindow()
 {
-	AVRPlayerController* VRController = Cast<AVRPlayerController>(GetWorld()->GetFirstPlayerController()); // 0x14403b600
-	UCameraComponent* Camera = VRController ? VRController->vrCamera.Get() : nullptr; // 0x145510d70 (+0x890)
+	AVRPlayerController* VRController = Cast<AVRPlayerController>(GetWorld()->GetFirstPlayerController()); // 0x144027dc0
+	UCameraComponent* Camera = VRController ? VRController->vrCamera.Get() : nullptr; // 0x1455d43f0 (+0x890)
 	if (Camera == nullptr)
 	{
 		ImGui::TextUnformatted("Error getting PlayerController");
 		return;
 	}
-	FPostProcessSettings Settings = Camera->PostProcessSettings; // copy (0x1408bff90)
+	FPostProcessSettings Settings = Camera->PostProcessSettings; // copy (0x1408bff90[22284])
 	if (ImGui::SliderFloat("Bloom Intensity", &Settings.BloomIntensity, 0.0f, 10.0f, "%.3f", 0))
 	{
 		Camera->PostProcessSettings.BloomIntensity = Settings.BloomIntensity;
@@ -1239,14 +1304,14 @@ void UCameraLoader::DrawPostProcessingWindow()
 	}
 	if (ImGui::Button("\xef\x83\xa2 Reset")) // U+F0E2 (Font Awesome "rotate-left")
 	{
-		if (USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>()) // 0x145450cc0
+		if (USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>()) // 0x14551e220
 		{
-			SpectatorManager->RestoreSpectatorPostProcessSettings(); // 0x1454c0dc0
+			SpectatorManager->RestoreSpectatorPostProcessSettings(); // 0x14554b4d0
 		}
 	}
 }
 
-// 0x14547ea20: "Spectator/Settings".
+// 0x14547ea20[22284]: "Spectator/Settings".
 void UCameraLoader::DrawSettingsWindow()
 {
 	if (GameUserSettings == nullptr) // +0x330
@@ -1254,7 +1319,7 @@ void UCameraLoader::DrawSettingsWindow()
 		ImGui::TextUnformatted("ERROR: GameUserSettings not found");
 		return;
 	}
-	bool bFullscreen = GameUserSettings->GetFullscreenMode() == EWindowMode::Fullscreen; // 0x14391e0c0
+	bool bFullscreen = GameUserSettings->GetFullscreenMode() == EWindowMode::Fullscreen; // 0x14390b410
 	ImGui::Checkbox("Fullscreen", &bFullscreen);
 	if (bFullscreen != (GameUserSettings->GetFullscreenMode() == EWindowMode::Fullscreen))
 	{
@@ -1265,13 +1330,13 @@ void UCameraLoader::DrawSettingsWindow()
 	if (bEnableLods != GameUserSettings->EnableLods)
 	{
 		GameUserSettings->EnableLods = bEnableLods;
-		SetSpectatorCodeLODs(GetWorld(), GameUserSettings->EnableLods); // 0x1454c6750
+		SetSpectatorCodeLODs(GetWorld(), GameUserSettings->EnableLods); // 0x1454c6750[22284]
 	}
 	bool bEnableVoip = GameUserSettings->EnableVoip; // +0x161
 	ImGui::Checkbox("Enable VOIP", &bEnableVoip);
 	if (bEnableVoip != GameUserSettings->EnableVoip)
 	{
 		GameUserSettings->EnableVoip = bEnableVoip;
-		// TODO(vivox 0x1454339d0): GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>() -> VivoxCore IClient SetMuted(!EnableVoip).
+		// TODO(vivox 0x1454339d0[22284]): GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>() -> VivoxCore IClient SetMuted(!EnableVoip).
 	}
 }

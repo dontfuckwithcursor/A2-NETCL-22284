@@ -1,8 +1,15 @@
-// @reconstructed
-// Luau <-> Unreal binding (see LuauBinding.h). Shipping registers each cooked type with LuaType slot 4 (LuaClassType 0x144617680:
-// instance metatable Name60 with __tostring 0x14462b390 / __index 0x14462dd00 / __newindex 0x14462f730 / __iter 0x144630380 /
-// __eq 0x144630c70 and the tag-69 userdata dtor 0x1446317c0; static metatable TypeName with __tostring 0x144631f00 / __index
-// 0x144632760; the static object (tag 68) stored as global Name50). Enums (0x144617c30) go into the global "Enum" table.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x14466e200): cited-game function CHANGED since CL 22284 (0x1446059c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14460a420); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446859c0): cited-game function CHANGED since CL 22284 (0x144617c30); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144618fe0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14462dd00); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446317c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144632760); re-reconstruct from the 31419 binary
+// Luau <-> Unreal binding (see LuauBinding.h). Shipping registers each cooked type with LuaType slot 4 (LuaClassType 0x144685430:
+// instance metatable Name60 with __tostring 0x1446a0120 / __index 0x14462dd00[22284] / __newindex 0x14462f730[22284] / __iter 0x1446a50e0 /
+// __eq 0x144630c70[22284] and the tag-69 userdata dtor 0x1446317c0[22284]; static metatable TypeName with __tostring 0x144631f00[22284] / __index
+// 0x144632760[22284]; the static object (tag 68) stored as global Name50). Enums (0x1446859c0) go into the global "Enum" table.
 #include "LuauBinding.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -26,7 +33,7 @@ THIRD_PARTY_INCLUDES_END
 
 DEFINE_LOG_CATEGORY_STATIC(LogLuauBinding, Log, All);
 
-// Set by ULuauClock::Timeout (shipping holder 0x149c07d40); CallUFunction turns the call's result into a Promise.
+// Set by ULuauClock::Timeout (shipping holder 0x149c07d40[22284]); CallUFunction turns the call's result into a Promise.
 TSharedPtr<FLuauTimeoutWaiter> GLuauPendingTimeout;
 
 namespace
@@ -309,7 +316,7 @@ namespace
 		return CallUFunction(L, Function->GetOwnerClass()->GetDefaultObject(), Function, FirstArg);
 	}
 
-	// Drops the bindings whose owner died: unbinds and unroots their USacrificialUClass (shipping purge 0x14460a420, run by the
+	// Drops the bindings whose owner died: unbinds and unroots their USacrificialUClass (shipping purge 0x14460a420[22284], run by the
 	// binder every 50 calls; it sweeps the TypeContainer's live-value map +0x1A0 whose entries own these records).
 	void PurgeDelegateBindings(UTypeContainer* Container)
 	{
@@ -333,8 +340,8 @@ namespace
 		}
 	}
 
-	// The per-(object, delegate) binding (shipping binder 0x144618fe0 binds every delegate of the class eagerly when the object
-	// userdata is created (0x1446059c0); the reconstruction binds lazily on the first listen):
+	// The per-(object, delegate) binding (shipping binder 0x144618fe0[22284] binds every delegate of the class eagerly when the object
+	// userdata is created (0x14466e200); the reconstruction binds lazily on the first listen):
 	// NewObject<USacrificialUClass> (transient package), rooted (internal flag 0x40000000), appended to
 	// Container->SacrificialUClasses, TypeContainer = Container, record +0x28 = the binding; the delegate is bound to "Event" and
 	// added through FMulticastDelegateProperty::AddDelegate (vtable +0x1A8).
@@ -401,7 +408,7 @@ namespace
 		lua_setfield(L, -2, "Listen");
 	}
 
-	// instance __index (0x14462dd00)
+	// instance __index (0x14462dd00[22284])
 	// Native class extensions (LuauBinding::RegisterNativeProperty / RegisterNativeMethod)
 	struct FNativeMember
 	{
@@ -539,7 +546,7 @@ namespace
 		return 1;
 	}
 
-	// instance __newindex (0x14462f730)
+	// instance __newindex (0x14462f730[22284])
 	int ObjectNewIndex(lua_State* L)
 	{
 		const char* Key = luaL_checkstring(L, 2);
@@ -590,7 +597,7 @@ namespace
 		return 1;
 	}
 
-	// instance __iter (0x144630380): iterates the object's reflected properties as name, value.
+	// instance __iter (0x1446a50e0): iterates the object's reflected properties as name, value.
 	int ObjectIterNext(lua_State* L)
 	{
 		UObject* Self = ToObject(L, 1);
@@ -625,7 +632,7 @@ namespace
 		return 3;
 	}
 
-	// static __index (0x144632760)
+	// static __index (0x144632760[22284])
 	int StaticIndex(lua_State* L)
 	{
 		const FStaticClassUD* Static = static_cast<FStaticClassUD*>(lua_touserdatatagged(L, 1, TagStaticClass));
@@ -651,7 +658,7 @@ namespace
 		return 1;
 	}
 
-	// static __tostring (0x144631f00)
+	// static __tostring (0x144631f00[22284])
 	int StaticToString(lua_State* L)
 	{
 		const FStaticClassUD* Static = static_cast<FStaticClassUD*>(lua_touserdatatagged(L, 1, TagStaticClass));
@@ -942,7 +949,7 @@ namespace LuauBinding
 
 		RegisterBuiltinValueTypes(L);
 
-		// 0x144611960: Enum = {}
+		// 0x14467db30: Enum = {}
 		lua_createtable(L, 0, 0);
 		lua_setglobal(L, "Enum");
 
@@ -960,7 +967,7 @@ namespace LuauBinding
 			const FName Kind = Pair.Value->GetKindName();
 			if (Kind == FName(TEXT("Enum")))
 			{
-				// 0x144617c30: Enum[Name] = { Item = Value, ... }
+				// 0x1446859c0: Enum[Name] = { Item = Value, ... }
 				const LuaEnumType* Type = static_cast<const LuaEnumType*>(Pair.Value);
 				lua_getglobal(L, "Enum");
 				lua_createtable(L, 0, Type->ValuesByName.Num());

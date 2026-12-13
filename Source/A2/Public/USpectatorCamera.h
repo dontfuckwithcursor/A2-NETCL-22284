@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -20,7 +20,7 @@ class A2_API USpectatorCamera : public UActorComponent
 	GENERATED_BODY()
 
 public:
-	USpectatorCamera(); // ctor 0x145456350
+	USpectatorCamera(); // ctor 0x145520c30
 	UPROPERTY()
 	FVector cameraPosition; // 0x00A8
 	UPROPERTY()
@@ -28,7 +28,7 @@ public:
 	UPROPERTY()
 	float fieldOfView = 0.f; // 0x00E0
 
-	// Struct-relative offsets (verified: FollowCamera 0x145464080 writes it through rdi = this+0x1C0). size 0x70, align 16.
+	// Struct-relative offsets (verified: FollowCamera 0x14552c570 writes it through rdi = this+0x1C0). size 0x70, align 16.
 	struct FFollowTransition
 	{
 		float PositionBlendTime = 0.5f;            // +0x00
@@ -42,10 +42,10 @@ public:
 		USpectatorCamera* FromCamera = nullptr;    // +0x68
 	};
 
-	// Non-reflected state (layout: nfix #1, asserted in Generated\A2LayoutAsserts.cpp). Ctor 0x145456350 constructs SEVEN
+	// Non-reflected state (layout: nfix #1, asserted in Generated\A2LayoutAsserts.cpp). Ctor 0x145520c30 constructs SEVEN
 	// multicast delegates at +0xE8..+0x178 (stride 0x18; CompactionThreshold = 2 stored at +0x10 of each). +0x100 / +0x118 have no
 	// identified user (NOTE: signature not recoverable; any TMulticastDelegate has this layout).
-	// +0xE8: BeginPlay 0x14545b960 binds a lambda taking the transition by value (functor 0x14856E168 frees its FString +0x58). Name INFERRED.
+	// +0xE8: BeginPlay 0x145526260 binds a lambda taking the transition by value (functor 0x14856E168[22284] frees its FString +0x58). Name INFERRED.
 	TMulticastDelegate<void(FFollowTransition)> UnknownDelegate_0E8;  // shipping +0x0E8
 	FSimpleMulticastDelegate UnknownDelegate_100;  // shipping +0x100
 	FSimpleMulticastDelegate UnknownDelegate_118;  // shipping +0x118
@@ -65,11 +65,11 @@ public:
 	float rotationDeadzone = 0.f; // 0x01A4
 	UPROPERTY()
 	bool isCameraActive = false; // 0x01A8
-	int32 FollowerCount = 0;     // shipping +0x1AC (0x14546414d `inc dword [rsi+0x1ac]`)
+	int32 FollowerCount = 0;     // shipping +0x1AC (0x14546414d[22284] `inc dword [rsi+0x1ac]`)
 	UPROPERTY()
 	bool _LuauIsFollowed = false; // 0x01B0
 
-	TOptional<FFollowTransition> Transition;       // shipping +0x1C0 (IsSet byte +0x230; 0x14546432c `lea rdi,[rbx+0x1c0]`)
+	TOptional<FFollowTransition> Transition;       // shipping +0x1C0 (IsSet byte +0x230; 0x14546432c[22284] `lea rdi,[rbx+0x1c0]`)
 
 	UPROPERTY()
 	bool _LuauIsTransitioning = false; // 0x0240
@@ -84,45 +84,45 @@ public:
 	UPROPERTY()
 	bool HideNearestHead = false; // 0x025D
 	uint8 Pad_025E[0x2] = {};     // shipping +0x25E..+0x25F (no access identified)
-	FVector SmoothedPositionVelocity = FVector::ZeroVector; // shipping +0x260 (TickComponent 0x145489260 spring state)
+	FVector SmoothedPositionVelocity = FVector::ZeroVector; // shipping +0x260 (TickComponent 0x145553700 spring state)
 	FVector SmoothedRotationVelocity = FVector::ZeroVector; // shipping +0x278 (rotator-space spring velocity, degrees)
-	float CurrentFieldOfView = 0.f; // shipping +0x290 (0x14533db05 `mov eax,[rcx+0x290]`)
+	float CurrentFieldOfView = 0.f; // shipping +0x290 (0x14533db05[22284] `mov eax,[rcx+0x290]`)
 	float FieldOfViewVelocity = 0.f; // shipping +0x294
 
 	UFUNCTION()
-	bool _LuauGetShowNameTags(); // thunk 0x14533ff40
+	bool _LuauGetShowNameTags(); // thunk 0x145398c20
 	UFUNCTION()
-	void _LuauSetShowNameTags(bool Visible); // thunk 0x14533ff70
+	void _LuauSetShowNameTags(bool Visible); // thunk 0x145398c50
 	UFUNCTION()
-	FRayHit CastRay(const FVector& Start, const FVector& End) const; // thunk 0x14533d7d0
+	FRayHit CastRay(const FVector& Start, const FVector& End) const; // thunk 0x145397060
 	UFUNCTION()
-	FRayHit CastRayFromMouse() const; // thunk 0x14533d900
+	FRayHit CastRayFromMouse() const; // thunk 0x145397190
 	UFUNCTION()
-	void FollowCamera(const USpectatorCamera* camera); // thunk 0x14533da30
+	void FollowCamera(const USpectatorCamera* camera); // thunk 0x1453972c0
 	UFUNCTION()
-	AModuleSlot* GetClosestGamemodeSlot(); // thunk 0x14533dac0
+	AModuleSlot* GetClosestGamemodeSlot(); // thunk 0x145397350
 	UFUNCTION()
-	float GetCurrentFieldOfView() const; // thunk 0x14533daf0
+	float GetCurrentFieldOfView() const; // thunk 0x145397380
 	UFUNCTION()
-	float GetNearClippingPlane(); // thunk 0x14533db10
+	float GetNearClippingPlane(); // thunk 0x1453973a0
 	UFUNCTION()
-	FVector GetSmoothedPosition(); // thunk 0x14533dbb0
+	FVector GetSmoothedPosition(); // thunk 0x145397440
 	UFUNCTION()
-	FQuat GetSmoothedRotation(); // thunk 0x14533dbf0
+	FQuat GetSmoothedRotation(); // thunk 0x145397480
 	UFUNCTION()
-	bool IsFollowed() const; // thunk 0x14533e120
+	bool IsFollowed() const; // thunk 0x1453979f0
 	UFUNCTION()
-	bool IsTransitioning() const; // thunk 0x14533e150
+	bool IsTransitioning() const; // thunk 0x145397a20
 	UFUNCTION()
-	void LookAt(const FVector& Target, const FVector& UpVector); // thunk 0x14533e180
+	void LookAt(const FVector& Target, const FVector& UpVector); // thunk 0x145397a50
 	UFUNCTION()
-	void LookAtBasic(const FVector& Target); // thunk 0x14533e270
+	void LookAtBasic(const FVector& Target); // thunk 0x145397b40
 	UFUNCTION()
-	void SetHideNearestHead(bool Value); // thunk 0x14533f220
+	void SetHideNearestHead(bool Value); // thunk 0x1453984f0
 	UFUNCTION()
-	void SetNearClippingPlane(float Value); // thunk 0x14533fc70
+	void SetNearClippingPlane(float Value); // thunk 0x145398990
 
-	virtual void BeginPlay() override;                                       // 0x14545b960
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x145461f50
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x145489260
+	virtual void BeginPlay() override;                                       // 0x145526260
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14552ba30
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x145553700
 };

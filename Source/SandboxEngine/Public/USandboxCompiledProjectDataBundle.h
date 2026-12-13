@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -7,9 +8,9 @@
 #include "USandboxCompiledProjectDataBundle.generated.h"
 
 class USandboxCompiledProjectData;
-class USandboxProjectManager;
+class USandboxCompiler;
 
-// shipping size 0x50
+// shipping size 0x68
 UCLASS(Blueprintable, BlueprintType)
 class SANDBOXENGINE_API USandboxCompiledProjectDataBundle : public UObject
 {
@@ -17,11 +18,11 @@ class SANDBOXENGINE_API USandboxCompiledProjectDataBundle : public UObject
 
 public:
 	UPROPERTY()
-	TWeakObjectPtr<USandboxProjectManager> ProjectManager; // 0x0028
+	TWeakObjectPtr<USandboxCompiler> Compiler; // 0x0028
 	UPROPERTY()
 	TObjectPtr<USandboxCompiledProjectData> ProjectData; // 0x0030
 	UPROPERTY()
-	bool AreSubprojectsLoaded = false; // 0x0038
+	bool AreSubprojectsLoaded = false; // 0x0050
 	UPROPERTY()
-	TArray<TObjectPtr<USandboxCompiledProjectDataBundle>> SubProjects; // 0x0040
+	TArray<TObjectPtr<USandboxCompiledProjectDataBundle>> SubProjects; // 0x0058
 };

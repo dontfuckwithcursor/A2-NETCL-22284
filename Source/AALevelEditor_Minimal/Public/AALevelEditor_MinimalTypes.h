@@ -6,6 +6,29 @@
 #include "UObject/NoExportTypes.h"
 #include "AALevelEditor_MinimalTypes.generated.h"
 
+class ULevelEditorConfigurations;
+
+// size 0x18
+USTRUCT(BlueprintType)
+struct AALEVELEDITOR_MINIMAL_API FLE_ConfigReader
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	TWeakObjectPtr<ULevelEditorConfigurations> LevelEditorPermissions; // 0x0000
+};
+
+// size 0x20
+USTRUCT(BlueprintType)
+struct AALEVELEDITOR_MINIMAL_API FLE_GeneralConfig : public FLE_ConfigReader
+{
+	GENERATED_BODY()
+
+	UPROPERTY()
+	bool Progression = false; // 0x0018
+	UPROPERTY()
+	bool Scripting = false; // 0x0019
+};
 
 // size 0x30
 USTRUCT(BlueprintType)

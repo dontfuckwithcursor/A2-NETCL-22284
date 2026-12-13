@@ -1,6 +1,7 @@
 // @reconstructed
-// NOTE: Done: ctor 0x1453d8c70, GetLifetimeReplicatedProps 0x1453eab80, BeginPlay 0x1453e13f0, TickComponent 0x145401740,
-// NOTE:   OnRep_IsBlocking (inline in thunk), OnRep_IsStunned 0x1453f0fb0, Server_SetBlocking_Implementation (slot 149, 0x1453f4ac0).
+// NOTE: CL 31419: carried from the CL 22284 reconstruction; all 13 owned/cited functions match (EXACT/SHIFTED, A2_31419/funcmap) and reflected members are unchanged (refl=same).
+// NOTE: Done: ctor 0x14542fcb0, GetLifetimeReplicatedProps 0x145440390, BeginPlay 0x145437d80, TickComponent 0x14545a0a0,
+// NOTE:   OnRep_IsBlocking (inline in thunk), OnRep_IsStunned 0x145449b80, Server_SetBlocking_Implementation (slot 149, 0x14544fd20).
 // NOTE: Non-reflected StunTimer (+0xDC) declared; UStunnerComponent::Server_Stun writes it.
 #include "UStunnableComponent.h"
 #include "AVRPawn.h"
@@ -23,7 +24,7 @@ UStunnableComponent::UStunnableComponent()
 	collider->ComponentTags.Add(TEXT("Stunnable"));
 }
 
-// slot 62, 0x1453eab80
+// slot 62, 0x145440390
 void UStunnableComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
@@ -31,18 +32,18 @@ void UStunnableComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& 
 	DOREPLIFETIME(UStunnableComponent, isBlocking);
 }
 
-// slot 118, 0x1453e13f0
+// slot 118, 0x145437d80
 void UStunnableComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	if (GetOwner() && collider)
 	{
-		// rules constant 0x149543bb8 = {SnapToTarget x3, bWeldSimulatedBodies=false}
+		// rules constant 0x149653b08 = {SnapToTarget x3, bWeldSimulatedBodies=false}
 		collider->AttachToComponent(GetOwner()->GetRootComponent(), FAttachmentTransformRules(EAttachmentRule::SnapToTarget, false));
 	}
 }
 
-// slot 121, 0x145401740
+// slot 121, 0x14545a0a0
 void UStunnableComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
@@ -56,7 +57,7 @@ void UStunnableComponent::TickComponent(float DeltaTime, ELevelTick TickType, FA
 	}
 }
 
-// native thunk 0x145342be0 (impl inlined)
+// native thunk 0x14539ba30 (impl inlined)
 void UStunnableComponent::OnRep_IsBlocking()
 {
 	if (isBlocking)
@@ -65,7 +66,7 @@ void UStunnableComponent::OnRep_IsBlocking()
 	}
 }
 
-// native thunk 0x145342c00, impl 0x1453f0fb0
+// native thunk 0x14539ba50, impl 0x145449b80
 void UStunnableComponent::OnRep_IsStunned()
 {
 	if (isStunned)
@@ -80,7 +81,7 @@ void UStunnableComponent::OnRep_IsStunned()
 	}
 }
 
-// native thunk 0x145342f00, slot 149 0x1453f4ac0
+// native thunk 0x14539c0a0, slot 149 0x14544fd20
 void UStunnableComponent::Server_SetBlocking_Implementation(bool shouldBlock)
 {
 	isBlocking = shouldBlock;

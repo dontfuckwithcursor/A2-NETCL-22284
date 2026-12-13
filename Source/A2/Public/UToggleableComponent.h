@@ -1,9 +1,10 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
-#include "UGoalieTrainingComponent.h"
+#include "UGoalComponent.h"
 #include "UImGuiDebuggable.h"
 #include "ULuauBehavior.h"
 #include "ULuauPlugin.h"
@@ -18,7 +19,7 @@ class A2_API UToggleableComponent : public ULuauBehavior, public ILuauPlugin, pu
 	GENERATED_BODY()
 
 public:
-	UToggleableComponent(); // ctor 0x14538ca70
+	UToggleableComponent(); // ctor 0x145430260
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FBlueprintAction);
 	UPROPERTY(EditDefaultsOnly, Category="A2")
 	bool DefaultEnabledValue = false; // 0x0478
@@ -30,12 +31,12 @@ public:
 	FBlueprintAction BlueprintOnEnabled; // 0x0490
 
 	UFUNCTION()
-	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x14534dac0
+	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x1453a7560
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void LuaDisable(); // thunk 0x145351600
+	void LuaDisable(); // thunk 0x1453aab50
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void LuaEnable(); // thunk 0x145351620
+	void LuaEnable(); // thunk 0x1453aab70
 
-	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x1453aedb0
-	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453a88e0 (199 / 202 are shared Super thunks)
+	virtual void LuauSlot195_OnGameDataChanged() override;                       // slot 195, 0x144756fc0
+	virtual void LuauSlot203_BuildDefaults(FNetworkedObject* Defaults) override; // slot 203, 0x1453fe2a0 (199 / 202 are shared Super thunks)
 };

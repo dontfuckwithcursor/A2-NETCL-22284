@@ -26,9 +26,9 @@ public:
 	TObjectPtr<UQuestAssets> QuestAssets; // 0x0040
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	static UQuestAssets* GetQuestAssets(const UObject* WorldContextObject); // thunk 0x1452e3990
+	static UQuestAssets* GetQuestAssets(const UObject* WorldContextObject); // thunk 0x1453143e0
 	UFUNCTION(BlueprintPure, Category="A2")
-	static UDataTable* GetQuestDataTable(const UObject* WorldContextObject); // thunk 0x1452e3a20
+	static UDataTable* GetQuestDataTable(const UObject* WorldContextObject); // thunk 0x145314470
 
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override;
 };

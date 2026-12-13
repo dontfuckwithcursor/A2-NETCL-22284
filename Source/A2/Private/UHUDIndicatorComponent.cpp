@@ -1,11 +1,17 @@
-// @reconstructed
-// NOTE: done: ctor (0x1453d81b0; colors read with pedis at 0x14735cb50/0x14735cb90), BeginPlay (0x1453de9f0), EndPlay, OnComponentDestroyed,
-// NOTE: AddWidgetsToLocalPlayer (0x1453dbbf0), Remove* (0x1453f3e00 onscreen, 0x1453f3d90 offscreen, 0x1453f3f20 both), Setup* (0x1453f6230 ...).
-// NOTE: done (bin0 #3): TickComponent 0x1453fc8d0 (projection onto the HUD plane, onscreen ellipse test, behind-viewer angle bias, smoothing,
-// NOTE: TauAngle = angle / 2pi), HUDIndicatorManagerComponent registration (BeginPlay) and removal 0x145404550. Constants read with pedis.
-// NOTE: Head axes: 0x143791400 GetForwardVector, 0x1437DEA90 GetRightVector, 0x1437E1420 GetUpVector; 0x140FDA3F0 = atan2 (double);
-// NOTE: 0x1471bb3e0 = __libm_sse2_sincosf (MSVC fusion of FMath::Sin + FMath::Cos). All SetVisibility calls pass DirtyOnly (no propagation).
-// NOTE: Uncertain: the attach rules global 0x149a072b4 is runtime-initialised (read as KeepRelativeTransform); the MID parameter name
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x145466750): owned function CHANGED since CL 22284 (0x1453d81b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14546ad40): cited-game function CHANGED since CL 22284 (0x1453dbbf0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453dbc20); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14546e0e0): owned function CHANGED since CL 22284 (0x1453de9f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14548b6f0): owned function CHANGED since CL 22284 (0x1453fc8d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145492940): cited-game function CHANGED since CL 22284 (0x145404550); re-reconstruct from the 31419 binary
+// NOTE: done: ctor (0x145466750; colors read with pedis at 0x147408c50/0x147408c90), BeginPlay (0x14546e0e0), EndPlay, OnComponentDestroyed,
+// NOTE: AddWidgetsToLocalPlayer (0x14546ad40), Remove* (0x145482da0 onscreen, 0x145482d30 offscreen, 0x145482e10 both), Setup* (0x1454850c0 ...).
+// NOTE: done (bin0 #3): TickComponent 0x14548b6f0 (projection onto the HUD plane, onscreen ellipse test, behind-viewer angle bias, smoothing,
+// NOTE: TauAngle = angle / 2pi), HUDIndicatorManagerComponent registration (BeginPlay) and removal 0x145492940. Constants read with pedis.
+// NOTE: Head axes: 0x1437812f0 GetForwardVector, 0x1437cd4e0 GetRightVector, 0x1437cfec0 GetUpVector; 0x140feb4f0 = atan2 (double);
+// NOTE: 0x14725d910 = __libm_sse2_sincosf (MSVC fusion of FMath::Sin + FMath::Cos). All SetVisibility calls pass DirtyOnly (no propagation).
+// NOTE: Uncertain: the attach rules global 0x149b21694 is runtime-initialised (read as KeepRelativeTransform); the MID parameter name
 // NOTE: literal is pooled/unreadable (read as "Color"); UPrimitiveComponent byte +0x25B bit 0x40 is cleared on each billboard (not mapped).
 #include "UHUDIndicatorComponent.h"
 #include "AAxGameState.h"
@@ -227,7 +233,7 @@ void UHUDIndicatorComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 }
 
-// 0x145404550
+// 0x145492940
 bool UHUDIndicatorComponent::UnregisterFromHUDIndicatorManager()
 {
 	if (AActor* Owner = GetOwner())
@@ -247,12 +253,12 @@ bool UHUDIndicatorComponent::UnregisterFromHUDIndicatorManager()
 	return false;
 }
 
-// native thunk 0x14532be10, impl 0x1453dbbf0
+// native thunk 0x14537eed0, impl 0x14546ad40
 void UHUDIndicatorComponent::AddWidgetsToLocalPlayer()
 {
 	if (!playerRenderer)
 	{
-		// 0x1453dbc20: rcx = this, edx = 0, call 0x14391f0e0 = UGameplayStatics::GetPlayerController(WorldContextObject, PlayerIndex)
+		// 0x1453dbc20[22284]: rcx = this, edx = 0, call 0x14390c440 = UGameplayStatics::GetPlayerController(WorldContextObject, PlayerIndex)
 		AVRPlayerController* PC = Cast<AVRPlayerController>(UGameplayStatics::GetPlayerController(this, 0));
 		AVRPawn* Pawn = PC ? Cast<AVRPawn>(PC->GetPawn()) : nullptr;                            // PC +0x2D8
 		if (!Pawn)
@@ -285,7 +291,7 @@ void UHUDIndicatorComponent::AddWidgetsToLocalPlayer()
 	}
 }
 
-// native thunk 0x14532ce10, impl 0x1453f3d90
+// native thunk 0x145380080, impl 0x145482d30
 void UHUDIndicatorComponent::RemoveOffscreenWidget()
 {
 	if (offscreenIndicator)
@@ -300,7 +306,7 @@ void UHUDIndicatorComponent::RemoveOffscreenWidget()
 	}
 }
 
-// native thunk 0x14532ce30, impl 0x1453f3e00
+// native thunk 0x1453800a0, impl 0x145482da0
 void UHUDIndicatorComponent::RemoveOnscreenWidget()
 {
 	if (onscreenIndicator)
@@ -315,14 +321,14 @@ void UHUDIndicatorComponent::RemoveOnscreenWidget()
 	}
 }
 
-// native thunk 0x14532ce50, impl 0x1453f3f20
+// native thunk 0x1453800c0, impl 0x145482e10
 void UHUDIndicatorComponent::RemoveWidgetsFromLocalPlayer()
 {
 	RemoveOnscreenWidget();
 	RemoveOffscreenWidget();
 }
 
-// native thunk 0x14532d450, impl 0x1453f6230
+// native thunk 0x145380360, impl 0x1454850c0
 void UHUDIndicatorComponent::SetupOffscreenWidget()
 {
 	if (playerRenderer)
@@ -337,7 +343,7 @@ void UHUDIndicatorComponent::SetupOffscreenWidget()
 	}
 }
 
-// native thunk 0x14532d470
+// native thunk 0x145380380
 void UHUDIndicatorComponent::SetupOnscreenWidget()
 {
 	if (playerRenderer)

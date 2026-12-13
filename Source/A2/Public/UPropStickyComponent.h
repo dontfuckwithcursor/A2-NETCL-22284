@@ -1,3 +1,4 @@
+// @wip (CL 31419 delta)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -11,37 +12,37 @@
 class AActor;
 class UPropMovementComponent;
 
-// shipping size 0x370
+// shipping size 0x380
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UPropStickyComponent : public USceneComponent
 {
 	GENERATED_BODY()
 
 public:
-	UPropStickyComponent(); // ctor 0x14540e160
+	UPropStickyComponent(); // ctor 0x1454672c0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool stickOnRelease = false; // 0x0230
+	bool stickOnRelease = false; // 0x0240
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool stickOnCollision = false; // 0x0231
+	bool stickOnCollision = false; // 0x0241
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool directionalStickOnCollision = false; // 0x0232
+	bool directionalStickOnCollision = false; // 0x0242
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool snapRotation = false; // 0x0233
+	bool snapRotation = false; // 0x0243
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FTransform stickyAnchorPoint; // 0x0240
+	FTransform stickyAnchorPoint; // 0x0250
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FTransform stickyRayStartPoint; // 0x02A0
+	FTransform stickyRayStartPoint; // 0x02B0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FTransform stickyRayEndPoint; // 0x0300
+	FTransform stickyRayEndPoint; // 0x0310
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	TEnumAsByte<ECollisionChannel> stickyTraceChannel; // 0x0360
+	TEnumAsByte<ECollisionChannel> stickyTraceChannel; // 0x0370
 
 	UFUNCTION()
-	void MoveSafely(AActor* actor, UPropMovementComponent* movement, const FVector& position, const FRotator& rotation); // thunk 0x145339810
+	void MoveSafely(AActor* actor, UPropMovementComponent* movement, const FVector& position, const FRotator& rotation); // thunk 0x14538e280
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ReceiveCollision(); // thunk 0x145339e80
+	void ReceiveCollision(); // thunk 0x14538e480
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void ReceiveRelease(); // thunk 0x145339ec0
+	void ReceiveRelease(); // thunk 0x14538e500
 	UFUNCTION()
-	void StopMotion(AActor* actor, UPropMovementComponent* movement); // thunk 0x14533a970
+	void StopMotion(AActor* actor, UPropMovementComponent* movement); // thunk 0x14538ec90
 };

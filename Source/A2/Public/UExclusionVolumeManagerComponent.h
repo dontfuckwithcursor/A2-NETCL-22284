@@ -1,59 +1,56 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
 #include "CoreMinimal.h"
 #include "A2Types.h"
-#include "AAxGameState.h"
 #include "Components/ActorComponent.h"
 #include "Engine/TimerHandle.h"
 #include "UExclusionVolumeManagerComponent.generated.h"
 
 class AA2ExclusionVolume;
-class AAxGameState;
 class ULevel;
 
-// shipping size 0x160
+// shipping size 0x158
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UExclusionVolumeManagerComponent : public UActorComponent
 {
 	GENERATED_BODY()
-
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnWorldReady);
 	UPROPERTY()
 	FOnWorldReady OnWorldReady; // 0x00A8
+	UPROPERTY(BlueprintReadOnly, Category="A2")
+	bool bIsWorldReady = false; // 0x00B9
 	UPROPERTY()
-	TObjectPtr<AAxGameState> GameStateRef; // 0x00B8
+	TObjectPtr<ULevel> LastLevelProcessed; // 0x00F8
 	UPROPERTY()
-	TObjectPtr<ULevel> LastLevelProcessed; // 0x0100
+	TArray<TObjectPtr<ULevel>> LevelAssetsLeftToExclude; // 0x0110
 	UPROPERTY()
-	TArray<TObjectPtr<ULevel>> LevelAssetsLeftToExclude; // 0x0118
+	TArray<TObjectPtr<ULevel>> LevelAssetsLeftToInclude; // 0x0120
 	UPROPERTY()
-	TArray<TObjectPtr<ULevel>> LevelAssetsLeftToInclude; // 0x0128
+	TArray<TObjectPtr<ULevel>> LevelAssetsOnExclusionList; // 0x0130
 	UPROPERTY()
-	TArray<TObjectPtr<ULevel>> LevelAssetsOnExclusionList; // 0x0138
+	TArray<TObjectPtr<ULevel>> LevelAssetsThatExistOnInclusionVolumes; // 0x0140
 	UPROPERTY()
-	TArray<TObjectPtr<ULevel>> LevelAssetsThatExistOnInclusionVolumes; // 0x0148
-	UPROPERTY()
-	bool bShouldBeIncludingLevels = false; // 0x0158
+	bool bShouldBeIncludingLevels = false; // 0x0150
 
-	UExclusionVolumeManagerComponent(); // 0x1453d7ff0
+	UExclusionVolumeManagerComponent(); // 0x14542f820
 
-	virtual void BeginPlay() override; // slot 118, 0x1453de980
-	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1453e85a0
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1453fc5a0
+	virtual void BeginPlay() override; // slot 118, 0x1454375f0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x14543ddf0
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x145458c60
 
-	/** 0x1453e7db0 (name from its log line). false: every exclusion volume is exited, every inclusion volume entered, the vista
-	 *  levels hidden, and bInclusionExclusionSystemDisabled set; true: bInclusionExclusionSystemDisabled cleared, volumes re-evaluated against the local pawn. Called by 0x1454c6750. */
+	/** 0x1453e7db0[22284] (name from its log line). false: every exclusion volume is exited, every inclusion volume entered, the vista
+	 *  levels hidden, and bInclusionExclusionSystemDisabled set; true: bInclusionExclusionSystemDisabled cleared, volumes re-evaluated against the local pawn. Called by 0x1454c6750[22284]. */
 	void EnableInclusionExclusionSystem(bool bEnable);
-	/** 0x1453f1a40: shows (bInclude) / hides the static meshes of up to MaxActorsPerTick actors of Level, resumable. */
+	/** 0x14544a760: shows (bInclude) / hides the static meshes of up to MaxActorsPerTick actors of Level, resumable. */
 	void ProcessLevel(ULevel* Level, bool bInclude);
-	/** 0x1453ee9b0: ProcessLevel over a copy of a level list until the per-tick budget is used up. */
+	/** 0x1453ee9b0[22284]: ProcessLevel over a copy of a level list until the per-tick budget is used up. */
 	void ProcessLevelList(TArray<ULevel*> Levels, bool bInclude);
-	/** 0x1453f5d80: ProcessLevel on every loaded TKB_/CLB_/PKR_Vista streaming level. */
+	/** 0x145452820: ProcessLevel on every loaded TKB_/CLB_/PKR_Vista streaming level. */
 	void ProcessVistaLevels(bool bInclude);
-	/** 0x1453f5990: like ProcessVistaLevels but sorted by distance to Location, skipping the closest one. */
+	/** 0x1453f5990[22284]: like ProcessVistaLevels but sorted by distance to Location, skipping the closest one. */
 	void ProcessVistaLevelsExceptClosest(bool bInclude, FVector Location);
 
 	// Non-reflected members (shipping offsets).

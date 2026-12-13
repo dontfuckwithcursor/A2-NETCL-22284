@@ -1,9 +1,58 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 0x144447790): cited-game function CHANGED since CL 22284 (0x144422bb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14444e0c0): cited-game function CHANGED since CL 22284 (0x144428b30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1444536b0): cited-game function CHANGED since CL 22284 (0x14442cec0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14445b4f0): cited-game function CHANGED since CL 22284 (0x144433f00); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144471390): cited-game function CHANGED since CL 22284 (0x144446650); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1444bf2c0): cited-game function CHANGED since CL 22284 (0x14448c820); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1444c08f0): cited-game function CHANGED since CL 22284 (0x14448d8c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144529380): cited-game function CHANGED since CL 22284 (0x1444ee5c0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144533b90): cited-game function CHANGED since CL 22284 (0x1444f7ad0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14454c160): cited-game function CHANGED since CL 22284 (0x14450c950); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1445510a0): cited-game function CHANGED since CL 22284 (0x144511090); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144551100): cited-game function CHANGED since CL 22284 (0x1445110f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14456d610): cited-game function CHANGED since CL 22284 (0x144529ff0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14456dc30): cited-game function CHANGED since CL 22284 (0x14452a4f0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1445b58b0): cited-game function CHANGED since CL 22284 (0x1445696e0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14461b240): cited-game function CHANGED since CL 22284 (0x1445c56b0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1446eb670): cited-game function CHANGED since CL 22284 (0x144671850); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14469bd40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446a4120); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14473aa40): cited-game function CHANGED since CL 22284 (0x1446b1ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446bbe70); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446bc830); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x14477d6c0): cited-game function CHANGED since CL 22284 (0x1446cb640); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454f8ca0): cited-game function CHANGED since CL 22284 (0x1446eb170); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1447718a0): cited-game function CHANGED since CL 22284 (0x1446fa440); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144781440): cited-game function CHANGED since CL 22284 (0x1446fe400); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x144711ee0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x144799a10): cited-game function CHANGED since CL 22284 (0x145313c30); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453d5bb0): cited-game function CHANGED since CL 22284 (0x14537f400); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145390200); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539020c); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145390218); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145432910): cited-game function CHANGED since CL 22284 (0x145390fb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145391570); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1453e82b0): owned function CHANGED since CL 22284 (0x145398280); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14539afa0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453a1290); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a4110); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453a6990); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145401ab0): owned function CHANGED since CL 22284 (0x1453a8f90); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453afac0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145406340): cited-game function CHANGED since CL 22284 (0x1453b0d80); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x1454084e0): cited-game function CHANGED since CL 22284 (0x1453b1320); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453b58a0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145450b90): cited-game function CHANGED since CL 22284 (0x1453bf130); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453c0f40); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453df400); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453df6d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453ffeb0); re-reconstruct from the 31419 binary
 // NOTE: done: BeginDataTransaction, Clear/SetCell* (4), SetCellText, GetIndex (always 0), GetTest (always nullptr), cell grid helper.
 // NOTE: The data travels in three byte fields of gameData: "tableData" (EndDataTransaction), "layoutSettings" (SetLayoutStyle; the
-// NOTE:   gap setters rewrite it) and "sharedStyles" (SetSharedStyles). Each blob is a version byte (2, global 0x14b5e0f20) followed by
-// NOTE:   the value (0x145380030 / 0x1453df6d0). Slot 199 subscribes all three and applies them to the widget.
-// NOTE: slot 206 (0x1453b58a0, the ImGui table editor) is reconstructed in part; see the NOTE above it.
+// NOTE:   gap setters rewrite it) and "sharedStyles" (SetSharedStyles). Each blob is a version byte (2, global 0x14b5e0f20[22284]) followed by
+// NOTE:   the value (0x1453d6c20 / 0x1453df6d0[22284]). Slot 199 subscribes all three and applies them to the widget.
+// NOTE: slot 206 (0x1453b58a0[22284], the ImGui table editor) is reconstructed in part; see the NOTE above it.
 #include "UDataTableComponent.h"
 #include "SandboxSerializationVersion.h"
 #include "Serialization/MemoryWriter.h"
@@ -20,7 +69,7 @@
 
 namespace DataTableBytes
 {
-	constexpr uint8 Version = 2; // global 0x14b5e0f20
+	constexpr uint8 Version = 2; // global 0x14b5e0f20[22284]
 
 	void WriteHeader(FArchive& Ar)
 	{
@@ -32,13 +81,13 @@ namespace DataTableBytes
 	{
 		uint8 Byte = 0;
 		Ar << Byte;
-		// Shipping (0x14537f6d0) hands the version byte to the archive (0x14471ba20: UE / engine version of that blob) and decodes
+		// Shipping (0x1453d5e90) hands the version byte to the archive (0x1447b2ce0: UE / engine version of that blob) and decodes
 		// regardless. Version-1 blobs (UE 5.1 tagged properties) must not be read as 5.4 data: the property tag format changed.
 		SandboxApplySerializationVersion(Ar, Byte);
 		return !Ar.IsError();
 	}
 
-	// UScriptStruct serialization through the structured-archive slot (vtable +0x2D8 in 0x145380030)
+	// UScriptStruct serialization through the structured-archive slot (vtable +0x2D8 in 0x1453d6c20)
 	void SerializeStruct(FArchive& Ar, UScriptStruct* Struct, void* Data)
 	{
 		FStructuredArchiveFromArchive Structured(Ar);
@@ -64,7 +113,7 @@ namespace DataTableBytes
 		}
 	}
 
-	// 0x145313a90: row count, then per row the cell count and every cell's three optional values (0x1453138f0)
+	// 0x145361920: row count, then per row the cell count and every cell's three optional values (0x145361780)
 	void SerializeCells(FArchive& Ar, TArray<TArray<FDataTableCellValue>>& Cells)
 	{
 		int32 Rows = Cells.Num();
@@ -90,7 +139,7 @@ namespace DataTableBytes
 		}
 	}
 
-	// 0x1453df6d0: the layout from a "layoutSettings" blob (unchanged when the blob is empty or foreign)
+	// 0x1453df6d0[22284]: the layout from a "layoutSettings" blob (unchanged when the blob is empty or foreign)
 	bool ReadLayout(const TArray<uint8>& Bytes, FLayoutSettings& Out)
 	{
 		if (Bytes.Num() == 0)
@@ -109,7 +158,7 @@ namespace DataTableBytes
 
 namespace
 {
-	// the per-world table registry of copyId -> table (shipping static TMap at 0x14b630a00, keyed by world)
+	// the per-world table registry of copyId -> table (shipping static TMap at 0x14b630a00[22284], keyed by world)
 	TMap<TWeakObjectPtr<UWorld>, TMap<FString, TWeakObjectPtr<UDataTableComponent>>> GDataTablesById;
 
 	FNetworkedVariable* DataTableLeafNode(const FNetVarRef& Ref)
@@ -140,7 +189,7 @@ FDataTableCellValue& UDataTableComponent::GetOrAddPendingCell(int32& Row, int32&
 	return RowCells[Col];
 }
 
-// native thunk 0x1453173c0 (body inlined in the thunk)
+// native thunk 0x145363cc0 (body inlined in the thunk)
 void UDataTableComponent::BeginDataTransaction()
 {
 	if (&PendingCells != &CommittedCells)
@@ -150,73 +199,73 @@ void UDataTableComponent::BeginDataTransaction()
 	IsInDataTransaction = true;
 }
 
-// native thunk 0x145317520
+// native thunk 0x145363f80
 void UDataTableComponent::ClearCellBackgroundColor(const FLinearColor& Text, int32 Row, int32 Col)
 {
 	GetOrAddPendingCell(Row, Col).BackgroundColor.Reset();
 }
 
-// native thunk 0x145317670
+// native thunk 0x1453640d0
 void UDataTableComponent::ClearCellTextColor(const FLinearColor& Text, int32 Row, int32 Col)
 {
 	GetOrAddPendingCell(Row, Col).TextColor.Reset();
 }
 
-// native thunk 0x1453178b0
+// native thunk 0x145364220
 void UDataTableComponent::EndDataTransaction()
 {
 	TArray<uint8> Bytes;
 	FMemoryWriter Writer(Bytes, true);
-	// (styles / cells blobs carry no version byte: 0x145381ad0 / 0x145313a90 serialize the count straight away; "AAAAAA==" = no entries)
-	DataTableBytes::SerializeCells(Writer, PendingCells); // 0x145313a90 (rows via 0x1453138f0)
-	WriteBytes(TEXT("tableData"), Bytes);                  // 0x1446b1ee0 + 0x145313c30
+	// (styles / cells blobs carry no version byte: 0x1453d9090 / 0x145361920 serialize the count straight away; "AAAAAA==" = no entries)
+	DataTableBytes::SerializeCells(Writer, PendingCells); // 0x145361920 (rows via 0x145361780)
+	WriteBytes(TEXT("tableData"), Bytes);                  // 0x14473aa40 + 0x144799a10
 	IsInDataTransaction = true;                            // shipping writes 1 here
 }
 
-// native thunk 0x145317ca0 (the impl ignores the argument)
+// native thunk 0x145364430 (the impl ignores the argument)
 int32 UDataTableComponent::GetIndex(const FString& Test)
 {
 	return 0;
 }
 
-// native thunk 0x143a4dc10
+// native thunk 0x143a3d900
 UDataTableWidget* UDataTableComponent::GetTest()
 {
 	return nullptr;
 }
 
-// native thunk 0x145318650
+// native thunk 0x145364b60
 void UDataTableComponent::SetCellBackgroundColor(const FLinearColor& Text, int32 Row, int32 Col)
 {
 	GetOrAddPendingCell(Row, Col).BackgroundColor = Text;
 }
 
-// native thunk 0x1453187b0
+// native thunk 0x145364cc0
 void UDataTableComponent::SetCellText(const FString& Text, int32 Row, int32 Col)
 {
 	GetOrAddPendingCell(Row, Col).Text = Text;
 }
 
-// native thunk 0x145318af0
+// native thunk 0x145364e80
 void UDataTableComponent::SetCellTextColor(const FLinearColor& Text, int32 Row, int32 Col)
 {
 	GetOrAddPendingCell(Row, Col).TextColor = Text;
 }
 
-// native thunk 0x145319030, impl 0x1453be520
+// native thunk 0x145364fe0, impl 0x145415e30
 void UDataTableComponent::SetColumnGaps(const TArray<FLayoutGap>& ColumnGaps)
 {
-	// 0x1453be520: the current layoutSettings with new column gaps, through SetLayoutStyle
+	// 0x145415e30: the current layoutSettings with new column gaps, through SetLayoutStyle
 	FLayoutSettings Settings = Layout;
 	DataTableBytes::ReadLayout(ReadBytes(TEXT("layoutSettings")), Settings);
 	Settings.ColumnGaps = ColumnGaps;
 	SetLayoutStyle(Settings);
 }
 
-// native thunk 0x145319a10, impl 0x1453c0090
+// native thunk 0x1453651b0, impl 0x1454163f0
 void UDataTableComponent::SetLayoutStyle(const FLayoutSettings& Settings)
 {
-	// 0x1453c0090: the blob goes to gameData "layoutSettings", the settings are cached (+0x460, copy 0x14538d550)
+	// 0x1454163f0: the blob goes to gameData "layoutSettings", the settings are cached (+0x460, copy 0x1453e53f0)
 	TArray<uint8> Bytes;
 	FMemoryWriter Writer(Bytes, true);
 	DataTableBytes::WriteHeader(Writer);
@@ -225,23 +274,23 @@ void UDataTableComponent::SetLayoutStyle(const FLayoutSettings& Settings)
 	Layout = Settings;
 }
 
-// native thunk 0x145319d90, impl 0x1453c04d0
+// native thunk 0x145365510, impl 0x145416af0
 void UDataTableComponent::SetRowGaps(const TArray<FLayoutGap>& RowGaps)
 {
-	// 0x1453c04d0: as SetColumnGaps, for the row gaps
+	// 0x145416af0: as SetColumnGaps, for the row gaps
 	FLayoutSettings Settings = Layout;
 	DataTableBytes::ReadLayout(ReadBytes(TEXT("layoutSettings")), Settings);
 	Settings.RowGaps = RowGaps;
 	SetLayoutStyle(Settings);
 }
 
-// native thunk 0x14531a340, impl 0x1453c0830
+// native thunk 0x145365600, impl 0x145416e50
 void UDataTableComponent::SetSharedStyles(const TArray<FStyleOverRange>& Styles)
 {
-	// 0x1453c0830: the styles go to gameData "sharedStyles" and are cached (+0x4D8)
+	// 0x145416e50: the styles go to gameData "sharedStyles" and are cached (+0x4D8)
 	TArray<uint8> Bytes;
 	FMemoryWriter Writer(Bytes, true);
-	// (styles / cells blobs carry no version byte: 0x145381ad0 / 0x145313a90 serialize the count straight away; "AAAAAA==" = no entries)
+	// (styles / cells blobs carry no version byte: 0x1453d9090 / 0x145361920 serialize the count straight away; "AAAAAA==" = no entries)
 	int32 Count = Styles.Num();
 	Writer << Count;
 	for (const FStyleOverRange& Style : Styles)
@@ -252,14 +301,14 @@ void UDataTableComponent::SetSharedStyles(const TArray<FStyleOverRange>& Styles)
 	SharedStyles = Styles;
 }
 
-// 0x145313c30: a new type-6 node with Bytes replaces the leaf when the bytes differ (or the pending replacement is updated)
+// 0x144799a10: a new type-6 node with Bytes replaces the leaf when the bytes differ (or the pending replacement is updated)
 void UDataTableComponent::WriteBytes(const TCHAR* Field, const TArray<uint8>& Bytes)
 {
 	if (GameDataRef.Holder == nullptr)
 	{
 		return;
 	}
-	TOptional<FNetVarRef> Leaf = GameDataRef.FindLeaf(FName(Field), false); // 0x1446b1ee0
+	TOptional<FNetVarRef> Leaf = GameDataRef.FindLeaf(FName(Field), false); // 0x14473aa40
 	if (!Leaf.IsSet())
 	{
 		return;
@@ -299,7 +348,7 @@ TArray<uint8> UDataTableComponent::ReadBytes(const TCHAR* Field) const
 	return Node != nullptr && Node->Type == GNetVarTypeId_Type6 ? static_cast<FNetworkedBytes*>(Node)->Value : TArray<uint8>();
 }
 
-// 0x1453a1290
+// 0x1453a1290[22284]
 UDataTableWidget* UDataTableComponent::GetTableWidget() const
 {
 	return WidgetComponent != nullptr ? Cast<UDataTableWidget>(WidgetComponent->GetWidget()) : nullptr; // +0x6E0
@@ -311,12 +360,12 @@ void UDataTableComponent::ApplyToWidget(UDataTableWidget* Widget) const
 	{
 		return;
 	}
-	Widget->SetLayout(Layout); // 0x145380040
+	Widget->SetLayout(Layout); // 0x1453d6c30
 	for (const FStyleOverRange& Style : SharedStyles)
 	{
-		Widget->ApplyCellStyleRange(Style.Style, Style.StartRow, Style.StartCol, Style.EndRow, Style.EndCol); // 0x145390fb0
+		Widget->ApplyCellStyleRange(Style.Style, Style.StartRow, Style.StartCol, Style.EndRow, Style.EndCol); // 0x145432910
 	}
-	for (int32 Row = 0; Row < CommittedCells.Num(); ++Row) // 0x1453bdf40 per cell
+	for (int32 Row = 0; Row < CommittedCells.Num(); ++Row) // 0x145450000 per cell
 	{
 		for (int32 Col = 0; Col < CommittedCells[Row].Num(); ++Col)
 		{
@@ -333,7 +382,7 @@ void UDataTableComponent::ApplyToWidget(UDataTableWidget* Widget) const
 	}
 }
 
-// 0x1453bdf40: one committed cell applied to a widget (its three optional values as a single-cell style range).
+// 0x145450000: one committed cell applied to a widget (its three optional values as a single-cell style range).
 static void DataTableApplyCell(UDataTableWidget* Widget, const FDataTableCellValue& Cell, int32 Row, int32 Col)
 {
 	if (Widget == nullptr)
@@ -350,7 +399,7 @@ static void DataTableApplyCell(UDataTableWidget* Widget, const FDataTableCellVal
 	Widget->ApplyCellStyleRange(Style, Row, Col, Row, Col);
 }
 
-// 0x145390200 / 0x14539020c / 0x145390218: subscription callbacks, each a tail jump to vtable slot 209 / 210 / 211 with the field's bytes.
+// 0x145390200[22284] / 0x14539020c[22284] / 0x145390218[22284]: subscription callbacks, each a tail jump to vtable slot 209 / 210 / 211 with the field's bytes.
 void UDataTableComponent::OnLayoutBytes()
 {
 	ApplyLayoutBytes(ReadBytes(TEXT("layoutSettings")));
@@ -366,9 +415,9 @@ void UDataTableComponent::OnTableBytes()
 	ApplyTableBytes(ReadBytes(TEXT("tableData")));
 }
 
-// slot 209, 0x1453afac0: the layout blob is decoded (0x14537f6d0); only with this table's widget is it applied, first to every mirror
+// slot 209, 0x1453afac0[22284]: the layout blob is decoded (0x1453d5e90); only with this table's widget is it applied, first to every mirror
 // table's widget, then cached (+0x460) and applied to this widget, then the widget component redraws (vtable +0xAB0).
-// NOTE: shipping applies the layout to the widgets' grid node (+0x3B0) through 0x1453bf130; UDataTableWidget::SetLayout is used here.
+// NOTE: shipping applies the layout to the widgets' grid node (+0x3B0) through 0x145450b90; UDataTableWidget::SetLayout is used here.
 void UDataTableComponent::ApplyLayoutBytes(const TArray<uint8>& Bytes)
 {
 	FLayoutSettings NewLayout;
@@ -390,13 +439,13 @@ void UDataTableComponent::ApplyLayoutBytes(const TArray<uint8>& Bytes)
 	WidgetComponent->RequestRedraw();
 }
 
-// slot 210, 0x1453b0d80: the styles blob is decoded (0x145381ad0); with this table's widget the styles are cached (+0x4D8) and each
-// range is applied to every mirror widget and then to this one (grid node apply 0x145390d50); then the redraw.
+// slot 210, 0x145406340: the styles blob is decoded (0x1453d9090); with this table's widget the styles are cached (+0x4D8) and each
+// range is applied to every mirror widget and then to this one (grid node apply 0x1454326b0); then the redraw.
 void UDataTableComponent::ApplyStylesBytes(const TArray<uint8>& Bytes)
 {
 	TArray<FStyleOverRange> NewStyles;
 	FMemoryReader Reader(Bytes, true);
-	if (Bytes.Num() > 0) // 0x145381ad0: no version byte
+	if (Bytes.Num() > 0) // 0x1453d9090: no version byte
 	{
 		int32 Count = 0;
 		Reader << Count;
@@ -426,12 +475,12 @@ void UDataTableComponent::ApplyStylesBytes(const TArray<uint8>& Bytes)
 	WidgetComponent->RequestRedraw();
 }
 
-// slot 211, 0x1453b1320: the cells blob is decoded straight into the committed cells (+0x450, 0x145313a90); with this table's widget
-// every cell is applied (0x1453bdf40) to each mirror widget and then to this one; then the redraw.
+// slot 211, 0x1454084e0: the cells blob is decoded straight into the committed cells (+0x450, 0x145361920); with this table's widget
+// every cell is applied (0x145450000) to each mirror widget and then to this one; then the redraw.
 void UDataTableComponent::ApplyTableBytes(const TArray<uint8>& Bytes)
 {
 	FMemoryReader Reader(Bytes, true);
-	if (Bytes.Num() > 0) // 0x145313a90: no version byte
+	if (Bytes.Num() > 0) // 0x145361920: no version byte
 	{
 		DataTableBytes::SerializeCells(Reader, CommittedCells);
 	}
@@ -454,13 +503,13 @@ void UDataTableComponent::ApplyTableBytes(const TArray<uint8>& Bytes)
 	WidgetComponent->RequestRedraw();
 }
 
-// slot 192, 0x1453a8f90: the version-3 upgrade prefixes the serverData "default__layoutSettings" blob with a byte 1 (the blob version the
-// reader 0x14537f6d0 then consumes), then the base upgrade (0x1446eb170).
+// slot 192, 0x145401ab0: the version-3 upgrade prefixes the serverData "default__layoutSettings" blob with a byte 1 (the blob version the
+// reader 0x1453d5e90 then consumes), then the base upgrade (0x1454f8ca0).
 bool UDataTableComponent::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData)
 {
 	if (NewVersion == 3)
 	{
-		FNetworkedBytes* Node = static_cast<FNetworkedBytes*>(ObjectData->FindChildByName(FName("default__layoutSettings"))); // 0x1446fe400
+		FNetworkedBytes* Node = static_cast<FNetworkedBytes*>(ObjectData->FindChildByName(FName("default__layoutSettings"))); // 0x144781440
 		TArray<uint8> Upgraded;
 		Upgraded.Add(1);
 		Upgraded.Append(Node->Value);
@@ -469,17 +518,17 @@ bool UDataTableComponent::LuauSlot192_UpgradeObjectData(int32 NewVersion, FNetwo
 	return Super::LuauSlot192_UpgradeObjectData(NewVersion, ObjectData);
 }
 
-// slot 197, 0x1453c0f40: Super (0x1446fa440); with a table widget: Setup, then the serverData default layout and styles blobs go through
+// slot 197, 0x1453c0f40[22284]: Super (0x1447718a0); with a table widget: Setup, then the serverData default layout and styles blobs go through
 // slots 209 / 210.
 void UDataTableComponent::LuauSlot197_BindServerData()
 {
 	Super::LuauSlot197_BindServerData();
 	if (WidgetComponent != nullptr && Cast<UDataTableWidget>(WidgetComponent->GetWidget()) != nullptr)
 	{
-		GetTableWidget()->Setup(); // 0x1453c1120
+		GetTableWidget()->Setup(); // 0x145452f10
 		auto ServerBytes = [this](const TCHAR* Field)
 		{
-			TOptional<FNetVarRef> Leaf = ServerDataRef.Holder != nullptr ? ServerDataRef.FindLeaf(FName(Field), false) : TOptional<FNetVarRef>(); // 0x144711ee0
+			TOptional<FNetVarRef> Leaf = ServerDataRef.Holder != nullptr ? ServerDataRef.FindLeaf(FName(Field), false) : TOptional<FNetVarRef>(); // 0x144711ee0[22284]
 			FNetworkedVariable* Node = Leaf.IsSet() ? DataTableLeafNode(Leaf.GetValue()) : nullptr;
 			return Node != nullptr && Node->Type == GNetVarTypeId_Type6 ? static_cast<FNetworkedBytes*>(Node)->Value : TArray<uint8>();
 		};
@@ -488,14 +537,14 @@ void UDataTableComponent::LuauSlot197_BindServerData()
 	}
 }
 
-// slot 203, 0x1453a6990 (no Super call): the three serverData byte defaults: a 4x4 layout (0x145380030), an empty style list
-// (0x145381ad0) and an empty cell grid (0x145313a90).
+// slot 203, 0x1453a6990[22284] (no Super call): the three serverData byte defaults: a 4x4 layout (0x1453d6c20), an empty style list
+// (0x1453d9090) and an empty cell grid (0x145361920).
 void UDataTableComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 {
 	auto AddBytes = [Defaults](const char* Name, const TArray<uint8>& Bytes)
 	{
 		FNetworkedBytes* Node = new FNetworkedBytes(FName(Name), Bytes); // Malloc 0x50, type 6
-		NetVarTrackBytesAllocation(Node);                                 // 0x1446bc830
+		NetVarTrackBytesAllocation(Node);                                 // 0x1446bc830[22284]
 		const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node));
 		Defaults->ChildIndices.Add(Node->Name, Index);
 	};
@@ -512,7 +561,7 @@ void UDataTableComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 	{
 		TArray<uint8> Bytes;
 		FMemoryWriter Writer(Bytes, true);
-		// (styles / cells blobs carry no version byte: 0x145381ad0 / 0x145313a90 serialize the count straight away; "AAAAAA==" = no entries)
+		// (styles / cells blobs carry no version byte: 0x1453d9090 / 0x145361920 serialize the count straight away; "AAAAAA==" = no entries)
 		int32 Count = 0;
 		Writer << Count;
 		AddBytes("default__sharedStyles", Bytes);
@@ -521,19 +570,19 @@ void UDataTableComponent::LuauSlot203_BuildDefaults(FNetworkedObject* Defaults)
 		TArray<TArray<FDataTableCellValue>> NoCells;
 		TArray<uint8> Bytes;
 		FMemoryWriter Writer(Bytes, true);
-		// (styles / cells blobs carry no version byte: 0x145381ad0 / 0x145313a90 serialize the count straight away; "AAAAAA==" = no entries)
+		// (styles / cells blobs carry no version byte: 0x1453d9090 / 0x145361920 serialize the count straight away; "AAAAAA==" = no entries)
 		DataTableBytes::SerializeCells(Writer, NoCells);
 		AddBytes("default__tableData", Bytes);
 	}
 }
 
-// slot 199, 0x145391570
+// slot 199, 0x145391570[22284]
 void UDataTableComponent::LuauSlot199_BindGameData()
 {
-	Super::LuauSlot199_BindGameData(); // 0x1446cb640
+	Super::LuauSlot199_BindGameData(); // 0x14477d6c0
 	if (UDataTableWidget* Widget = GetTableWidget())
 	{
-		Widget->Setup(); // 0x1453c1120
+		Widget->Setup(); // 0x145452f10
 	}
 	if (GameDataRef.Holder != nullptr)
 	{
@@ -546,7 +595,7 @@ void UDataTableComponent::LuauSlot199_BindGameData()
 		{
 			if (TOptional<FNetVarRef> Leaf = GameDataRef.FindLeaf(FName(Field.Key), false))
 			{
-				Subscriptions->Subscribe(Leaf.GetValue(), this, Field.Value); // 0x1453e32c0, then called once now
+				Subscriptions->Subscribe(Leaf.GetValue(), this, Field.Value); // 0x1453e32c0[22284], then called once now
 				(this->*Field.Value)();
 			}
 		}
@@ -585,7 +634,7 @@ void UDataTableComponent::LuauSlot199_BindGameData()
 	}
 }
 
-// ctor 0x14538ae70 (shipping; ULuauBehavior() 0x1446c0250 first)
+// ctor 0x1453e2ab0 (shipping; ULuauBehavior() 0x144748860 first)
 UDataTableComponent::UDataTableComponent()
 {
 	PrimaryComponentTick.bCanEverTick = false; // byte +0x42 &= ~2
@@ -596,17 +645,17 @@ UDataTableComponent::UDataTableComponent()
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// ImGui table editor (slot 206, 0x1453b58a0, and its helpers)
+// ImGui table editor (slot 206, 0x1453b58a0[22284], and its helpers)
 // ---------------------------------------------------------------------------------------------------------------------
 // NOTE: partial reconstruction. Done after shipping: the serverData copyFrom / copyId controls, "Edit Table" / "Setup" (working copies
 //   from the cached layout and styles, selections reset), the "Table Editor" window with AutoUpdate / Update (layout + styles to the
 //   widget, then the gameData and serverData-default blobs), the edit rollback (+0x524), Scale, the Layout / Styles / Data tabs
-//   (0x1445c5920), the row / column add / remove buttons, MoveBlocker, Absolute / Relative, Edit Gaps, the style range overlay with
-//   its edge handles, the gap filters and the cell preview 0x1453b4ac0.
-// NOTE: deviations: the per-axis editor 0x14539afa0 (0x367d bytes) is reduced to its controls (lock / unlock, fill or pixel inputs,
+//   (0x14461fd70), the row / column add / remove buttons, MoveBlocker, Absolute / Relative, Edit Gaps, the style range overlay with
+//   its edge handles, the gap filters and the cell preview 0x14540ebc0.
+// NOTE: deviations: the per-axis editor 0x14539afa0[22284] (0x367d bytes) is reduced to its controls (lock / unlock, fill or pixel inputs,
 //   absolute / relative conversion, gap size / delete / add, the style list and the selected style's properties, the style range
 //   edges); the mouse drag-resizing of cells and gaps is not reconstructed, and gaps are added with a button per boundary instead of
-//   being dragged in. The axis layout calculator 0x1453ffeb0 (its result has seven arrays and six floats) is modelled by
+//   being dragged in. The axis layout calculator 0x1453ffeb0[22284] (its result has seven arrays and six floats) is modelled by
 //   FTableAxisLayout below (fills share what overrides and gaps leave, all lengths scaled by Scale). Exact control positions of the
 //   axis editor are approximations.
 #include "imgui.h"
@@ -636,7 +685,7 @@ namespace
 		return Out;
 	}
 
-	// 0x14537f400 (the element conversion of 0x1453df400)
+	// 0x1453d5bb0 (the element conversion of 0x1453df400[22284])
 	FStyleOverRange ToStyleOverRange(const FCellStyles& Styles)
 	{
 		FStyleOverRange Out;
@@ -655,7 +704,7 @@ namespace
 		return Out;
 	}
 
-	TArray<uint8> MakeLayoutBytes(const FLayoutSettings& Settings) // 0x145380030
+	TArray<uint8> MakeLayoutBytes(const FLayoutSettings& Settings) // 0x1453d6c20
 	{
 		TArray<uint8> Bytes;
 		FMemoryWriter Writer(Bytes, true);
@@ -664,11 +713,11 @@ namespace
 		return Bytes;
 	}
 
-	TArray<uint8> MakeStylesBytes(const TArray<FCellStyles>& Styles) // 0x1453df400 + 0x145381ad0
+	TArray<uint8> MakeStylesBytes(const TArray<FCellStyles>& Styles) // 0x1453df400[22284] + 0x1453d9090
 	{
 		TArray<uint8> Bytes;
 		FMemoryWriter Writer(Bytes, true);
-		// (styles / cells blobs carry no version byte: 0x145381ad0 / 0x145313a90 serialize the count straight away; "AAAAAA==" = no entries)
+		// (styles / cells blobs carry no version byte: 0x1453d9090 / 0x145361920 serialize the count straight away; "AAAAAA==" = no entries)
 		int32 Count = Styles.Num();
 		Writer << Count;
 		for (const FCellStyles& Style : Styles)
@@ -679,7 +728,7 @@ namespace
 		return Bytes;
 	}
 
-	// 0x145315e50: the fills grow to the counts (new entries take the defaults), the overrides are resized (new entries 0).
+	// 0x1453689f0: the fills grow to the counts (new entries take the defaults), the overrides are resized (new entries 0).
 	void NormalizeLayout(FLayoutSettings& Settings)
 	{
 		while (Settings.ColumnFill.Num() < Settings.NumColumns) { Settings.ColumnFill.Add(Settings.DefaultColumnFill); }
@@ -688,7 +737,7 @@ namespace
 		Settings.RowHeightOverride.SetNumZeroed(FMath::Max(Settings.NumRows, 0));
 	}
 
-	// Stand-in for the axis calculator 0x1453ffeb0 (see the NOTE above): positions relative to the table rect's min edge.
+	// Stand-in for the axis calculator 0x1453ffeb0[22284] (see the NOTE above): positions relative to the table rect's min edge.
 	struct FTableAxisLayout
 	{
 		TArray<float> Start;
@@ -747,7 +796,7 @@ namespace
 		return Out;
 	}
 
-	// 0x1445c5920 (A2ImGui, name INFERRED): one button per label on a line, the current one drawn with ImGuiCol_ButtonActive; true
+	// 0x14461fd70 (A2ImGui, name INFERRED): one button per label on a line, the current one drawn with ImGuiCol_ButtonActive; true
 	// when a button was pressed (Current is then its index).
 	bool TabButtons(const TArray<FString>& Labels, int32& Current)
 	{
@@ -777,11 +826,11 @@ namespace
 	}
 
 	// FontAwesome glyphs of the editor buttons (shipping UTF-8 literals)
-	const char* const IconPlus = "\xef\x81\xa7";   // U+F067 (0x147fd5600)
-	const char* const IconTrash = "\xef\x87\xb8";  // U+F1F8 (0x147fd59c8)
-	const char* const IconLock = "\xef\x80\xa3";   // U+F023 (0x147fd5410)
-	const char* const IconUnlock = "\xef\x8f\x81"; // U+F3C1 (0x147fd5414)
-	const char* const IconWand = "\xef\x83\x90";   // U+F0D0 (0x147fd5438)
+	const char* const IconPlus = "\xef\x81\xa7";   // U+F067 (0x147fd5600[22284])
+	const char* const IconTrash = "\xef\x87\xb8";  // U+F1F8 (0x147fd59c8[22284])
+	const char* const IconLock = "\xef\x80\xa3";   // U+F023 (0x147fd5410[22284])
+	const char* const IconUnlock = "\xef\x8f\x81"; // U+F3C1 (0x147fd5414[22284])
+	const char* const IconWand = "\xef\x83\x90";   // U+F0D0 (0x147fd5438[22284])
 
 	// the serverData string leaf Name as an editable field with its Enable / Disable buttons (the copyFrom / copyId blocks of slot 206)
 	void DrawServerStringField(UDataTableComponent* Table, const char* Name, const char* InputLabel, const char* EnableLabel, const char* DisableLabel)
@@ -792,47 +841,47 @@ namespace
 		}
 		auto Commit = [Table]()
 		{
-			// 0x144664960 + 0x144671850(Manager, copy of ServerDataRef, false): netVarSystem->Commit
+			// 0x1446e0de0 + 0x1446eb670(Manager, copy of ServerDataRef, false): netVarSystem->Commit
 			UNetVarsManager* Manager = Table->GetWorld() != nullptr ? UNetVarsManager::Get(Table->GetWorld()) : nullptr;
 			if (Manager != nullptr && Manager->netVarSystem != nullptr)
 			{
 				Manager->netVarSystem->Commit();
 			}
 		};
-		TOptional<FNetVarRef> Leaf = Table->ServerDataRef.FindLeaf(FName(Name), false); // 0x14469fe20
+		TOptional<FNetVarRef> Leaf = Table->ServerDataRef.FindLeaf(FName(Name), false); // 0x144726fa0
 		if (Leaf.IsSet())
 		{
 			FNetworkedVariable* Node = DataTableLeafNode(Leaf.GetValue());
 			FString Value = Node != nullptr && Node->Type == GNetVarTypeId_String ? static_cast<FNetworkedString*>(Node)->Value : FString();
-			if (ImGui::InputText(InputLabel, 32, Value)) // 0x1445c56b0
+			if (ImGui::InputText(InputLabel, 32, Value)) // 0x14461b240
 			{
-				NetVarSetString(Leaf.GetValue(), Value); // 0x1446a4120
+				NetVarSetString(Leaf.GetValue(), Value); // 0x1446a4120[22284]
 			}
 			if (ImGui::Button(DisableLabel))
 			{
-				// 0x1446bbe70: the leaf's removal is queued on its store, then committed
+				// 0x1446bbe70[22284]: the leaf's removal is queued on its store, then committed
 				Leaf.GetValue().Id.StoreData->QueuePendingRemove(Table->ServerDataRef.Id.Local.Index, Leaf.GetValue().Id.Local.Index);
 				Commit();
 			}
 		}
 		else if (ImGui::Button(EnableLabel))
 		{
-			FNetworkedString* Node = new FNetworkedString(FName(Name), FString()); // 0x1446a3350
+			FNetworkedString* Node = new FNetworkedString(FName(Name), FString()); // 0x1446a3350[22284]
 			NetVarTrackStringAllocation(Node);
-			FNetVarRef::AddChild(Table->ServerDataRef, FNetVarNodePtr(Node)); // 0x14469bd40
+			FNetVarRef::AddChild(Table->ServerDataRef, FNetVarNodePtr(Node)); // 0x14469bd40[22284]
 			Commit();
 		}
 	}
 }
 
-// 0x145313c30 on any root (WriteBytes is the gameData form)
+// 0x144799a10 on any root (WriteBytes is the gameData form)
 void UDataTableComponent::WriteBytesTo(const FNetVarRef& Root, const TCHAR* Field, const TArray<uint8>& Bytes)
 {
 	if (Root.Holder == nullptr)
 	{
 		return;
 	}
-	TOptional<FNetVarRef> Leaf = Root.FindLeaf(FName(Field), false); // 0x1446b1ee0
+	TOptional<FNetVarRef> Leaf = Root.FindLeaf(FName(Field), false); // 0x14473aa40
 	if (!Leaf.IsSet())
 	{
 		return;
@@ -861,8 +910,8 @@ void UDataTableComponent::WriteBytesTo(const FNetVarRef& Root, const TCHAR* Fiel
 	Data->QueueReplacement(Index, PendingIndex.Value);
 }
 
-// "Edit Table" / "Setup" in slot 206: Layout (+0x460) -> EditLayout (+0x588, 0x14538d550), SharedStyles (+0x4D8) -> EditStyles (+0x600,
-// 0x14538d4b0), the selected style (+0x634) and the two optionals +0x56C / +0x54C cleared.
+// "Edit Table" / "Setup" in slot 206: Layout (+0x460) -> EditLayout (+0x588, 0x1453e53f0), SharedStyles (+0x4D8) -> EditStyles (+0x600,
+// 0x1453e51c0), the selected style (+0x634) and the two optionals +0x56C / +0x54C cleared.
 void UDataTableComponent::EditorResetFromTable()
 {
 	Editor.EditLayout = Layout;
@@ -876,20 +925,20 @@ void UDataTableComponent::EditorResetFromTable()
 	Editor.RowHovered.Reset();
 }
 
-// "Update" in slot 206: EditLayout -> Layout and the widget grid (0x1453bf130 on widget +0x3B0), each style applied (0x145390fb0), the
+// "Update" in slot 206: EditLayout -> Layout and the widget grid (0x145450b90 on widget +0x3B0), each style applied (0x145432910), the
 // redraw (vtable +0xAB0), then with gameData the "sharedStyles" / "layoutSettings" blobs and the serverData "default__sharedStyles" /
-// "default__layoutSettings" blobs (0x145313c30; shipping stops at the first missing gameData leaf).
+// "default__layoutSettings" blobs (0x144799a10; shipping stops at the first missing gameData leaf).
 void UDataTableComponent::EditorApply()
 {
-	Layout = Editor.EditLayout; // 0x14538d550
-	UDataTableWidget* Widget = GetTableWidget(); // 0x1453a1290
+	Layout = Editor.EditLayout; // 0x1453e53f0
+	UDataTableWidget* Widget = GetTableWidget(); // 0x1453a1290[22284]
 	if (Widget != nullptr)
 	{
 		Widget->SetLayout(Layout);
 		for (const FCellStyles& Style : Editor.EditStyles)
 		{
 			const FStyleOverRange Range = ToStyleOverRange(Style);
-			Widget->ApplyCellStyleRange(Range.Style, Range.StartRow, Range.StartCol, Range.EndRow, Range.EndCol); // 0x145390fb0
+			Widget->ApplyCellStyleRange(Range.Style, Range.StartRow, Range.StartCol, Range.EndRow, Range.EndCol); // 0x145432910
 		}
 	}
 	if (WidgetComponent != nullptr)
@@ -915,7 +964,7 @@ void UDataTableComponent::EditorApply()
 	WriteBytesTo(ServerDataRef, TEXT("default__layoutSettings"), LayoutBytes);
 }
 
-// 0x1453b4ac0: the working copies drawn as cells over the table rect (channel 1 of the splitter): every style range is resolved into a
+// 0x14540ebc0: the working copies drawn as cells over the table rect (channel 1 of the splitter): every style range is resolved into a
 // NumColumns x NumRows grid of FCellStyle-like entries (72 bytes in shipping), then each cell's background is filled and its text centred
 // in its text colour (TextColored "%s").
 void UDataTableComponent::EditorDrawPreview()
@@ -929,7 +978,7 @@ void UDataTableComponent::EditorDrawPreview()
 	const FTableAxisLayout Columns = ComputeAxis(Settings, false, Rect.Z - Rect.X, Editor.Scale);
 	if (Editor.Splitter.IsValid())
 	{
-		Editor.Splitter->SetCurrentChannel(DrawList, 1); // 0x144529ff0
+		Editor.Splitter->SetCurrentChannel(DrawList, 1); // 0x14456d610
 	}
 	const int32 NumColumns = FMath::Max(Settings.NumColumns, 0);
 	const int32 NumRows = FMath::Max(Settings.NumRows, 0);
@@ -968,21 +1017,21 @@ void UDataTableComponent::EditorDrawPreview()
 			const float Y1 = Rect.Y + Rows.End[Row];
 			if (Cell.BackgroundColor.IsSet())
 			{
-				DrawList->AddRectFilled(ImVec2(X0 + WindowPos.x, Y0 + WindowPos.y), ImVec2(X1 + WindowPos.x, Y1 + WindowPos.y), TableEditorColor(Cell.BackgroundColor.GetValue()), 0.f, 0); // 0x144426790
+				DrawList->AddRectFilled(ImVec2(X0 + WindowPos.x, Y0 + WindowPos.y), ImVec2(X1 + WindowPos.x, Y1 + WindowPos.y), TableEditorColor(Cell.BackgroundColor.GetValue()), 0.f, 0); // 0x14444b960
 			}
 			if (Cell.DefaultText.IsSet())
 			{
 				const FTCHARToUTF8 Text(*Cell.DefaultText.GetValue());
-				const ImVec2 Size = ImGui::CalcTextSize(Text.Get(), Text.Get() + Text.Length(), false, -1.f); // 0x144443580
+				const ImVec2 Size = ImGui::CalcTextSize(Text.Get(), Text.Get() + Text.Length(), false, -1.f); // 0x14446dfd0
 				ImGui::SetCursorPos(ImVec2((X0 + X1) * 0.5f - Size.x * 0.5f, (Y0 + Y1) * 0.5f - Size.y * 0.5f));
 				const ImU32 TextColor = Cell.TextColor.IsSet() ? TableEditorColor(Cell.TextColor.GetValue()) : 0xFFFFFFFFu;
-				ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(TextColor), "%s", Text.Get()); // 0x144586d70
+				ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(TextColor), "%s", Text.Get()); // 0x1445d6420
 			}
 		}
 	}
 }
 
-// 0x14539afa0 (this, rect, bRows): one axis of the editor (see the NOTE above for what is reduced).
+// 0x14539afa0[22284] (this, rect, bRows): one axis of the editor (see the NOTE above for what is reduced).
 void UDataTableComponent::EditorDrawAxis(bool bRows)
 {
 	FLayoutSettings& Settings = Editor.EditLayout;
@@ -1007,7 +1056,7 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 	TArray<bool>& Locked = bRows ? Editor.RowLocked : Editor.ColumnLocked;
 	if (bRows)
 	{
-		ImGui::PushID("Rows"); // shipping PushID(0x147a3f110)
+		ImGui::PushID("Rows"); // shipping PushID(0x147a3f110[22284])
 	}
 	Locked.SetNumZeroed(Count);
 	bool bAllLocked = true;
@@ -1024,13 +1073,13 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 
 	if (Editor.Tab == 0)
 	{
-		ImGui::BeginDisabled(bAllLocked); // 0x144433f00
+		ImGui::BeginDisabled(bAllLocked); // 0x14445b4f0
 		ImGui::SetCursorPos(bRows ? ImVec2(Strip.X, Strip.Y - 30.f) : ImVec2(Strip.X - 35.f, Strip.Y));
 		if (ImGui::Button(IconLock))
 		{
 			for (bool& bLocked : Locked) { bLocked = true; }
 		}
-		ImGui::EndDisabled(); // 0x14448d8c0
+		ImGui::EndDisabled(); // 0x1444c08f0
 		ImGui::SetCursorPos(bRows ? ImVec2(Strip.X + 40.f, Strip.Y - 30.f) : ImVec2(Strip.X - 35.f, Strip.Y + 30.f));
 		ImGui::BeginDisabled(bNoneLocked);
 		if (ImGui::Button(IconUnlock))
@@ -1121,7 +1170,7 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 			ImGui::SetCursorPos(ImVec2(Strip.X, Strip.Y));
 			if (ImGui::Checkbox("BackgroundColor", &bBackground))
 			{
-				if (bBackground) { Style.BackgroundColor = FLinearColor(0.f, 0.f, 0.f, 1.f); } else { Style.BackgroundColor.Reset(); } // 0x1479672f0
+				if (bBackground) { Style.BackgroundColor = FLinearColor(0.f, 0.f, 0.f, 1.f); } else { Style.BackgroundColor.Reset(); } // 0x1479672f0[22284]
 			}
 			ImGui::SetCursorPos(ImVec2(Strip.X + 200.f, Strip.Y));
 			if (ImGui::Checkbox("TextColor", &bText))
@@ -1154,7 +1203,7 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 				ImGui::SetCursorPos(ImVec2(Strip.X + 400.f, Strip.Y + 40.f));
 				ImGui::SetNextItemWidth(150.f);
 				FString Text = Style.DefaultText.GetValue();
-				ImGui::InputText("", 255, Text); // 0x1445c56b0
+				ImGui::InputText("", 255, Text); // 0x14461b240
 				Style.DefaultText = Text;
 			}
 		}
@@ -1229,7 +1278,7 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 		const bool bAbsolute = Editor.bAbsolute;
 		for (int32 Index = 0; Index < Count; ++Index)
 		{
-			ImGui::PushID(Index); // 0x144511090
+			ImGui::PushID(Index); // 0x1445510a0
 			const bool bHasOverride = Overrides[Index] != 0.f;
 			const bool bLocked = Locked[Index];
 			const float CellStart = Origin + Axis.Start[Index];
@@ -1287,7 +1336,7 @@ void UDataTableComponent::EditorDrawAxis(bool bRows)
 	}
 }
 
-// slot 206, 0x1453b58a0
+// slot 206, 0x1453b58a0[22284]
 void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 {
 	DrawServerStringField(this, "copyFrom", "Copying From ID", "Enable Copy From", "Disable Copy From");
@@ -1301,30 +1350,30 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 	{
 		return;
 	}
-	if (ImGui::Begin("Table Editor", &Editor.bWindowOpen, 0)) // 0x14442cec0
+	if (ImGui::Begin("Table Editor", &Editor.bWindowOpen, 0)) // 0x1444536b0
 	{
 		if (ImGui::Button("Setup"))
 		{
 			EditorResetFromTable();
 		}
-		ImGui::SameLine(); // 0x144523be0
-		ImGui::Checkbox("AutoUpdate##Test", &Editor.bAutoUpdate); // 0x144446650
+		ImGui::SameLine(); // 0x144566180
+		ImGui::Checkbox("AutoUpdate##Test", &Editor.bAutoUpdate); // 0x144471390
 		Editor.EdgeHovered[0] = Editor.EdgeHovered[1] = Editor.EdgeHovered[2] = Editor.EdgeHovered[3] = false; // +0x63C = 0
 		if (Editor.bAutoUpdate || ImGui::Button("Update"))
 		{
 			EditorApply();
 		}
 
-		ImDrawList* DrawList = ImGui::GetWindowDrawList(); // 0x1444dad20
+		ImDrawList* DrawList = ImGui::GetWindowDrawList(); // 0x1445146f0
 		if (!Editor.Splitter.IsValid())
 		{
 			Editor.Splitter = MakeShared<ImDrawListSplitter>();
 		}
-		Editor.Splitter->Split(DrawList, 5); // 0x1445696e0
+		Editor.Splitter->Split(DrawList, 5); // 0x1445b58b0
 		Editor.bKeepEdits = true;
-		const FLayoutSettings Snapshot = Editor.EditLayout; // 0x145314360
+		const FLayoutSettings Snapshot = Editor.EditLayout; // 0x145367a20
 		ImGui::SameLine();
-		ImGui::InputFloat("Scale", &Editor.Scale, 0.f, 0.f, "%.3f", 0); // 0x1444e75d0
+		ImGui::InputFloat("Scale", &Editor.Scale, 0.f, 0.f, "%.3f", 0); // 0x144522280
 
 		// the table widget's absolute size (gridBody's cached geometry: size * scale)
 		Editor.WidgetSize = FVector2f(2000.f, 2000.f);
@@ -1337,17 +1386,17 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 			}
 		}
 		const bool bMouseDown = ImGui::IsMouseDown(ImGuiMouseButton_Left);
-		NormalizeLayout(Editor.EditLayout); // 0x145315e50
+		NormalizeLayout(Editor.EditLayout); // 0x1453689f0
 		const ImVec2 WindowPos = ImGui::GetWindowPos(); // GImGui->CurrentWindow->Pos (shipping also sets WriteAccessed)
 
 		Editor.ControlsMargin = FVector2f(250.f, 100.f);
 		Editor.TableRect = FVector4f(300.f, 300.f, Editor.Scale * Editor.WidgetSize.X + 300.f, Editor.Scale * Editor.WidgetSize.Y + 300.f);
 		Editor.ControlsRect = FVector4f(Editor.TableRect.X - Editor.ControlsMargin.X, Editor.TableRect.Y - Editor.ControlsMargin.Y, Editor.TableRect.Z, Editor.TableRect.W);
 		const FVector4f Table = Editor.TableRect;
-		DrawList->AddRect(ImVec2(WindowPos.x + Table.X, WindowPos.y + Table.Y), ImVec2(WindowPos.x + Table.Z, WindowPos.y + Table.W), (ImU32)0xBEA0BEC8, 0.f, 0, 1.f); // 0x144426480
+		DrawList->AddRect(ImVec2(WindowPos.x + Table.X, WindowPos.y + Table.Y), ImVec2(WindowPos.x + Table.Z, WindowPos.y + Table.W), (ImU32)0xBEA0BEC8, 0.f, 0, 1.f); // 0x14444b570
 
-		ImGui::SetCursorPos(ImVec2(Editor.ControlsRect.X, Editor.ControlsRect.Y - 50.f)); // 0x14452a4f0
-		TabButtons({ TEXT("Layout"), TEXT("Styles"), TEXT("Data") }, Editor.Tab); // 0x1445c5920
+		ImGui::SetCursorPos(ImVec2(Editor.ControlsRect.X, Editor.ControlsRect.Y - 50.f)); // 0x14456dc30
+		TabButtons({ TEXT("Layout"), TEXT("Styles"), TEXT("Data") }, Editor.Tab); // 0x14461fd70
 
 		// Layout tab: add / remove a column (right of the table) or a row (below it)
 		if (!Editor.bEditGaps && Editor.Tab == 0)
@@ -1359,13 +1408,13 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 				NormalizeLayout(Editor.EditLayout);
 			}
 			ImGui::SetCursorPos(ImVec2(Table.X, Table.W));
-			ImGui::PushID("RowAdd"); // 0x1445110f0
+			ImGui::PushID("RowAdd"); // 0x144551100
 			if (ImGui::Button(IconPlus, ImVec2(Table.Z - Table.X, 30.f)))
 			{
 				++Editor.EditLayout.NumRows;
 				NormalizeLayout(Editor.EditLayout);
 			}
-			ImGui::PopID(); // 0x14450c950
+			ImGui::PopID(); // 0x14454c160
 			ImGui::SetCursorPos(ImVec2(Table.Z + 40.f, Table.Y));
 			if (ImGui::Button(IconTrash, ImVec2(30.f, Table.W - Table.Y)) && Editor.EditLayout.NumColumns > 0)
 			{
@@ -1383,7 +1432,7 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 		}
 		// keeps clicks on the table from dragging the window
 		ImGui::SetCursorPos(ImVec2(Table.X, Table.Y));
-		ImGui::InvisibleButton("MoveBlocker", ImVec2(FMath::Max(Table.Z - Table.X, 1.f), FMath::Max(Table.W - Table.Y, 1.f)), 0); // 0x1444ee5c0
+		ImGui::InvisibleButton("MoveBlocker", ImVec2(FMath::Max(Table.Z - Table.X, 1.f), FMath::Max(Table.W - Table.Y, 1.f)), 0); // 0x144529380
 
 		if (Editor.Tab == 0)
 		{
@@ -1416,7 +1465,7 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 			FCellStyles& Style = Editor.EditStyles[Editor.SelectedStyle.GetValue()];
 			const ImVec2 Base(Editor.ControlsRect.Z, Editor.ControlsRect.Y);
 			ImGui::SetCursorPos(Base);
-			ImGui::InputInt("StartCol", &Style.StartCol, 1, 100, 0); // 0x1444e77b0
+			ImGui::InputInt("StartCol", &Style.StartCol, 1, 100, 0); // 0x144522460
 			ImGui::SetCursorPos(ImVec2(Base.x, Base.y + 20.f));
 			ImGui::InputInt("StartRow", &Style.StartRow, 1, 100, 0);
 			ImGui::SetCursorPos(ImVec2(Base.x, Base.y + 40.f));
@@ -1425,8 +1474,8 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 			ImGui::InputInt("EndRow", &Style.EndRow, 1, 100, 0);
 		}
 
-		EditorDrawAxis(false); // 0x14539afa0(this, rect, 0)
-		EditorDrawAxis(true);  // 0x14539afa0(this, rect, 1)
+		EditorDrawAxis(false); // 0x14539afa0[22284](this, rect, 0)
+		EditorDrawAxis(true);  // 0x14539afa0[22284](this, rect, 1)
 
 		// Styles tab: every range outlined, or only the selected one with its four edge handles (yellow; white when hovered / grabbed)
 		if (Editor.Tab == 1)
@@ -1454,11 +1503,11 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 				{
 					Colors[Edge] = Editor.EdgeHovered[Edge] || Editor.EdgeDragging[Edge] ? 0xFFFFFFFFu : 0xFF00FFFFu;
 				}
-				DrawList->AddLine(ImVec2(X0, Y0), ImVec2(X0, Y1), Colors[0], 2.f); // left (0x144422bb0)
+				DrawList->AddLine(ImVec2(X0, Y0), ImVec2(X0, Y1), Colors[0], 2.f); // left (0x144447790)
 				DrawList->AddLine(ImVec2(X1, Y0), ImVec2(X1, Y1), Colors[1], 2.f); // right
 				DrawList->AddLine(ImVec2(X0, Y0), ImVec2(X1, Y0), Colors[2], 2.f); // top
 				DrawList->AddLine(ImVec2(X0, Y1), ImVec2(X1, Y1), Colors[3], 2.f); // bottom
-				// arrows (0x144428b30): pointing in for a from-the-start index, out for a from-the-end (negative) one
+				// arrows (0x14444e0c0): pointing in for a from-the-start index, out for a from-the-end (negative) one
 				const float MidX = (X0 + X1) * 0.5f;
 				const float MidY = (Y0 + Y1) * 0.5f;
 				auto Arrow = [DrawList](ImVec2 Tip, ImVec2 BaseA, ImVec2 BaseB, ImU32 Color) { DrawList->AddTriangle(Tip, BaseA, BaseB, Color, 1.f); };
@@ -1485,8 +1534,8 @@ void UDataTableComponent::LuauSlot206_DrawImGuiDebug()
 		{
 			Editor.EditLayout = Snapshot;
 		}
-		EditorDrawPreview(); // 0x1453b4ac0
-		Editor.Splitter->Merge(DrawList); // 0x1444f7ad0
+		EditorDrawPreview(); // 0x14540ebc0
+		Editor.Splitter->Merge(DrawList); // 0x144533b90
 	}
-	ImGui::End(); // 0x14448c820
+	ImGui::End(); // 0x1444bf2c0
 }

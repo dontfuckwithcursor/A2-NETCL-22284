@@ -1,10 +1,14 @@
-// @reconstructed
-// NOTE: done: ctor 0x145314510, Setup 0x1453c1120, IsValidIndex (inlined in thunk 0x145317e80), SetCellText 0x1453be080,
-// NOTE:   ApplyCellStyleRange 0x145390aa0, ApplyTextJustification (empty in shipping), grid-node IsValidCell 0x1453a3640 / FindCell 0x1453a0a20.
-// NOTE: bin2 #5/#6: Test 0x1453c4bb0 done. ApplyCellStyles node part 0x145390d50 is reconstructed but HELD (scratchpad bin2d\held)
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
+// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14538a6d0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145432910): cited-game function CHANGED since CL 22284 (0x145390fb0); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145450b90): cited-game function CHANGED since CL 22284 (0x1453bf130); re-reconstruct from the 31419 binary
+// TODO(ida31419 0x145456360): cited-game function CHANGED since CL 22284 (0x1453c4bb0); re-reconstruct from the 31419 binary
+// NOTE: done: ctor 0x145367ca0, Setup 0x145452f10, IsValidIndex (inlined in thunk 0x14536a680), SetCellText 0x145450140,
+// NOTE:   ApplyCellStyleRange 0x145432400, ApplyTextJustification (empty in shipping), grid-node IsValidCell 0x1454433c0 / FindCell 0x14543fbe0.
+// NOTE: bin2 #5/#6: Test 0x145456360 done. ApplyCellStyles node part 0x1454326b0 is reconstructed but HELD (scratchpad bin2d\held)
 // NOTE:   pending Theo's FCellStyles layout decision.
-// NOTE: SetLayout builds a flat grid (deviation from the recursive builder 0x1453bf130, see the function).
-// NOTE: FCellStyles (0x58) has no reflected members. Native layout per 0x145390d50: TOptional<FLinearColor> BackgroundColor
+// NOTE: SetLayout builds a flat grid (deviation from the recursive builder 0x145450b90, see the function).
+// NOTE: FCellStyles (0x58) has no reflected members. Native layout per 0x1454326b0: TOptional<FLinearColor> BackgroundColor
 // NOTE:   (+0x00, set +0x10), TOptional<FLinearColor> TextColor (+0x14, set +0x24), TOptional<FString> DefaultText (+0x28,
 // NOTE:   set +0x38), TOptional<TEnumAsByte<ETextJustify::Type>> TextJustification (+0x40, set +0x41), int32 StartRow/StartCol/
 // NOTE:   EndRow/EndCol at +0x44/+0x48/+0x4C/+0x50.
@@ -19,7 +23,7 @@
 #include "Components/OverlaySlot.h"
 #include "Components/TextBlock.h"
 
-// 0x1453a3640
+// 0x1454433c0
 bool FDataTableGridNode::IsValidCell(int32 Row, int32 Col) const
 {
 	if (Type == 0)
@@ -33,7 +37,7 @@ bool FDataTableGridNode::IsValidCell(int32 Row, int32 Col) const
 	return false;
 }
 
-// 0x1453a0a20
+// 0x14543fbe0
 UDataTableEntry* const* FDataTableGridNode::FindCell(int32 Row, int32 Col) const
 {
 	const FDataTableGridNode* Node = this;
@@ -49,7 +53,7 @@ UDataTableEntry* const* FDataTableGridNode::FindCell(int32 Row, int32 Col) const
 	return &Node->Cells[Row][Col];
 }
 
-// 0x145314510
+// 0x145367ca0
 UDataTableWidget::UDataTableWidget(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
@@ -57,7 +61,7 @@ UDataTableWidget::UDataTableWidget(const FObjectInitializer& ObjectInitializer)
 	CurrentSettings.DefaultColumnFill = 1.0f;           // +0x350
 }
 
-// native thunk 0x145316f90, impl 0x145390aa0
+// native thunk 0x1453699a0, impl 0x145432400
 void UDataTableWidget::ApplyCellStyleRange(const FCellStyle& Style, int32 StartRow, int32 StartCol, int32 EndRow, int32 EndCol)
 {
 	if (StartRow < 0) StartRow += CurrentSettings.NumRows;
@@ -82,11 +86,11 @@ void UDataTableWidget::ApplyCellStyleRange(const FCellStyle& Style, int32 StartR
 
 			if (Style.Set_BackgroundColor)
 			{
-				Entry->backgroundImage->SetColorAndOpacity(Style.BackgroundColor); // 0x1432c0f60
+				Entry->backgroundImage->SetColorAndOpacity(Style.BackgroundColor); // 0x1432b92b0
 			}
 			if (Style.Set_TextColor)
 			{
-				Entry->textBlock->SetColorAndOpacity(FSlateColor(Style.TextColor)); // 0x1432c0f90
+				Entry->textBlock->SetColorAndOpacity(FSlateColor(Style.TextColor)); // 0x1432b92e0
 			}
 			if (Style.Set_DefaultText)
 			{
@@ -102,16 +106,16 @@ void UDataTableWidget::ApplyCellStyleRange(const FCellStyle& Style, int32 StartR
 				case ETextJustify::Right:  Alignment = HAlign_Right; break;
 				default: continue;
 				}
-				Entry->textBlockSlot->SetHorizontalAlignment(Alignment); // 0x1432c22d0
+				Entry->textBlockSlot->SetHorizontalAlignment(Alignment); // 0x1432ba510
 			}
 		}
 	}
 }
 
-// native thunk 0x145317200, impl 0x145390fb0
+// native thunk 0x145369c10, impl 0x145432910
 void UDataTableWidget::ApplyCellStyles(const FCellStyles& Style)
 {
-	// 0x145390d50 on a copy (0x14538a6d0): the optional parts over the style's range
+	// 0x1454326b0 on a copy (0x14538a6d0[22284]): the optional parts over the style's range
 	FCellStyle Single;
 	Single.Set_BackgroundColor = Style.BackgroundColor.IsSet();
 	Single.BackgroundColor = Style.BackgroundColor.Get(FLinearColor::Transparent);
@@ -124,18 +128,18 @@ void UDataTableWidget::ApplyCellStyles(const FCellStyles& Style)
 	ApplyCellStyleRange(Single, Style.StartRow, Style.StartCol, Style.EndRow, Style.EndCol);
 }
 
-// native thunk 0x145317340: the shipping body is empty (the thunk calls the empty COMDAT function after reading the byte).
+// native thunk 0x145369d50: the shipping body is empty (the thunk calls the empty COMDAT function after reading the byte).
 void UDataTableWidget::ApplyTextJustification(ETextJustify::Type Justification)
 {
 }
 
-// native thunk 0x145317e80 (impl inlined)
+// native thunk 0x14536a680 (impl inlined)
 bool UDataTableWidget::IsValidIndex(int32 Row, int32 Col)
 {
 	return Row >= 0 && Row < CellRows.Num() && Col >= 0 && Col < CellRows[Row].Num();
 }
 
-// native thunk 0x145318970, impl 0x1453be080
+// native thunk 0x14536b050, impl 0x145450140
 void UDataTableWidget::SetCellText(const FString& Text, int32 Row, int32 Col)
 {
 	if (GridNode.IsValidCell(Row, Col))
@@ -145,10 +149,10 @@ void UDataTableWidget::SetCellText(const FString& Text, int32 Row, int32 Col)
 	}
 }
 
-// native thunk 0x145319740, impl 0x1453c0040
+// native thunk 0x14536bc60, impl 0x145451b80
 void UDataTableWidget::SetLayout(const FLayoutSettings& NewSettings)
 {
-	// Deviation: shipping's builder 0x1453bf130 recurses into per-row child nodes (Type 1) and places SizeBoxes for width/height
+	// Deviation: shipping's builder 0x145450b90 recurses into per-row child nodes (Type 1) and places SizeBoxes for width/height
 	// overrides through a dozen helpers. This builds the same visible result for a flat grid: NumRows x NumColumns entries of TableClass
 	// on the grid body, gap rows/columns inserted before their target index, fills from ColumnFill/RowFill (defaults otherwise) and
 	// fixed sizes from the overrides.
@@ -232,11 +236,11 @@ void UDataTableWidget::SetLayout(const FLayoutSettings& NewSettings)
 			Cell.Entry = Entry;
 		}
 	}
-	GridNode.Layout = NewSettings;  // 0x14538d550
+	GridNode.Layout = NewSettings;  // 0x1453e53f0
 	CurrentSettings = NewSettings;
 }
 
-// native thunk 0x14531a5f0, impl 0x1453c1120
+// native thunk 0x14536c770, impl 0x145452f10
 void UDataTableWidget::Setup()
 {
 	GridNode.Type = 0;
@@ -245,7 +249,7 @@ void UDataTableWidget::Setup()
 	GridNode.GridBody = gridBody;
 }
 
-// native thunk 0x14531a610, impl 0x1453c4bb0
+// native thunk 0x14536c7b0, impl 0x145456360
 void UDataTableWidget::Test()
 {
 	FLayoutSettings Settings;
@@ -254,5 +258,5 @@ void UDataTableWidget::Test()
 	Settings.DefaultColumnFill = 1.0f; // FLayoutSettings' native default (A2Types.h still has 0; see the NOTE)
 	Settings.ColumnWidthOverride = { 1000.f, 0.f, 0.f, 0.f };
 	Setup();
-	SetLayout(Settings); // inlined in shipping (copy + GridNode builder 0x1453bf130)
+	SetLayout(Settings); // inlined in shipping (copy + GridNode builder 0x145450b90)
 }

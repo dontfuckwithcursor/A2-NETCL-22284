@@ -1,4 +1,4 @@
-// @reconstructed
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -8,35 +8,70 @@
 #include "UObject/NoExportTypes.h"
 #include "UHUDCanvas.generated.h"
 
+class AVRPawn;
+class UBorder;
+class UImage;
 class UProgressBar;
+class USizeBox;
 class UTextBlock;
+class UWidgetAnimation;
 
-// shipping size 0x330
+// shipping size 0x3D8
 UCLASS(Blueprintable, BlueprintType, EditInlineNew)
 class A2_API UHUDCanvas : public UUserWidget
 {
 	GENERATED_BODY()
-
 public:
-	UHUDCanvas(const FObjectInitializer& ObjectInitializer); // ctor 0x14532a830
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FText speedometerText; // 0x02E0
-	UPROPERTY()
-	FLinearColor BlueBoostColor; // 0x02F0
-	UPROPERTY()
-	FLinearColor RedBoostColor; // 0x0300
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UTextBlock> speedTextBlock; // 0x0310
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UProgressBar> boostMeterBar; // 0x0318
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UTextBlock> PacketLossText; // 0x0320
-	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")
-	TObjectPtr<UTextBlock> NetDebugText; // 0x0328
-
-	UFUNCTION()
-	void SetSpeedText(const FText& speed); // thunk 0x14532d3a0
+	UHUDCanvas(const FObjectInitializer& ObjectInitializer); // ctor 0x14537dbd0
+	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
+	TObjectPtr<UProgressBar> BoostMeterBar; // 0x02E0
+	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
+	TObjectPtr<UImage> MuteMicImage; // 0x02E8
+	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
+	TObjectPtr<UTextBlock> NetDebugText; // 0x02F0
 
 protected:
 	virtual void NativeConstruct() override;
+public:
+	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
+	TObjectPtr<UTextBlock> PacketLossText; // 0x02F8
+	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
+	TObjectPtr<UTextBlock> SpeedTextBlock; // 0x0300
+	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
+	TObjectPtr<UTextBlock> QuestTextBlock; // 0x0308
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	float IntermittentMessagePeriod = 0.f; // 0x0318
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UBorder> ReturnBorder; // 0x0320
+	UPROPERTY(Transient)
+	TObjectPtr<UWidgetAnimation> ReturnFlashAndFade; // 0x0328
+	UPROPERTY(Transient)
+	TObjectPtr<UWidgetAnimation> ReturnRestore; // 0x0330
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UTextBlock> ReturnText; // 0x0340
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FLinearColor TowBotDestroyedColor; // 0x0348
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FText TowBotDestroyedText; // 0x0358
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FText TowBotDestroyedMouseAndKeyboardText; // 0x0368
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FLinearColor TowBotGrabbedColor; // 0x0378
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FText TowBotGrabbedText; // 0x0388
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FLinearColor TowBotReleasedColor; // 0x0398
+	UPROPERTY(EditDefaultsOnly, Category="A2")
+	FText TowBotReleasedText; // 0x03A8
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UImage> ThrusterLockImage; // 0x03B8
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<UProgressBar> ThrusterWarningProgressBar; // 0x03C0
+	UPROPERTY(Transient, Instanced)
+	TObjectPtr<USizeBox> ThrusterWarningSizeBox; // 0x03C8
+
+	UFUNCTION()
+	void OnPlayerOutOfBounds(AVRPawn* PlayerPawn); // thunk 0x14537fc00
+	UFUNCTION()
+	void OnPlayerReturnedToBounds(AVRPawn* PlayerPawn); // thunk 0x14537fc90
 };
