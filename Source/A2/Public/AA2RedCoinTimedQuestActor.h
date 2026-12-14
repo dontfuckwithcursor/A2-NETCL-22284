@@ -55,10 +55,10 @@ public:
 	void OnRedCoinCollected(AA2RedCoinActor* Coin);
 
 	// AA2TimedQuestActor game virtuals (plain overrides of the base UFUNCTION virtuals)
-	virtual void OnLocalQuestUpdated(const FAARuntimeQuestState& Quest) override; // slot 227, 0x145470450[22284]
-	virtual void CompleteQuestFromUniqueClientInteraction() override;           // slot 229, 0x14545f050[22284]
-	virtual void FailQuestFromUniqueClient() override;                          // slot 230, 0x145463ee0[22284]
-	virtual void TickUniqueClientTimer(float DeltaSeconds) override;            // slot 232, 0x14548aca0[22284]
+	virtual void OnLocalQuestUpdated(const FAARuntimeQuestState& Quest) override; // slot 227, 0x1454fdda0
+	virtual void CompleteQuestFromUniqueClientInteraction() override;           // slot 228, 0x1454f1640
+	virtual void FailQuestFromUniqueClient() override;                          // slot 229, 0x1454f54f0
+	virtual void TickUniqueClientTimer(float DeltaSeconds) override;            // slot 231, 0x145516a70
 
 	// Non-reflected members (shipping offsets).
 	bool bDoubleTickStarted = false; // +0x358 (coins switched to their double-tick look once DoubleTickSoundDuration is reached)
