@@ -81,6 +81,13 @@ void UOfflineBallSimSubsystem::SetRollbackManager(AA2RollbackManager* Manager)
 	bPropsDirty = true;
 }
 
+// CL 31419 0x1455466a0
+void UOfflineBallSimSubsystem::SetBallSimManager(ABallSimManager* Manager)
+{
+	BallSimManager = Manager; // +0x4C
+	bPropsDirty = true;       // +0x40
+}
+
 // CL 31419 0x1455550b0
 void UOfflineBallSimSubsystem::ClearLocalPlayer(AVRPawn* Pawn)
 {

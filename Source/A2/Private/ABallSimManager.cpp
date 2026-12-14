@@ -113,9 +113,27 @@ void ABallSimManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 // vtable slot 114, shipping 0x1454ed410
 void ABallSimManager::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+	Super::BeginPlay(); // 0x1434e8890
+
+	if (GPropHitHandSpeedRestitutionCurve == nullptr) // 0x149d7c588
+	{
+		GPropHitHandSpeedRestitutionCurve = PropHitHandSpeedRestitutionCurve; // +0x340
+	}
+
+	GetWorld();
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() == NM_ListenServer)
+	{
+		FTimerHandle TimerHandle;
+		GetWorldTimerManager().SetTimer(TimerHandle, FTimerDelegate::CreateUObject(this, &ABallSimManager::OnListenServerTimer), 1.5f, true, -1.0f); // 0x1454ed940; flt 0x147412ff8 / 0x1473fc154
+	}
+
+	// CL 31419: the offline sim subsystem is a world subsystem now (0x1454615a0)
+	OfflineBallSimSubsystem = GetWorld()->GetSubsystem<UOfflineBallSimSubsystem>(); // +0x300
+	if (OfflineBallSimSubsystem)
+	{
+		OfflineBallSimSubsystem->SetBallSimManager(this); // 0x1455466a0
+	}
 }
 
 void ABallSimManager::EndPlay(const EEndPlayReason::Type EndPlayReason)

@@ -40,6 +40,8 @@ public:
 	void SetLocalPlayer(AVRPawn* Pawn);
 	/** CL 31419 0x145546740 (name INFERRED; caller AA2RollbackManager::BeginPlay): RollbackManager = Manager, then bPropsDirty. */
 	void SetRollbackManager(AA2RollbackManager* Manager);
+	/** CL 31419 0x1455466a0 (name INFERRED; caller ABallSimManager::BeginPlay): BallSimManager = Manager, then bPropsDirty. */
+	void SetBallSimManager(ABallSimManager* Manager);
 	/** CL 31419 0x1455550b0 (name INFERRED; caller AVRPawn::EndPlay): when LocalPlayer is Pawn, clear it and set bPropsDirty. */
 	void ClearLocalPlayer(AVRPawn* Pawn);
 	/** CL 31419 0x1455466e0: Props.Add, then bPropsDirty. */
