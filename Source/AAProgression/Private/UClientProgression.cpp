@@ -27,7 +27,7 @@
 // NOTE: Done: ApplyQuestProgression 0x14470ca30, SetCoreQuestBundle 0x14468de20[22284], SetPersistedQuestProgression 0x144692cc0[22284]. Glyph registration helpers done (RegisterGlyphMeshComponent 0x14470ede0, UnregisterGlyphMeshComponent 0x1447176c0).
 // NOTE: Non-reflected members added: GlyphMeshComponentsLock (+0x3F8, FCriticalSection). QuestEntries (+0x150) now comes from ISharedProgression.
 // NOTE: SetPlayerQuestComponent (0x144712c30) done. UFUNCTIONs done: ClearProgress, GetQuestInstance, IsQuestRunning, SetProgress, TurnInQuests, TurnInTargetQuests;
-// NOTE:   StopQuest 0x144716a30 and StartQuest 0x144693840[22284] (QuestDelegates broadcasts); done: ResetQuests (-> UA2PlayerQuestComponent::ResetQuests 0x1447108e0), SetGlyphMeshComponentColors 0x144690bf0[22284]. Added RunningQuests (+0x3E0). GetQuestDataByID done (forwards to the shared ISharedProgression body).
+// NOTE:   StopQuest 0x144716a30 and StartQuest 0x144716110 (QuestDelegates broadcasts); done: ResetQuests (-> UA2PlayerQuestComponent::ResetQuests 0x1447108e0), SetGlyphMeshComponentColors 0x144690bf0[22284]. RunningQuests is TMap<FGuid, FDateTime> at +0x4F0 in CL 31419. GetQuestDataByID done (forwards to the shared ISharedProgression body).
 #include "UClientProgression.h"
 #include "Misc/ScopeLock.h"
 #include "UA2PlayerQuestComponent.h"
@@ -78,14 +78,15 @@ FAAPlayerQuestInstance UClientProgression::GetQuestInstance()
 // native thunk 0x144718c30
 bool UClientProgression::HasQuestLoaded(const FGuid& QuestID) const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	return QuestEntries.Contains(QuestID); // +0x1F0, FindIdByHash 0x1447027c0
 }
 
 // native thunk 0x144718d00
 bool UClientProgression::IsQuestRunning(const FGuid& QuestID) const
 {
-	return RunningQuests.Contains(QuestID); // 0x143f34340[22284] (folded TArray<FGuid>::Contains)
+
+	return RunningQuests.Contains(QuestID); // +0x4F0, FindId 0x1412bef50
 }
 
 // native thunk 0x144719230
@@ -100,7 +101,11 @@ void UClientProgression::ResetQuests() const
 // native thunk 0x144719980
 void UClientProgression::SetCompletionTime(const FGuid& QuestID, const FTimespan& Timespan)
 {
-	// TODO: reconstruct from IDA
+
+	if (PlayerQuestComponent != nullptr) // +0x540
+	{
+		PlayerQuestComponent->Server_SetCompletionTime(QuestID, Timespan.GetTicks()); // inlined RPC thunk
+	}
 }
 
 // native thunk 0x144719aa0
@@ -147,33 +152,61 @@ void UClientProgression::SetTransmissionEchoCollected(const FGuid& EchoSeriesID,
 // native thunk 0x14471a290
 void UClientProgression::StopAllActiveQuests(EQuestDelegateEndReason EndReason)
 {
-	// TODO: reconstruct from IDA
+
+	// 0x144716680
+	for (const TPair<FGuid, FDateTime> Pair : RunningQuests)
+	{
+		if (FA2QuestDelegateSet* Delegates = QuestDelegates.Find(Pair.Key)) // +0x260 in CL 31419
+		{
+			Delegates->OnQuestEnded.Broadcast(EndReason); // inlined Broadcast
+		}
+	}
+	RunningQuests.Empty(); // 0x1412d5940
 }
 
 // native thunk 0x14471a310
 void UClientProgression::StopQuest(const FGuid& QuestID, EQuestDelegateEndReason EndReason)
 {
-	// 0x144716a30 (5 callers)
+
+	// 0x144716a30 (6 callers)
 	if (!IsQuestRunning(QuestID))
 	{
 		return;
 	}
-	RunningQuests.Remove(QuestID);
-	if (FA2QuestDelegateSet* Delegates = QuestDelegates.Find(QuestID)) // +0x1C0 (0x140b248f0[22284] FindId, pair stride 0x50)
+	if (RunningQuests.Find(QuestID) != nullptr)
 	{
-		Delegates->OnQuestEnded.Broadcast(EndReason); // value +0x20, inlined Broadcast
+		const FTimespan Elapsed = FDateTime::UtcNow() - RunningQuests.FindChecked(QuestID); // 0x1410fb4e0
+		if (EndReason == EQuestDelegateEndReason::Succeeded)
+		{
+			SetCompletionTime(QuestID, Elapsed);               // 0x144712520
+			OnQuestCompletedWithTime.Broadcast(QuestID, Elapsed); // +0x310, 0x141364a70
+		}
+	}
+	RunningQuests.Remove(QuestID); // 0x1412d5fe0
+	if (FA2QuestDelegateSet* Delegates = QuestDelegates.Find(QuestID)) // 0x143ab4160
+	{
+		Delegates->OnQuestEnded.Broadcast(EndReason); // value +0x20, 0x14141f220
 	}
 }
 
-// 0x144693840[22284]
+// 0x144716110
 void UClientProgression::StartQuest(const FGuid& QuestID)
 {
+
+	// 0x144716110
 	if (IsQuestRunning(QuestID))
 	{
 		return;
 	}
-	RunningQuests.Add(QuestID); // +0x3E0
-	if (FA2QuestDelegateSet* Delegates = QuestDelegates.Find(QuestID)) // +0x1C0
+	if (RunningQuests.Num() != 0)
+	{
+		for (const TPair<FGuid, FDateTime> Pair : TMap<FGuid, FDateTime>(RunningQuests)) // copy 0x1417c5d90
+		{
+			StopQuest(Pair.Key, EQuestDelegateEndReason::Canceled);
+		}
+	}
+	RunningQuests.Add(QuestID, FDateTime::UtcNow()); // 0x1412be730
+	if (FA2QuestDelegateSet* Delegates = QuestDelegates.Find(QuestID))
 	{
 		Delegates->OnQuestStarted.Broadcast(); // value +0x00
 	}

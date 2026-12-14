@@ -9,51 +9,70 @@
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: Done: OnPressed (impl 0x1454ff340).
 #include "UProgressionButtonComponent.h"
+
 #include "A2PropertyBag.h"
 #include "UClientProgression.h"
 #include "Engine/World.h"
 #include "NetVarRef.h"
 #include "NetworkedVariable.h"
 
+// Shared Luau property migration helpers (URedCoinTimedQuestComponent.cpp); shipping inlines the same steps in 0x1454e8c90.
+namespace RedCoinTimedQuest
+{
+	FNetworkedVariable* FindChild(const FNetworkedObjectBase* Parent, const FName& Name);
+	FNetVarNodePtr TakeChild(FNetworkedObjectBase* Parent, const FName& Name);
+	void WriteLuauProperty(FNetworkedObject* ObjectData, const FName& Name, const TArray<uint8>& ValueBytes);
+	TArray<uint8> LuauGuid(const FGuid& Guid);
+}
+
 // native thunk 0x14538e440, impl 0x1454ff340
 void UProgressionButtonComponent::OnPressed()
 {
+
 	UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00 (not null-checked in shipping)
-	// 0x144726fa0: the "TargetQuest" leaf of the Luau property bag (+0x2D0); its string is parsed as a GUID (FGuid::Parse 0x1410fbde0).
-	TOptional<FNetVarRef> Field = A2PropertyBag::Field(this, FName(TEXT("TargetQuest")));
-	if (!Field.IsSet())
+	// CL 31419: the quest is the reflected TargetQuest (+0x450), no longer the Luau property bag string.
+	const FGuid& QuestID = TargetQuest.Guid;
+	if (!QuestID.IsValid())
 	{
 		return;
 	}
-	const FString QuestString = A2PropertyBag::GetString(this, FName(TEXT("TargetQuest")));
-	FGuid QuestID;
-	if (!FGuid::Parse(QuestString, QuestID))
-	{
-		return;
-	}
-	// 0x14468b0d0[22284]: the client's GetQuestState on its QuestInstance. Inactive / Active / Completed quests toggle between running and stopped.
+	// 0x14470ac90: GetQuestState on the client's QuestInstance (+0x330). Inactive / Active / Completed quests toggle between running and stopped.
 	const FAARuntimeQuestState State = ClientProgression->GetQuestState(ClientProgression->QuestInstance, QuestID);
 	if ((uint8)State.State - 1 <= 2)
 	{
-		if (ClientProgression->IsQuestRunning(QuestID)) // RunningQuests (+0x3E0) scan, inlined
+		if (ClientProgression->IsQuestRunning(QuestID)) // RunningQuests (+0x4F0) lookup, inlined
 		{
 			ClientProgression->StopQuest(QuestID, EQuestDelegateEndReason::Canceled); // 0x144716a30
 		}
 		else
 		{
-			ClientProgression->StartQuest(QuestID); // 0x144693840[22284]
+			ClientProgression->StartQuest(QuestID); // 0x144716110
 		}
 	}
 }
 
-// slot 204, 0x14546d7b0[22284]: the string default "TargetQuest" = "", then the base defaults (0x144767990).
-void UProgressionButtonComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
+// 0x1454e8c90 (via the TFunction thunk 0x1454ef7b0): version 1 kept TargetQuest as a string node in the object data; it is taken out
+// (released) and written as the Luau GUID property. A missing node writes a zero GUID. No node type check in shipping.
+static void ProgressionButtonMigrateToV2(FNetworkedObject* ObjectData)
 {
-	FNetworkedString* Node = new FNetworkedString(FName("TargetQuest"), FString(TEXT(""))); // Malloc 0x50, type 4
-	NetVarTrackStringAllocation(Node);
-	const int32 Index = Defaults->Children.Add(FNetVarNodePtr(Node));
-	Defaults->ChildIndices.Add(Node->Name, Index);
-	Super::LuauSlot204_BuildDefaults(Defaults);
+	FGuid TargetQuestGuid;
+	const FName TargetQuestName("TargetQuest");
+	if (FNetworkedVariable* Node = RedCoinTimedQuest::FindChild(ObjectData, TargetQuestName)) // 0x144745a90
+	{
+		const FString GuidString = static_cast<FNetworkedString*>(Node)->Value; // +0x38
+		FGuid::Parse(GuidString, TargetQuestGuid);                              // 0x1410fbde0
+		RedCoinTimedQuest::TakeChild(ObjectData, TargetQuestName);              // 0x144776ec0, released 0x1446d8600
+	}
+	RedCoinTimedQuest::WriteLuauProperty(ObjectData, TargetQuestName, RedCoinTimedQuest::LuauGuid(TargetQuestGuid)); // 0x1447aec90
+}
+
+// slot 191, 0x1454f8530
+FLuauBehaviorMigrations UProgressionButtonComponent::LuauSlot191_GetMigrations()
+{
+	FLuauBehaviorMigrations Migrations;
+	Migrations.Version = 2;
+	Migrations.Migrations.Add(2, [](FNetworkedObject* ObjectData) { ProgressionButtonMigrateToV2(ObjectData); });
+	return Migrations;
 }
 
 // ctor 0x1454e6410 (shipping; ULuauBehavior() 0x144748860 first)

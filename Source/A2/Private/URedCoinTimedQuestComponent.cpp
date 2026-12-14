@@ -133,21 +133,21 @@ namespace RedCoinTimedQuest
 	}
 
 	// Children.Add + ChildIndices.Add(Node->Name, Index), as inlined after every node allocation here.
-	static void AddChildNode(FNetworkedObjectBase* Parent, FNetworkedVariable* Node)
+	void AddChildNode(FNetworkedObjectBase* Parent, FNetworkedVariable* Node)
 	{
 		const int32 NewIndex = Parent->Children.Add(FNetVarNodePtr(Node));
 		Parent->ChildIndices.Add(Node->Name, NewIndex);
 	}
 
 	// 0x144745a90: ChildIndices probe, then FindChildByName 0x144781440.
-	static FNetworkedVariable* FindChild(const FNetworkedObjectBase* Parent, const FName& Name)
+	FNetworkedVariable* FindChild(const FNetworkedObjectBase* Parent, const FName& Name)
 	{
 		return Parent->ChildIndices.Find(Name) != nullptr ? Parent->FindChildByName(Name) : nullptr;
 	}
 
 	// 0x1446f4f40[22284] (this, ret, Name): the child's slot is taken (nulled), the child unlinked (RemoveChild 0x144675a70[22284]) and returned; the
 	// callers here release it right away (0x1446d8600). No missing-name check in shipping (every caller found the child first).
-	static FNetVarNodePtr TakeChild(FNetworkedObjectBase* Parent, const FName& Name)
+	FNetVarNodePtr TakeChild(FNetworkedObjectBase* Parent, const FName& Name)
 	{
 		const int32 Index = Parent->ChildIndices.FindChecked(Name);
 		FNetVarNodePtr Taken = MoveTemp(Parent->Children[Index]);
@@ -160,7 +160,7 @@ namespace RedCoinTimedQuest
 	// 1, the value's type descriptor (vslot 3; 2 bytes when its +2 flag is set, else 1), then the value (vslot 1 with (Ar, 1), name not
 	// written). An existing child gets its byte array replaced (0x143d3eca0, no type check), otherwise a type-6 node is added (Malloc 0x50,
 	// tracker 0x1446bc830[22284]). ValueBytes = descriptor + value, as the callers below build them.
-	static void WriteLuauProperty(FNetworkedObject* ObjectData, const FName& Name, const TArray<uint8>& ValueBytes)
+	void WriteLuauProperty(FNetworkedObject* ObjectData, const FName& Name, const TArray<uint8>& ValueBytes)
 	{
 		const FName PropertiesName("Properties");
 		FNetworkedObject* Properties = static_cast<FNetworkedObject*>(FindChild(ObjectData, PropertiesName));
@@ -196,7 +196,7 @@ namespace RedCoinTimedQuest
 
 	// Luau struct value of type id 3 (vtable 0x148050428[22284], the quest GUID): descriptor 0x14471fd50[22284](6, 3) = bit 1, 3 bits tag 6, 12 bits id 3
 	// -> 0x3D 0x00; value 0x14471edc0[22284] = FGuid operator<< (A, B, C, D as uint32).
-	static TArray<uint8> LuauGuid(const FGuid& Guid)
+	TArray<uint8> LuauGuid(const FGuid& Guid)
 	{
 		TArray<uint8> Bytes;
 		Bytes.Add(0x3D);

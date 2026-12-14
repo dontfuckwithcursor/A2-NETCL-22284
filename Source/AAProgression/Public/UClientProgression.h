@@ -31,10 +31,9 @@ public:
 	void RegisterGlyphMeshComponent(const FGuid& QuestID, UA2GlyphMeshComponent* Glyph);
 	// 0x1447176c0: GlyphMeshComponents.Remove(QuestID) under GlyphMeshComponentsLock (called from UA2GlyphMeshComponent::EndPlay).
 	void UnregisterGlyphMeshComponent(const FGuid& QuestID);
-	// shipping +0x3E0 (non-reflected): quests currently running on this client (IsQuestRunning / StopQuest).
-	TArray<FGuid> RunningQuests;
-	// 0x144693840[22284] (caller A2 UProgressionButtonComponent::OnPressed 0x1454ff340): when QuestID is not running yet, it is added to
-	// RunningQuests and its QuestDelegates entry (if any) broadcasts OnQuestStarted. Name INFERRED (counterpart of StopQuest).
+	// 0x144716110 (caller A2 UProgressionButtonComponent::OnPressed 0x1454ff340): when QuestID is not running yet, every running quest is
+	// cancelled, QuestID is added to RunningQuests with its UTC start time and its QuestDelegates entry (if any) broadcasts OnQuestStarted.
+	// Name INFERRED (counterpart of StopQuest).
 	void StartQuest(const FGuid& QuestID);
 
 	// 0x14470ca30 (UA2PlayerQuestComponent::OnRep_QuestProgression): merges the replicated progression into QuestInstance, drops quests
@@ -58,6 +57,9 @@ public:
 	FA2SetHUDQuestText SetQuestHudText; // 0x0320
 	UPROPERTY(BlueprintReadOnly, Transient, Category="A2")
 	FAAPlayerQuestInstance QuestInstance; // 0x0330
+	// shipping +0x4F0 (non-reflected; a TArray<FGuid> at +0x3E0 in CL 22284): running quests -> UTC start time (StartQuest 0x144716110,
+	// StopQuest 0x144716a30, StopAllActiveQuests 0x144716680, IsQuestRunning 0x144718d00). Name INFERRED.
+	TMap<FGuid, FDateTime> RunningQuests;
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<UA2PlayerQuestComponent> PlayerQuestComponent; // 0x0540
 	UPROPERTY(Transient)
