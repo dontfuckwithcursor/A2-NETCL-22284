@@ -554,8 +554,9 @@ bool ADiscEntity::GetTrailVisibility() const
 // native thunk 0x14536a650
 bool ADiscEntity::IsPooled()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x1453fd700
+	return bIsPooled;
 }
 
 // native thunk 0x142dfab40
@@ -716,7 +717,9 @@ void ADiscEntity::SetEnableHUDIndicator2(bool Enable)
 // native thunk 0x14536bb00
 void ADiscEntity::SetHeartballType(int32 NewType)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454161d0
+	HeartballType = NewType; // +0x3B4
 }
 
 // native thunk 0x14536bb90

@@ -224,13 +224,23 @@ void UGrabComponent::ProcessRelease(bool validReleaseInput)
 // native thunk 0x143cabc60
 void UGrabComponent::Server_BroadcastGrabbed_Implementation(UGrabbableComponent* grabbableComponent)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455c2e30
+	if (grabbableComponent != nullptr)
+	{
+		grabbableComponent->OnGrabbedOnServer.Broadcast(this); // +0x2F8, 0x14348f090
+	}
 }
 
 // native thunk 0x14400b620
 void UGrabComponent::Server_BroadcastReleased_Implementation(UGrabbableComponent* grabbableComponent)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455c2e50
+	if (grabbableComponent != nullptr)
+	{
+		grabbableComponent->OnReleasedOnServer.Broadcast(this); // +0x2E8
+	}
 }
 
 // native thunk 0x145380450

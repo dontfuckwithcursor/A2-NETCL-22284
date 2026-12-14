@@ -95,8 +95,9 @@ float UA2GravityComponent::GetGravityScale() const
 // native thunk 0x14531d840
 FVector UA2GravityComponent::GetLastGravityDir() const
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+
+	// impl 0x142fbc1a0
+	return LastGravityDir;
 }
 
 // native thunk 0x14531d880, impl 0x145f9cd90

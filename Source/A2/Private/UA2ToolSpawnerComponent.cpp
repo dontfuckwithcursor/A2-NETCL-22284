@@ -129,7 +129,9 @@ void UA2ToolSpawnerComponent::OnRep_Tool() const
 // native thunk 0x14534db40
 void UA2ToolSpawnerComponent::Server_ResetTool_Implementation()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14557edf0: virtual slot 325 (0x14557d7d0)
+	ResetTool();
 }
 
 

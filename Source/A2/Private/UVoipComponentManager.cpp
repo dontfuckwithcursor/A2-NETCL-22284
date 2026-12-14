@@ -15,8 +15,9 @@ void UVoipComponentManager::CreateVoipPawnAssociation_Blueprints(AVRPawn* Pawn)
 // native thunk 0x1453a9d90
 bool UVoipComponentManager::GetShouldMuteStationVoip() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x1453fb1f0
+	return FPlatformAtomics::InterlockedCompareExchange(const_cast<volatile int32*>(&ShouldMuteStationVoip), 0, 0) != 0; // +0x32C
 }
 
 // native thunk 0x1453aa8e0
@@ -46,7 +47,9 @@ void UVoipComponentManager::SetRTPCForAllVoipComponents(const UAkRtpc* RTPC, flo
 // native thunk 0x1453af4f0
 void UVoipComponentManager::SetShouldMuteStationVoip(bool bInShouldMuteStationVoip)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145417110
+	FPlatformAtomics::InterlockedExchange(&ShouldMuteStationVoip, bInShouldMuteStationVoip); // +0x32C
 }
 
 // native thunk 0x1453af580

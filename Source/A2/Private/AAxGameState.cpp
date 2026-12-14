@@ -285,7 +285,9 @@ void AAxGameState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLife
 // native thunk 0x14531d550
 void AAxGameState::EmitOnWorldReadyEvent()
 {
-	// TODO: reconstruct from IDA
+
+	// exec thunk 0x14531d550 inlines the body: ProcessMulticastDelegate (0x14322ca20 -> 0x141364a70, no params)
+	OnGameWorldReady.Broadcast(); // +0x300
 }
 
 // native thunk 0x14531d8c0

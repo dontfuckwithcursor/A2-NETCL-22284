@@ -33,7 +33,10 @@ public:
 	FDelegateHandle TicketManagerRemovedHandle;      // +0x2D8
 	UPROPERTY(VisibleDefaultsOnly, Instanced, Category="A2")
 	TObjectPtr<UPrefabComponent> ObjectPrefabComp; // 0x02F0
-	uint64 Unknown2E8 = 0;            // shipping +0x2E8 zeroed by the ctor; use unknown
+	// CL 31419: Setup's run-once flag (shipping +0x2D0, ctor 0x14542e720). It cannot sit at its shipping offset here: the
+	// reconstructed bases end 8 bytes later than shipping (LuauClassName +0x2C8 in CL 31419), so it takes this unused slot.
+	bool bIsSetUp = false;
+	uint8 Pad_bIsSetUp[7] = {};
 	uint64 Unknown2F0 = 0;            // shipping +0x2F0 zeroed by the ctor; use unknown
 	UPROPERTY()
 	TObjectPtr<ATicketManager> TicketManager; // 0x0308

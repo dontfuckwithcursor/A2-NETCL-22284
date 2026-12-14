@@ -353,4 +353,5 @@ public:
 	void SetPlayerScale(float newScale); // thunk 0x1453d4410
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetThumbstickTurnEnabled(const bool bEnabled); // thunk 0x1453d4490
+	float PlayerScale = 0.f; // shipping +0x970 (non-reflected; SetPlayerScale 0x1455d69f0). Name INFERRED.
 };

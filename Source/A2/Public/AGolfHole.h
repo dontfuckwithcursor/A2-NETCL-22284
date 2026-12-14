@@ -24,7 +24,6 @@ class A2_API AGolfHole : public AActor
 
 public:
 	AGolfHole(const FObjectInitializer& ObjectInitializer);
-	virtual void PostInitializeComponents() override;
 
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FGolfHoleTeeActivatedDelegate, AGolfHole*, Hole, AGolfTee*, Tee);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FGolfHoleDelegate, AGolfHole*, Hole);

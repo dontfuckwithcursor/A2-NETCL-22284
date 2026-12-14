@@ -54,4 +54,5 @@ public:
 	void SetShouldMuteStationVoip(bool bInShouldMuteStationVoip); // thunk 0x1453af4f0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetSwitchForAllVoipComponents(const UAkSwitchValue* SwitchValue); // thunk 0x1453af580
+	volatile int32 ShouldMuteStationVoip = 0; // shipping +0x32C (non-reflected, accessed with interlocked ops)
 };

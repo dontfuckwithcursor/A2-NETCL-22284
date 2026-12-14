@@ -17,7 +17,12 @@ UAxWidgetCoreComponent* UAxWidgetManagerSubsystem::GetCoreWidget(UUserWidget* Wi
 // native thunk 0x14535dca0
 AAxWidgetCoreActor* UAxWidgetManagerSubsystem::RegisterCoreWidget(UUserWidget* Widget)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14557ac70 (CL 31419): registration is gone; only the log is left
+	if (Widget != nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AxWidgetManagerSubsystem: Registered a core widget")); // record 0x148680378 (:87)
+	}
 	return nullptr;
 }
 

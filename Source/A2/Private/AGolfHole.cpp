@@ -44,13 +44,8 @@ AGolfHole::AGolfHole(const FObjectInitializer& ObjectInitializer)
 	StartPlayingTrigger->SetupAttachment(RootComponent);
 	StartPlayingTrigger->SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn")), true);
 }
-// slot 164, 0x1453f1f90[22284]
-void AGolfHole::PostInitializeComponents()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::PostInitializeComponents();
-}
+// CL 31419: AGolfHole no longer overrides PostInitializeComponents (slot 164 = AActor 0x143501260); the StartPlayingTrigger
+// overlap binding of CL 22284 0x1453f1f90 is gone.
 // native thunk 0x14537a1b0, impl 0x14543b240
 void AGolfHole::CompletedHole(int32 NewScore)
 {

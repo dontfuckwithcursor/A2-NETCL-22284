@@ -28,6 +28,7 @@ public:
 	FDelegateHandle MothershipStateMachineCompleteHandle; // shipping +0x148
 	bool bEOSLoggedIn = false; // shipping +0x173 (A2IsEOSLoggedIn)
 	bool bMothershipLoggedIn = false; // shipping +0x174 (A2IsMothershipLoggedIn)
+	bool bDashboardLoggedIn = false; // shipping +0x190 (A2IsDashboardLoggedIn 0x1454abff0)
 	bool bPlatformLoginDone = false; // shipping +0x175 (Login() runs the platform step 0x145432750[22284] while false)
 	FDelegateHandle DashboardStateMachineCompleteHandle; // shipping +0x150 (StartDashboardLogin 0x145432750[22284])
 	bool bOnlineSubsystemCallbacksBound = false; // shipping +0x171 (BindOnlineSubsystemCallbacks 0x14542cef0[22284]). Name INFERRED.

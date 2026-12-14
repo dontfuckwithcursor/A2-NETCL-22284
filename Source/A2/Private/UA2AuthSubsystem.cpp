@@ -181,8 +181,9 @@ void UA2AuthSubsystem::HandleDashboardStateMachineComplete(bool bSuccess, const 
 // native thunk 0x14530fa10
 bool UA2AuthSubsystem::A2IsDashboardLoggedIn()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x1454abff0
+	return bDashboardLoggedIn; // +0x190
 }
 
 

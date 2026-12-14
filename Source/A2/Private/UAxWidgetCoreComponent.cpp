@@ -3,8 +3,9 @@
 // native thunk 0x14535d280
 UTextureRenderTarget2D* UAxWidgetCoreComponent::AxGetRenderTarget()
 {
-	// TODO: reconstruct from IDA
-	return nullptr;
+
+	// impl 0x1432a1060
+	return RenderTarget;
 }
 
 // native thunk 0x14535d500

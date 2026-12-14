@@ -242,8 +242,9 @@ void UGameTimeComponent::SetTimer5Min()
 // native thunk 0x145376d50
 bool UGameTimeComponent::ShouldBeTicking()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x145417ea0
+	return ClockStartedAt > 0.0 || SecondaryStartedAt > 0.0;
 }
 
 // native thunk 0x145376da0, impl 0x145418090

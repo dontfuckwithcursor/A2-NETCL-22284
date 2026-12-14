@@ -22,6 +22,8 @@
 #include "ATeamDisplay.h"
 #include "A2LuauClasses.h"
 #include "AModuleSlot.h"
+#include "AAxGameState.h"
+#include "UExclusionVolumeManagerComponent.h"
 #include "UModuleState.h"
 #include "UPrefabComponent.h"
 #include "UAxTextRenderComponent.h"
@@ -65,67 +67,47 @@ ATeamDisplay::ATeamDisplay(const FObjectInitializer& ObjectInitializer)
 
 	PrimaryActorTick.bCanEverTick = false; // byte +0x3A &= ~2
 }
-// slot 114, 0x145395180[22284]. The slot is passed to CallWhenModuleStateReady 0x14475ff20 without a null check (as shipping does).
+// slot 114, 0x145437130 (CL 31419): Setup runs once the world is ready (AAxGameState::OnGameWorldReady).
 void ATeamDisplay::BeginPlay()
 {
-	AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor()); // 0x1434f69a0
-	// TFunction functor vtable 0x1473e9738, invoker 0x1453979D0[22284] -> body 0x14538eac0[22284] (captures this).
-	Slot->CallWhenModuleStateReady([this](UModuleState* State)
+	Super::BeginPlay(); // 0x1434e8890
+	AAxGameState* GameState = Cast<AAxGameState>(GetWorld()->GetGameState()); // +0x160
+	if (GameState != nullptr && GameState->ExclusionVolumeManagerComponent != nullptr && !GameState->ExclusionVolumeManagerComponent->bIsWorldReady) // +0x368, +0xB9
 	{
-		// State +0x760 (instance vtable 0x1485572B0[22284], Execute -> 0x14538dfd0[22284]); handle -> +0x2C8
-		TeamDisplayStringsChangedHandle = State->OnTeamDisplayStringsChanged.AddLambda([this](const TArray<FString>& TeamDisplayStrings)
-		{
-			GetWorld(); // result unused in shipping
-			if (TeamIndex >= 0 && TeamIndex < TeamDisplayStrings.Num()) // TeamIndex +0x378
-			{
-				const FString DisplayString = TeamDisplayStrings[TeamIndex];
-				if (DisplayText != nullptr) // +0x300
-				{
-					DisplayText->SetText(FText::FromString(DisplayString)); // UTextRenderComponent::SetText
-				}
-			}
-			UpdateColors(); // impl 0x14545bb10
-		});
-		// State +0x6B8: the returned handle is discarded in shipping (never removed).
-		State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& TeamColors)
-		{
-			UpdateColors(); // Execute 0x14539f120[22284] -> impl 0x14545bb10
-		});
-		// State +0x6E8; handle -> +0x2D0
-		TicketManagerSpawnedHandle = State->OnTicketManagerSpawned.AddLambda([this](ATicketManager* Manager)
-		{
-			UpdateColors(); // same ICF'd Execute 0x14539f120[22284]
-		});
-		// State +0x700; handle -> +0x2D8
-		TicketManagerRemovedHandle = State->OnTicketManagerRemoved.AddLambda([this]()
-		{
-			TicketManager = nullptr; // Execute 0x14539f340[22284]: +0x2F8 = 0
-		});
-	});
-	Super::BeginPlay(); // tail jmp AActor::BeginPlay 0x1434e8890
+		GameState->OnGameWorldReady.AddDynamic(this, &ATeamDisplay::Setup); // +0x300
+		return;
+	}
+	Setup(); // tail jmp 0x145452e70
 }
-// slot 115, 0x14539eb80[22284]. Shipping returns without calling AActor::EndPlay.
+// slot 115, 0x14543da50 (CL 31419). Shipping returns without calling AActor::EndPlay.
 void ATeamDisplay::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	if (AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor()))
+	if (AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor())) // 0x1434f69a0
 	{
-		if (Slot->ModuleState != nullptr) // +0x300, re-read for every removal
+		if (Slot->ModuleState != nullptr) // +0x318, re-read for every removal
 		{
 			if (TeamDisplayStringsChangedHandle.IsValid())
 			{
-				Slot->ModuleState->OnTeamDisplayStringsChanged.Remove(TeamDisplayStringsChangedHandle); // +0x760, 0x140ffde10
+				Slot->ModuleState->OnTeamDisplayStringsChanged.Remove(TeamDisplayStringsChangedHandle); // +0x838, 0x140ffde10
 				TeamDisplayStringsChangedHandle.Reset();
 			}
 			if (TicketManagerSpawnedHandle.IsValid())
 			{
-				Slot->ModuleState->OnTicketManagerSpawned.Remove(TicketManagerSpawnedHandle); // +0x6E8
+				Slot->ModuleState->OnTicketManagerSpawned.Remove(TicketManagerSpawnedHandle); // +0x7C0
 				TicketManagerSpawnedHandle.Reset();
 			}
 			if (TicketManagerRemovedHandle.IsValid())
 			{
-				Slot->ModuleState->OnTicketManagerRemoved.Remove(TicketManagerRemovedHandle); // +0x700
+				Slot->ModuleState->OnTicketManagerRemoved.Remove(TicketManagerRemovedHandle); // +0x7D8
 				TicketManagerRemovedHandle.Reset();
 			}
+		}
+	}
+	if (AAxGameState* GameState = Cast<AAxGameState>(GetWorld()->GetGameState()))
+	{
+		if (GameState->OnGameWorldReady.IsAlreadyBound(this, &ATeamDisplay::Setup))
+		{
+			GameState->OnGameWorldReady.RemoveDynamic(this, &ATeamDisplay::Setup);
 		}
 	}
 }
@@ -139,7 +121,54 @@ void ATeamDisplay::BindLuauClasses(ULuauVM* luauVM)
 // native thunk 0x1453af790
 void ATeamDisplay::Setup()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x145452e70 (CL 31419)
+	if (!bIsSetUp) // +0x2D0
+	{
+		bIsSetUp = true;
+		AModuleSlot* Slot = Cast<AModuleSlot>(GetAttachParentActor()); // 0x1434f69a0
+		// TFunction functor vtable 0x1473e9738, invoker 0x145439230 -> body 0x1454309a0 (captures this). No slot null check.
+		Slot->CallWhenModuleStateReady([this](UModuleState* State) // 0x14475ff20
+		{
+			// State +0x838; handle -> +0x2D8
+			TeamDisplayStringsChangedHandle = State->OnTeamDisplayStringsChanged.AddLambda([this](const TArray<FString>& TeamDisplayStrings)
+			{
+				GetWorld(); // result unused in shipping
+				if (TeamIndex >= 0 && TeamIndex < TeamDisplayStrings.Num()) // TeamIndex +0x388
+				{
+					const FString DisplayString = TeamDisplayStrings[TeamIndex];
+					if (DisplayText != nullptr) // +0x310
+					{
+						DisplayText->SetText(FText::FromString(DisplayString));
+					}
+				}
+				UpdateColors();
+			});
+			// the strings the state already holds (+0x270)
+			if (State != nullptr && TeamIndex >= 0 && TeamIndex < State->TeamDisplayStringValues.Num())
+			{
+				if (DisplayText != nullptr)
+				{
+					DisplayText->SetText(FText::FromString(State->TeamDisplayStringValues[TeamIndex])); // 0x141060460, 0x14381d5f0
+				}
+			}
+			// State +0x780: the returned handle is discarded in shipping (never removed)
+			State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& TeamColors)
+			{
+				UpdateColors();
+			});
+			// State +0x7C0; handle -> +0x2E0
+			TicketManagerSpawnedHandle = State->OnTicketManagerSpawned.AddLambda([this](ATicketManager* Manager)
+			{
+				UpdateColors();
+			});
+			// State +0x7D8; handle -> +0x2E8
+			TicketManagerRemovedHandle = State->OnTicketManagerRemoved.AddLambda([this]()
+			{
+				TicketManager = nullptr;
+			});
+		});
+	}
+	UpdateColors(); // 0x14545bb10
 }
 
 // native thunk 0x1453b0a00, impl 0x14545bb10

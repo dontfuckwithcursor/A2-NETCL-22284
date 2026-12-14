@@ -300,7 +300,15 @@ void ATeamChangeActor::TeamClearerOverlappedOnServer(int32 PlayerIndex)
 // native thunk 0x14539d560
 void ATeamChangeActor::TeamSwitcherEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145455ed0 (CL 31419): what is left is a discarded IsLocallyControlled (vtable +0x7D8) on an overlapping pawn
+	if (OtherActor != nullptr)
+	{
+		if (AVRPawn* Pawn = Cast<AVRPawn>(OtherActor))
+		{
+			Pawn->IsLocallyControlled();
+		}
+	}
 }
 
 // native thunk 0x14539d6c0, impl 0x145455f20

@@ -105,22 +105,8 @@ int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevel(APlayerRenderer
 // native thunk 0x1453758c0, impl 0x14556eba0
 int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance(UA2GameInstance* GameInstance, APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
-}
 
-// native thunk 0x145375af0 (impl = shared "return false" stub 0x140faaeb0)
-bool UGameplayUtilityStatics::IsRunningSimulate(UWorld* World)
-{
-	return false;
-}
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x1453758c0, impl 0x14556eba0
-int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance(UA2GameInstance* GameInstance, APlayerRenderer* PlayerRenderer, const FVector& BoundsOrigin, const float BoundsRadius)
-{
+	// impl 0x14556eba0 (CL 31419: the CL 22284 logic; the asset is the renderer's CurrentSkinnedAsset +0x958)
 	static const TConsoleVariableData<float>* CVarSkeletalMeshLODRadiusScale =
 		IConsoleManager::Get().FindTConsoleVariableDataFloat(TEXT("r.SkeletalMeshLODRadiusScale"));
 	float LODScale = CVarSkeletalMeshLODRadiusScale->GetValueOnGameThread(); // shipping dereferences it unchecked
@@ -132,13 +118,13 @@ int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance
 		LODScale *= CVarInstancedSkinningLODRadiusScale->GetValueOnGameThread();
 	}
 
-	USkinnedAsset* SkinnedAsset = PlayerRenderer->CurrentSkinnedMesh;
+	USkinnedAsset* SkinnedAsset = PlayerRenderer->CurrentSkinnedAsset;
 	LODScale = FMath::Max(FMath::Min(LODScale, 1.0f), 0.25f);
 	const float ScreenRadiusSquared = GameInstance->ComputeSphereScreenRadiusSquared(BoundsOrigin, BoundsRadius) * LODScale * LODScale;
 
-	for (int32 LODIndex = SkinnedAsset->GetResourceForRendering()->LODRenderData.Num() - 1; LODIndex > 0; --LODIndex)
+	for (int32 LODIndex = SkinnedAsset->GetResourceForRendering()->LODRenderData.Num() - 1; LODIndex > 0; --LODIndex) // vtable +0x3A0
 	{
-		const float ScreenSize = SkinnedAsset->GetLODInfo(LODIndex)->ScreenSize.Default;
+		const float ScreenSize = SkinnedAsset->GetLODInfo(LODIndex)->ScreenSize.Default; // vtable +0x330
 		if (ScreenSize * ScreenSize * 0.25f > ScreenRadiusSquared)
 		{
 			return LODIndex;
@@ -146,4 +132,9 @@ int32 UGameplayUtilityStatics::GetMinDesiredSkeletalMeshLODLevelWithGameInstance
 	}
 	return 0;
 }
-#endif // CL 22284 reference (stubbed)
+
+// native thunk 0x145375af0 (impl = shared "return false" stub 0x140faaeb0)
+bool UGameplayUtilityStatics::IsRunningSimulate(UWorld* World)
+{
+	return false;
+}

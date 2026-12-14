@@ -86,4 +86,5 @@ public:
 	void ModifyShuffleAfterRound(bool State); // thunk 0x1453580f0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void UpdateSettings(); // thunk 0x145358cc0
+	void RefreshSettingsDisplay(); // 0x14558f360 (non-reflected; called by every Modify*). Name INFERRED.
 };

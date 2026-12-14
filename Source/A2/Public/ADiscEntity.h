@@ -93,6 +93,7 @@ public:
 	TObjectPtr<UBallSpawnerComponent> Spawner; // 0x03A8
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	int32 SpawnerIndex = 0; // 0x03B0
+	int32 HeartballType = 0; // shipping +0x3B4 (non-reflected; SetHeartballType 0x1454161d0)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	TEnumAsByte<EBallType> BallType; // 0x03B9
 	UPROPERTY()

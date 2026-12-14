@@ -27,9 +27,18 @@ AGolfCourse::AGolfCourse()
 }
 void AGolfCourse::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+
+	// slot 114, 0x1454363f0 (CL 31419): the cup outline/ball-in-cup bindings are gone
+	Super::BeginPlay(); // 0x1434e8890
+	for (AGolfHole* Hole : GolfHoles) // +0x2A8
+	{
+		if (!Hole->StartingTee) // +0x2D8
+		{
+			continue;
+		}
+		TeeToHole.Add(Hole->StartingTee, Hole); // +0x2C0, 0x14124c220
+		Hole->StartingTee->OnTeeActivated.AddDynamic(this, &AGolfCourse::ReceiveTeeActivated); // tee +0x2A0
+	}
 }
 // native thunk 0x14537a050
 // impl 0x145431cf0
@@ -161,29 +170,3 @@ void AGolfCourse::ShowAllTees()
 		}
 	}
 }
-
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-void AGolfCourse::BeginPlay()
-{
-	Super::BeginPlay();
-	for (AGolfHole* Hole : GolfHoles)
-	{
-		if (!Hole->StartingTee)
-		{
-			continue;
-		}
-		TeeToHole.Add(Hole->StartingTee, Hole);
-		Hole->StartingTee->OnTeeActivated.AddDynamic(this, &AGolfCourse::ReceiveTeeActivated);
-		for (AGolfCup* Cup : Hole->EndingCups)
-		{
-			Cup->OutlineMesh->SetHiddenInGame(true, true);
-		}
-		for (AGolfCup* Cup : Hole->EndingCups)
-		{
-			Cup->OnBallInCup.AddDynamic(this, &AGolfCourse::ReceiveBallInCup);
-		}
-	}
-}
-#endif // CL 22284 reference (stubbed)

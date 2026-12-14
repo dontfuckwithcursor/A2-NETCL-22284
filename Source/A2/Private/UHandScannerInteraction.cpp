@@ -21,6 +21,8 @@ void UHandScannerInteraction::ResetLoadingBarStatus()
 // native thunk 0x1453803a0
 void UHandScannerInteraction::ShowHandScanner()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145485500
+	SetVisibility(true, true); // 0x1437e13f0
 }
 

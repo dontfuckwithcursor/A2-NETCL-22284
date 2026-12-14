@@ -15,7 +15,9 @@ void AAxMover::FullMoveUpdate(float ServerTime)
 // native thunk 0x145358970
 void AAxMover::PauseMovement()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1435fa590
+	bIsPaused = true;
 }
 
 // native thunk 0x1453589d0
@@ -33,13 +35,21 @@ void AAxMover::ResetComponentTransform()
 // native thunk 0x145358a30
 void AAxMover::ResetWPO()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145483940
+	MeshComponent->SetCustomPrimitiveDataVector3(0, FVector::ZeroVector); // 0x143796660
 }
 
 // native thunk 0x145358b70
 void AAxMover::TimeUpdate(float ServerTime, float DeltaTime)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454922d0: while paused the offset grows, so CurrentTime holds still
+	if (bIsPaused)
+	{
+		OffsetDuration = DeltaTime + OffsetDuration;
+	}
+	CurrentTime = ServerTime - OffsetDuration;
 }
 
 // native thunk 0x142dfabd0

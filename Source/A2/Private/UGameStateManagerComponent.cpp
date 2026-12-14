@@ -184,7 +184,9 @@ void UGameStateManagerComponent::CallBallHitsStartTrigger()
 // native thunk 0x145376780
 void UGameStateManagerComponent::ScraprunEvent_Multicast(int32 I)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14544f270
+	ScraprunEvent.Broadcast(I); // +0x4A8, 0x14344a570
 }
 
 // native thunk 0x145376810

@@ -133,7 +133,9 @@ void ALevelEditorPawn::Server_AttemptLockObject_Implementation(const FString& id
 // native thunk 0x145308510
 void ALevelEditorPawn::Server_CallFunction_Implementation(uint32 ActiveIndex) const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14530be00: only the sandbox-engine lookup is left (tail jmp 0x14473bd00); ActiveIndex is unused
+	GetWorld()->GetSubsystem<USandboxEngine>();
 }
 
 // native thunk 0x1453085a0, impl 0x145309ff0

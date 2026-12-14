@@ -1577,7 +1577,9 @@ void AVRPlayerController::SetArcadeControlsEnabled(const bool bEnabled) const
 // native thunk 0x1453d4410
 void AVRPlayerController::SetPlayerScale(float newScale)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455d69f0
+	PlayerScale = newScale; // +0x970
 }
 
 // native thunk 0x1453d4490

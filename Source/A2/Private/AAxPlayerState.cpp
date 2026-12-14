@@ -51,8 +51,9 @@ FString AAxPlayerState::GetDecoratedPlayerName() const
 // native thunk 0x14532ea20
 uint8 AAxPlayerState::GetDistrict() const
 {
-	// TODO: reconstruct from IDA
-	return uint8();
+
+	// impl 0x1434190c0
+	return District;
 }
 
 // native thunk 0x14532eb50
@@ -131,7 +132,8 @@ void AAxPlayerState::Server_SetDistrict_Implementation(const uint8 NewDistrict)
 // native thunk 0x14532f880
 void AAxPlayerState::Server_SetPlayerNameDecoration_Implementation(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x140faaeb0: an empty (ICF-shared) body in CL 31419; the decoration is applied by SetPlayerNameDecoration
 }
 
 bool AAxPlayerState::Server_SetPlayerNameDecoration_Validate(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)

@@ -359,8 +359,9 @@ ADiscEntity* UBallSpawnerComponent::GetSpawnedBall()
 // native thunk 0x14535d7b0
 FVector UBallSpawnerComponent::GetUpVectorLuau()
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+
+	// impl 0x1453fbc60
+	return GetUpVector(); // 0x1437cfec0
 }
 
 // native thunk 0x14535d870
