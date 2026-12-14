@@ -2143,12 +2143,11 @@ struct A2_API FA2VisualEffectsMeshProperties
 	float InitialScale = 0.f; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float LifeSpan = 0.f; // 0x0004
-	// Non-reflected (bin1 #13). TCppStructOps<FA2VisualEffectsMeshProperties>::Construct 0x145306d40[22284] stores dword -1 here and
-	// zeroes +0x0C. Meaning unknown (copied as part of the struct by APlayerRenderer 0x145441ce0[22284]).
-	int32 Unknown08 = -1; // +0x08
-	uint8 Pad_0C[0x4] = {}; // +0x0C (Construct writes 0)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float MaximumRenderDistanceSquared = 0.f; // 0x0008
+	// Non-reflected: the FPrimitiveInstanceId of the effect's ISM instance (CL 31419 AddMeshEffectWithCustomData 0x145561650 stores it at
+	// element +0x0C and tests it against -1; copied by 0x14555e190). TODO(ida31419 unverified): the -1 default is the CL 22284 Construct value.
+	int32 Unknown0C = -1; // +0x0C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FA2VisualEffectsMeshKey StaticMeshKey; // 0x0010
 	// Non-reflected (bin1 #13). Construct 0x145306d40[22284] copies the 0x60-byte runtime-initialised global at 0x1497c7360

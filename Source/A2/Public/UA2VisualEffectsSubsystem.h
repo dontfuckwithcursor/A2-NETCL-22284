@@ -77,8 +77,6 @@ public:
 
 	// USubsystem / UWorldSubsystem
 	virtual bool ShouldCreateSubsystem(UObject* Outer) const override; // slot 87, 0x145585f70
-	virtual void Deinitialize() override;                             // slot 89, 0x1454a6b80[22284]
-	virtual void OnWorldBeginPlay(UWorld& InWorld) override;           // slot 91, 0x1454ba930[22284]
 
 	// FTickableGameObject (secondary vtable 0x14859c130)
 	virtual void Tick(float DeltaTime) override;          // slot 0, 0x145590de0

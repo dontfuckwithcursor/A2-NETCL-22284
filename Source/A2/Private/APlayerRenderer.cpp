@@ -1559,10 +1559,10 @@ FA2PlayerTransformsFragment::FA2PlayerTransformsFragment()
 	CurrentHMDRotation = FRotator::ZeroRotator;
 }
 // FA2VisualEffectsMeshProperties non-reflected members (bin1 #13; reflection size 0x90 / align 16; reflected 0x00, 0x04, 0x10).
-static_assert(STRUCT_OFFSET(FA2VisualEffectsMeshProperties, Unknown08) == 0x08, "FA2VisualEffectsMeshProperties +0x08");
-// static_assert(STRUCT_OFFSET(FA2VisualEffectsMeshProperties, StaticMeshKey) == 0x10, "FA2VisualEffectsMeshProperties +0x10");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
-// static_assert(STRUCT_OFFSET(FA2VisualEffectsMeshProperties, Transform) == 0x30, "FA2VisualEffectsMeshProperties +0x30");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
-// static_assert(sizeof(FA2VisualEffectsMeshProperties) == 0x90, "FA2VisualEffectsMeshProperties size 0x90");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
+static_assert(STRUCT_OFFSET(FA2VisualEffectsMeshProperties, Unknown0C) == 0x0C, "FA2VisualEffectsMeshProperties +0x0C");
+static_assert(STRUCT_OFFSET(FA2VisualEffectsMeshProperties, StaticMeshKey) == 0x10, "FA2VisualEffectsMeshProperties +0x10");
+static_assert(STRUCT_OFFSET(FA2VisualEffectsMeshProperties, Transform) == 0x30, "FA2VisualEffectsMeshProperties +0x30");
+static_assert(sizeof(FA2VisualEffectsMeshProperties) == 0x90, "FA2VisualEffectsMeshProperties size 0x90");
 static_assert(alignof(FA2VisualEffectsMeshProperties) == 0x10, "FA2VisualEffectsMeshProperties align 0x10");
 static_assert(sizeof(FA2PlayerTransformsFragment) == 0x380, "FA2PlayerTransformsFragment size 0x380");
 static_assert(STRUCT_OFFSET(FA2PlayerTransformsFragment, multiLerpGrabbingPlayers) == 0x360, "FA2PlayerTransformsFragment +0x360");

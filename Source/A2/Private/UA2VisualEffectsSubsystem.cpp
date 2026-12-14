@@ -93,7 +93,6 @@ static_assert(sizeof(FA2VisualEffectsTimedInstance) == 0x08, "FA2VisualEffectsTi
 static_assert(STRUCT_OFFSET(FA2VisualEffectsTrailSample, InstanceId) == 0x18, "FA2VisualEffectsTrailSample::InstanceId");
 static_assert(STRUCT_OFFSET(FA2VisualEffectsTrailSample, Location) == 0x20, "FA2VisualEffectsTrailSample::Location");
 static_assert(sizeof(FA2VisualEffectsTrailSample) == 0x38, "FA2VisualEffectsTrailSample size");
-static_assert(STRUCT_OFFSET(UA2VisualEffectsSubsystem, Base) == 0x38, "UA2VisualEffectsSubsystem::Base");
 static_assert(STRUCT_OFFSET(UA2VisualEffectsSubsystem, CriticalSection) == 0x40, "UA2VisualEffectsSubsystem::CriticalSection");
 static_assert(STRUCT_OFFSET(UA2VisualEffectsSubsystem, bDestroyUnusedInstancedStaticMeshComponents) == 0x68, "bDestroyUnusedInstancedStaticMeshComponents");
 static_assert(STRUCT_OFFSET(UA2VisualEffectsSubsystem, InstancedStaticMeshComponents) == 0x70, "InstancedStaticMeshComponents");
@@ -224,19 +223,7 @@ bool UA2VisualEffectsSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 	}
 	return Super::ShouldCreateSubsystem(Outer); // 0x143f77170
 }
-// 0x1454a6b80[22284] (slot 89)
-void UA2VisualEffectsSubsystem::Deinitialize()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Deinitialize(); // 0x143f698a0
-}
-// 0x1454ba930[22284] (slot 91). The log text says "Initialize" (source lines 146/151).
-void UA2VisualEffectsSubsystem::OnWorldBeginPlay(UWorld& InWorld)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
+
 // 0x145590de0 (FTickableGameObject slot 0, `this` adjusted by -0x30). TickSlideBraking gets no DeltaTime (xmm1 not reloaded).
 void UA2VisualEffectsSubsystem::Tick(float DeltaTime)
 {
@@ -267,24 +254,109 @@ TStatId UA2VisualEffectsSubsystem::GetStatId() const
 {
 	RETURN_QUICK_DECLARE_CYCLE_STAT(UA2VisualEffectsSubsystem, STATGROUP_Tickables);
 }
-// thunk 0x145352da0, impl 0x145561630 (source lines 224-295)
+// thunk 0x145352da0, impl 0x145561630
 void UA2VisualEffectsSubsystem::AddMeshEffect(const FA2VisualEffectsMeshProperties& VisualEffectsMeshProperties)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	AddMeshEffectWithCustomData(VisualEffectsMeshProperties, TArray<float>());
 }
 
-// native thunk 0x145352ef0
+// thunk 0x145352ef0, impl 0x145561650 (CL 31419; the CL 22284 AddMeshEffect body without the base-actor check)
 void UA2VisualEffectsSubsystem::AddMeshEffectWithCustomData(const FA2VisualEffectsMeshProperties& VisualEffectsMeshProperties, const TArray<float>& CustomData)
 {
-	// TODO: reconstruct from IDA
+	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForMeshEffects) // 0x143de4d10
+	{
+		return;
+	}
+	if (!IsValid(VisualEffectsMeshProperties.StaticMeshKey.StaticMesh)) // +0x28, no log in CL 31419
+	{
+		return;
+	}
+
+	FScopeLock Lock(&CriticalSection);
+	UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(VisualEffectsMeshProperties.StaticMeshKey);
+	if (InstancedStaticMeshComponent == nullptr)
+	{
+		return;
+	}
+
+	FA2VisualEffectsMeshPropertiesArray* MeshPropertiesArray = MeshEffects.Find(InstancedStaticMeshComponent);
+	int32 Index;
+	if (MeshPropertiesArray == nullptr)
+	{
+		FA2VisualEffectsMeshPropertiesArray NewMeshPropertiesArray;
+		NewMeshPropertiesArray.MeshProperties.Add(VisualEffectsMeshProperties);
+		MeshEffects.Add(InstancedStaticMeshComponent, NewMeshPropertiesArray); // 0x145558240
+		MeshPropertiesArray = MeshEffects.Find(InstancedStaticMeshComponent);
+		UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Spawning a mesh effect %s with a new array."), *MeshPropertiesToString(VisualEffectsMeshProperties));
+		Index = 0;
+	}
+	else
+	{
+		Index = MeshPropertiesArray->MeshProperties.Add(VisualEffectsMeshProperties);
+		UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Spawning a mesh effect %s with an existing array at index %d"), *MeshPropertiesToString(VisualEffectsMeshProperties), Index);
+	}
+
+	// FA2VisualEffectsMeshProperties::Unknown0C (+0x08) holds the FPrimitiveInstanceId (Construct default -1 = invalid).
+	MeshPropertiesArray->MeshProperties[Index].Unknown0C = InstancedStaticMeshComponent->AddInstanceById(VisualEffectsMeshProperties.Transform, true).Id; // 0x14399f600
+	UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Added mesh effect instance to %s; there are %d instances now."), *InstancedStaticMeshComponent->GetName(), InstancedStaticMeshComponent->GetNumInstances());
+
+	// the caller's custom data, or {spawn time, LifeSpan} when it is empty
+	if (CustomData.Num() != 0)
+	{
+		InstancedStaticMeshComponent->SetCustomDataById(FPrimitiveInstanceId{ MeshPropertiesArray->MeshProperties[Index].Unknown0C }, CustomData); // 0x1439bdf50
+	}
+	else
+	{
+		const TArray<float> DefaultCustomData = { (float)GetWorld()->TimeSeconds, VisualEffectsMeshProperties.LifeSpan };
+		InstancedStaticMeshComponent->SetCustomDataById(FPrimitiveInstanceId{ MeshPropertiesArray->MeshProperties[Index].Unknown0C }, DefaultCustomData);
+	}
+
+	if (MeshPropertiesArray->MeshProperties.Num() > MaximumNumberOfMeshEffectsPerType && IsValid(LocalVRPawn))
+	{
+		// Algo::IntroSort 0x14555ab60: nearest first (squared distance of Transform translation +0x50 to the local pawn).
+		const FVector Location = LocalVRPawn->GetActorLocation();
+		MeshPropertiesArray->MeshProperties.Sort([Location](const FA2VisualEffectsMeshProperties& A, const FA2VisualEffectsMeshProperties& B)
+		{
+			return FVector::DistSquared(Location, A.Transform.GetLocation()) < FVector::DistSquared(Location, B.Transform.GetLocation());
+		});
+
+		const FA2VisualEffectsMeshProperties& Farthest = MeshPropertiesArray->MeshProperties.Last();
+		if (FPrimitiveInstanceId{ Farthest.Unknown0C }.IsValid())
+		{
+			InstancedStaticMeshComponent->RemoveInstanceById(FPrimitiveInstanceId{ Farthest.Unknown0C }); // 0x1454c00e0[22284]
+			UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed mesh effect instance from %s due to maximum; there are %d instances now."), *InstancedStaticMeshComponent->GetName(), InstancedStaticMeshComponent->GetNumInstances());
+		}
+		UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Removing mesh effect %s due to maximum."), *MeshPropertiesToString(Farthest));
+		MeshPropertiesArray->MeshProperties.RemoveAt(MeshPropertiesArray->MeshProperties.Num() - 1); // 0x1454bfb40[22284]
+	}
 }
+
 
 // thunk 0x145353090, impl 0x145562970 (source lines 762-788)
 void UA2VisualEffectsSubsystem::AddTrailingComponent(USceneComponent* Component, const FA2VisualEffectsTrailProperties& VisualEffectsTrailProperties)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForTrails)
+	{
+		return;
+	}
+	if (!IsValid(Component) || !IsValid(VisualEffectsTrailProperties.StaticMeshKey.StaticMesh))
+	{
+		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddTrailingComponent: Unable to add trailing component %s, invalid static mesh or scene component."), *GetNameSafe(Component));
+		return;
+	}
+
+	FScopeLock Lock(&CriticalSection);
+	if (!GetComponentIsTrailing(Component))
+	{
+		UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(VisualEffectsTrailProperties.StaticMeshKey);
+		if (InstancedStaticMeshComponent != nullptr)
+		{
+			Trails.Add(Component, VisualEffectsTrailProperties); // 0x1455587b0
+			Trails[Component].InitialComponentScale = (float)Component->GetComponentScale().X; // ComponentToWorld scale X (+0x210)
+			Trails[Component].InstancedStaticMeshComponent = InstancedStaticMeshComponent;
+			UE_CLOG(bLogTrails, LogA2VisualEffects, Display, TEXT("Added a new trailing component %s, owner %s."), *GetNameSafe(Component), *GetNameSafe(Component->GetOwner()));
+		}
+	}
 }
 
 // thunk 0x145353200, impl 0x14556c7a0
@@ -321,8 +393,27 @@ void UA2VisualEffectsSubsystem::RemoveTrailingComponent(USceneComponent* Compone
 // 0x14549da10[22284] (source lines 546-569). Caller AVRPawn::BeginPlay 0x1454dee17[22284].
 void UA2VisualEffectsSubsystem::AddSpeedLiningComponent(AVRPawn* Pawn, const FA2VisualEffectsSpeedLinesProperties& SpeedLinesProperties)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForSpeedLines)
+	{
+		return;
+	}
+	if (!IsValid(Pawn) || !IsValid(SpeedLinesProperties.StaticMeshKey.StaticMesh))
+	{
+		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddSpeedLiningComponent: Unable to add speed lining pawn %s, invalid static mesh or pawn."), *GetNameSafe(Pawn));
+		return;
+	}
+
+	FScopeLock Lock(&CriticalSection);
+	if (!GetPawnIsSpeedLining(Pawn))
+	{
+		UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(SpeedLinesProperties.StaticMeshKey);
+		if (InstancedStaticMeshComponent != nullptr)
+		{
+			SpeedLines.Add(Pawn, SpeedLinesProperties); // 0x145557fa0
+			UE_CLOG(bLogSpeedLines, LogA2VisualEffects, Display, TEXT("Added speed lining pawn %s with %s."), *GetNameSafe(Pawn), *SpeedLinesPropertiesToString(SpeedLinesProperties));
+			SpeedLines[Pawn].InstancedStaticMeshComponent = InstancedStaticMeshComponent;
+		}
+	}
 }
 // 0x1454c0110[22284] (source lines 602-606). Caller AVRPawn::EndPlay 0x1454e8006[22284].
 void UA2VisualEffectsSubsystem::RemoveSpeedLiningComponent(AVRPawn* Pawn)
@@ -355,9 +446,47 @@ bool UA2VisualEffectsSubsystem::GetPawnIsSpeedLining(AVRPawn* Pawn)
 // 0x1454af420[22284] (source lines 82-113)
 UInstancedStaticMeshComponent* UA2VisualEffectsSubsystem::CreateInstancedStaticMeshComponentIfNotExisting(const FA2VisualEffectsMeshKey& StaticMeshKey)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return nullptr;
+	if (GetWorld() == nullptr) // 0x143f71200
+	{
+		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::GetOrCreateInstancedStaticMeshComponent: World invalid."));
+		return nullptr;
+	}
+	TObjectPtr<UInstancedStaticMeshComponent>* Existing = InstancedStaticMeshComponents.Find(StaticMeshKey); // 0x145558fb0
+	if (Existing != nullptr && IsValid(*Existing))
+	{
+		UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Got existing ISM component %s: %s."), *GetNameSafe(*Existing), *MeshKeyToString(StaticMeshKey));
+		return *Existing;
+	}
+
+	// CL 31419: the components live on the world settings actor (GetWorldSettings(false, true) 0x144029a90); 22284 spawned its own base actor.
+	AActor* Base = GetWorld()->GetWorldSettings(false, true);
+	if (!IsValid(Base))
+	{
+		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::GetOrCreateInstancedStaticMeshComponent: Could not get base actor."));
+		return nullptr;
+	}
+	UInstancedStaticMeshComponent* InstancedStaticMeshComponent = NewObject<UInstancedStaticMeshComponent>(Base, UInstancedStaticMeshComponent::StaticClass(), NAME_None, RF_Transient);
+	if (InstancedStaticMeshComponent == nullptr)
+	{
+		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::CreateInstancedStaticMeshComponentIfNotExisting: Could not create new instanced static mesh component."));
+		return nullptr;
+	}
+
+	InstancedStaticMeshComponent->NumCustomDataFloats = StaticMeshKey.NumberCustomDataFloats; // direct store +0x6A0
+	InstancedStaticMeshComponent->RegisterComponent();
+	InstancedStaticMeshComponent->AttachToComponent(Base->GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale); // slot 151
+	InstancedStaticMeshComponent->SetStaticMesh(StaticMeshKey.StaticMesh); // slot 333
+	const TArray<UMaterialInterface*> Materials = StaticMeshKey.GetMaterials();
+	for (int32 Index = 0; Index < Materials.Num(); ++Index)
+	{
+		InstancedStaticMeshComponent->SetMaterial(Index, Materials[Index]); // slot 205
+	}
+	InstancedStaticMeshComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // slot 231
+	InstancedStaticMeshComponent->SetCastShadow(false); // 0x143796320
+	InstancedStaticMeshComponent->IndirectLightingCacheQuality = ILCQ_Off; // +0x266
+	InstancedStaticMeshComponents.Add(StaticMeshKey, InstancedStaticMeshComponent); // 0x145558c70
+	UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Added ISM component %s: %s. There are %d total ISM components now."), *GetNameSafe(InstancedStaticMeshComponent), *MeshKeyToString(StaticMeshKey), InstancedStaticMeshComponents.Num());
+	return InstancedStaticMeshComponent;
 }
 // 0x145568f60 (source line 63). SlideBrakingHands keys are NOT collected (verified: only +0xE8, +0x1A0 and +0x200 are walked).
 void UA2VisualEffectsSubsystem::DestroyUnusedInstancedStaticMeshComponents()
@@ -392,14 +521,54 @@ void UA2VisualEffectsSubsystem::DestroyUnusedInstancedStaticMeshComponents()
 // 0x145591b80 (source lines 348-358)
 void UA2VisualEffectsSubsystem::TickMeshEffects(float DeltaTime)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	FScopeLock Lock(&CriticalSection);
+	FVector Location = FVector::ZeroVector;
+	if (IsValid(LocalVRPawn))
+	{
+		Location = LocalVRPawn->GetActorLocation();
+	}
+
+	bool bRemovedMeshEffectArray = false;
+	for (auto It = MeshEffects.CreateIterator(); It; ++It)
+	{
+		TArray<FA2VisualEffectsMeshProperties>& MeshProperties = It.Value().MeshProperties;
+		for (int32 Index = 0; MeshProperties.IsValidIndex(Index); ++Index)
+		{
+			MeshProperties[Index].LifeSpan -= DeltaTime;
+			if (MeshProperties[Index].LifeSpan > 0.f)
+			{
+				if (Location == FVector::ZeroVector)
+				{
+					continue;
+				}
+				if (FVector::DistSquared(Location, MeshProperties[Index].Transform.GetLocation()) <= MeshProperties[Index].MaximumRenderDistanceSquared) // element +0x08 (CL 31419)
+				{
+					continue;
+				}
+			}
+			It.Key()->RemoveInstanceById(FPrimitiveInstanceId{ MeshProperties[Index].Unknown0C });
+			UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed mesh effect instance from %s; there are %d instances now."), *GetNameSafe(It.Key()), It.Key()->GetNumInstances());
+			MeshProperties.RemoveAt(Index);
+			--Index;
+		}
+		if (MeshProperties.Num() == 0)
+		{
+			UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Removing the mesh effect array for %s."), *GetNameSafe(It.Key()));
+			It.RemoveCurrent(); // 0x14557c000
+			bRemovedMeshEffectArray = true;
+		}
+	}
+	if (bRemovedMeshEffectArray && bDestroyUnusedInstancedStaticMeshComponents)
+	{
+		DestroyUnusedInstancedStaticMeshComponents();
+	}
 }
 // 0x145592150 (source lines 471-525)
 void UA2VisualEffectsSubsystem::TickSlideBraking()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// TODO(ida31419 stub): CL 31419 rewrote this tick (hand speed threshold 40000 / 19600, spawn along the renderer's hand vector at
+	// +0x2D0 / +0x2D8 with a speed-scaled transform, custom data {time, LifeSpan, gravity}); the CL 22284 body read members CL 31419
+	// removed (Cooldown, GravityScalar). Decompile: C:/RE/A2_31419/work/dec/vfx1.c (0x145592150). CODE_DEVIATIONS D-31419-STUBS.
 }
 // 0x145592b80 (source lines 637-742)
 void UA2VisualEffectsSubsystem::TickSpeedLines(float DeltaTime)
@@ -624,321 +793,52 @@ void UA2VisualEffectsSubsystem::TickTrails(float DeltaTime)
 	}
 }
 
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1454a6b80[22284] (slot 89)
-void UA2VisualEffectsSubsystem::Deinitialize()
-{
-	if (IsValid(Base))
-	{
-		Base->Destroy(); // 0x1434eda20 (false, true)
-	}
-	Super::Deinitialize(); // 0x143f698a0
-}
-// 0x1454ba930[22284] (slot 91). The log text says "Initialize" (source lines 146/151).
-void UA2VisualEffectsSubsystem::OnWorldBeginPlay(UWorld& InWorld)
-{
-	if (GetWorld() == nullptr || IsValid(Base))
-	{
-		return;
-	}
-
-	FActorSpawnParameters SpawnParameters;
-	SpawnParameters.ObjectFlags |= RF_Transient;
-	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	SpawnParameters.Name = FName(TEXT("VisualEffectsSubsystemBase"));
-	SpawnParameters.NameMode = FActorSpawnParameters::ESpawnActorNameMode::Requested;
-	Base = GetWorld()->SpawnActor(AActor::StaticClass(), &FTransform::Identity, SpawnParameters); // 0x143aaa9a0
-	if (IsValid(Base))
-	{
-		Base->SetActorTickEnabled(false); // slot 144
-		USceneComponent* Root = NewObject<USceneComponent>(Base, USceneComponent::StaticClass(), FName(TEXT("VisualEffectsBase")), RF_Transient);
-		if (Root != nullptr)
-		{
-			Root->RegisterComponent(); // 0x143713e90
-			Base->SetRootComponent(Root); // 0x143510cc0
-		}
-		else
-		{
-			UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::Initialize: Failed to create root component for base actor."));
-		}
-		return;
-	}
-	UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::Initialize: Failed to spawn base actor."));
-}
-// thunk 0x145352da0, impl 0x145561630 (source lines 224-295)
-void UA2VisualEffectsSubsystem::AddMeshEffect(const FA2VisualEffectsMeshProperties& VisualEffectsMeshProperties)
-{
-	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForMeshEffects) // 0x143de4d10
-	{
-		return;
-	}
-	if (!IsValid(Base))
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::SpawnMeshEffect: Unable to add mesh effect %s, no base actor."), *MeshPropertiesToString(VisualEffectsMeshProperties));
-		return;
-	}
-	if (!IsValid(VisualEffectsMeshProperties.StaticMeshKey.StaticMesh))
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::SpawnMesh: Unable to add mesh effect %s, invalid static mesh or scene component."), *MeshPropertiesToString(VisualEffectsMeshProperties));
-		return;
-	}
-
-	FScopeLock Lock(&CriticalSection);
-	UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(VisualEffectsMeshProperties.StaticMeshKey);
-	if (InstancedStaticMeshComponent == nullptr)
-	{
-		return;
-	}
-
-	FA2VisualEffectsMeshPropertiesArray* MeshPropertiesArray = MeshEffects.Find(InstancedStaticMeshComponent);
-	int32 Index;
-	if (MeshPropertiesArray == nullptr)
-	{
-		FA2VisualEffectsMeshPropertiesArray NewMeshPropertiesArray;
-		NewMeshPropertiesArray.MeshProperties.Add(VisualEffectsMeshProperties);
-		MeshEffects.Add(InstancedStaticMeshComponent, NewMeshPropertiesArray); // 0x145558240
-		MeshPropertiesArray = MeshEffects.Find(InstancedStaticMeshComponent);
-		UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Spawning a mesh effect %s with a new array."), *MeshPropertiesToString(VisualEffectsMeshProperties));
-		Index = 0;
-	}
-	else
-	{
-		Index = MeshPropertiesArray->MeshProperties.Add(VisualEffectsMeshProperties);
-		UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Spawning a mesh effect %s with an existing array at index %d"), *MeshPropertiesToString(VisualEffectsMeshProperties), Index);
-	}
-
-	// FA2VisualEffectsMeshProperties::Unknown08 (+0x08) holds the FPrimitiveInstanceId (Construct default -1 = invalid).
-	MeshPropertiesArray->MeshProperties[Index].Unknown08 = InstancedStaticMeshComponent->AddInstanceById(VisualEffectsMeshProperties.Transform, true).Id; // 0x14399f600
-	UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Added mesh effect instance to %s; there are %d instances now."), *InstancedStaticMeshComponent->GetName(), InstancedStaticMeshComponent->GetNumInstances());
-
-	TArray<float> CustomData = { (float)GetWorld()->TimeSeconds, VisualEffectsMeshProperties.LifeSpan };
-	InstancedStaticMeshComponent->SetCustomDataById(FPrimitiveInstanceId{ MeshPropertiesArray->MeshProperties[Index].Unknown08 }, CustomData); // 0x1439bdf50
-
-	if (MeshPropertiesArray->MeshProperties.Num() > MaximumNumberOfMeshEffectsPerType && IsValid(LocalVRPawn))
-	{
-		// Algo::IntroSort 0x14555ab60: nearest first (squared distance of Transform translation +0x50 to the local pawn).
-		const FVector Location = LocalVRPawn->GetActorLocation();
-		MeshPropertiesArray->MeshProperties.Sort([Location](const FA2VisualEffectsMeshProperties& A, const FA2VisualEffectsMeshProperties& B)
-		{
-			return FVector::DistSquared(Location, A.Transform.GetLocation()) < FVector::DistSquared(Location, B.Transform.GetLocation());
-		});
-
-		const FA2VisualEffectsMeshProperties& Farthest = MeshPropertiesArray->MeshProperties.Last();
-		if (FPrimitiveInstanceId{ Farthest.Unknown08 }.IsValid())
-		{
-			InstancedStaticMeshComponent->RemoveInstanceById(FPrimitiveInstanceId{ Farthest.Unknown08 }); // 0x1454c00e0[22284]
-			UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed mesh effect instance from %s due to maximum; there are %d instances now."), *InstancedStaticMeshComponent->GetName(), InstancedStaticMeshComponent->GetNumInstances());
-		}
-		UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Removing mesh effect %s due to maximum."), *MeshPropertiesToString(Farthest));
-		MeshPropertiesArray->MeshProperties.RemoveAt(MeshPropertiesArray->MeshProperties.Num() - 1); // 0x1454bfb40[22284]
-	}
-}
-// thunk 0x145353090, impl 0x145562970 (source lines 762-788)
-void UA2VisualEffectsSubsystem::AddTrailingComponent(USceneComponent* Component, const FA2VisualEffectsTrailProperties& VisualEffectsTrailProperties)
-{
-	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForTrails)
-	{
-		return;
-	}
-	if (!IsValid(Base))
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddTrailingComponent: Unable to add trailing component %s, no base actor."), *GetNameSafe(Component));
-		return;
-	}
-	if (!IsValid(Component) || !IsValid(VisualEffectsTrailProperties.StaticMeshKey.StaticMesh))
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddTrailingComponent: Unable to add trailing component %s, invalid static mesh or scene component."), *GetNameSafe(Component));
-		return;
-	}
-
-	FScopeLock Lock(&CriticalSection);
-	if (!GetComponentIsTrailing(Component))
-	{
-		UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(VisualEffectsTrailProperties.StaticMeshKey);
-		if (InstancedStaticMeshComponent != nullptr)
-		{
-			Trails.Add(Component, VisualEffectsTrailProperties); // 0x1455587b0
-			Trails[Component].InitialComponentScale = (float)Component->GetComponentScale().X; // ComponentToWorld scale X (+0x210)
-			Trails[Component].InstancedStaticMeshComponent = InstancedStaticMeshComponent;
-			UE_CLOG(bLogTrails, LogA2VisualEffects, Display, TEXT("Added a new trailing component %s, owner %s."), *GetNameSafe(Component), *GetNameSafe(Component->GetOwner()));
-		}
-	}
-}
-// 0x14549da10[22284] (source lines 546-569). Caller AVRPawn::BeginPlay 0x1454dee17[22284].
-void UA2VisualEffectsSubsystem::AddSpeedLiningComponent(AVRPawn* Pawn, const FA2VisualEffectsSpeedLinesProperties& SpeedLinesProperties)
-{
-	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForSpeedLines)
-	{
-		return;
-	}
-	if (!IsValid(Base))
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddSpeedLiningComponent: Unable to add speed lining pawn %s, no base actor."), *GetNameSafe(Pawn));
-		return;
-	}
-	if (!IsValid(Pawn) || !IsValid(SpeedLinesProperties.StaticMeshKey.StaticMesh))
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddSpeedLiningComponent: Unable to add speed lining pawn %s, invalid static mesh or pawn."), *GetNameSafe(Pawn));
-		return;
-	}
-
-	FScopeLock Lock(&CriticalSection);
-	if (!GetPawnIsSpeedLining(Pawn))
-	{
-		UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(SpeedLinesProperties.StaticMeshKey);
-		if (InstancedStaticMeshComponent != nullptr)
-		{
-			SpeedLines.Add(Pawn, SpeedLinesProperties); // 0x145557fa0
-			UE_CLOG(bLogSpeedLines, LogA2VisualEffects, Display, TEXT("Added speed lining pawn %s with %s."), *GetNameSafe(Pawn), *SpeedLinesPropertiesToString(SpeedLinesProperties));
-			SpeedLines[Pawn].InstancedStaticMeshComponent = InstancedStaticMeshComponent;
-		}
-	}
-}
-// 0x1454af420[22284] (source lines 82-113)
-UInstancedStaticMeshComponent* UA2VisualEffectsSubsystem::CreateInstancedStaticMeshComponentIfNotExisting(const FA2VisualEffectsMeshKey& StaticMeshKey)
-{
-	TObjectPtr<UInstancedStaticMeshComponent>* Existing = InstancedStaticMeshComponents.Find(StaticMeshKey); // 0x1454932a0[22284]
-	if (Existing != nullptr && IsValid(*Existing))
-	{
-		UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Got existing ISM component %s: %s."), *GetNameSafe(*Existing), *MeshKeyToString(StaticMeshKey));
-		return *Existing;
-	}
-
-	UInstancedStaticMeshComponent* InstancedStaticMeshComponent = NewObject<UInstancedStaticMeshComponent>(Base, UInstancedStaticMeshComponent::StaticClass(), NAME_None, RF_Transient);
-	if (InstancedStaticMeshComponent == nullptr)
-	{
-		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::CreateInstancedStaticMeshComponentIfNotExisting: Could not create new instanced static mesh component."));
-		return nullptr;
-	}
-
-	InstancedStaticMeshComponent->NumCustomDataFloats = StaticMeshKey.NumberCustomDataFloats; // direct store +0x6A0
-	InstancedStaticMeshComponent->RegisterComponent();
-	InstancedStaticMeshComponent->AttachToComponent(Base->GetRootComponent(), FAttachmentTransformRules::SnapToTargetNotIncludingScale); // slot 151
-	InstancedStaticMeshComponent->SetStaticMesh(StaticMeshKey.StaticMesh); // slot 333
-	const TArray<UMaterialInterface*> Materials = StaticMeshKey.GetMaterials();
-	for (int32 Index = 0; Index < Materials.Num(); ++Index)
-	{
-		InstancedStaticMeshComponent->SetMaterial(Index, Materials[Index]); // slot 205
-	}
-	InstancedStaticMeshComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // slot 231
-	InstancedStaticMeshComponent->SetCastShadow(false); // 0x143796320
-	InstancedStaticMeshComponents.Add(StaticMeshKey, InstancedStaticMeshComponent); // 0x145558c70
-	UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Added ISM component %s: %s. There are %d total ISM components now."), *GetNameSafe(InstancedStaticMeshComponent), *MeshKeyToString(StaticMeshKey), InstancedStaticMeshComponents.Num());
-	return InstancedStaticMeshComponent;
-}
-// 0x145591b80 (source lines 348-358)
-void UA2VisualEffectsSubsystem::TickMeshEffects(float DeltaTime)
-{
-	FScopeLock Lock(&CriticalSection);
-	FVector Location = FVector::ZeroVector;
-	if (IsValid(LocalVRPawn))
-	{
-		Location = LocalVRPawn->GetActorLocation();
-	}
-
-	bool bRemovedMeshEffectArray = false;
-	for (auto It = MeshEffects.CreateIterator(); It; ++It)
-	{
-		TArray<FA2VisualEffectsMeshProperties>& MeshProperties = It.Value().MeshProperties;
-		for (int32 Index = 0; MeshProperties.IsValidIndex(Index); ++Index)
-		{
-			MeshProperties[Index].LifeSpan -= DeltaTime;
-			if (MeshProperties[Index].LifeSpan > 0.f)
-			{
-				if (Location == FVector::ZeroVector)
-				{
-					continue;
-				}
-				if (FVector::DistSquared(Location, MeshProperties[Index].Transform.GetLocation()) <= MaximumRenderDistanceSquaredForMeshEffects)
-				{
-					continue;
-				}
-			}
-			It.Key()->RemoveInstanceById(FPrimitiveInstanceId{ MeshProperties[Index].Unknown08 });
-			UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed mesh effect instance from %s; there are %d instances now."), *GetNameSafe(It.Key()), It.Key()->GetNumInstances());
-			MeshProperties.RemoveAt(Index);
-			--Index;
-		}
-		if (MeshProperties.Num() == 0)
-		{
-			UE_CLOG(bLogMeshEffects, LogA2VisualEffects, Display, TEXT("Removing the mesh effect array for %s."), *GetNameSafe(It.Key()));
-			It.RemoveCurrent(); // 0x14557c000
-			bRemovedMeshEffectArray = true;
-		}
-	}
-	if (bRemovedMeshEffectArray && bDestroyUnusedInstancedStaticMeshComponents)
-	{
-		DestroyUnusedInstancedStaticMeshComponents();
-	}
-}
-// 0x145592150 (source lines 471-525)
-void UA2VisualEffectsSubsystem::TickSlideBraking()
-{
-	FScopeLock Lock(&CriticalSection);
-	for (auto It = SlideBrakingHands.CreateIterator(); It; ++It)
-	{
-		USceneComponent* Hand = It.Key();
-		FA2VisualEffectsSlideBrakeProperties& SlideBrakeProperties = It.Value();
-		if (IsValid(Hand))
-		{
-			APlayerRenderer* PlayerRenderer = Cast<APlayerRenderer>(Hand->GetOwner());
-			if (IsValid(PlayerRenderer) && IsValid(SlideBrakeProperties.VRPawn)
-				&& (SlideBrakeProperties.bActive || SlideBrakeProperties.Instances.Num() != 0))
-			{
-				const double TimeSeconds = GetWorld()->TimeSeconds;
-				if (SlideBrakeProperties.bActive && TimeSeconds >= SlideBrakeProperties.NextSpawnTime)
-				{
-					SlideBrakeProperties.NextSpawnTime = (float)(TimeSeconds + SlideBrakeProperties.Cooldown);
-					// 0x1454cec1b[22284]: the spawn orientation is the renderer's hand contact normal (+0x580, or +0x598 with bUseSecondRendererVector)
-					const FVector& Direction = SlideBrakeProperties.bUseSecondRendererVector ? PlayerRenderer->RightHandContactNormal : PlayerRenderer->LeftHandContactNormal;
-					const FTransform SpawnTransform(Direction.ToOrientationQuat(), Hand->GetComponentLocation());
-					const float EndTime = (float)(TimeSeconds + SlideBrakeProperties.LifeSpan);
-					const FPrimitiveInstanceId InstanceId = SlideBrakeProperties.InstancedStaticMeshComponent->AddInstanceById(SpawnTransform, true);
-					UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Added slide brake instances to %s, there are %d instances now."), *GetNameSafe(SlideBrakeProperties.InstancedStaticMeshComponent), SlideBrakeProperties.InstancedStaticMeshComponent->GetInstanceCount());
-					UA2GravityComponent* GravityComponent = SlideBrakeProperties.VRPawn->GravityComponent; // +0x930
-					const FVector Gravity = GravityComponent->GetGravityDir() * GravityComponent->GetGravityScale(); // 0x1453c6ed0, 0x1434fa130
-					TArray<float> CustomData = { (float)TimeSeconds, SlideBrakeProperties.LifeSpan,
-						(float)(Gravity.X * SlideBrakeProperties.GravityScalar), (float)(Gravity.Y * SlideBrakeProperties.GravityScalar), (float)(Gravity.Z * SlideBrakeProperties.GravityScalar) };
-					SlideBrakeProperties.InstancedStaticMeshComponent->SetCustomDataById(InstanceId, CustomData);
-					SlideBrakeProperties.Instances.Add(FA2VisualEffectsTimedInstance{ EndTime, InstanceId });
-					UE_CLOG(bLogSlideBraking, LogA2VisualEffects, Display, TEXT("Adding slide brake instance; there are %d instances now."), SlideBrakeProperties.Instances.Num());
-				}
-				for (int32 Index = 0; SlideBrakeProperties.Instances.IsValidIndex(Index); ++Index)
-				{
-					if (TimeSeconds >= SlideBrakeProperties.Instances[Index].Time)
-					{
-						SlideBrakeProperties.InstancedStaticMeshComponent->RemoveInstanceById(SlideBrakeProperties.Instances[Index].InstanceId);
-						UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed slide brake instance from %s; there are %d instances."), *GetNameSafe(SlideBrakeProperties.InstancedStaticMeshComponent), SlideBrakeProperties.InstancedStaticMeshComponent->GetNumInstances());
-						SlideBrakeProperties.Instances.RemoveAt(Index);
-						--Index;
-						UE_CLOG(bLogSlideBraking, LogA2VisualEffects, Display, TEXT("Removed slide brake instance; there are %d instances now."), SlideBrakeProperties.Instances.Num());
-					}
-				}
-				continue;
-			}
-		}
-
-		for (int32 Index = 0; Index < SlideBrakeProperties.Instances.Num(); ++Index)
-		{
-			SlideBrakeProperties.InstancedStaticMeshComponent->RemoveInstanceById(SlideBrakeProperties.Instances[Index].InstanceId);
-		}
-		UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed slide brake instances from %s; invalid hand, pawn, renderer, or inactive with no instances."), *GetNameSafe(SlideBrakeProperties.InstancedStaticMeshComponent));
-		It.RemoveCurrent(); // 0x1454bfe50[22284]
-	}
-}
-#endif // CL 22284 reference (stubbed)
 
 // 0x145561e30 (CL 31419): registers Hand in SlideBrakingHands (+0x140) under the subsystem lock (+0x40) once the mesh key's static mesh
 // (Properties +0x40) is valid and the frame budget (+0x134) allows; an existing entry is only re-flagged (+0x08 = 1). Logs under
 // bLogSlideBraking (+0x138) with "StaticMesh %s, NumCustomFloats %d, MaterialOverrides %d" (record 0x148683ce0).
 void UA2VisualEffectsSubsystem::AddSlideBrakingHand(AVRPawn* Pawn, USceneComponent* Hand, bool bRightHand, const FA2VisualEffectsSlideBrakeProperties& Properties)
 {
-	// TODO(ida31419 stub): new in CL 31419, not yet reconstructed (decompile C:/RE/A2_31419/work/dec/vfx1.c).
+	if (Scalability::GetQualityLevels().EffectsQuality < EffectsQualityLevelRequiredForSlideBraking) // 0x143de4d10, +0x134
+	{
+		return;
+	}
+	if (!IsValid(Properties.StaticMeshKey.StaticMesh)) // +0x40
+	{
+		UE_LOG(LogA2VisualEffects, Error, TEXT("UA2VisualEffectsSubsystem::AddSlideBrakingPawnHand: Unable to add slide braking %s, invalid static mesh."),
+			*GetNameSafe(Hand->GetOwner()));
+		return;
+	}
+	FScopeLock Lock(&CriticalSection);
+	if (SlideBrakingHands.Contains(Hand)) // 0x14556d0f0
+	{
+		SlideBrakingHands[Hand].bActive = true; // +0x08 of the element
+		return;
+	}
+	UInstancedStaticMeshComponent* InstancedStaticMeshComponent = CreateInstancedStaticMeshComponentIfNotExisting(Properties.StaticMeshKey); // 0x14556f0c0
+	if (InstancedStaticMeshComponent == nullptr)
+	{
+		return;
+	}
+	SlideBrakingHands.Add(Hand, Properties); // 0x145558520
+	UE_CLOG(bLogSlideBraking, LogA2VisualEffects, Display, TEXT("Added slide braking hand %s of %s with %s."), *GetNameSafe(Hand), *GetNameSafe(Hand->GetOwner()),
+		*FString::Printf(TEXT("StaticMesh %s, NumCustomFloats %d, MaterialOverrides %d"), *GetNameSafe(Properties.StaticMeshKey.StaticMesh),
+			Properties.StaticMeshKey.NumberCustomDataFloats, Properties.StaticMeshKey.MaterialOverrides.Num()));
+	FA2VisualEffectsSlideBrakeProperties& Added = SlideBrakingHands[Hand];
+	Added.VRPawn = Pawn;                                         // +0x48
+	Added.bUseSecondRendererVector = bRightHand;                 // +0x01
+	Added.InstancedStaticMeshComponent = InstancedStaticMeshComponent; // +0x08
 }
 
 // 0x14557c310 (CL 31419): removes Hand's SlideBrakingHands entry and frees its instances.
 void UA2VisualEffectsSubsystem::RemoveSlideBrakingHand(USceneComponent* Hand)
 {
-	// TODO(ida31419 stub): new in CL 31419, not yet reconstructed (decompile C:/RE/A2_31419/work/dec/vfx1.c).
+	// the entry stays (TickSlideBraking drains its instances); only spawning stops
+	FScopeLock Lock(&CriticalSection);
+	if (SlideBrakingHands.Contains(Hand))
+	{
+		SlideBrakingHands[Hand].bActive = false;
+		UE_CLOG(bLogSlideBraking, LogA2VisualEffects, Display, TEXT("Stopped slide braking hand %s."), *GetNameSafe(Hand));
+	}
 }
 
