@@ -109,17 +109,19 @@ void UGameStateManagerComponent::LuauSlot196_OnGameDataChanged()
 		OnGameStateChanged.Broadcast((uint8)NewState, (EStateNames)0); // 0x145322030[22284]
 	}
 }
-// slot 200, 0x145392520[22284]
+// slot 200, 0x145432b30 (0x145392520[22284]); CL 31419 also listens for the scraprun event
 void UGameStateManagerComponent::LuauSlot200_BindGameData()
 {
-	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
+	Super::LuauSlot200_BindGameData(); // 0x144751f70
 	GetArenaWalls.Broadcast();          // 0x14322ca20
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	const FString EventSuffix = FString("_GameStateManager_BallHitEvent_Server");
 	// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0), passed by value to AddListener<int32> 0x145381ec0[22284].
 	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::BallHitEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix);
+	const FString ScraprunSuffix = FString("_GameStateManager_ScraprunEvent_Server"); // 0x14865ad30
+	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::ScraprunEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx + ScraprunSuffix); // 0x1453d9600
 }
-// slot 201, 0x145432b30. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
+// slot 201, 0x14543acd0. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
 void UGameStateManagerComponent::LuauSlot201_UnbindNetVars()
 {
 	Super::LuauSlot201_UnbindNetVars(); // 0x1453e7ca0
@@ -190,9 +192,12 @@ void UGameStateManagerComponent::ScraprunEvent_Multicast(int32 I)
 }
 
 // native thunk 0x145376810
+// impl 0x14544f280: as BallHitEvent_Server with the scraprun suffix
 void UGameStateManagerComponent::ScraprunEvent_Server(int32 I)
 {
-	// TODO: reconstruct from IDA
+	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
+	const FString EventSuffix = FString("_GameStateManager_ScraprunEvent_Server");
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix, I); // 0x1453dafe0
 }
 
 // native thunk 0x145376dc0, impl 0x145453ec0

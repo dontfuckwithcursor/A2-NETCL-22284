@@ -122,8 +122,9 @@ void AA2IntegrityTool::UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntr
 }
 
 // native thunk 0x145324340
+// impl 0x145595910 is `jmp 0x1455956b0` (UpdatePlayers' impl); no widget check in CL 31419
 void AA2IntegrityTool::UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries)
 {
-	// TODO: reconstruct from IDA
+	UpdatePlayers(SettingsAndSafetyPlayerEntries);
 }
 
