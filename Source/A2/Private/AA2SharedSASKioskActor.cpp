@@ -4,6 +4,11 @@
 #include "UAxWidgetCoreComponent.h"
 #include "Algo/Sort.h"
 #include "TimerManager.h"
+#include "Dom/JsonObject.h"
+#include "Misc/FileHelper.h"
+#include "Misc/Paths.h"
+#include "Serialization/JsonReader.h"
+#include "Serialization/JsonSerializer.h"
 
 // 0x14542b410
 AA2SharedSASKioskActor::AA2SharedSASKioskActor()
@@ -72,7 +77,30 @@ void AA2SharedSASKioskActor::SetWidgetShown(bool bShown)
 // 0x145444000
 void AA2SharedSASKioskActor::LoadCredits()
 {
-	// TODO(ida31419 0x145444000): Temporary/credits.json reader; body pending decompile
+	const FString Path = FPaths::Combine(FPaths::ProjectContentDir() + FString("Temporary"), FString("credits.json")); // 0x1411234e0 / 0x140fd2ef0 / 0x141111840
+	FString JsonString;
+	if (!FFileHelper::LoadFileToString(JsonString, *Path)) // 0x1410f8670
+	{
+		UE_LOG(LogA2, Error, TEXT("%s(%s): %s"), *FString("AA2SharedSASKioskActor::LoadCredits"), *FString::FromInt(98),
+			*FString::Printf(TEXT("Failed to load file %s to string."), *Path)); // :98
+		return;
+	}
+	TSharedPtr<FJsonObject> JsonObject = MakeShared<FJsonObject>();
+	if (!FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(JsonString), JsonObject)) // 0x141199c80 / 0x14117d2e0
+	{
+		UE_LOG(LogA2, Error, TEXT("%s(%s): %s"), *FString("AA2SharedSASKioskActor::LoadCredits"), *FString::FromInt(106),
+			*FString::Printf(TEXT("Failed to deserialize credits. %s"), *JsonString)); // :106
+		return;
+	}
+	FString Names;
+	for (const TPair<FString, TSharedPtr<FJsonValue>>& Entry : JsonObject->Values)
+	{
+		const TSharedPtr<FJsonObject> Person = Entry.Value->AsObject(); // vtable +0x00
+		const FString Name = Person->GetStringField(TEXT("Name"));                    // 0x14117ddb0 / 0x141182300
+		const FString PreferredName = Person->GetStringField(TEXT("Preferred Name"));
+		Names += (PreferredName.Len() > 0 ? PreferredName : Name) + FString("\n"); // 0x140fd30a0 / 0x140fd13c0
+	}
+	UpdateCredits(Names); // 0x14533b940
 }
 
 // native thunk 0x14533ca10
