@@ -35,4 +35,7 @@ public:
 	UAxWidgetCoreComponent* SpawnAxWidget(const TSubclassOf<UUserWidget>& CoreWidget); // thunk 0x14535e4b0
 	UFUNCTION()
 	void UnregisterCoreWidget(UAxWidgetCoreComponent* Widget); // thunk 0x14535eb70
+
+	// FTickableGameObject (secondary vtable): GetStatId is the shared 0x140fc6070 in shipping.
+	virtual TStatId GetStatId() const override;
 };

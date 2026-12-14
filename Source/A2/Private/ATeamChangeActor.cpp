@@ -117,7 +117,7 @@ ATeamChangeActor::ATeamChangeActor()
 	SavedPawn = nullptr;                 // +0x2C8 (+0x2D0 = 3, unnamed)
 
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("objectPrefabComponent")); // +0x2D8
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp); // 0x143510cc0
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("SphereComp"))); // CL 31419 0x14542e260: new native root, 0x143510cc0
 	TeamChangeComp = CreateDefaultSubobject<UTeamChangeComponent>(TEXT("TeamChangeComponent")); // +0x318
 	TeamChangeComp->SetupAttachment(RootComponent);
 	TeamSwitcherMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TeamSwitcherMesh")); // +0x310

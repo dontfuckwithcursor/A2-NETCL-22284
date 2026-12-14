@@ -46,4 +46,8 @@ public:
 	void AddProp(UPropMovementComponent* Prop);
 	/** CL 31419 0x145555100: Props.Remove (every matching weak pointer), then bPropsDirty. */
 	void RemoveProp(UPropMovementComponent* Prop);
+
+	// FTickableGameObject (secondary vtable): GetStatId is the shared 0x140fc6070 in shipping.
+	virtual TStatId GetStatId() const override;
+	virtual void Tick(float DeltaTime) override; // 0x145552b90
 };

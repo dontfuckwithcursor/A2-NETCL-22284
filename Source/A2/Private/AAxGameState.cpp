@@ -47,6 +47,8 @@
 #include "UPropMovementManagerComponent.h"
 #include "UReactiveHitManagerComponent.h"
 #include "UVoipInputComponent.h"
+#include "UVoipComponentManager.h"
+#include "UA2GamemodeOptimizerManagerComponent.h"
 #include "UA2PhysicsSyncProcessor.h"
 #include "UAxMassEntitySystem.h"
 // #include "UA2VisibilityRoomManagerComponent.h"  // CL 31419: replaced by UAxVisibilityRoomSubsystem; TODO(ida31419): reconstruct the users from the 31419 binary
@@ -78,17 +80,20 @@ AAxGameState::AAxGameState()
 	PropMovementManagerComponent = CreateDefaultSubobject<UPropMovementManagerComponent>(TEXT("Prop Movement Manager Component"));
 	HUDIndicatorManagerComponent = CreateDefaultSubobject<UHUDIndicatorManagerComponent>(TEXT("HUD Indicator Manager Component"));
 	ExclusionVolumeManagerComponent = CreateDefaultSubobject<UExclusionVolumeManagerComponent>(TEXT("Exclusion Volume Manager Component"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ExclusionVolumeManagerComponent->GameStateRef = this;
+	// CL 31419 (ctor 0x14542c7a0): no GameStateRef store, no "Voip Input Component" / "Visibility Room Manager Component" subobjects.
+	GamemodeOptimizerManagerComponent = CreateDefaultSubobject<UA2GamemodeOptimizerManagerComponent>(TEXT("Gamemode Optimizer Manager Component")); // +0x370
 	ReactiveHitManagerComponent = CreateDefaultSubobject<UReactiveHitManagerComponent>(TEXT("Reactive Hit Manager Component"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): VoipInputComponent = CreateDefaultSubobject<UVoipInputComponent>(TEXT("Voip Input Component"));
-	// 0x1451d34c0[22284] (out-of-line CreateDefaultSubobject<UA2VisibilityRoomManagerComponent> instance): the result is NOT assigned in shipping.
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CreateDefaultSubobject<UA2VisibilityRoomManagerComponent>(TEXT("Visibility Room Manager Component"));
 
 	SpeakerManagerComponent = CreateDefaultSubobject<UA2SpeakerManagerComponent>(TEXT("SpeakerManagerComponent"));
 	AnnouncementManagerComponent = CreateDefaultSubobject<UA2AnnouncementManagerComponent>(TEXT("AnnouncementManagerComponent"));
+	RootComponent = AnnouncementManagerComponent; // +0x1B0 (plain store)
 	SpeakerManagerComponent->AnnouncementManager = AnnouncementManagerComponent;
 	GaiaAnnouncerSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("GaiaAnnouncerSoundComponent"));
 	AnnouncementManagerComponent->GaiaAnnouncerSoundComponent = GaiaAnnouncerSoundComponent;
+	RemoteGodVoiceSoundComponent = CreateDefaultSubobject<UVoipInputComponent>(TEXT("RemoteGodVoiceSoundComponent")); // +0x3A8
+	SpeakerManagerComponent->RemoteGodVoiceSoundComponent = RemoteGodVoiceSoundComponent; // +0xB8
+	LocalGodVoiceSoundComponent = CreateDefaultSubobject<UVoipInputComponent>(TEXT("LocalGodVoiceSoundComponent")); // +0x3B0
+	SpeakerManagerComponent->LocalGodVoiceSoundComponent = LocalGodVoiceSoundComponent; // +0xC0
 	MusicManagerComponent = CreateDefaultSubobject<UA2MusicManagerComponent>(TEXT("MusicManagerComponent"));
 	SpeakerManagerComponent->MusicManager = MusicManagerComponent;
 	GeneralStationMusicComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("GeneralStationMusicComponent"));
@@ -101,6 +106,7 @@ AAxGameState::AAxGameState()
 	SpeakerManagerComponent->MusicManager->ClubDistrictMusicComponent = ClubDistrictMusicComponent;
 	DelayedMusicSource = CreateDefaultSubobject<UA2SoundComponent>(TEXT("DelayedMusicSource"));
 	SpeakerManagerComponent->MusicManager->DelayedMusicSource = DelayedMusicSource;
+	VoipComponentManager = CreateDefaultSubobject<UVoipComponentManager>(TEXT("VoipComponentManager")); // +0x388
 
 	ServerWorldTimeSecondsUpdateFrequency = 2.0f;
 }

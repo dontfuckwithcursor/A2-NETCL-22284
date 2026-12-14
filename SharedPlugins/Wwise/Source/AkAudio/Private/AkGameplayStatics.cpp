@@ -56,6 +56,24 @@ UAkGameplayStatics::UAkGameplayStatics(const class FObjectInitializer& ObjectIni
 	// Property initialization
 }
 
+// CL 31419 shipping 0x1452a1bd0
+class UAkComponent * UAkGameplayStatics::GetOrCreateAkComponent( class USceneComponent* AttachToComponent, bool& ComponentCreated, FName AttachPointName )
+{
+	if ( AttachToComponent == NULL )
+	{
+		UE_LOG(LogAkAudio, Warning, TEXT("UAkGameplayStatics::GetAkComponent: NULL AttachToComponent specified!")); // record 0x1485037d8 (:84)
+		return NULL;
+	}
+
+	FAkAudioDevice * AkAudioDevice = FAkAudioDevice::Get(); // 0x145289080
+	if( AkAudioDevice )
+	{
+		return AkAudioDevice->GetAkComponent( AttachToComponent, AttachPointName, NULL, EAttachLocation::KeepRelativeOffset, ComponentCreated ); // 0x145289180
+	}
+
+	return NULL;
+}
+
 class UAkComponent * UAkGameplayStatics::GetAkComponent( class USceneComponent* AttachToComponent, bool& ComponentCreated, FName AttachPointName, FVector Location, EAttachLocation::Type LocationType )
 {
 	if ( AttachToComponent == NULL )

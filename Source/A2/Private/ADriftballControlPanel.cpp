@@ -24,7 +24,7 @@
 ADriftballControlPanel::ADriftballControlPanel()
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("objectPrefabComponent"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("SphereComp"))); // CL 31419 0x1453e1180: new native root, 0x143510cc0
 
 	ControlPanelComp = CreateDefaultSubobject<UDriftballControlPanelComponent>(TEXT("DriftballControlPanelComponent"));
 	ControlPanelComp->SetupAttachment(RootComponent);

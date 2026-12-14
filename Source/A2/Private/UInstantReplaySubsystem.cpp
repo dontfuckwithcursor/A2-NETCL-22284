@@ -50,10 +50,10 @@
 // ctor 0x14537ddd0
 UInstantReplaySubsystem::UInstantReplaySubsystem()
 {
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgNotablePlayerDistance = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::notablePlayerDistance); // +0x48, 0x149d718b8
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgEnabled = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enabled); // +0x50, 0x149d718c8
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgPlayOnGoal = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::playOnGoal); // +0x58, 0x149d718c0
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgHighQuality = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::highQuality); // +0x60, 0x149d718d0
+	CfgNotablePlayerDistance = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::notablePlayerDistance); // +0x48, 0x149d718b8
+	CfgEnabled = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enabled); // +0x50, 0x149d718c8
+	CfgPlayOnGoal = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::playOnGoal); // +0x58, 0x149d718c0
+	CfgHighQuality = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::highQuality); // +0x60, 0x149d718d0
 }
 
 // native thunk 0x1453803c0

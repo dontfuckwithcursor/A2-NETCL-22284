@@ -21,7 +21,7 @@ AArenaSignUpActor::AArenaSignUpActor(const FObjectInitializer& ObjectInitializer
 	: Super(ObjectInitializer)
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("ObjectPrefabComponent"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("SphereComp"))); // CL 31419 0x1453e0030: new native root, 0x143510cc0
 
 	ArenaSignUpComponent = CreateDefaultSubobject<UArenaSignUpComponent>(TEXT("ArenaSignUpComponent"));
 	ArenaSignUpComponent->SetupAttachment(RootComponent);

@@ -54,16 +54,17 @@ ATeamDisplay::ATeamDisplay(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>("objectPrefabComponent");
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ObjectPrefabComp->SetMobility(EComponentMobility::Static);
+	// CL 31419 (0x14542e720): the root is a new native "SphereComp" scene component, not the prefab component.
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>("SphereComp")); // 0x143510cc0
+	RootComponent->SetMobility(EComponentMobility::Static); // vtable +0x5A8
 
 	DisplayText = CreateDefaultSubobject<UAxTextRenderComponent>("displayText");
 	DisplayText->SetMobility(EComponentMobility::Static);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): DisplayText->SetupAttachment(ObjectPrefabComp);
+	DisplayText->SetupAttachment(RootComponent); // 0x1437e2330
 
 	TeamNameText = CreateDefaultSubobject<UAxTextRenderComponent>("teamName");
 	TeamNameText->SetMobility(EComponentMobility::Static);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): TeamNameText->SetupAttachment(ObjectPrefabComp);
+	TeamNameText->SetupAttachment(RootComponent); // 0x1437e2330
 
 	PrimaryActorTick.bCanEverTick = false; // byte +0x3A &= ~2
 }

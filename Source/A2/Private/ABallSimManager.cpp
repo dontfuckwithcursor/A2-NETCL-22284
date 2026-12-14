@@ -73,19 +73,19 @@ namespace BallSim
 
 ABallSimManager::ABallSimManager()
 {
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): uint8* Config = UA2Config::GetConfigValues(this); // 0x1452ffb20, re-read per pointer in shipping
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackClientVerification = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::rollbackClientVerification);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackClientRecord = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::rollbackClientRecord);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgDoRollbackCombineVel = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::doRollbackCombineVel);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgDoRollbackAlwaysPushback = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::doRollbackAlwaysPushback);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackAlwaysPushbackPct = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackAlwaysPushbackPct);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgEnableBallControlHandling = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::enableBallControlHandling);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgEnableBallPaddleHandling = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::enableBallPaddleHandling);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgDoRollbackPlayerPushback = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::doRollbackPlayerPushback);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackPlayerPushbackPct = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPlayerPushbackPct);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackPushbackBallSlowdown = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPushbackBallSlowdown);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackPushbackClamp = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPushbackClamp);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CfgRollbackPushbackDisableContactTime = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPushbackDisableContactTime);
+	uint8* Config = UA2Config::GetConfigValues(this); // 0x1452ffb20, re-read per pointer in shipping
+	CfgRollbackClientVerification = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::rollbackClientVerification);
+	CfgRollbackClientRecord = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::rollbackClientRecord);
+	CfgDoRollbackCombineVel = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::doRollbackCombineVel);
+	CfgDoRollbackAlwaysPushback = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::doRollbackAlwaysPushback);
+	CfgRollbackAlwaysPushbackPct = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackAlwaysPushbackPct);
+	CfgEnableBallControlHandling = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::enableBallControlHandling);
+	CfgEnableBallPaddleHandling = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::enableBallPaddleHandling);
+	CfgDoRollbackPlayerPushback = A2ConfigValuePtr<const bool>(Config, A2ConfigKeys::doRollbackPlayerPushback);
+	CfgRollbackPlayerPushbackPct = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPlayerPushbackPct);
+	CfgRollbackPushbackBallSlowdown = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPushbackBallSlowdown);
+	CfgRollbackPushbackClamp = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPushbackClamp);
+	CfgRollbackPushbackDisableContactTime = A2ConfigValuePtr<const float>(Config, A2ConfigKeys::rollbackPushbackDisableContactTime);
 
 	Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);

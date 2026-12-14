@@ -27,6 +27,7 @@
 // NOTE:   OnGoalBeginOverlap is not bound in native code (ctor/BeginPlay/PostInitializeComponents don't bind it); Blueprint binds it.
 #include "AGolfCup.h"
 #include "ADiscEntity.h"
+#include "Components/CapsuleComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -54,11 +55,12 @@ AGolfCup::AGolfCup()
 	HiddenVisual = CreateDefaultSubobject<USceneComponent>("Hidden Visual");
 	HiddenVisual->SetupAttachment(Root);
 
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GoalTriggerVolume = CreateDefaultSubobject<USphereComponent>("Goal Trigger Volume");
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GoalTriggerVolume->SetupAttachment(Root);
+	// CL 31419 (0x14542d850): the trigger is a capsule now
+	CupTriggerVolume = CreateDefaultSubobject<UCapsuleComponent>("CupTriggerVolume");
+	CupTriggerVolume->SetupAttachment(Root);
 
 	OutlineMesh = CreateDefaultSubobject<UStaticMeshComponent>("Outline Mesh");
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): OutlineMesh->SetupAttachment(GoalTriggerVolume);
+	OutlineMesh->SetupAttachment(CupTriggerVolume);
 }
 // vslot 114, 0x14302f0a0: jmp AActor::BeginPlay
 void AGolfCup::BeginPlay()

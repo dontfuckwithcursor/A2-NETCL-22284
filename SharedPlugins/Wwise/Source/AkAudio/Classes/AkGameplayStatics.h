@@ -45,6 +45,11 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Audiokinetic")
 	static class UAkComponent * GetAkComponent( class USceneComponent* AttachToComponent, bool& ComponentCreated, FName AttachPointName = NAME_None, FVector Location = FVector(ForceInit), EAttachLocation::Type LocationType = EAttachLocation::KeepRelativeOffset );
 
+	/** CL 31419 shipping (thunk 0x14526dd60, impl 0x1452a1bd0): the newer Wwise entry point cooked Blueprints call (BP_VRPawnCameraManager).
+	 * Same as GetAkComponent with no location and KeepRelativeOffset. */
+	UFUNCTION(BlueprintCallable, Category="Audiokinetic")
+	static class UAkComponent * GetOrCreateAkComponent( class USceneComponent* AttachToComponent, bool& ComponentCreated, FName AttachPointName = NAME_None );
+
 	UFUNCTION(BlueprintCallable, Category="Audiokinetic")
 	static bool IsEditor();
 

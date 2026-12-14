@@ -86,7 +86,7 @@ void AArenaModerationPanel::UpdateVerifiedTicketHolders(const TArray<TScriptInte
 AArenaModerationPanel::AArenaModerationPanel()
 {
 	ObjectPrefabComp = CreateDefaultSubobject<UPrefabComponent>(TEXT("objectPrefabComponent")); // +0x2F0
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): SetRootComponent(ObjectPrefabComp);
+	SetRootComponent(CreateDefaultSubobject<USceneComponent>(TEXT("Root"))); // CL 31419 0x1453dfc60: new native root, 0x143510cc0
 	HandPrintIconMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("HandPrintIconMesh")); // +0x308
 	HandPrintIconMesh->SetupAttachment(RootComponent);
 	ScoreboardMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ScoreboardMesh")); // +0x310

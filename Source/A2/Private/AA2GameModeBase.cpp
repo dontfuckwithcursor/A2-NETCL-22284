@@ -52,6 +52,9 @@
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "ABallSimManager.h"
+#include "AA2RollbackManager.h"
+#include "AA2PlayerEntityNetManager.h"
+#include "AStationDashboardManager.h"
 #include "ADiscEntity.h"
 // #include "A2EOSGameSession.h"  // CL 31419: EOS online subsystem removed; TODO(ida31419): reconstruct the users from the 31419 binary
 #include "UA2SessionSubsystem.h"
@@ -129,6 +132,13 @@ void AA2GameModeBase::BeginPlay()
 		const FVector Location(-541.0, 12167.0, -24688.0);
 		const FRotator Rotation(0.0, -90.0, 0.0);
 		GetWorld()->SpawnActor(ABallSimManager::StaticClass(), &Location, &Rotation, SpawnParams);
+		// CL 31419 (slot 114, 0x1454342f0): the same params (renamed) spawn three more managers at the origin
+		SpawnParams.Name = FName("A2RollbackManager");
+		GetWorld()->SpawnActor(AA2RollbackManager::StaticClass(), &FVector::ZeroVector, &FRotator::ZeroRotator, SpawnParams); // 0x1495cc2e0 / 0x1495cc3f8
+		SpawnParams.Name = FName("PlayerEntityNetManage"); // sic: shipping string 0x14865b3b8
+		GetWorld()->SpawnActor(AA2PlayerEntityNetManager::StaticClass(), &FVector::ZeroVector, &FRotator::ZeroRotator, SpawnParams);
+		SpawnParams.Name = FName("StationDashboardManager");
+		GetWorld()->SpawnActor(AStationDashboardManager::StaticClass(), &FVector::ZeroVector, &FRotator::ZeroRotator, SpawnParams);
 		GA2PrioritizationWorld = GetWorld(); // global 0x149d7b840: the config world of UA2IrisSpherePrioritizer (0x145480400 / 0x1454808d0)
 	}
 }

@@ -29,4 +29,8 @@ public:
 	TArray<uint64> ReplicatedCollectedNodes; // 0x0070
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<UHierarchicalInstancedStaticMeshComponent>> ISMs; // 0x0080
+
+	// FTickableGameObject (secondary vtable): GetStatId is the shared 0x140fc6070 in shipping.
+	virtual TStatId GetStatId() const override;
+	virtual void Tick(float DeltaTime) override; // 0x145486dd0
 };

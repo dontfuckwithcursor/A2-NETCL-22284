@@ -90,3 +90,19 @@ void UOfflineBallSimSubsystem::ClearLocalPlayer(AVRPawn* Pawn)
 		bPropsDirty = true;
 	}
 }
+
+TStatId UOfflineBallSimSubsystem::GetStatId() const
+{
+	RETURN_QUICK_DECLARE_CYCLE_STAT(UOfflineBallSimSubsystem, STATGROUP_Tickables);
+}
+
+// 0x145552b90
+void UOfflineBallSimSubsystem::Tick(float DeltaTime)
+{
+	Super::Tick(DeltaTime);
+	if (bPropsDirty) // +0x40
+	{
+		bPropsDirty = false;
+		RefreshOfflineSimulation(); // 0x145545fc0
+	}
+}

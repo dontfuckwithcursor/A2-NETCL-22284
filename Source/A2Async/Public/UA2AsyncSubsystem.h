@@ -15,4 +15,8 @@ class A2ASYNC_API UA2AsyncSubsystem : public UTickableWorldSubsystem, public IIm
 	GENERATED_BODY()
 
 public:
+
+	// FTickableGameObject (secondary vtable): GetStatId is the shared 0x140fc6070 in shipping.
+	virtual TStatId GetStatId() const override;
+	virtual void Tick(float DeltaTime) override; // 0x14469c0a0
 };
