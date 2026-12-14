@@ -27,6 +27,7 @@ public:
 	TObjectPtr<UVoipInputComponent> RemoteGodVoiceSoundComponent; // 0x00B8
 	UPROPERTY(Instanced)
 	TObjectPtr<UVoipInputComponent> LocalGodVoiceSoundComponent; // 0x00C0
+	bool bGodVoicePlaced = false; // shipping +0xC8 (CL 31419; label: set once both god-voice components are moved to the first speaker)
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category="A2")
 	int32 NumSpeakersTotal = 0; // 0x00CC
 

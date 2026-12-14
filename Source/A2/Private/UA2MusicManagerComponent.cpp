@@ -3,13 +3,12 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14534e290); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453e2080): owned function CHANGED since CL 22284 (0x14535fe50); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14540b760): cited-game function CHANGED since CL 22284 (0x1453753e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145376820); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145414390): cited-game function CHANGED since CL 22284 (0x1453779d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145420fa0): cited-game function CHANGED since CL 22284 (0x14537d510); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: Done: PlayDistrictMusic_Implementation (slot 190), BeginPlay control flow, ctor scalar defaults.
 // NOTE: Done: ctor containers (+0x258 TrackHistory, +0x2A8 DistrictTimers, +0x348 DistrictSpeakerPlaced), BeginPlay client timer (20 s),
-// NOTE:   RegisterDistrictSpeakerLocation 0x145376820[22284], StartDistrictMusicSchedule 0x145414390 (+ PlayNextDistrictTrack 0x145406c60, PickNextTrack
+// NOTE:   RegisterDistrictSpeakerLocation 0x14540e350, StartDistrictMusicSchedule 0x145414390 (+ PlayNextDistrictTrack 0x145406c60, PickNextTrack
 // NOTE:   0x14540b760). The dtor 0x145209ae0 only destroys the containers.
 // NOTE: Finding: PlayDistrictMusic also triggers the matching "delayed" Driftball track on DelayedMusicSource when the played
 // NOTE:   event is DriftballDistrictTracks[0..2] (indices are not bounds-checked in shipping).
@@ -129,8 +128,39 @@ void UA2MusicManagerComponent::PlayDistrictMusic_Implementation(UAkAudioEvent* E
 // 0x145376820[22284]
 void UA2MusicManagerComponent::RegisterDistrictSpeakerLocation(const FTransform& WorldLocation, EDistrictAudioZone District)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x14540e350 (CL 31419). DistrictSpeakerPlaced (+0x348) is filled for every district by the ctor; shipping dereferences the lookup
+	// unchecked (null when the key is missing).
+	const bool* bPlaced = DistrictSpeakerPlaced.Find(District);
+	if (bPlaced != nullptr && *bPlaced)
+	{
+		// further speakers of the district become extra stationary positions, oriented like this component
+		UA2SoundComponent* Source;
+		switch (District)
+		{
+		case EDistrictAudioZone::DRIFTBALLDISTRICT: Source = DriftballDistrictMusicComponent; break; // +0x248
+		case EDistrictAudioZone::PARKOUR:           Source = ParkourDistrictMusicComponent; break;   // +0x250
+		case EDistrictAudioZone::CLUB:              Source = ClubDistrictMusicComponent; break;      // +0x258
+		default:                                    Source = GeneralStationMusicComponent; break;    // +0x240
+		}
+		Source->AddAdditionalStationarySoundPosition(WorldLocation.GetTranslation(), GetForwardVector(), GetUpVector()); // 0x1437cfec0, 0x1437812f0, 0x1453e7380
+		return;
+	}
+	// the first speaker moves the district source there (DRIFTBALLANNEX and the later districts have no source of their own)
+	UA2SoundComponent* Source = nullptr;
+	switch (District)
+	{
+	case EDistrictAudioZone::GENERAL:           Source = GeneralStationMusicComponent; break;
+	case EDistrictAudioZone::DRIFTBALLDISTRICT: Source = DriftballDistrictMusicComponent; break;
+	case EDistrictAudioZone::PARKOUR:           Source = ParkourDistrictMusicComponent; break;
+	case EDistrictAudioZone::CLUB:              Source = ClubDistrictMusicComponent; break;
+	default: break;
+	}
+	if (Source != nullptr)
+	{
+		Source->SetWorldLocation(WorldLocation.GetTranslation(), false, nullptr, ETeleportType::None); // 0x1437e1670
+		Source->UpdatePositionAndOrientation(); // 0x145420fa0
+	}
+	DistrictSpeakerPlaced.FindOrAdd(District) = true;
 }
 // 0x145414390
 void UA2MusicManagerComponent::StartDistrictMusicSchedule(EDistrictAudioZone District)
@@ -217,32 +247,3 @@ UAkAudioEvent* UA2MusicManagerComponent::PickNextTrack(const TArray<TObjectPtr<U
 	History.LastIndex = Index;
 	return (*Tracks)[Index];
 }
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x145376820[22284]
-void UA2MusicManagerComponent::RegisterDistrictSpeakerLocation(const FTransform& WorldLocation, EDistrictAudioZone District)
-{
-	UA2SoundComponent* Source;
-	switch (District)
-	{
-	case EDistrictAudioZone::DRIFTBALL: Source = DriftballDistrictMusicComponent; break;
-	case EDistrictAudioZone::PARKOUR:   Source = ParkourDistrictMusicComponent; break;
-	case EDistrictAudioZone::CLUB:      Source = ClubDistrictMusicComponent; break;
-	default:                            Source = GeneralStationMusicComponent; break;
-	}
-	const bool* bPlaced = DistrictSpeakerPlaced.Find(District); // +0x348 (shipping reads the entry unchecked)
-	if (bPlaced != nullptr && *bPlaced)
-	{
-		// further speakers of the district become extra stationary positions, oriented like this component
-		Source->AddAdditionalStationarySoundPosition(WorldLocation.GetTranslation(), GetForwardVector(), GetUpVector()); // 0x1458c5e90, GetUpVector
-		return;
-	}
-	if ((uint8)District <= 3)
-	{
-		// the first speaker moves the district source there
-		Source->SetWorldLocation(WorldLocation.GetTranslation(), false, nullptr, ETeleportType::None); // 0x1457e9f10
-		Source->UpdatePositionAndOrientation(); // 0x145420fa0
-	}
-	DistrictSpeakerPlaced.FindOrAdd(District) = true;
-}
-#endif // CL 22284 reference (stubbed)

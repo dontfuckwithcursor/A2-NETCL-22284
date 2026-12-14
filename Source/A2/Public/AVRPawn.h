@@ -1508,7 +1508,10 @@ public:
 	float NetMetricsPacketLossOut = 0.f;        // shipping +0x1E44
 	uint32 NetMetricsBandwidthIn = 0;           // shipping +0x1E48
 	uint32 NetMetricsBandwidthOut = 0;          // shipping +0x1E4C
+	uint32 NetMetricsJitterMS = 0;              // shipping +0x1E50
 	int32 NetMetricsSampleCount = 0;            // shipping +0x1E54
+	uint32 NetMetricsFrameCount = 0;            // shipping +0x1E58 (UpdateNetMetrics 0x1455ce2d0; cleared with +0x1E5C as one qword)
+	float NetMetricsElapsedSeconds = 0.f;       // shipping +0x1E5C
 	float PersonalBubbleOverlap = 1.0f;         // shipping +0x1D44 (name INFERRED; ctor 1.0; IsOverlappingAnyPersonalBubble tests [0, 1))
 	/** shipping 0x1455a6280 (name from its log context "AVRPawn::ApplySettingsAndSafetyData"). */
 	void ApplySettingsAndSafetyData();

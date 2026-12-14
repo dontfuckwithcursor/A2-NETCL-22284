@@ -42,13 +42,13 @@
 
 // FA2InstancedTextureUpload (0x28 bytes) is declared in A2InstancedRenderPools.h (shared with the skinning render data).
 
-// 0x1451efda0[22284]
-void FA2InstancedMeshMaterialInfo::Init(UObject* Outer, int32 InRowBytes, int32 InHeight, EPixelFormat InPixelFormat)
+// 0x144ae2210 (CL 31419: InWidth is the texel count; 22284 passed the row size in bytes)
+void FA2InstancedMeshMaterialInfo::Init(UObject* Outer, int32 InWidth, int32 InHeight, EPixelFormat InPixelFormat)
 {
 	const FName TextureName = MakeUniqueObjectName(Outer, UTexture2D::StaticClass(), NAME_Package); // shipping passes EName 207
 	PixelFormat = InPixelFormat;
 	BytesPerPixel = GPixelFormats[InPixelFormat].BlockBytes;
-	Width = InRowBytes / BytesPerPixel;
+	Width = InWidth;
 	Height = InHeight;
 	MaterialTexture = UTexture2D::CreateTransient(Width, Height, InPixelFormat, TextureName);
 	MaterialTexture->CompressionSettings = TC_HDR_F32;
@@ -87,12 +87,6 @@ void FA2InstancedMeshMaterialInfo::UpdateTexture(FA2InstancedTextureUpload* Uplo
 void FA2InstancedStaticMeshInstance::SetCustomData(int32 Index, const FVector4f& Value)
 {
 	CustomData[Index] = Value;
-}
-
-// 0x1451f1550[22284]
-void FA2InstancedStaticMeshInstance::SetCustomData4(const FVector4f& Value)
-{
-	CustomData[4] = Value;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -236,7 +230,7 @@ public:
 		}
 	}
 
-	// Inlined into UA2InstancedStaticMeshComponent::SetInstanceCounts 0x1451ec1d0[22284] (0x1451ec212[22284]..0x1451ec477[22284]).
+	// Inlined into UA2InstancedStaticMeshComponent::SetInstanceCounts 0x144ade830.
 	void SetInstanceCounts(const TArray<int32>& InCountsPerLOD)
 	{
 		FA2InstanceCountBlock* Block = GA2InstanceCountBlockPool.Pop();
@@ -258,16 +252,26 @@ public:
 			{
 				FA2InstancedTextureUpload* Upload = new FA2InstancedTextureUpload();
 				PendingUpload = Upload;
-				Upload->Region = FUpdateTextureRegion2D(0, 0, 0, 0, Info->Width, Block->Matrices.Num());
-				Upload->Data.SetNumZeroed(80 * Block->Matrices.Num());  // 5 float4 per instance
+				// CL 31419: 8 texels (float4) per instance, rows of Info->Width texels; a single row when the instances fit in one.
+				const int32 NumInstances = Block->Matrices.Num();
+				const int32 InstancesPerRow = Info->Width / 8;
+				int32 RegionWidth = NumInstances * 8;
+				int32 RegionHeight = 1;
+				if (NumInstances > InstancesPerRow)
+				{
+					RegionWidth = Info->Width;
+					RegionHeight = FMath::Min((NumInstances + InstancesPerRow - 1) / InstancesPerRow, Info->Height);
+				}
+				Upload->Region = FUpdateTextureRegion2D(0, 0, 0, 0, RegionWidth, RegionHeight);
+				Upload->Data.SetNumZeroed(RegionHeight * RegionWidth * 128); // shipping sizes 128 bytes per texel (8x the texel size)
 				Block->CustomData = Upload->Data.GetData();
 			}
 		}
 		InitInstanceRecords();
 	}
 
-	// 0x1451f04d0[22284]: one 32-byte record per instance, pointing into the pending block's transform array (48 bytes per instance) and
-	// custom data (80 bytes per instance; the pointer is advanced from CustomData even when it is null, as in shipping).
+	// 0x144ae29f0: one 32-byte record per instance, pointing into the pending block's transform array (48 bytes per instance) and
+	// custom data (128 bytes per instance; the pointer is advanced from CustomData even when it is null, as in shipping).
 	void InitInstanceRecords()
 	{
 		LODInstances.SetNum(PendingInstanceCounts->Counts.Num());
@@ -284,7 +288,7 @@ public:
 				Instance.Transform = reinterpret_cast<float*>(TransformCursor);
 				TransformCursor += 48;
 				Instance.CustomData = reinterpret_cast<FVector4f*>(CustomDataCursor);
-				CustomDataCursor += 80;
+				CustomDataCursor += 128;
 				Instance.Unknown10 = 1;
 				Instance.Unknown14 = 1;
 				Instance.LODNumInstances = NumInstances;
@@ -523,7 +527,7 @@ UA2InstancedStaticMeshComponent::UA2InstancedStaticMeshComponent()
 	Mobility = EComponentMobility::Movable;
 }
 
-// 0x1451f00d0[22284]
+// 0x144ae25f0 (CL 31419: 1024 x 8 material textures; the render data is created here instead of MarkRenderStateDirty)
 void UA2InstancedStaticMeshComponent::InitFromStaticMeshComponent(UStaticMeshComponent* InComponent, bool bInUseDynamicData)
 {
 	UStaticMesh* SourceMesh = InComponent->GetStaticMesh();
@@ -539,14 +543,25 @@ void UA2InstancedStaticMeshComponent::InitFromStaticMeshComponent(UStaticMeshCom
 		DynamicDataMaterialInfo.SetNum(3);
 		for (int32 Index = 0; Index < 3; ++Index)
 		{
-			DynamicDataMaterialInfo[Index].Init(this, 0x50, 0x200, PF_A32B32G32R32F);
+			DynamicDataMaterialInfo[Index].Init(this, 0x400, 8, PF_A32B32G32R32F); // 0x144ae2210
 		}
 	}
-	if (UMaterialInterface* Material = GetMaterial(0))
+	if (UMaterialInterface* Material = GetMaterial(0)) // vtable +0x638
 	{
 		MID = UMaterialInstanceDynamic::Create(Material, this);
 	}
-	MarkRenderStateDirty();
+	CreateRenderData(); // 0x144adeee0
+}
+
+// 0x144adeee0
+void UA2InstancedStaticMeshComponent::CreateRenderData()
+{
+	if (MeshAsset && FApp::CanEverRender())
+	{
+		const ERHIFeatureLevel::Type FeatureLevel = GetWorld()->GetFeatureLevel(); // World +0x138
+		FStaticMeshRenderData* MeshRenderData = MeshAsset->GetRenderData(); // 0x143f0e1b0
+		RenderData = new FA2InstancedStaticMeshRenderData(this, MeshRenderData, FeatureLevel); // Malloc(0x80), ctor 0x144adc3d0
+	}
 }
 
 // 0x1451ec1d0[22284]
@@ -672,11 +687,9 @@ void UA2InstancedStaticMeshComponent::OnUnregister()
 // 0x144adf350
 void UA2InstancedStaticMeshComponent::CreateRenderState_Concurrent(FRegisterComponentContext* Context)
 {
-	if (MeshAsset && FApp::CanEverRender())
+	if (RenderData == nullptr)
 	{
-		const ERHIFeatureLevel::Type FeatureLevel = GetWorld()->GetFeatureLevel();
-		FStaticMeshRenderData* MeshRenderData = MeshAsset->GetRenderData();
-		RenderData = new FA2InstancedStaticMeshRenderData(this, MeshRenderData, FeatureLevel);
+		CreateRenderData(); // 0x144adeee0
 	}
 	Super::CreateRenderState_Concurrent(Context);
 }

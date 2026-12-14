@@ -17,7 +17,7 @@ class A2_API UA2AnnouncementManagerComponent : public USceneComponent
 {
 	GENERATED_BODY()
 public:
-	bool bGaiaAnnouncerPlaced = false; // shipping +0x230 (set by UA2SpeakerManagerComponent::RegisterSpeakerLocation)
+	bool bGaiaAnnouncerPlaced = false; // shipping +0x258 (set by UA2SpeakerManagerComponent::RegisterSpeakerLocation 0x14540e610)
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2SoundComponent> GaiaAnnouncerSoundComponent; // 0x0240
 	UPROPERTY(EditDefaultsOnly, Category="A2")

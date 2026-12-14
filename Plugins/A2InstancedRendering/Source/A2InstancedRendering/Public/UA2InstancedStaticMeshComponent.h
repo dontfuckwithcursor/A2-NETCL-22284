@@ -22,10 +22,8 @@ struct A2INSTANCEDRENDERING_API FA2InstancedStaticMeshInstance
 	int32 LODNumInstances;     // +0x18 instance count of this record's LOD (0x1451f04d0[22284])
 	int32 Unknown1C;           // +0x1C never written by 0x1451f04d0[22284]
 
-	// 0x1451f1480[22284]
+	// 0x144ae3940 (CL 31419: eight float4 per instance; the 22284 SetCustomData4 is gone)
 	void SetCustomData(int32 Index, const FVector4f& Value);
-	// 0x1451f1550[22284]: writes CustomData[4]; the scene manager packs two UV vectors into it.
-	void SetCustomData4(const FVector4f& Value);
 };
 
 // shipping size 0x5A0
@@ -46,6 +44,9 @@ public:
 
 	// 0x1451f00d0[22284]: takes the mesh and lighting channels of InComponent; with bInUseDynamicData, three material-data textures.
 	void InitFromStaticMeshComponent(UStaticMeshComponent* InComponent, bool bInUseDynamicData);
+	// 0x144adeee0 (name INFERRED; callers InitFromStaticMeshComponent and CreateRenderState_Concurrent): with a mesh and
+	// FApp::CanEverRender(), RenderData = new FA2InstancedStaticMeshRenderData(this, MeshAsset->GetRenderData(), World->FeatureLevel).
+	void CreateRenderData();
 	// 0x1451ec1d0[22284]
 	void SetInstanceCounts(const TArray<int32>& InCountsPerLOD);
 	// 0x1451ef5a0[22284]
@@ -72,9 +73,9 @@ protected:
 
 public:
 	// Non-reflected members (shipping offsets asserted in the .cpp).
-	int32 CurrentMaterialInfoIndex = 0;                  // +0x570
-	bool bUseDynamicData = false;                        // +0x574
-	FA2InstancedStaticMeshRenderData* RenderData = nullptr; // +0x578
-	int32 TotalInstanceCount = 0;                        // +0x580
-	float LightingScale = 0.f;                           // +0x584 copied into the count block (+0x28) by UpdateDynamicData 0x144ae44a0 -> VF GLightingScale
+	int32 CurrentMaterialInfoIndex = 0;                  // +0x580
+	bool bUseDynamicData = false;                        // +0x584
+	FA2InstancedStaticMeshRenderData* RenderData = nullptr; // +0x588
+	int32 TotalInstanceCount = 0;                        // +0x590
+	float LightingScale = 0.f;                           // +0x594 copied into the count block (+0x28) by UpdateDynamicData 0x144ae44a0 -> VF GLightingScale
 };

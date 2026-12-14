@@ -1700,10 +1700,16 @@ void AVRPawn::Tick(float DeltaSeconds)
 	}
 	if (IsLocallyControlled()) // vtable +0x7D8
 	{
+		// A frame within 0.5 ms of the 90 Hz step (double 0.011112 at 0x148655660, eps 0x1474dd6e8) is snapped to the float step 0x148655654.
+		float RollbackDeltaSeconds = DeltaSeconds;
+		if (FMath::Abs((double)DeltaSeconds - 0.011112) < 0.0005)
+		{
+			RollbackDeltaSeconds = 0.011112f;
+		}
 		UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>(); // 0x145425520
 		if ((Transition->FadeColorScale != 0.f || bTickRollbackWhileFadedOut) && *CfgUseRollbackPlayer) // 0x145443300, +0xFA8, +0xF28
 		{
-			TickLocalRollback(DeltaSeconds); // 0x1455cb550
+			TickLocalRollback(RollbackDeltaSeconds); // 0x1455cb550
 		}
 		HeadLocation = headLocal->GetComponentLocation(); // +0x1960 -> +0xB90
 		if (BoostComponent != nullptr) // +0x1948
@@ -1842,8 +1848,41 @@ void AVRPawn::SetHUDMicMutedIconVisible(bool bVisible)
 // 0x1455ce2d0 (name INFERRED): on NM_Client, every 1350 frames reports frame rate and connection stats with Server_SendNetMetrics.
 void AVRPawn::UpdateNetMetrics(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): needs the CL 31419 UNetConnection stat offsets (+0x4B4/+0x4B8/+0x4F8/+0x510/+0x518); telemetry only.
-	// CODE_DEVIATIONS D-31419-STUBS.
+	if (GetNetMode() != NM_Client) // 0x1434fdb90 == 3
+	{
+		return;
+	}
+	++NetMetricsFrameCount;                   // +0x1E58
+	NetMetricsElapsedSeconds += DeltaSeconds; // +0x1E5C
+	if (DeltaSeconds > 0.f)
+	{
+		++NetMetricsSlowFrames; // +0x1E38 (counts every frame with a positive delta)
+	}
+	if (NetMetricsFrameCount < 1350 || vrController == nullptr) // +0x1708
+	{
+		return;
+	}
+	UNetConnection* Connection = vrController->GetNetConnection(); // vtable +0x540
+	if (Connection == nullptr)
+	{
+		return;
+	}
+	float AverageFPS = 0.f;
+	if (NetMetricsElapsedSeconds > 0.f)
+	{
+		AverageFPS = (float)NetMetricsFrameCount / NetMetricsElapsedSeconds;
+	}
+	NetMetricsAverageFPS = AverageFPS;                                                       // +0x1E3C
+	NetMetricsPacketLossIn = Connection->GetInLossPercentage().GetAvgLossPercentage();       // +0x4F8 -> +0x1E40
+	NetMetricsPacketLossOut = Connection->GetOutLossPercentage().GetAvgLossPercentage();     // +0x510 -> +0x1E44
+	NetMetricsBandwidthIn = FMath::RoundToInt((float)Connection->InBytesPerSecond * 0.001f);   // +0x4B4 -> +0x1E48
+	NetMetricsBandwidthOut = FMath::RoundToInt((float)Connection->OutBytesPerSecond * 0.001f); // +0x4B8 -> +0x1E4C
+	NetMetricsJitterMS = FMath::RoundToInt(Connection->GetAverageJitterInMS());              // +0x518 -> +0x1E50
+	Server_SendNetMetrics(AverageFPS, NetMetricsSlowFrames, NetMetricsPacketLossIn, NetMetricsPacketLossOut, NetMetricsBandwidthIn,
+		NetMetricsBandwidthOut, NetMetricsJitterMS); // 0x1453a5f80
+	NetMetricsFrameCount = 0;
+	NetMetricsElapsedSeconds = 0.f;
+	NetMetricsSlowFrames = 0;
 }
 namespace AVRPawnMovementCalls
 {
@@ -3659,6 +3698,7 @@ void AVRPawn::UpdateHandContactState(int32 Hand)
 }
 // FSafeMoveUtil slide helpers used only by SweepHandCollision 0x1454F18F0[22284] (shipping members of the move util; kept file-local here).
 #include "A2SlideMoveHelpers.h" // AVRPawnSlide (shared with A2RollbackMovement.cpp)
+#include "Engine/NetConnection.h"
 
 // shipping 0x1454F18F0[22284] (name inferred; 2 call sites in 0x1454F7FC0[22284]). Hex-Rays: scratchpad\pawn9\d1.c:209 / pawn10\sweep.c.
 void AVRPawn::SweepHandCollision(int32 Hand, float DeltaSeconds, const FTransform& Target, FHitResult& OutHit, FHitResult& OutSecondaryHit)

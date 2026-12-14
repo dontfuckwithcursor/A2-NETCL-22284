@@ -1507,7 +1507,7 @@ UA2CosmeticLoadout* APlayerRenderer::GetCosmeticLoadout() const
 }
 
 
-// 0x145441230[22284] (bin1 #6; only caller UA2CharacterSceneManagerComponent::TickComponent)
+// 0x1454d5ce0 (bin1 #6; only caller UA2CharacterSceneManagerComponent::TickComponent)
 void APlayerRenderer::SetCharacterSceneLODs(int32 InNumLODs, int32 InDesiredLOD, int32 InVisibleLOD)
 {
 	CharacterSceneNumLODs = InNumLODs;
@@ -1515,12 +1515,17 @@ void APlayerRenderer::SetCharacterSceneLODs(int32 InNumLODs, int32 InDesiredLOD,
 	CharacterSceneVisibleLOD = InVisibleLOD;
 	if (AnimationInstanceId != -1 && AnimationSubsystem != nullptr)
 	{
-		// 0x145441260[22284]..0x145441296[22284]: tail jump to UA2AnimationSubsystem::SetInstanceFlags 0x145379110[22284]. Bit 2 is `cmp r9d, 1; cmova`
-		// (unsigned: InVisibleLOD is 0 or 1).
-		const bool bBelowLastLOD = InDesiredLOD < InNumLODs - 1;
+		// 0x1454d5ce0: tail jump to UA2AnimationSubsystem::SetInstanceFlags 0x1453cdae0. CL 31419 dropped the 22284 bit 1; bit 2 is
+		// `cmp r9d, 1; cmova` (unsigned: InVisibleLOD is 0 or 1).
 		AnimationSubsystem->SetInstanceFlags(AnimationInstanceId,
-			(bBelowLastLOD ? 1 : 0) | (bBelowLastLOD && InVisibleLOD >= 0 ? 2 : 0) | ((uint32)InVisibleLOD > 1u ? 0 : 4));
+			(InDesiredLOD < InNumLODs - 1 ? 1 : 0) | ((uint32)InVisibleLOD > 1u ? 0 : 4));
 	}
+}
+
+// 0x1454d4fc0
+void APlayerRenderer::SetCharacterSceneDistance(float InDistance)
+{
+	CharacterSceneDistance = InDistance; // +0x9B4
 }
 // ---- A2Types.h fragment default ctors (bin1 #11, Theo-approved user-declared form). Defined here because the push path builds them.
 // 0x1452ec720[22284]. Stores: timestamp 0, TeamIndex -1 (byte), PartyId -1, CosmeticMeshMetadataName NAME_None, CosmeticMaterialMetadata via its own

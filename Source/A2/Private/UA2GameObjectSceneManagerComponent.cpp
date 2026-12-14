@@ -1,18 +1,14 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453db840); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453dbfd0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e15e0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e7470); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453e7648); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453eacd0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145482220): cited-game function CHANGED since CL 22284 (0x1453f33a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454824b0): cited-game function CHANGED since CL 22284 (0x1453f3780); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f4120); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14548a1f0): owned function CHANGED since CL 22284 (0x1453fbad0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fbf5d); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function CHANGED since CL 22284 (0x1453fbf7c); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145492c70): cited-game function CHANGED since CL 22284 (0x145404900); re-reconstruct from the 31419 binary
 // NOTE: Original source: A2\Source\A2\Private\GeneralComponents\A2GameObjectSceneManagerComponent.cpp (log record 0x148665968, line 567).
+// NOTE: CL 31419 done from the disassembly: TickComponent 0x14548a1f0 (+ ParallelFor body 0x1454696b0), UpdateRendererInstanceCounts 0x14546feb0.
 // NOTE: Done: RegisterGameObjectNoManager (0x1454824b0), UnregisterGameObjectNoManager (0x145492c70).
 // NOTE: (mc #60) Done: ctor 0x145465ec0, BeginPlay 0x144752a70 (Super only), EndPlay 0x145477040, TickComponent 0x14548a1f0
 // NOTE:   (vtable 0x14853af88 slot 121; 0x14853acd0 + 208*8 in the brief is the same entry counted from the renderer's vtable),
@@ -45,6 +41,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "StaticMeshResources.h"
 #include "UObject/Package.h"
+#include "Async/ParallelFor.h"
 
 namespace
 {
@@ -76,11 +73,11 @@ static FAutoConsoleVariableRef CVarGameObjectSceneFreezeRendering(
 namespace
 {
 	// 12-byte element of TickComponent's visible list.
+	// CL 31419: 8 bytes (the 22284 +0x8 float is gone); filled by the ParallelFor visibility pass through an atomic slot counter.
 	struct FGameObjectSceneVisibleEntry
 	{
 		int32 GameObjectIndex;  // +0x0 index into GameObjectScene
 		int32 LOD;              // +0x4 always 0
-		float Unknown08;        // +0x8 always 1.0f (never read)
 	};
 }
 
@@ -107,15 +104,220 @@ void UA2GameObjectSceneManagerComponent::EndPlay(const EEndPlayReason::Type EndP
 	SceneGameObjectRenderers.Empty();
 }
 
-// 0x14548a1f0
+// 0x14548a1f0 (CL 31419, from the disassembly). The visibility pass moved into a ParallelFor (0x140fccda0, "ParallelFor Task") over
+// dword_148665960 (= 2) chunks; the per-chunk body is 0x1454696b0 (thunk 0x145470530). Frame totals, LOD stats and the visible-slot
+// counter are updated with lock-prefixed adds; objects whose owner or mesh is gone are counted there and removed after the instance pass.
 void UA2GameObjectSceneManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
+
+	if (GameObjectScene.Num() == 0 || GGameObjectSceneFreezeRendering == true)
+	{
+		return;
+	}
+
+	// The game instance holds the view origin and frustum (0x14543fc30); shipping does not null-check it.
+	UWorld* World = GetWorld();
+	UA2GameInstance* GameInstance = World ? World->GetGameInstance<UA2GameInstance>() : nullptr;
+
+	int32 MaxLODs = 0;
+	for (UA2SceneGameObjectRenderer* Renderer : SceneGameObjectRenderers)
+	{
+		MaxLODs = FMath::Max(Renderer->LODStats.Num(), MaxLODs);
+		for (FCharacterSceneLODStats& Stat : Renderer->LODStats) // inlined reset: +0x8/+0xC stay
+		{
+			Stat.NumInstances = 0;
+			Stat.Unknown04 = 0;
+			Stat.BudgetedTriangles = 0;
+			Stat.BudgetedVertices = 0;
+			Stat.DesiredTriangles = 0;
+			Stat.DesiredVertices = 0;
+		}
+	}
+
+	TArray<FCharacterSceneLODStats> FrameTotals;
+	FrameTotals.AddZeroed(MaxLODs);
+	for (FCharacterSceneLODStats& Stat : FrameTotals)
+	{
+		Stat.NumInstances = 0;
+		Stat.Unknown04 = 0;
+		Stat.BudgetedTriangles = 0;
+		Stat.BudgetedVertices = 0;
+		Stat.DesiredTriangles = 0;
+		Stat.DesiredVertices = 0;
+	}
+
+	TArray<FGameObjectSceneVisibleEntry> VisibleEntries;
+	VisibleEntries.SetNumUninitialized(GameObjectScene.Num()); // Num = scene count, then 0x14113fa30
+	int32 NumVisible = 0;
+	int32 NumToRemove = 0;
+	const FVector ViewOrigin = GameInstance->ViewOrigin; // 0x1436195c0
+	const bool bFrustumCull = true; // captured constant (+0x48 of the lambda captures)
+	const int32 NumChunks = 2;      // dword_148665960
+	const int32 ChunkSize = (GameObjectScene.Num() - 1 + NumChunks) / NumChunks;
+
+	ParallelFor(NumChunks, [this, ChunkSize, &VisibleEntries, &NumVisible, &NumToRemove, GameInstance, ViewOrigin, bFrustumCull, &FrameTotals](int32 ChunkIndex)
+	{
+		for (int32 Index = ChunkIndex * ChunkSize; Index < (ChunkIndex + 1) * ChunkSize && Index < GameObjectScene.Num(); ++Index)
+		{
+			UA2SceneGameObject* GameObject = GameObjectScene[Index];
+			GameObject->bVisibleThisFrame = false;
+			if (GameObject->Owner.Get() == nullptr || GameObject->Mesh.Get() == nullptr)
+			{
+				FPlatformAtomics::InterlockedIncrement(&NumToRemove);
+				continue;
+			}
+
+			FVector Location;
+			if (UA2BatchableStaticMeshComponent* Batchable = Cast<UA2BatchableStaticMeshComponent>(GameObject->Mesh.Get()))
+			{
+				const FMatrix Matrix = A2GetBatchableStaticMeshMatrix(Batchable); // 0x14546a8d0
+				Location = FVector(FVector3f(Matrix.GetOrigin()));              // cvtpd2ps / cvtps2pd round trip
+			}
+			else
+			{
+				Location = GameObject->Mesh.Get()->GetComponentLocation(); // ComponentToWorld translation (+0x200)
+			}
+
+			UA2SceneGameObjectRenderer* Renderer = GameObject->Renderer;
+			Renderer->StaticMesh.Get(); // shipping calls FWeakObjectPtr::Get here and discards the result
+			const double DeltaY = ViewOrigin.Y - Location.Y;
+			const double DeltaX = ViewOrigin.X - Location.X;
+			const double DeltaZ = ViewOrigin.Z - Location.Z;
+			const float DistanceSquared = (float)(DeltaY * DeltaY + DeltaX * DeltaX + DeltaZ * DeltaZ);
+			UStaticMeshComponent* MeshA = GameObject->Mesh.Get();
+			UStaticMeshComponent* MeshB = GameObject->Mesh.Get();
+			const float MaxDrawDistanceSquared = MeshB->CachedMaxDrawDistance * MeshA->CachedMaxDrawDistance; // +0x260
+			if (MaxDrawDistanceSquared > 0.0001f && DistanceSquared > MaxDrawDistanceSquared)
+			{
+				continue;
+			}
+			// CL 31419: batch-hidden batchable components are skipped.
+			UA2BatchableStaticMeshComponent* BatchableForHidden = Cast<UA2BatchableStaticMeshComponent>(GameObject->Mesh.Get());
+			if (BatchableForHidden && BatchableForHidden->bBatchHidden) // +0x614
+			{
+				continue;
+			}
+			if (GameObject->Owner.Get()->IsHidden()) // +0x64 bit 7
+			{
+				continue;
+			}
+
+			UA2BatchableStaticMeshComponent* BatchableForScale = Cast<UA2BatchableStaticMeshComponent>(GameObject->Mesh.Get());
+			const FVector Scale = BatchableForScale ? BatchableForScale->GetComponentScale() : GameObject->Mesh.Get()->GetComponentScale(); // +0x220
+			const float Radius = (float)Scale.GetMax() * Renderer->BoundsRadius; // +0x80
+			if (!GameInstance->IsSphereInViewFrustum(Location, Radius) && bFrustumCull) // 0x1454433a0
+			{
+				continue;
+			}
+
+			GameObject->bVisibleThisFrame = true;
+			const int32 NumTriangles = Renderer->LODStats[0].NumTriangles;
+			const int32 NumVertices = Renderer->LODStats[0].NumVertices;
+			FPlatformAtomics::InterlockedAdd(&FrameTotals[0].BudgetedTriangles, NumTriangles);
+			FPlatformAtomics::InterlockedAdd(&FrameTotals[0].BudgetedVertices, NumVertices);
+			FPlatformAtomics::InterlockedIncrement(&FrameTotals[0].NumInstances);
+			FPlatformAtomics::InterlockedIncrement(&Renderer->LODStats[0].NumInstances);
+			const int32 Slot = FPlatformAtomics::InterlockedAdd(&NumVisible, 1); // lock xadd: the previous value
+			VisibleEntries.GetData()[Slot].GameObjectIndex = Index;
+			VisibleEntries.GetData()[Slot].LOD = 0;
+		}
+	});
+
+	if (!GGameObjectSceneEnableRendering)
+	{
+		VisibleEntries.Empty(); // NumVisible is not reset (shipping)
+	}
+
+	UpdateRendererInstanceCounts(); // 0x14546feb0
+
+	for (int32 VisibleIndex = 0; VisibleIndex < NumVisible; ++VisibleIndex)
+	{
+		const FGameObjectSceneVisibleEntry& Visible = VisibleEntries.GetData()[VisibleIndex];
+		UA2SceneGameObject* GameObject = GameObjectScene[Visible.GameObjectIndex];
+		UA2SceneGameObjectRenderer* Renderer = GameObject->Renderer;
+		if (GameObject->bVisibleThisFrame != true || GameObject->Owner.Get() == nullptr)
+		{
+			continue;
+		}
+
+		const int32 LOD = Visible.LOD;
+		FA2InstancedStaticMeshInstance* Instance = Renderer->ISMComponent->GetInstance(LOD, Renderer->InstanceCountPerLOD[LOD]); // 0x144ae1c20
+		if (Instance == nullptr)
+		{
+			continue;
+		}
+
+		// Transposed 3x4: each row is one matrix column, translation in the 4th float.
+		const FMatrix44f Matrix = GameObject->GetInstanceTransform(); // 0x145479510
+		float* Transform = Instance->Transform;
+		Transform[0] = Matrix.M[0][0];
+		Transform[1] = Matrix.M[1][0];
+		Transform[2] = Matrix.M[2][0];
+		Transform[3] = Matrix.M[3][0];
+		Transform[4] = Matrix.M[0][1];
+		Transform[5] = Matrix.M[1][1];
+		Transform[6] = Matrix.M[2][1];
+		Transform[7] = Matrix.M[3][1];
+		Transform[8] = Matrix.M[0][2];
+		Transform[9] = Matrix.M[1][2];
+		Transform[10] = Matrix.M[2][2];
+		Transform[11] = Matrix.M[3][2];
+
+		if (Renderer->bHasCosmetic)
+		{
+			if (UA2CosmeticLoadout* Loadout = GameObject->CosmeticLoadout.Get())
+			{
+				// Same eight-vector block as UA2CharacterSceneManagerComponent::TickComponent (0x144ae3940 per vector), except vector 3:
+				// shipping overrides W of one Color3 fetch with BadgeTextureIndex, then passes a second, untouched Color3 fetch.
+				FVector4f Vector0 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::BaseColor);
+				Vector0.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BaseColorTextureIndex);
+				Instance->SetCustomData(0, Vector0);
+				FVector4f Vector1 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::Color1);
+				Vector1.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::PatternTextureIndex);
+				Instance->SetCustomData(1, Vector1);
+				FVector4f Vector2 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::Color2);
+				Vector2.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::EyesTextureIndex);
+				Instance->SetCustomData(2, Vector2);
+				FVector4f Vector3Discarded = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::Color3);
+				Vector3Discarded.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BadgeTextureIndex);
+				Instance->SetCustomData(3, Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::Color3));
+				FVector4f Vector4 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::Emissive);
+				Vector4.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::DynamicEmissiveValue);
+				Instance->SetCustomData(4, Vector4);
+				const FVector2D UVOffsets0 = Loadout->GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::UVOffsets0);
+				const FVector2D PlayerId = Loadout->GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::PlayerId);
+				Instance->SetCustomData(5, FVector4f((float)UVOffsets0.X, (float)UVOffsets0.Y, (float)PlayerId.X, (float)PlayerId.Y));
+				Instance->SetCustomData(6, FVector4f(0.f, 0.f, 0.f, Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue)));
+				Instance->SetCustomData(7, FVector4f(0.f, 0.f, 0.f, Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::FadeValue)));
+			}
+		}
+		++Renderer->InstanceCountPerLOD[LOD];
+	}
+
+	// The only shipping writer of UA2InstancedStaticMeshComponent::LightingScale (+0x594).
+	const float CharacterLightingScale = GetDefault<UA2CharacterLightingSettings>()->CharacterLightingScale; // +0x38
+	for (UA2SceneGameObjectRenderer* Renderer : SceneGameObjectRenderers)
+	{
+		Renderer->ISMComponent->LightingScale = Renderer->bIsBatchable ? CharacterLightingScale : 1.0f;
+		Renderer->ISMComponent->FlushInstanceData(); // 0x144ae0830
+	}
+
+	if (NumToRemove > 0)
+	{
+		for (int32 Index = 0; Index < GameObjectScene.Num(); ++Index)
+		{
+			UA2SceneGameObject* GameObject = GameObjectScene[Index];
+			if (GameObject->Owner.Get() == nullptr || GameObject->Mesh.Get() == nullptr)
+			{
+				GameObjectScene.RemoveAtSwap(Index); // memmove 0x147269fd9 + shrink 0x140fc5bc0
+				--Index;
+			}
+		}
+	}
 }
 
-// 0x1453e15e0[22284]
+// 0x14546feb0
 void UA2GameObjectSceneManagerComponent::UpdateRendererInstanceCounts()
 {
 	for (UA2SceneGameObjectRenderer* Renderer : SceneGameObjectRenderers)
@@ -132,7 +334,7 @@ void UA2GameObjectSceneManagerComponent::UpdateRendererInstanceCounts()
 		}
 		Renderer->InstanceCountPerLOD.SetNumZeroed(0, EAllowShrinking::No);
 		Renderer->InstanceCountPerLOD.AddZeroed(NumLODs);
-		Renderer->ISMComponent->SetInstanceCounts(InstanceCounts); // 0x1451ec1d0[22284]
+		Renderer->ISMComponent->SetInstanceCounts(InstanceCounts); // 0x144ade830
 	}
 }
 
@@ -361,179 +563,3 @@ void UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(UStaticMe
 }
 
 
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x14548a1f0
-void UA2GameObjectSceneManagerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
-{
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
-
-	if (GameObjectScene.Num() == 0 || GGameObjectSceneFreezeRendering == true)
-	{
-		return;
-	}
-
-	// The game instance holds the view origin (+0x410) and frustum (+0x210); shipping does not null-check it.
-	UWorld* World = GetWorld();
-	UA2GameInstance* GameInstance = World ? World->GetGameInstance<UA2GameInstance>() : nullptr;
-
-	int32 MaxLODs = 0;
-	for (UA2SceneGameObjectRenderer* Renderer : SceneGameObjectRenderers)
-	{
-		MaxLODs = FMath::Max(Renderer->LODStats.Num(), MaxLODs);
-		for (FCharacterSceneLODStats& Stat : Renderer->LODStats) // inlined reset (same as 0x1453f4120[22284]): +0x8/+0xC stay
-		{
-			Stat.NumInstances = 0;
-			Stat.Unknown04 = 0;
-			Stat.BudgetedTriangles = 0;
-			Stat.BudgetedVertices = 0;
-			Stat.DesiredTriangles = 0;
-			Stat.DesiredVertices = 0;
-		}
-	}
-
-	TArray<FCharacterSceneLODStats> FrameTotals;
-	FrameTotals.AddZeroed(MaxLODs);
-	for (FCharacterSceneLODStats& Stat : FrameTotals)
-	{
-		Stat.NumInstances = 0;
-		Stat.Unknown04 = 0;
-		Stat.BudgetedTriangles = 0;
-		Stat.BudgetedVertices = 0;
-		Stat.DesiredTriangles = 0;
-		Stat.DesiredVertices = 0;
-	}
-
-	TArray<FGameObjectSceneVisibleEntry> VisibleEntries;
-	VisibleEntries.Reserve(GameObjectScene.Num()); // 0x145483a90
-
-	const FVector ViewOrigin = GameInstance->ViewOrigin;
-	for (int32 Index = 0; Index < GameObjectScene.Num(); ++Index)
-	{
-		UA2SceneGameObject* GameObject = GameObjectScene[Index];
-		GameObject->bVisibleThisFrame = false;
-		AActor* Owner = GameObject->Owner.Get();
-		if (Owner == nullptr || GameObject->Mesh.Get() == nullptr)
-		{
-			GameObjectScene.RemoveAtSwap(Index);
-			--Index;
-			continue;
-		}
-
-		FVector Location;
-		if (UA2BatchableStaticMeshComponent* Batchable = Cast<UA2BatchableStaticMeshComponent>(GameObject->Mesh.Get()))
-		{
-			const FMatrix Matrix = A2GetBatchableStaticMeshMatrix(Batchable); // 0x1453db840[22284]
-			Location = FVector(FVector3f(Matrix.GetOrigin()));              // cvtpd2ps / cvtps2pd round trip
-		}
-		else
-		{
-			Location = GameObject->Mesh.Get()->GetComponentLocation(); // ComponentToWorld +0x1F0
-		}
-
-		UA2SceneGameObjectRenderer* Renderer = GameObject->Renderer;
-		Renderer->StaticMesh.Get(); // shipping calls FWeakObjectPtr::Get here and discards the result
-		const float DistanceSquared = (ViewOrigin - Location).SizeSquared();
-		UStaticMeshComponent* MeshA = GameObject->Mesh.Get();
-		UStaticMeshComponent* MeshB = GameObject->Mesh.Get();
-		const float MaxDrawDistanceSquared = MeshB->CachedMaxDrawDistance * MeshA->CachedMaxDrawDistance;
-		if ((MaxDrawDistanceSquared > 0.0001f && DistanceSquared > MaxDrawDistanceSquared) || Owner->IsHidden())
-		{
-			continue;
-		}
-
-		UA2BatchableStaticMeshComponent* BatchableForScale = Cast<UA2BatchableStaticMeshComponent>(GameObject->Mesh.Get());
-		const FVector Scale = BatchableForScale ? BatchableForScale->GetComponentScale() : GameObject->Mesh.Get()->GetComponentScale();
-		const float Radius = (float)Scale.GetMax() * Renderer->BoundsRadius;
-		if (!GameInstance->ViewFrustum.IntersectSphere(Location, Radius)) // 0x14381d1c0
-		{
-			continue;
-		}
-
-		GameObject->bVisibleThisFrame = true;
-		// Shipping adds LOD 0's per-instance triangles/vertices to the frame totals twice (two add pairs on FrameTotals[0], 0x1453fbf5d[22284]..
-		// 0x1453fbf7c[22284]) and counts the instance once in the totals and once in the renderer. The totals are never read afterwards.
-		const int32 NumTriangles = Renderer->LODStats[0].NumTriangles;
-		const int32 NumVertices = Renderer->LODStats[0].NumVertices;
-		FrameTotals[0].BudgetedTriangles += NumTriangles;
-		FrameTotals[0].BudgetedVertices += NumVertices;
-		++FrameTotals[0].NumInstances;
-		FrameTotals[0].BudgetedTriangles += NumTriangles;
-		FrameTotals[0].BudgetedVertices += NumVertices;
-		++Renderer->LODStats[0].NumInstances;
-
-		FGameObjectSceneVisibleEntry& Visible = VisibleEntries.AddDefaulted_GetRef(); // grow 0x141467b90
-		Visible.GameObjectIndex = Index;
-		Visible.LOD = 0;
-		Visible.Unknown08 = 1.0f;
-	}
-
-	if (!GGameObjectSceneEnableRendering)
-	{
-		VisibleEntries.Empty();
-	}
-
-	UpdateRendererInstanceCounts(); // 0x1453e15e0[22284]
-
-	for (int32 VisibleIndex = 0; VisibleIndex < VisibleEntries.Num(); ++VisibleIndex)
-	{
-		const FGameObjectSceneVisibleEntry& Visible = VisibleEntries[VisibleIndex];
-		UA2SceneGameObject* GameObject = GameObjectScene[Visible.GameObjectIndex];
-		UA2SceneGameObjectRenderer* Renderer = GameObject->Renderer;
-		if (GameObject->bVisibleThisFrame != true || GameObject->Owner.Get() == nullptr)
-		{
-			continue;
-		}
-
-		const int32 LOD = Visible.LOD;
-		FA2InstancedStaticMeshInstance* Instance = Renderer->ISMComponent->GetInstance(LOD, Renderer->InstanceCountPerLOD[LOD]); // 0x1451ef5a0[22284]
-		if (Instance == nullptr)
-		{
-			continue;
-		}
-
-		// Transposed 3x4: each row is one matrix column, translation in the 4th float.
-		const FMatrix44f Matrix = GameObject->GetInstanceTransform(); // 0x1453eacd0[22284]
-		float* Transform = Instance->Transform;
-		Transform[0] = Matrix.M[0][0];
-		Transform[1] = Matrix.M[1][0];
-		Transform[2] = Matrix.M[2][0];
-		Transform[3] = Matrix.M[3][0];
-		Transform[4] = Matrix.M[0][1];
-		Transform[5] = Matrix.M[1][1];
-		Transform[6] = Matrix.M[2][1];
-		Transform[7] = Matrix.M[3][1];
-		Transform[8] = Matrix.M[0][2];
-		Transform[9] = Matrix.M[1][2];
-		Transform[10] = Matrix.M[2][2];
-		Transform[11] = Matrix.M[3][2];
-
-		if (Renderer->bHasCosmetic)
-		{
-			if (UA2CosmeticLoadout* Loadout = GameObject->CosmeticLoadout.Get())
-			{
-				Instance->SetCustomData(0, Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::BaseColor)); // 0x1451f1480[22284]
-				FVector4f MaskColor1 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::MaskColor1);
-				MaskColor1.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::BlinkValue);
-				Instance->SetCustomData(1, MaskColor1);
-				FVector4f MaskColor2 = Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::MaskColor2);
-				MaskColor2.W = Loadout->GetMaterialScalarParameter(EA2CosmeticMaterialScalarParam::CommsValue);
-				Instance->SetCustomData(2, MaskColor2);
-				Instance->SetCustomData(3, Loadout->GetMaterialVector4Parameter(EA2CosmeticMaterialVec4Param::MaskColor3));
-				const FVector2D MaskAtlasUVOffsets = Loadout->GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::MaskAtlasUVOffsets);
-				const FVector2D NumberAtlasUVOffsets = Loadout->GetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::NumberAtlasUVOffsets);
-				Instance->SetCustomData4(FVector4f((float)MaskAtlasUVOffsets.X, (float)MaskAtlasUVOffsets.Y,
-					(float)NumberAtlasUVOffsets.X, (float)NumberAtlasUVOffsets.Y)); // 0x1451f1550[22284]
-			}
-		}
-		++Renderer->InstanceCountPerLOD[LOD];
-	}
-
-	// The only shipping writer of UA2InstancedStaticMeshComponent::LightingScale (+0x584).
-	const float CharacterLightingScale = GetDefault<UA2CharacterLightingSettings>()->CharacterLightingScale; // +0x38
-	for (UA2SceneGameObjectRenderer* Renderer : SceneGameObjectRenderers)
-	{
-		Renderer->ISMComponent->LightingScale = Renderer->bIsBatchable ? CharacterLightingScale : 1.0f;
-		Renderer->ISMComponent->FlushInstanceData(); // 0x1451ee1a0[22284]
-	}
-}
-#endif // CL 22284 reference (stubbed)

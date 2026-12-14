@@ -20,7 +20,7 @@ struct A2INSTANCEDRENDERING_API FA2InstancedSkinningMeshInstance
 	float* Transform;          // +0x00
 	float* BoneMatrices;       // +0x08 this instance's slice of the pending block's bone palette (NumBones 3x4 matrices; record setup 0x1451f02e0[22284])
 	uint64 AnimationData;      // +0x10 caller-set pointer to NumBones 64-byte bone matrices (FA2AnimBlock64), read by the bone worker 0x144adcd60
-	float* MaterialData;       // +0x18 80-byte block: 4 x float4, then 2 x float2
+	float* MaterialData;       // +0x18 128-byte block: 8 x float4 (CL 31419; 22284 used 80 bytes)
 	int32 Unknown20;           // +0x20 always 1 (0x1451f02e0[22284])
 	int32 NumBones;            // +0x24 (0x1451f02e0[22284])
 	int32 NumBones28;          // +0x28 NumBones again (0x1451f02e0[22284])
@@ -28,12 +28,8 @@ struct A2INSTANCEDRENDERING_API FA2InstancedSkinningMeshInstance
 	int32 LODNumInstances;     // +0x30 instance count of this record's LOD (0x1451f02e0[22284])
 	int32 Unknown34;           // +0x34 never written by 0x1451f02e0[22284]
 
-	void SetMaterialVector0(const FVector4f& Value);   // 0x1451f1460[22284] (+0x00)
-	void SetMaterialVector1(const FVector4f& Value);   // 0x1451f14d0[22284] (+0x10)
-	void SetMaterialVector2(const FVector4f& Value);   // 0x1451f14f0[22284] (+0x20)
-	void SetMaterialVector3(const FVector4f& Value);   // 0x1451f1510[22284] (+0x30)
-	void SetMaterialVector2D0(const FVector2f& Value); // 0x1451f14b0[22284] (+0x40)
-	void SetMaterialVector2D1(const FVector2f& Value); // 0x1451f1530[22284] (+0x48)
+	// 0x144ae3910 (name INFERRED): MaterialData[Index * 4 .. Index * 4 + 3] = Value. Replaces the six fixed-slot setters of CL 22284.
+	void SetMaterialVector(int32 Index, const FVector4f& Value);
 };
 // shipping size 0x5A0
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
@@ -50,13 +46,17 @@ public:
 
 	UA2InstancedSkinningMeshComponent(); // ictor 0x144adbab0 (FObjectInitializer::Get())
 
-	// 0x1451eff70[22284]: sets the mesh, default lighting channels, three material-data textures and the MID.
-	void SetMesh(USkeletalMesh* InMesh);
-	// 0x1451ec180[22284]
+	// 0x144ae2400: sets the mesh, default lighting channels, three 2048 x 4 material-data textures, the MID of InMaterial (when set)
+	// and creates the render data.
+	void SetMesh(USkeletalMesh* InMesh, UMaterialInterface* InMaterial);
+	// 0x144adedd0 (name INFERRED; callers SetMesh and CreateRenderState_Concurrent): with a mesh and FApp::CanEverRender(), RenderData =
+	// new FA2InstancedSkinningMeshRenderData(this, MeshAsset->GetResourceForRendering(), World->FeatureLevel).
+	void CreateRenderData();
+	// 0x144ade7e0
 	void SetInstanceCounts(const TArray<int32>& InCountsPerLOD);
-	// 0x1451ef570[22284]
+	// 0x144ae1bf0
 	FA2InstancedSkinningMeshInstance* GetInstance(int32 LODIndex, int32 InstanceIndex);
-	// 0x1451edfb0[22284]: pushes this frame's instance data and binds the current material-data texture.
+	// 0x144ae0630: pushes this frame's instance data and binds the current material-data texture.
 	void FlushInstanceData();
 
 	virtual FBoxSphereBounds CalcBounds(const FTransform& LocalToWorld) const override;                                       // 0x144adec30 (shared)
@@ -78,7 +78,7 @@ protected:
 
 public:
 	// Non-reflected members (shipping offsets asserted in the .cpp).
-	int32 CurrentMaterialInfoIndex = 0;                     // +0x5A8
-	FA2InstancedSkinningMeshRenderData* RenderData = nullptr; // +0x5B0
-	int32 TotalInstanceCount = 0;                           // +0x5B8
+	int32 CurrentMaterialInfoIndex = 0;                     // +0x580
+	FA2InstancedSkinningMeshRenderData* RenderData = nullptr; // +0x588
+	int32 TotalInstanceCount = 0;                           // +0x590
 };

@@ -43,6 +43,7 @@
 #include "Engine/MapBuildDataRegistry.h"
 #include "Engine/Texture2D.h"
 #include "PrimitiveSceneProxy.h"
+#include "Engine/SkinnedAssetCommon.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2InstancedVFTest, Log, All);
 
@@ -229,7 +230,7 @@ static void A2InstancedSkinTest(const TArray<FString>& Args)
 
 	UA2InstancedSkinningMeshComponent* Comp = NewObject<UA2InstancedSkinningMeshComponent>(Actor, TEXT("A2InstancedSkinTestComp"), RF_Transient);
 	Actor->SetRootComponent(Comp);
-	Comp->SetMesh(Mesh);
+	Comp->SetMesh(Mesh, Mesh->GetMaterials().Num() > 0 ? Mesh->GetMaterials()[0].MaterialInterface.Get() : nullptr); // CL 31419 signature
 	Comp->RegisterComponent();
 
 	const FVector ReferenceLocation = Origin - FVector(0.f, Spacing, 0.f);

@@ -27,8 +27,8 @@ struct A2INSTANCEDRENDERING_API FA2InstancedMeshMaterialInfo
 	int32 Height = 2;                                                   // +0x10
 	int32 BytesPerPixel = GPixelFormats[PF_A32B32G32R32F].BlockBytes; // +0x14 (shipping reads dword_1494C2298 = GPixelFormats[1].BlockBytes)
 
-	// 0x1451efda0[22284]: creates the transient texture (InRowBytes / BytesPerPixel texels wide) and uploads zeros.
-	void Init(UObject* Outer, int32 InRowBytes, int32 InHeight, EPixelFormat InPixelFormat);
+	// 0x144ae2210: creates the transient InWidth x InHeight texture and uploads zeros.
+	void Init(UObject* Outer, int32 InWidth, int32 InHeight, EPixelFormat InPixelFormat);
 	// 0x144ae57f0: MaterialTexture->UpdateTextureRegions with Upload; the cleanup callback deletes Upload.
 	void UpdateTexture(FA2InstancedTextureUpload* Upload);
 };

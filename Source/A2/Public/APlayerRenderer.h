@@ -384,8 +384,12 @@ public:
 	int32 CharacterSceneDesiredLOD = 0; // shipping +0x984 (label; class not laid out to shipping)
 	int32 CharacterSceneVisibleLOD = 0; // shipping +0x988 (label; class not laid out to shipping)
 
-	// 0x145441230[22284] (only caller: UA2CharacterSceneManagerComponent::TickComponent; name inferred).
+	float CharacterSceneDistance = 0.f; // shipping +0x9B4 (CL 31419; label)
+
+	// 0x1454d5ce0 (only caller: UA2CharacterSceneManagerComponent::TickComponent; name inferred).
 	void SetCharacterSceneLODs(int32 InNumLODs, int32 InDesiredLOD, int32 InVisibleLOD);
+	// 0x1454d4fc0 (CL 31419; only caller: UA2CharacterSceneManagerComponent::TickComponent; name inferred): stores the view distance.
+	void SetCharacterSceneDistance(float InDistance);
 	bool bBodySlideAudioActive = false; // shipping +0xA98 (label; class not laid out to shipping)
 	float LeftHandSlideStartTime = 0.f; // shipping +0xB78 (label; class not laid out to shipping)
 	float RightHandSlideStartTime = 0.f; // shipping +0xB7C (label; class not laid out to shipping)
