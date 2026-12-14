@@ -380,9 +380,9 @@ public:
 	// Character scene (bin1 #6, Theo-approved additive): written by UA2CharacterSceneManagerComponent::TickComponent.
 	// ctor 0x8-byte -1 store with +0x948; -1 = no animation manager slot
 	int32 AnimationInstanceId = -1; // shipping +0x944 (label; class not laid out to shipping)
-	int32 CharacterSceneNumLODs = 0; // shipping +0x980 (label; class not laid out to shipping)
-	int32 CharacterSceneDesiredLOD = 0; // shipping +0x984 (label; class not laid out to shipping)
-	int32 CharacterSceneVisibleLOD = 0; // shipping +0x988 (label; class not laid out to shipping)
+	int32 CharacterSceneNumLODs = -1; // shipping +0x9A8 (ctor 0x1454a74ae: -1; label; class not laid out to shipping)
+	int32 CharacterSceneDesiredLOD = -1; // shipping +0x9AC (ctor: -1)
+	int32 CharacterSceneVisibleLOD = -1; // shipping +0x9B0 (ctor 0x1454a74b9: -1)
 
 	float CharacterSceneDistance = 0.f; // shipping +0x9B4 (CL 31419; label)
 
@@ -390,6 +390,9 @@ public:
 	void SetCharacterSceneLODs(int32 InNumLODs, int32 InDesiredLOD, int32 InVisibleLOD);
 	// 0x1454d4fc0 (CL 31419; only caller: UA2CharacterSceneManagerComponent::TickComponent; name inferred): stores the view distance.
 	void SetCharacterSceneDistance(float InDistance);
+	// 0x1454bcf90 (name inferred; caller AVRPawn::UpdatePersonalBubbleFade): the character-scene distance once the scene manager has
+	// ticked this renderer, else the distance from the game instance's view origin to the root component.
+	float GetCharacterSceneDistance() const;
 	bool bBodySlideAudioActive = false; // shipping +0xA98 (label; class not laid out to shipping)
 	float LeftHandSlideStartTime = 0.f; // shipping +0xB78 (label; class not laid out to shipping)
 	float RightHandSlideStartTime = 0.f; // shipping +0xB7C (label; class not laid out to shipping)

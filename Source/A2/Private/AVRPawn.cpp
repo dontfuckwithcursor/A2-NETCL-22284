@@ -660,6 +660,7 @@
 #include "ACTFBall.h"
 #include "UA2ModerationSubsystem.h"
 #include "AAxGameState.h"
+#include "UVoipComponentManager.h"
 #include "UA2RollbackPlayer.h"
 #include "URollbackPlayerConfig.h"
 #include "UA2PlatformMessagesSubsystem.h"
@@ -1834,8 +1835,127 @@ void AVRPawn::DispatchHandOverlapEvents()
 // fragment +0xF0, renderer bounds, the PersonalBubbleConfigs radii) and pushes the alpha to the visual-effects subsystem.
 void AVRPawn::UpdatePersonalBubbleFade(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): needs the entity/renderer fragment API (0x1454c0b00, 0x1453c6af0, 0x145420dc0); cosmetic only.
-	// CODE_DEVIATIONS D-31419-STUBS.
+	if (IsLocalPlayerPawn(this) || entity == nullptr) // 0x145443080, +0x1A30
+	{
+		return;
+	}
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
+	if (LocalPawn == nullptr)
+	{
+		return;
+	}
+	APlayerRenderer* LocalRenderer = LocalPawn->GetRenderer(); // 0x1455b3510
+	APlayerRenderer* Renderer = GetRenderer();
+	if (LocalRenderer == nullptr || Renderer == nullptr)
+	{
+		return;
+	}
+
+	const float PreviousOverlap = PersonalBubbleOverlap; // +0x1D44
+	bool bForceBubble = false;
+	FMassEntityView View;
+	if (entity->TryGetEntityView(View)) // 0x145479450
+	{
+		if (const FA2PlayerCosmeticsFragment* Cosmetics = View.GetFragmentDataPtr<FA2PlayerCosmeticsFragment>()) // 0x144b06b00
+		{
+			bForceBubble = Cosmetics->bEnableGhost; // +0xF0
+		}
+	}
+
+	float Target = 1.0f;
+	// Players on a gamemode team are never faded.
+	const bool bOnGameModeTeam = TeamComponent->GameModeSlot != nullptr && TeamComponent->GetPawnTeamIndex() >= 0; // +0x1A28 -> +0x138, 0x1453c74d0
+	if (!bOnGameModeTeam && Renderer->GetCharacterSceneDistance() < 1000.0f // 0x1454bcf90, 0x1473fc150
+		&& (bRuntimePersonalBubble || LocalPawn->IsPersonalBubbleEnabled() || bForceBubble)) // +0x1D10, 0x1455b61e0
+	{
+		// 0x1454c0b00 = entity view + GetFragmentDataPtr<FA2PlayerTransformsFragment>; shipping dereferences the result unchecked.
+		FMassEntityView LocalView;
+		LocalPawn->entity->TryGetEntityView(LocalView);
+		const FA2PlayerTransformsFragment& LocalTransforms = *LocalView.GetFragmentDataPtr<FA2PlayerTransformsFragment>();
+		const FVector LocalPosition = LocalTransforms.CurrentPawnTrans.GetTranslation();                 // +0x30
+		const FVector LocalBoxExtent = LocalRenderer->CurrentSkinnedAsset->GetBounds().BoxExtent;        // +0x958, vtable +0x3E8
+		const float LocalRadius = (float)FMath::Max3(LocalBoxExtent.X, LocalBoxExtent.Y, LocalBoxExtent.Z);
+		const FVector LocalLeftHand = LocalTransforms.CurrentLeftHandTransWorld.GetTranslation();   // +0x230
+		const FVector LocalRightHand = LocalTransforms.CurrentRightHandTransWorld.GetTranslation(); // +0x290
+
+		FMassEntityView ThisView;
+		entity->TryGetEntityView(ThisView);
+		const FA2PlayerTransformsFragment& Transforms = *ThisView.GetFragmentDataPtr<FA2PlayerTransformsFragment>();
+		const FVector Position = Transforms.CurrentPawnTrans.GetTranslation();
+		const FVector BoxExtent = Renderer->CurrentSkinnedAsset->GetBounds().BoxExtent;
+		const FVector LeftHand = Transforms.CurrentLeftHandTransWorld.GetTranslation();
+		const FVector RightHand = Transforms.CurrentRightHandTransWorld.GetTranslation();
+
+		// Squared distances are summed y, x, z in double and narrowed to float, as in shipping.
+		auto DistSquared = [](const FVector& A, const FVector& B)
+		{
+			const double DeltaX = A.X - B.X;
+			const double DeltaY = A.Y - B.Y;
+			const double DeltaZ = A.Z - B.Z;
+			return DeltaY * DeltaY + DeltaX * DeltaX + DeltaZ * DeltaZ;
+		};
+		const float ToLocalLeftHand = (float)DistSquared(Position, LocalLeftHand);
+		const float ToLocalRightHand = (float)DistSquared(Position, LocalRightHand);
+		const float LocalToLeftHand = (float)DistSquared(LocalPosition, LeftHand);
+		const float LocalToRightHand = (float)DistSquared(LocalPosition, RightHand);
+		const float Distance = (float)FMath::Sqrt(DistSquared(LocalPosition, Position));
+
+		float OuterRadius = 0.f;
+		float InnerRadius = 0.f;
+		float DistanceToThis = Distance;
+		float DistanceToLocal = Distance;
+		if (bRuntimePersonalBubble)
+		{
+			const FA2PersonalBubbleConfig& Config = PersonalBubbleConfigs[(uint8)RuntimePersonalBubbleSize]; // +0x1CF8 + size * 8
+			OuterRadius = Config.OuterRadius;
+			InnerRadius = Config.InnerRadius;
+			DistanceToThis = Distance - (float)FMath::Max3(BoxExtent.X, BoxExtent.Y, BoxExtent.Z);
+		}
+		if (LocalPawn->IsPersonalBubbleEnabled() || bForceBubble)
+		{
+			const FA2PersonalBubbleConfig& Config = LocalPawn->PersonalBubbleConfigs[(uint8)LocalPawn->RuntimePersonalBubbleSize];
+			DistanceToLocal = Distance - LocalRadius;
+			OuterRadius = FMath::Max(OuterRadius, Config.OuterRadius);
+			InnerRadius = FMath::Max(Config.InnerRadius, InnerRadius);
+		}
+		const float Range = InnerRadius - OuterRadius;
+		const float Closest = FMath::Sqrt(FMath::Min(FMath::Min(FMath::Min(DistanceToThis * DistanceToThis, LocalToLeftHand), LocalToRightHand),
+			FMath::Min(FMath::Min(DistanceToLocal * DistanceToLocal, ToLocalLeftHand), ToLocalRightHand)));
+		float Fraction;
+		if (FMath::Abs(Range) > 1e-8f) // 0x1473fc090
+		{
+			Fraction = (Closest - OuterRadius) / Range;
+		}
+		else
+		{
+			Fraction = Closest >= InnerRadius ? 1.0f : 0.0f;
+		}
+		Target = 1.0f - FMath::Max(FMath::Min(Fraction, 1.0f), 0.0f);
+	}
+
+	// Ease towards the target at 13 / s (0x148086280); snap once the squared difference is below 1e-8.
+	float NewOverlap = Target;
+	const float Difference = Target - PersonalBubbleOverlap;
+	if (Difference * Difference >= 1e-8f)
+	{
+		NewOverlap = FMath::Max(FMath::Min(DeltaSeconds * 13.0f, 1.0f), 0.0f) * Difference + PersonalBubbleOverlap;
+	}
+	PersonalBubbleOverlap = NewOverlap;
+	if (PreviousOverlap != NewOverlap)
+	{
+		if (AAxGameState* GameState = GetWorld()->GetGameState<AAxGameState>()) // 0x14543fd80
+		{
+			if (UVoipComponentManager* Voip = GameState->VoipComponentManager) // 0x1454411b0 (+0x388)
+			{
+				Voip->SetParticipantBubbleVolume(VivoxParticipantID, PersonalBubbleOverlap); // +0x1E00, 0x145420dc0
+			}
+		}
+	}
+	FMassEntityView CosmeticsView;
+	if (FA2PlayerCosmeticsFragment* Cosmetics = entity->TryGetEntityView(CosmeticsView) ? CosmeticsView.GetFragmentDataPtr<FA2PlayerCosmeticsFragment>() : nullptr) // 0x1453c6af0
+	{
+		Cosmetics->PersonalBubbleValue = PersonalBubbleOverlap; // +0xF4
+	}
 }
 // 0x1455c6320
 void AVRPawn::SetHUDMicMutedIconVisible(bool bVisible)

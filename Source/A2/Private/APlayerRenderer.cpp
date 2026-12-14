@@ -1527,6 +1527,22 @@ void APlayerRenderer::SetCharacterSceneDistance(float InDistance)
 {
 	CharacterSceneDistance = InDistance; // +0x9B4
 }
+
+// 0x1454bcf90
+float APlayerRenderer::GetCharacterSceneDistance() const
+{
+	if (CharacterSceneNumLODs != -1) // +0x9A8
+	{
+		return CharacterSceneDistance; // +0x9B4
+	}
+	UA2GameInstance* GameInstance = Cast<UA2GameInstance>(GetWorld()->GetGameInstance()); // 0x14543fc30 (unchecked in shipping)
+	const FVector ViewOrigin = GameInstance->ViewOrigin; // 0x1436195c0
+	const FVector Location = GetRootComponent() != nullptr ? GetRootComponent()->GetComponentLocation() : FVector::ZeroVector; // +0x1B0 -> +0x200
+	const double DeltaX = ViewOrigin.X - Location.X;
+	const double DeltaY = ViewOrigin.Y - Location.Y;
+	const double DeltaZ = ViewOrigin.Z - Location.Z;
+	return (float)FMath::Sqrt(DeltaY * DeltaY + DeltaX * DeltaX + DeltaZ * DeltaZ);
+}
 // ---- A2Types.h fragment default ctors (bin1 #11, Theo-approved user-declared form). Defined here because the push path builds them.
 // 0x1452ec720[22284]. Stores: timestamp 0, TeamIndex -1 (byte), PartyId -1, CosmeticMeshMetadataName NAME_None, CosmeticMaterialMetadata via its own
 // ctor 0x14535e9b0[22284] (implicit here), EquippedItems empty, RoleColor 0xFFFFFFFF. The three team colours are built by the out-of-line FTeamColor

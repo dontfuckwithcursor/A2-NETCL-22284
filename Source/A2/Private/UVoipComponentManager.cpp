@@ -1,6 +1,13 @@
 #include "UVoipComponentManager.h"
 #include "UVoipInputComponent.h"
 
+// 0x145420dc0
+void UVoipComponentManager::SetParticipantBubbleVolume(const FString& ParticipantId, float Volume)
+{
+	// TODO(ida31419 stub): the +0x2E8 ring (16 TMap<FString, float> slots, write index +0x2F8, dirty flag +0x2FC) and its consumer are
+	// not modelled; this needs the VOIP manager ctor 0x1453e42f0 layout first. CODE_DEVIATIONS D-31419-STUBS.
+}
+
 // native thunk 0x1453a7670
 void UVoipComponentManager::ClearVoipPawnAssociation_Blueprints(AVRPawn* Pawn)
 {

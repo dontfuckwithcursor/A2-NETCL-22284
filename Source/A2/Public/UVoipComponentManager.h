@@ -54,6 +54,10 @@ public:
 	void SetShouldMuteStationVoip(bool bInShouldMuteStationVoip); // thunk 0x1453af4f0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetSwitchForAllVoipComponents(const UAkSwitchValue* SwitchValue); // thunk 0x1453af580
+
+	// 0x145420dc0 (name INFERRED; caller AVRPawn::UpdatePersonalBubbleFade): queues the volume of the participant (the part of the id after
+	// the last '/') into the next slot of the +0x2E8 ring of 16 per-participant volume maps and flags +0x2FC.
+	void SetParticipantBubbleVolume(const FString& ParticipantId, float Volume);
 	TArray<TObjectPtr<UVoipInputComponent>> VoipComponents; // shipping +0x318 (non-reflected; per-pawn voice components, walked by Set*ForAllVoipComponents). Name INFERRED.
 	uint8 Pad_0328[0x4] = {};
 	volatile int32 ShouldMuteStationVoip = 0; // shipping +0x32C (non-reflected, accessed with interlocked ops)
