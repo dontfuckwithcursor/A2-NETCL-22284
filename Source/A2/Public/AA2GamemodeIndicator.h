@@ -30,4 +30,14 @@ public:
 
 	UFUNCTION()
 	void UpdateBoard(); // thunk 0x14531acb0
+
+	AA2GamemodeIndicator(); // 0x1453df8f0
+	virtual void BeginPlay() override; // 0x1453e9eb0
+	virtual void Tick(float DeltaSeconds) override; // 0x14541ba40
+
+private:
+	// 0x1453f9050: GamemodesTracker = the last AGamemodesTracker in the world.
+	void FindGamemodesTracker();
+
+	FTimerHandle UpdateBoardTimerHandle; // +0x2D0 (non-reflected)
 };

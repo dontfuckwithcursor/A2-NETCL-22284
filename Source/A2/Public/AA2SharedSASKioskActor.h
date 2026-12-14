@@ -35,6 +35,13 @@ public:
 	UFUNCTION()
 	void UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries); // thunk 0x14533d000
 
+	AA2SharedSASKioskActor(); // 0x14542b410
+	virtual void BeginPlay() override; // 0x145434d00
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14543d0d0
+
+	// 0x145444000: reads the credits file (Temporary/credits.json) and hands the names to UpdateCredits.
+	void LoadCredits();
+
 private:
 	EA2SharedSASPlayerSortType PlayerSortType = (EA2SharedSASPlayerSortType)0; // shipping +0x360 (non-reflected). Name INFERRED.
 	FTimerHandle ProximitySortTimerHandle;  // shipping +0x368 (SetPlayerSortingType 0x145452060). Name INFERRED.

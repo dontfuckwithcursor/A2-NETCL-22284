@@ -49,4 +49,7 @@ public:
 	void OnPlayerCanInteractBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14533c570
 	UFUNCTION()
 	void OnPlayerCanInteractEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x14533c7d0
+
+	AA2SharedKioskActor(); // 0x14542b1d0
+	virtual void BeginPlay() override; // 0x145434900
 };

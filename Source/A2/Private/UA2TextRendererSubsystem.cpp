@@ -4,7 +4,7 @@
 // NOTE:   "return {}" body; RETURN_QUICK_DECLARE_CYCLE_STAT compiles to that with stats off). Initialize/Deinitialize are the USubsystem bodies.
 // NOTE: Correction to vtables.json/brief: "slot 95" of the primary vtable is really slot 0 of the FTickableGameObject vtable at +0x30
 // NOTE:   (0x148592428 sits right after the 95-slot primary vtable), i.e. Tick.
-// NOTE: Cross-owner (Theo-approved): UAxTextRenderComponent::bCulledByTextRenderer (+0x569).
+// NOTE: Cross-owner (Theo-approved): UAxTextRenderComponent::bCulledByTextRenderer (+0x57A).
 // NOTE: Left: whoever adds/removes entries of TextRenderComponents (presumably UAxTextRenderComponent when bShouldRegisterWithTextRendererSubsystem).
 #include "UA2TextRendererSubsystem.h"
 #include "UAxTextRenderComponent.h"

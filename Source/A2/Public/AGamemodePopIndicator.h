@@ -41,4 +41,15 @@ public:
 	void TeamSizesChanged(const int32 TeamNumber, const int32 NewTeamSize, const int32 NewMaxSize); // thunk 0x145372000
 	UFUNCTION()
 	void TryBindingDelegates(); // thunk 0x145372950
+
+	AGamemodePopIndicator(); // 0x14542d420
+	virtual void BeginPlay() override; // 0x145435dc0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14543d5e0
+	virtual void Tick(float DeltaSeconds) override; // 0x145457a90
+
+	// Non-reflected (shipping offsets; zeroed by the constructor)
+	FDelegateHandle TeamSizesChangedHandle;  // +0x2A0 (ModuleState->OnTeamSizesChangedNative)
+	uint8 Pad_02A8[0x8] = {};
+	FDelegateHandle TeamColorsChangedHandle; // +0x2B0 (ModuleState->OnTeamColorsChanged)
+	uint8 Pad_02B8[0x10] = {};
 };

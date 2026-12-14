@@ -5,6 +5,42 @@
 #include "Algo/Sort.h"
 #include "TimerManager.h"
 
+// 0x14542b410
+AA2SharedSASKioskActor::AA2SharedSASKioskActor()
+{
+	NameToPlayerSortTypes = { { TEXT("Alphabetic"), EA2SharedSASPlayerSortType::Alphabetic }, { TEXT("Proximity"), EA2SharedSASPlayerSortType::Proximity } };
+}
+
+// slot 114, 0x145434d00
+void AA2SharedSASKioskActor::BeginPlay()
+{
+	Super::BeginPlay(); // 0x145434900
+	LoadCredits();      // 0x145444000
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld())) // 0x1455b2170
+	{
+		LocalPawn->OnSettingsAndSafetyUpdated.AddDynamic(this, &AA2SharedSASKioskActor::OnSettingsAndSafetyUpdatedIfWidgetShown); // +0x1CC0
+		LocalPawn->OnClientVersionOfServerOnlySettingsAndSafetyUpdated.AddDynamic(this, &AA2SharedSASKioskActor::UpdatePlayersIfWidgetShown); // +0x1C08
+	}
+}
+
+// slot 115, 0x14543d0d0
+void AA2SharedSASKioskActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld());
+	if (IsValid(LocalPawn))
+	{
+		LocalPawn->OnSettingsAndSafetyUpdated.RemoveDynamic(this, &AA2SharedSASKioskActor::OnSettingsAndSafetyUpdatedIfWidgetShown);
+		LocalPawn->OnClientVersionOfServerOnlySettingsAndSafetyUpdated.RemoveDynamic(this, &AA2SharedSASKioskActor::UpdatePlayersIfWidgetShown);
+	}
+}
+
+// 0x145444000
+void AA2SharedSASKioskActor::LoadCredits()
+{
+	// TODO(ida31419 0x145444000): Temporary/credits.json reader; body pending decompile
+}
+
 // native thunk 0x14533ca10
 void AA2SharedSASKioskActor::OnSettingsAndSafetyUpdatedIfWidgetShown(const FA2SettingsAndSafety& NewSettingsAndSafety)
 {

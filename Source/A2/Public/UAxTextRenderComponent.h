@@ -23,13 +23,12 @@ public:
 	bool bShouldRegisterWithTextRendererSubsystem = false; // 0x0578
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bNeverFrustumCull = false; // 0x0579
+	bool bCulledByTextRenderer = false; // shipping +0x57A, non-reflected; written by UA2TextRendererSubsystem::Tick 0x145458710
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bTwoSided = false; // 0x057B
 
 	UFUNCTION(BlueprintPure, Category="A2")
 	float GetRenderCullDistance() const; // thunk 0x14534d080
-
-	bool bCulledByTextRenderer = false; // shipping +0x569, non-reflected; written by UA2TextRendererSubsystem::Tick 0x145458710 (bin3 #3, Theo-approved)
 
 	UAxTextRenderComponent(); // shipping 0x1454666b0
 
