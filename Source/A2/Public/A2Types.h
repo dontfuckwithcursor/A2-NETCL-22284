@@ -859,6 +859,9 @@ struct A2_API FA2CompressedQuat
 
 	UPROPERTY()
 	uint32 CompressedValue = 0; // 0x0000
+
+	// 0x145370bd0 (51 callers): smallest-three decode (defined in UA2PlayerEntity.cpp).
+	FQuat ToQuat() const;
 };
 
 // size 0x1

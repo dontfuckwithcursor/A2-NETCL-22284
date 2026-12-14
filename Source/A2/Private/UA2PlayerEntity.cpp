@@ -679,12 +679,53 @@ void UA2PlayerEntity::CopyReplicatedFrequentDataToFragment(FA2PlayerReplicatedDa
 	Fragment.FrequentData = FrequentDataReplicationOnly;
 	Fragment.LastTimeGotRepData = (float)WorldTime;
 }
+// 0x145370bd0: FA2CompressedQuat is "smallest three": bits 30-31 the index of the dropped component, then three 10-bit components
+// (bits 20, 10, 0) quantised over [-0.707, 0.707] (0x145594e50: q / 1024 * (max - min) + min); the dropped one is sqrt(1 - sum of squares),
+// and the result is normalised (identity when the squared size is below 1e-8).
+FQuat FA2CompressedQuat::ToQuat() const
+{
+	const uint32 Bits = CompressedValue;
+	const float Range = 0.707f; // 0x1496df120
+	auto Dequantize = [Range](uint32 Value) { return (float)Value * (1.f / 1024.f) * (Range - -Range) + -Range; };
+	const uint32 Index = (Bits >> 30) & 3;
+	const float A = Dequantize((Bits >> 20) & 0x3FF);
+	const float B = Dequantize((Bits >> 10) & 0x3FF);
+	const float C = Dequantize(Bits & 0x3FF);
+	const float D = FMath::Sqrt(1.f - (B * B + A * A + C * C));
+	double X, Y, Z, W;
+	switch (Index)
+	{
+	case 0:  X = D; Y = A; Z = B; W = C; break;
+	case 1:  X = A; Y = D; Z = B; W = C; break;
+	case 2:  X = A; Y = B; Z = D; W = C; break;
+	default: X = A; Y = B; Z = C; W = D; break;
+	}
+	const double SizeSquared = X * X + Y * Y + Z * Z + W * W;
+	if (SizeSquared < 1e-8)
+	{
+		return FQuat::Identity;
+	}
+	const double Scale = 1.0 / FMath::Sqrt(SizeSquared);
+	return FQuat(X * Scale, Y * Scale, Z * Scale, W * Scale);
+}
+
+namespace
+{
+	// 0x14547a160: identity-scaled transform at VInterpTo(Location, Target) and QInterpTo(Rotation, decoded target) with one speed.
+	FTransform InterpReplicatedTransform(float DeltaTime, const FVector& Location, const FRotator& Rotation, const FVector& TargetLocation,
+		const FA2CompressedQuat& TargetRotation, float InterpSpeed)
+	{
+		FTransform Result;
+		Result.SetTranslation(FMath::VInterpTo(Location, TargetLocation, DeltaTime, InterpSpeed)); // 0x1410b4700
+		Result.SetRotation(FMath::QInterpTo(Rotation.Quaternion(), TargetRotation.ToQuat(), DeltaTime, InterpSpeed)); // 0x1410a9780, 0x141088570
+		return Result;
+	}
+}
+
 // shipping 0x1454c5d20 (mc helper #23)
 bool UA2PlayerEntity::IsClimbDriven(const FA2PlayerTransformsFragment& Transforms, const FA2PlayerReplicatedDataFragment& RepData)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	return RepData.ClimbingData.climbingActor != nullptr && !Transforms.localVelocityOverrideActive;
 }
 // shipping 0x1454bf6e0 (mc helper #23). The clamp is Size() > Amount, then GetSafeNormal() (==1 / >= 1e-8 / zero branches) * Amount.
 FVector UA2PlayerEntity::GetReplicatedVelocity(const FA2PlayerTransformsFragment& Transforms, const FA2PlayerReplicatedDataFragment& RepData)
@@ -712,8 +753,51 @@ FVector UA2PlayerEntity::GetReplicatedVelocity(const FA2PlayerTransformsFragment
 //   the new actor (inlined Cast<AVRPawn> whose results are unused); there is no further effect, so nothing is written for it.
 void UA2PlayerEntity::UpdateExtrapolatedTransforms(FA2PlayerTransformsFragment& Transforms, const FA2PlayerReplicatedDataFragment& RepData, double ServerWorldTime)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const FReplicatedFrequentData& Data = RepData.FrequentData;
+	if (Transforms.localVelocityOverrideActive && Data.tackleGeneration >= Transforms.clearVelocityOverrideOnGeneration)
+	{
+		Transforms.localVelocityOverrideImpulse = FVector::ZeroVector;
+		Transforms.localVelocityOverrideActive = false;
+	}
+
+	FVector Position = Data.root.position;
+	const FVector Velocity = GetReplicatedVelocity(Transforms, RepData);
+	if (FMath::Abs(ServerWorldTime) > 1e-8)
+	{
+		float SpeedTime = 0.f;
+		float ExtrapolationTime = 0.f;
+		if (Transforms.bUnknown360)
+		{
+			const float MaxSpeedTime = Transforms.Unknown354;
+			const double PacketAge = ServerWorldTime - ((double)Data.timestamp.fractional * (double)0.0001f + (double)Data.timestamp.seconds);
+			const float Scaled = (((float)Velocity.Size() - Transforms.Unknown358) / (Transforms.Unknown35C - Transforms.Unknown358)) * MaxSpeedTime;
+			if (Scaled >= 0.f)
+			{
+				SpeedTime = FMath::Min(Scaled, MaxSpeedTime);
+			}
+			ExtrapolationTime = (float)PacketAge - (MaxSpeedTime - SpeedTime);
+		}
+		const double Time = FMath::Min(Transforms.maxExtrapolationTime, ExtrapolationTime);
+		Position = Position + Time * Velocity;
+	}
+
+	Transforms.repPositionCorrectionNeeded = Position - Transforms.CurrentPawnTrans.GetTranslation();
+	if (Transforms.repPositionCorrectionNeeded.SizeSquared() > 62500.0 && !RepData.ClimbingData.leftClimbing && !RepData.ClimbingData.rightClimbing)
+	{
+		Transforms.CurrentPawnTrans.SetTranslation(Position);
+		Transforms.repPositionCorrectionNeeded = FVector::ZeroVector;
+	}
+
+	if (Transforms.lastGrabbedPlayer != RepData.ClimbingData.climbingActor)
+	{
+		Transforms.lastGrabNewPlayerTimer = 0.f;
+		Transforms.lastGrabbedPlayer = RepData.ClimbingData.climbingActor;
+	}
+
+	if (Transforms.localVelocityClampActive && Data.baseVelocity.Size() <= Transforms.localVelocityClampAmount)
+	{
+		Transforms.localVelocityClampActive = false;
+	}
 }
 // shipping 0x145438df0[22284] (mc helper #34; 0x1894 bytes, 3 callers: 0x1454c66c0 plus the two named in APlayerRenderer.cpp's open note for 0x145438df0[22284]).
 // It is three inlined FTransform::Multiply calls, each with both the negative-scale MultiplyUsingMatrixWithScale path and the fast path.
@@ -732,8 +816,28 @@ void UA2PlayerEntity::UpdateWorldTransforms(FA2PlayerTransformsFragment& Transfo
 // CurrentPawnTrans) with playerinterpSpeed (+0x340).
 void UA2PlayerEntity::InterpolateRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (TimeSeconds - (double)RepData.LastTimeGotRepData > 1.0) // comisd/ja 0x14543127d[22284]
+	{
+		return;
+	}
+	const FReplicatedFrequentData& Data = RepData.FrequentData;
+
+	Transforms.PrevPawnTrans = Transforms.CurrentPawnTrans;
+	// CL 31419: the replicated rotations are FA2CompressedQuat (0x145370bd0); the hands and the pawn go through 0x14547a160.
+	Transforms.CurrentHMDRotation = FMath::RInterpTo(Transforms.CurrentHMDRotation, Data.hmdRotation.ToQuat().Rotator(), DeltaTime, Transforms.bodyPartInterpSpeed);
+	Transforms.CurrentLeftHandTrans = InterpReplicatedTransform(DeltaTime, Transforms.CurrentLeftHandTrans.GetTranslation(), Transforms.CurrentLeftHandTrans.Rotator(),
+		Data.leftHand.position, Data.leftHand.rotation, Transforms.bodyPartInterpSpeed);
+	Transforms.CurrentRightHandTrans = InterpReplicatedTransform(DeltaTime, Transforms.CurrentRightHandTrans.GetTranslation(), Transforms.CurrentRightHandTrans.Rotator(),
+		Data.rightHand.position, Data.rightHand.rotation, Transforms.bodyPartInterpSpeed);
+	Transforms.CurrentPawnTrans = InterpReplicatedTransform(DeltaTime, Transforms.PrevPawnTrans.GetTranslation(), Transforms.PrevPawnTrans.Rotator(),
+		Data.root.position, Data.root.rotation, Transforms.playerinterpSpeed);
+
+	UpdateWorldTransforms(Transforms); // 0x145438df0[22284]
+
+	if (Transforms.localVelocityClampActive && Transforms.localVelocityClampDuration + Transforms.localVelocityClampStartTime < TimeSeconds)
+	{
+		Transforms.localVelocityClampActive = false;
+	}
 }
 // shipping 0x1454b47b0 (mc helper #34). The gate is IsClimbDriven 0x1454c5d20 inlined (negated), plus a once-per-frame check against
 // GFrameCounter (0x1497f3790, uint64 compare at +0x338). After the interpolation, the pawn translation is re-derived from PrevPawnTrans +
@@ -741,8 +845,34 @@ void UA2PlayerEntity::InterpolateRemoteTransforms(FA2PlayerTransformsFragment& T
 // (+0x300) is bled in with VInterpTo from FVector::ZeroVector (0x1495cc2e0) at repPositionCorrectionRate (+0x348).
 void UA2PlayerEntity::UpdateUnclimbedRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (IsClimbDriven(Transforms, RepData) || Transforms.UpdateRemotePawnTransformsLastFrame >= GFrameCounter)
+	{
+		return;
+	}
+	Transforms.UpdateRemotePawnTransformsLastFrame = GFrameCounter;
+	if (TimeSeconds - (double)RepData.LastTimeGotRepData > 1.0)
+	{
+		return;
+	}
+
+	InterpolateRemoteTransforms(Transforms, DeltaTime, TimeSeconds, RepData); // 0x1454c66c0
+	const FReplicatedFrequentData& Data = RepData.FrequentData;
+	const bool bOverrideActive = Transforms.localVelocityOverrideActive;
+	const bool bLeftClimbing = !bOverrideActive && RepData.ClimbingData.leftClimbing;
+	const bool bRightClimbing = !bOverrideActive && RepData.ClimbingData.rightClimbing;
+	if (bLeftClimbing || bRightClimbing)
+	{
+		return;
+	}
+
+	FVector NewLocation = Transforms.PrevPawnTrans.GetTranslation() + GetReplicatedVelocity(Transforms, RepData) * DeltaTime; // 0x1454bf6e0
+	if (!bOverrideActive && Transforms.repPositionCorrectionNeeded.Size() > 0.0)
+	{
+		const FVector CorrectionStep = FMath::VInterpTo(FVector::ZeroVector, Transforms.repPositionCorrectionNeeded, DeltaTime, Transforms.repPositionCorrectionRate);
+		NewLocation += CorrectionStep;
+		Transforms.repPositionCorrectionNeeded -= CorrectionStep;
+	}
+	Transforms.CurrentPawnTrans.SetTranslation(NewLocation);
 }
 // shipping 0x1454b4200 (mc helper #34). The gate is IsClimbDriven inlined, plus the same once-per-frame / stale-data checks. The climbed
 // actor's transform:
@@ -755,8 +885,61 @@ void UA2PlayerEntity::UpdateUnclimbedRemoteTransforms(FA2PlayerTransformsFragmen
 // Alpha = clamp(lastGrabNewPlayerTimer * multiLerpGrabbingPlayers) (minss 1.0 / maxss 0).
 void UA2PlayerEntity::UpdateClimbDrivenRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (!IsClimbDriven(Transforms, RepData) || Transforms.UpdateRemotePawnTransformsLastFrame >= GFrameCounter)
+	{
+		return;
+	}
+	Transforms.UpdateRemotePawnTransformsLastFrame = GFrameCounter;
+	if (TimeSeconds - (double)RepData.LastTimeGotRepData > 1.0)
+	{
+		return;
+	}
+
+	InterpolateRemoteTransforms(Transforms, DeltaTime, TimeSeconds, RepData); // 0x1454c66c0
+	const FReplicatedFrequentData& Data = RepData.FrequentData;
+	AActor* ClimbedActor = RepData.ClimbingData.climbingActor;
+	const bool bLeftClimbing = RepData.ClimbingData.leftClimbing;
+	const bool bRightClimbing = RepData.ClimbingData.rightClimbing;
+	if (ClimbedActor == nullptr)
+	{
+		return;
+	}
+
+	UA2PlayerEntity* ClimbedEntity = nullptr;
+	if (ClimbedActor->IsA<AVRPawn>())
+	{
+		ClimbedEntity = Cast<AVRPawn>(ClimbedActor)->FindComponentByClass<UA2PlayerEntity>();
+	}
+	FTransform ClimbedTransform;
+	if (ClimbedEntity && ClimbedEntity->MassHandle.IsSet())
+	{
+		const FMassEntityView ClimbedView = ClimbedEntity->GetEntityView();
+		FA2PlayerTransformsFragment& ClimbedTransforms = ClimbedView.GetFragmentData<FA2PlayerTransformsFragment>();
+		const FA2PlayerReplicatedDataFragment& ClimbedRepData = ClimbedView.GetFragmentData<FA2PlayerReplicatedDataFragment>();
+		UpdateRemoteTransforms(ClimbedTransforms, DeltaTime, TimeSeconds, ClimbedRepData); // 0x14541b460[22284]
+		ClimbedEntity->ApplyRemotePawnTransform(TimeSeconds, ClimbedTransforms, ClimbedRepData);
+		ClimbedTransform = ClimbedTransforms.CurrentPawnTrans;
+	}
+	else
+	{
+		ClimbedTransform = ClimbedActor->GetActorTransform();
+	}
+	const FVector ClimbedLocation = ClimbedTransform.TransformPosition(RepData.ClimbingData.localClimbOffset);
+
+	FVector HandOffset;
+	if (bLeftClimbing)
+	{
+		HandOffset = Transforms.CurrentLeftHandTrans.GetTranslation() * -1.0;
+	}
+	else if (bRightClimbing)
+	{
+		HandOffset = Transforms.CurrentRightHandTrans.GetTranslation() * -1.0;
+	}
+
+	const FVector TargetLocation = ClimbedLocation + Transforms.CurrentPawnTrans.GetRotation().RotateVector(HandOffset);
+	const float Alpha = FMath::Clamp(Transforms.lastGrabNewPlayerTimer * Transforms.multiLerpGrabbingPlayers, 0.f, 1.f);
+	Transforms.CurrentPawnTrans.SetTranslation(FMath::Lerp(Transforms.PrevPawnTrans.GetTranslation(), TargetLocation, Alpha));
+	Transforms.lastGrabNewPlayerTimer += DeltaTime;
 }
 // shipping 0x145441790[22284] (0x118 bytes): six 16-byte copies Current -> Prev (+0x0 -> +0x60), then the stores, then a tail jump to
 // UpdateWorldTransforms 0x145438df0[22284].
@@ -906,138 +1089,26 @@ void UA2PlayerEntity::SetCosmeticData(const FName& MeshName, const FA2CosmeticMa
 	Server_SetCosmeticData(MeshName, Metadata, PreferredTeamColor, CustomTeamColor);
 }
 // shipping 0x1454c5d20 (mc helper #23)
-bool UA2PlayerEntity::IsClimbDriven(const FA2PlayerTransformsFragment& Transforms, const FA2PlayerReplicatedDataFragment& RepData)
-{
-	return RepData.FrequentData.climbingActor != nullptr && !Transforms.localVelocityOverrideActive;
-}
+
 // shipping 0x1454b3c90 (mc helper #23).
 // - tackleGeneration (+0xE3) >= clearVelocityOverrideOnGeneration (+0x2F8) is a signed int8 compare (jl 0x14541aecd[22284]).
 // - Packet age = ServerWorldTime - (fractional * (double)0.0001f + seconds); |ServerWorldTime| <= 1e-8 skips extrapolation.
 // - Unknown354/358/35C/bUnknown360 (the transforms fragment's unnamed tail) scale the extrapolation time by speed.
 // - 62500 = 250 cm squared. On a climbingActor change, shipping also calls AVRPawn::StaticClass 0x1453a1040 for the old and
 //   the new actor (inlined Cast<AVRPawn> whose results are unused); there is no further effect, so nothing is written for it.
-void UA2PlayerEntity::UpdateExtrapolatedTransforms(FA2PlayerTransformsFragment& Transforms, const FA2PlayerReplicatedDataFragment& RepData, double ServerWorldTime)
-{
-	const FReplicatedFrequentData& Data = RepData.FrequentData;
-	if (Transforms.localVelocityOverrideActive && Data.tackleGeneration >= Transforms.clearVelocityOverrideOnGeneration)
-	{
-		Transforms.localVelocityOverrideImpulse = FVector::ZeroVector;
-		Transforms.localVelocityOverrideActive = false;
-	}
 
-	FVector Position = Data.root.position;
-	const FVector Velocity = GetReplicatedVelocity(Transforms, RepData);
-	if (FMath::Abs(ServerWorldTime) > 1e-8)
-	{
-		float SpeedTime = 0.f;
-		float ExtrapolationTime = 0.f;
-		if (Transforms.bUnknown360)
-		{
-			const float MaxSpeedTime = Transforms.Unknown354;
-			const double PacketAge = ServerWorldTime - ((double)Data.timestamp.fractional * (double)0.0001f + (double)Data.timestamp.seconds);
-			const float Scaled = (((float)Velocity.Size() - Transforms.Unknown358) / (Transforms.Unknown35C - Transforms.Unknown358)) * MaxSpeedTime;
-			if (Scaled >= 0.f)
-			{
-				SpeedTime = FMath::Min(Scaled, MaxSpeedTime);
-			}
-			ExtrapolationTime = (float)PacketAge - (MaxSpeedTime - SpeedTime);
-		}
-		const double Time = FMath::Min(Transforms.maxExtrapolationTime, ExtrapolationTime);
-		Position = Position + Time * Velocity;
-	}
-
-	Transforms.repPositionCorrectionNeeded = Position - Transforms.CurrentPawnTrans.GetTranslation();
-	if (Transforms.repPositionCorrectionNeeded.SizeSquared() > 62500.0 && !Data.leftClimbing && !Data.rightClimbing)
-	{
-		Transforms.CurrentPawnTrans.SetTranslation(Position);
-		Transforms.repPositionCorrectionNeeded = FVector::ZeroVector;
-	}
-
-	if (Transforms.lastGrabbedPlayer != Data.climbingActor)
-	{
-		Transforms.lastGrabNewPlayerTimer = 0.f;
-		Transforms.lastGrabbedPlayer = Data.climbingActor;
-	}
-
-	if (Transforms.localVelocityClampActive && Data.baseVelocity.Size() <= Transforms.localVelocityClampAmount)
-	{
-		Transforms.localVelocityClampActive = false;
-	}
-}
 // shipping 0x1454c66c0 (mc helper #34). The engine helpers are out-of-line CORE_API calls:
 // 0x1410a9b90 = FMath::RInterpTo, 0x141088570 = FMath::QInterpTo<double> (InterpSpeed <= 0 -> Target, two-sided Equals, Slerp),
 // 0x1410b4700 = FMath::VInterpTo, 0x1410ad8b0 = FQuat::Rotator, 0x1410a9780 = FRotator::Quaternion. DeltaTime goes in xmm3 and the speed on the stack.
 // Each part runs Rotator, VInterpTo, Quaternion(current), Quaternion(target), QInterpTo. The new scale is TTransform's default (1.f, 1.f, 1.f)
 // (float constant 0x147362C50[22284]). The hands use bodyPartInterpSpeed (+0x344). The pawn interpolates from PrevPawnTrans (just copied from
 // CurrentPawnTrans) with playerinterpSpeed (+0x340).
-void UA2PlayerEntity::InterpolateRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
-{
-	if (TimeSeconds - (double)RepData.LastTimeGotRepData > 1.0) // comisd/ja 0x14543127d[22284]
-	{
-		return;
-	}
-	const FReplicatedFrequentData& Data = RepData.FrequentData;
 
-	Transforms.PrevPawnTrans = Transforms.CurrentPawnTrans;
-	Transforms.CurrentHMDRotation = FMath::RInterpTo(Transforms.CurrentHMDRotation, Data.hmdRotation, DeltaTime, Transforms.bodyPartInterpSpeed);
-
-	const FRotator LeftRotation = Transforms.CurrentLeftHandTrans.Rotator();
-	const FVector LeftLocation = FMath::VInterpTo(Transforms.CurrentLeftHandTrans.GetTranslation(), Data.leftHand.position, DeltaTime, Transforms.bodyPartInterpSpeed);
-	const FQuat LeftQuat = FMath::QInterpTo(FQuat(LeftRotation), FQuat(Data.leftHand.rotation), DeltaTime, Transforms.bodyPartInterpSpeed);
-	Transforms.CurrentLeftHandTrans = FTransform(LeftQuat, LeftLocation);
-
-	const FRotator RightRotation = Transforms.CurrentRightHandTrans.Rotator();
-	const FVector RightLocation = FMath::VInterpTo(Transforms.CurrentRightHandTrans.GetTranslation(), Data.rightHand.position, DeltaTime, Transforms.bodyPartInterpSpeed);
-	const FQuat RightQuat = FMath::QInterpTo(FQuat(RightRotation), FQuat(Data.rightHand.rotation), DeltaTime, Transforms.bodyPartInterpSpeed);
-	Transforms.CurrentRightHandTrans = FTransform(RightQuat, RightLocation);
-
-	const FRotator PawnRotation = Transforms.PrevPawnTrans.Rotator();
-	const FVector PawnLocation = FMath::VInterpTo(Transforms.PrevPawnTrans.GetTranslation(), Data.root.position, DeltaTime, Transforms.playerinterpSpeed);
-	const FQuat PawnQuat = FMath::QInterpTo(FQuat(PawnRotation), FQuat(Data.root.rotation), DeltaTime, Transforms.playerinterpSpeed);
-	Transforms.CurrentPawnTrans = FTransform(PawnQuat, PawnLocation);
-
-	UpdateWorldTransforms(Transforms); // 0x145438df0[22284]
-
-	if (Transforms.localVelocityClampActive && Transforms.localVelocityClampDuration + Transforms.localVelocityClampStartTime < TimeSeconds)
-	{
-		Transforms.localVelocityClampActive = false;
-	}
-}
 // shipping 0x1454b47b0 (mc helper #34). The gate is IsClimbDriven 0x1454c5d20 inlined (negated), plus a once-per-frame check against
 // GFrameCounter (0x1497f3790, uint64 compare at +0x338). After the interpolation, the pawn translation is re-derived from PrevPawnTrans +
 // replicated velocity * dt, unless a hand is climbing without a velocity override. Without an override, the queued position correction
 // (+0x300) is bled in with VInterpTo from FVector::ZeroVector (0x1495cc2e0) at repPositionCorrectionRate (+0x348).
-void UA2PlayerEntity::UpdateUnclimbedRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
-{
-	if (IsClimbDriven(Transforms, RepData) || Transforms.UpdateRemotePawnTransformsLastFrame >= GFrameCounter)
-	{
-		return;
-	}
-	Transforms.UpdateRemotePawnTransformsLastFrame = GFrameCounter;
-	if (TimeSeconds - (double)RepData.LastTimeGotRepData > 1.0)
-	{
-		return;
-	}
 
-	InterpolateRemoteTransforms(Transforms, DeltaTime, TimeSeconds, RepData); // 0x1454c66c0
-	const FReplicatedFrequentData& Data = RepData.FrequentData;
-	const bool bOverrideActive = Transforms.localVelocityOverrideActive;
-	const bool bLeftClimbing = !bOverrideActive && Data.leftClimbing;
-	const bool bRightClimbing = !bOverrideActive && Data.rightClimbing;
-	if (bLeftClimbing || bRightClimbing)
-	{
-		return;
-	}
-
-	FVector NewLocation = Transforms.PrevPawnTrans.GetTranslation() + GetReplicatedVelocity(Transforms, RepData) * DeltaTime; // 0x1454bf6e0
-	if (!bOverrideActive && Transforms.repPositionCorrectionNeeded.Size() > 0.0)
-	{
-		const FVector CorrectionStep = FMath::VInterpTo(FVector::ZeroVector, Transforms.repPositionCorrectionNeeded, DeltaTime, Transforms.repPositionCorrectionRate);
-		NewLocation += CorrectionStep;
-		Transforms.repPositionCorrectionNeeded -= CorrectionStep;
-	}
-	Transforms.CurrentPawnTrans.SetTranslation(NewLocation);
-}
 // shipping 0x1454b4200 (mc helper #34). The gate is IsClimbDriven inlined, plus the same once-per-frame / stale-data checks. The climbed
 // actor's transform:
 // - a climbed AVRPawn (AVRPawn::StaticClass 0x1453a1040; IsA then a second inlined Cast) whose UA2PlayerEntity
@@ -1047,64 +1118,7 @@ void UA2PlayerEntity::UpdateUnclimbedRemoteTransforms(FA2PlayerTransformsFragmen
 // The climbing hand's translation is multiplied by -1.0 (mulsd, constant 0x147352ca8[22284]), not negated. With neither hand climbing, shipping
 // reads the uninitialized stack vector (0x14541b81d[22284] -> 0x14541b857[22284]), so HandOffset is left default-constructed (uninitialized) here too.
 // Alpha = clamp(lastGrabNewPlayerTimer * multiLerpGrabbingPlayers) (minss 1.0 / maxss 0).
-void UA2PlayerEntity::UpdateClimbDrivenRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
-{
-	if (!IsClimbDriven(Transforms, RepData) || Transforms.UpdateRemotePawnTransformsLastFrame >= GFrameCounter)
-	{
-		return;
-	}
-	Transforms.UpdateRemotePawnTransformsLastFrame = GFrameCounter;
-	if (TimeSeconds - (double)RepData.LastTimeGotRepData > 1.0)
-	{
-		return;
-	}
 
-	InterpolateRemoteTransforms(Transforms, DeltaTime, TimeSeconds, RepData); // 0x1454c66c0
-	const FReplicatedFrequentData& Data = RepData.FrequentData;
-	AActor* ClimbedActor = Data.climbingActor;
-	const bool bLeftClimbing = Data.leftClimbing;
-	const bool bRightClimbing = Data.rightClimbing;
-	if (ClimbedActor == nullptr)
-	{
-		return;
-	}
-
-	UA2PlayerEntity* ClimbedEntity = nullptr;
-	if (ClimbedActor->IsA<AVRPawn>())
-	{
-		ClimbedEntity = Cast<AVRPawn>(ClimbedActor)->FindComponentByClass<UA2PlayerEntity>();
-	}
-	FTransform ClimbedTransform;
-	if (ClimbedEntity && ClimbedEntity->MassHandle.IsSet())
-	{
-		const FMassEntityView ClimbedView = ClimbedEntity->GetEntityView();
-		FA2PlayerTransformsFragment& ClimbedTransforms = ClimbedView.GetFragmentData<FA2PlayerTransformsFragment>();
-		const FA2PlayerReplicatedDataFragment& ClimbedRepData = ClimbedView.GetFragmentData<FA2PlayerReplicatedDataFragment>();
-		UpdateRemoteTransforms(ClimbedTransforms, DeltaTime, TimeSeconds, ClimbedRepData); // 0x14541b460[22284]
-		ClimbedEntity->ApplyRemotePawnTransform(TimeSeconds, ClimbedTransforms, ClimbedRepData);
-		ClimbedTransform = ClimbedTransforms.CurrentPawnTrans;
-	}
-	else
-	{
-		ClimbedTransform = ClimbedActor->GetActorTransform();
-	}
-	const FVector ClimbedLocation = ClimbedTransform.TransformPosition(Data.localClimbOffset);
-
-	FVector HandOffset;
-	if (bLeftClimbing)
-	{
-		HandOffset = Transforms.CurrentLeftHandTrans.GetTranslation() * -1.0;
-	}
-	else if (bRightClimbing)
-	{
-		HandOffset = Transforms.CurrentRightHandTrans.GetTranslation() * -1.0;
-	}
-
-	const FVector TargetLocation = ClimbedLocation + Transforms.CurrentPawnTrans.GetRotation().RotateVector(HandOffset);
-	const float Alpha = FMath::Clamp(Transforms.lastGrabNewPlayerTimer * Transforms.multiLerpGrabbingPlayers, 0.f, 1.f);
-	Transforms.CurrentPawnTrans.SetTranslation(FMath::Lerp(Transforms.PrevPawnTrans.GetTranslation(), TargetLocation, Alpha));
-	Transforms.lastGrabNewPlayerTimer += DeltaTime;
-}
 // shipping 0x14541c040[22284] (0x12e bytes). Rotations go through FQuat::Rotator 0x1430fd8d0[22284]; positions are the transforms' translations.
 void UA2PlayerEntity::WriteTransformsToFrequentData(const FA2PlayerTransformsFragment& Transforms, FReplicatedFrequentData& Data)
 {
