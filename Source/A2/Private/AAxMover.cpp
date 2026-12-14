@@ -1,10 +1,20 @@
 #include "AAxMover.h"
 #include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 // native thunk 0x1453574d0
 void AAxMover::DebugColorChangesByDistance()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145476510: red while moving by WPO (mode 1), green-ish while moving the component (mode 2)
+	if (CurrentMode == 1) // +0x2D8
+	{
+		WPOMaterial->SetVectorParameterValue(FName("Color"), FLinearColor(1.0f, 0.0f, 0.0f, 1.0f)); // 0x143b17cd0, 0x147408c90
+	}
+	if (CurrentMode == 2 && !bDisableComponentMove) // +0x330
+	{
+		WPOMaterial->SetVectorParameterValue(FName("Color"), FLinearColor(0.0f, 1.0f, 0.1f, 1.0f)); // 0x14866b160
+	}
 }
 
 // native thunk 0x145357530
@@ -70,6 +80,13 @@ void AAxMover::UpdateByMode(float ServerTime)
 // native thunk 0x145358d90
 void AAxMover::WPOMoveUpdate(float ServerTime)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145493b50
+	if (WPOMaterial != nullptr) // +0x2C8
+	{
+		MeshComponent->SetCustomPrimitiveDataVector3(0, CurrentLocation); // 0x143796660, +0x2E0
+		return;
+	}
+	UE_LOG(LogTemp, Warning, TEXT("AxMover: WPO Material is not defined")); // record 0x148666598 (:162)
 }
 

@@ -1,15 +1,39 @@
 #include "AA2NetworkedAudioGenerator.h"
+#include "UA2SoundComponent.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
+
+// shipping 0x1453dfa60
+AA2NetworkedAudioGenerator::AA2NetworkedAudioGenerator()
+{
+	PrimaryActorTick.bCanEverTick = false; // byte +0x3A &= ~2
+	NetworkedSound = CreateDefaultSubobject<UA2SoundComponent>(TEXT("NetworkedSound0")); // 0x1412e33d0 (transient false, required true)
+	SetRootComponent(NetworkedSound); // 0x143510cc0
+}
 
 // native thunk 0x143936e10
 void AA2NetworkedAudioGenerator::Multicast_PlaySound_Implementation(UAkAudioEvent* SoundToPlay)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145401d60
+	NetworkedSound->PostAkEvent(SoundToPlay, 0, nullptr, nullptr); // +0x310, vtable +0x600
 }
 
 // native thunk 0x14349d700
 void AA2NetworkedAudioGenerator::Server_DisableRandomSoundTimer_Implementation()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454155b0: clears the random-sound timer unless it is paused
+	UWorld* World = GetWorld();
+	if (World == nullptr)
+	{
+		return;
+	}
+	FTimerManager& TimerManager = World->GetTimerManager(); // 0x144029540
+	if (TimerManager.TimerExists(RandomSoundTimerHandle) && !TimerManager.IsTimerPaused(RandomSoundTimerHandle)) // +0x318, FindTimer 0x143fada60
+	{
+		World->GetTimerManager().ClearTimer(RandomSoundTimerHandle); // 0x143fb8fa0, then invalidated
+	}
 }
 
 // native thunk 0x14349d720

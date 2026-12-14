@@ -354,4 +354,5 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetThumbstickTurnEnabled(const bool bEnabled); // thunk 0x1453d4490
 	float PlayerScale = 0.f; // shipping +0x970 (non-reflected; SetPlayerScale 0x1455d69f0). Name INFERRED.
+	bool bHasReceivedRoles = false; // shipping +0x928 (non-reflected; set by Client_SetRoles 0x1455d2690, cleared by OnLevelEditorRolePossiblySet). Name INFERRED.
 };

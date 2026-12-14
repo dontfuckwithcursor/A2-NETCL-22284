@@ -20,7 +20,14 @@ void UArenaSettingsPanel::ModifyAwayTeamSize(int32 Change)
 // native thunk 0x145357d90
 void UArenaSettingsPanel::ModifyBestOfRounds(int32 Amount)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145571f80
+	BestOfRounds = FMath::Max(FMath::Min(Amount, 7), 1); // +0x358
+	if (BestOfRounds > 1)
+	{
+		bUsesBestOf = true; // +0x35F
+	}
+	ScheduleSendChanges(); // 0x14558f360
 }
 
 // native thunk 0x145357e20

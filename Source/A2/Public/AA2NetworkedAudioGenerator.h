@@ -24,6 +24,13 @@ public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	bool bStartWithTimerEnabled = false; // 0x02B8
 
+	AA2NetworkedAudioGenerator(); // shipping 0x1453dfa60
+
+	// Non-reflected (shipping offsets, ctor 0x1453dfa60)
+	TSet<int32> Unknown2C0; // shipping +0x2C0..+0x30F: a default-constructed TSet (MaxBits 128 at +0x2EC, FirstFree -1 at +0x2F0); element type unknown
+	class UA2SoundComponent* NetworkedSound = nullptr; // shipping +0x310 (default subobject "NetworkedSound0", the root component)
+	FTimerHandle RandomSoundTimerHandle; // shipping +0x318 (Server_Enable/DisableRandomSoundTimer)
+
 	UFUNCTION(NetMulticast, Reliable)
 	void Multicast_PlaySound(UAkAudioEvent* SoundToPlay); // thunk 0x143936e10
 	UFUNCTION(Server, Reliable)

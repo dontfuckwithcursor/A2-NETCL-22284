@@ -1,5 +1,10 @@
 #include "AA2SpawnCheckpointActor.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "AA2GameModeBase.h"
+#include "AVRPawn.h"
+#include "AVRPlayerController.h"
+#include "Engine/World.h"
 
 void AA2SpawnCheckpointActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -10,7 +15,27 @@ void AA2SpawnCheckpointActor::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 // native thunk 0x14533c3c0
 void AA2SpawnCheckpointActor::LockFromServer()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145445da0
+	if (GetLocalRole() != ROLE_Authority)
+	{
+		return;
+	}
+	AA2GameModeBase* GameMode = Cast<AA2GameModeBase>(GetWorld()->GetAuthGameMode());
+	if (GameMode == nullptr)
+	{
+		return;
+	}
+	if (GameMode->ActiveSpawnCheckpoint == this)
+	{
+		GameMode->ActiveSpawnCheckpoint = nullptr;
+	}
+	bUnlocked = false;
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2SpawnCheckpointActor, bUnlocked, this);
+	if (GetNetMode() == NM_Standalone || GetNetMode() == NM_ListenServer)
+	{
+		OnRep_Unlocked();
+	}
 }
 
 // native thunk 0x14533c930
@@ -22,18 +47,54 @@ void AA2SpawnCheckpointActor::OnRep_Unlocked()
 // native thunk 0x14533cd20
 void AA2SpawnCheckpointActor::UnlockFromClient(AVRPawn* Pawn)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14545b020: the owning connection forwards the unlock to the server (argument 0)
+	if (bUnlocked)
+	{
+		return;
+	}
+	if (AVRPlayerController* Controller = Cast<AVRPlayerController>(Pawn->Controller)) // +0x2D8
+	{
+		Controller->Server_OwningConnectionInteraction(this, 0); // 0x1455d5850 -> RPC 0x1453cd4b0
+	}
 }
 
 // native thunk 0x14533cdb0
 void AA2SpawnCheckpointActor::UnlockFromClientTest()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14545b080: UnlockFromClient with the world's local pawn (0x1455b2170, not null-checked)
+	AVRPawn* Pawn = AVRPawn::GetLocalPlayer(GetWorld());
+	if (bUnlocked)
+	{
+		return;
+	}
+	if (AVRPlayerController* Controller = Cast<AVRPlayerController>(Pawn->Controller))
+	{
+		Controller->Server_OwningConnectionInteraction(this, 0);
+	}
 }
 
 // native thunk 0x14533cdd0
 void AA2SpawnCheckpointActor::UnlockFromServer()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14545b0f0
+	if (GetLocalRole() != ROLE_Authority) // +0x160
+	{
+		return;
+	}
+	AA2GameModeBase* GameMode = Cast<AA2GameModeBase>(GetWorld()->GetAuthGameMode()); // World +0x158
+	if (GameMode == nullptr)
+	{
+		return;
+	}
+	GameMode->ActiveSpawnCheckpoint = this; // +0x450
+	bUnlocked = true; // +0x2B0
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2SpawnCheckpointActor, bUnlocked, this); // rep index 10
+	if (GetNetMode() == NM_Standalone || GetNetMode() == NM_ListenServer) // 0x1434fdb90
+	{
+		OnRep_Unlocked();
+	}
 }
 

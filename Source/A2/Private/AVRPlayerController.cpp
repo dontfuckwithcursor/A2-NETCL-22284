@@ -664,8 +664,27 @@ void AVRPlayerController::Client_SetDevInputsEnabled_Implementation(bool bEnable
 // native thunk 0x1453d3af0 -> vtable slot 492 (0x14550f2a0[22284])
 void AVRPlayerController::Client_SetRoles_Implementation(const TArray<FFleetPermEnum>& FleetPermissions)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455d2690: only a changed role list is applied
+	if (StationDashboardPermissions.Num() == FleetPermissions.Num()) // +0x918
+	{
+		bool bSame = true;
+		for (int32 Index = 0; Index < FleetPermissions.Num(); ++Index)
+		{
+			if (StationDashboardPermissions[Index].FleetId != FleetPermissions[Index].FleetId || StationDashboardPermissions[Index].Permission != FleetPermissions[Index].Permission)
+			{
+				bSame = false;
+				break;
+			}
+		}
+		if (bSame)
+		{
+			return;
+		}
+	}
+	StationDashboardPermissions = FleetPermissions; // 0x141d54d60
+	bHasReceivedRoles = true; // +0x928
+	OnClientSetStationDashboardRoles.Broadcast(); // +0xB48, 0x14322ca20
 }
 
 // native thunk 0x1453d3b90 (inlined)
@@ -1676,11 +1695,6 @@ void AVRPlayerController::HandleMothershipLoginFlowComplete(bool bWasSuccess, co
 			VRPawn->RefreshOnlineInventory();
 		}
 	}
-}
-// native thunk 0x1453d3af0 -> vtable slot 492 (0x14550f2a0[22284])
-void AVRPlayerController::Client_SetRoles_Implementation(const TArray<FFleetPermEnum>& FleetPermissions)
-{
-	StationDashboardRoles = Roles;
 }
 // 0x145510C40[22284] (roles taken by value; the callee destroys them)
 void AVRPlayerController::GetUserRolesResponseHandler(TArray<FRoleResponse> Roles)

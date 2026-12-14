@@ -307,8 +307,13 @@ void UA2PhysicsSync::ApplyServerData(const FReplicatedPhysicsObjectData& InData)
 // native thunk 0x145329990
 bool UA2PhysicsSync::IsHeldByOtherActor()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x14547cce0
+	if (PhysicsSyncRepData.owningActor == nullptr)
+	{
+		return false;
+	}
+	return PhysicsSyncRepData.owningActor != AVRPawn::GetLocalInstanceWithWorld(GetWorld()) && PhysicsSyncRepData.isHolding; // 0x1455b2040
 }
 
 // native thunk 0x1453299c0

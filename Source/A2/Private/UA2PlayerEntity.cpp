@@ -447,8 +447,17 @@ void UA2PlayerEntity::SetPawn(AVRPawn* InPawn)
 // native thunk 0x145329790
 FVector UA2PlayerEntity::GetBaseVelocity() const
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+
+	// impl 0x1454bcde0: the replicated-data fragment's FrequentData.baseVelocity (+0x70), zero without an entity view
+	FMassEntityView View;
+	if (TryGetEntityView(View)) // 0x145479450
+	{
+		if (const FA2PlayerReplicatedDataFragment* Fragment = View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>()) // 0x144b06b00
+		{
+			return Fragment->FrequentData.baseVelocity;
+		}
+	}
+	return FVector::ZeroVector;
 }
 
 // native thunk 0x1453297d0
@@ -461,8 +470,17 @@ FReplicatedFrequentData UA2PlayerEntity::GetLatestDataBP_Deprecated() const
 // native thunk 0x145329950
 FVector UA2PlayerEntity::GetRootPosition() const
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+
+	// impl 0x1454c01f0: the replicated-data fragment's FrequentData.root.position (+0x08), zero without an entity view
+	FMassEntityView View;
+	if (TryGetEntityView(View)) // 0x145479450
+	{
+		if (const FA2PlayerReplicatedDataFragment* Fragment = View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>()) // 0x144b06b00
+		{
+			return Fragment->FrequentData.root.position;
+		}
+	}
+	return FVector::ZeroVector;
 }
 
 // native thunk 0x145329a20, impl 0x1454cb380

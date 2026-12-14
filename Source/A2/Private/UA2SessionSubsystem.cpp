@@ -159,8 +159,21 @@ void UA2SessionSubsystem::FindSessionsInCL(int32 CL)
 // native thunk 0x14533c1a0
 FString UA2SessionSubsystem::GetFleetNameFromCategory(EA2SessionFleetCategory FleetCategory)
 {
-	// TODO: reconstruct from IDA
-	return FString();
+
+	// impl 0x1454bd050
+	if ((uint8)FleetCategory == 0)
+	{
+		return FString(TEXT("Rookie"));
+	}
+	if ((uint8)FleetCategory == 1)
+	{
+		return FString(TEXT("Core"));
+	}
+	if ((uint8)FleetCategory == 2)
+	{
+		return FString(TEXT("Special"));
+	}
+	return FString(TEXT("Core"));
 }
 
 // native thunk 0x14533c270
@@ -272,8 +285,17 @@ void UA2SessionSubsystem::HandleRefreshStationsCompleted()
 // native thunk 0x14533c3e0
 FString UA2SessionSubsystem::MakeStationDisplayName(const FString& StationName)
 {
-	// TODO: reconstruct from IDA
-	return FString();
+
+	// impl 0x1454c7f70: underscores become spaces
+	FString DisplayName = StationName;
+	for (int32 Index = 0; Index < DisplayName.Len(); ++Index)
+	{
+		if (DisplayName[Index] == TEXT('_'))
+		{
+			DisplayName[Index] = TEXT(' ');
+		}
+	}
+	return DisplayName;
 }
 
 

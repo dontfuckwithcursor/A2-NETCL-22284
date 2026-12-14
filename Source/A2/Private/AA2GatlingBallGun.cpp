@@ -1,5 +1,8 @@
 #include "AA2GatlingBallGun.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 
 void AA2GatlingBallGun::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -54,7 +57,18 @@ void AA2GatlingBallGun::PutAmmoActorBackInMagazine(AActor* AmmoActor)
 // native thunk 0x14531e670
 void AA2GatlingBallGun::ReloadOneBullet()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1453cbc60
+	if (ActiveAmmoActors.Num() != 0) // +0x2E8
+	{
+		PutAmmoActorBackInMagazine(ActiveAmmoActors[0]);
+	}
+	if (ActiveAmmoActors.Num() == 0)
+	{
+		GetWorld()->GetTimerManager().ClearTimer(ServerReloadTimerHandle); // +0x380 (FindTimer 0x143fada60, 0x143fb8fa0, then invalidated)
+		bGunReloading = false; // +0x36E
+		MARK_PROPERTY_DIRTY_FROM_NAME(AA2GatlingBallGun, bGunReloading, this); // rep index 11
+	}
 }
 
 // native thunk 0x14531e690

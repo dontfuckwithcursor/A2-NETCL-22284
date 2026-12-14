@@ -38,7 +38,16 @@ void AAxPlayerState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLi
 // native thunk 0x14532e8c0
 void AAxPlayerState::DoSetPlayerNameDecoration(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14556a1a0
+	if ((int32)DecorationType < NameDecoration.Num()) // +0x3D8
+	{
+		NameDecoration[(int32)DecorationType] = InNameDecoration;
+		MARK_PROPERTY_DIRTY_FROM_NAME(AAxPlayerState, NameDecoration, this); // rep index 25
+		OnDecoratedPlayerNameChanged.Broadcast(GetDecoratedPlayerName());
+		OnAnyPlayerStateUpdated.Broadcast(this);
+		OnPlayerStateUpdated.Broadcast(this);
+	}
 }
 
 // native thunk 0x14532e9a0
@@ -90,7 +99,10 @@ int32 AAxPlayerState::GetTeamSlotIndex() const
 // native thunk 0x14532ef70
 void AAxPlayerState::NotifyReplicatedDistrict()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145572950
+	OnAnyPlayerStateUpdated.Broadcast(this); // 0x1496fa750
+	OnPlayerStateUpdated.Broadcast(this);    // +0x388
 }
 
 // native thunk 0x14532ef70
@@ -120,7 +132,11 @@ void AAxPlayerState::NotifyReplicatedTeamSlotIndex()
 // native thunk 0x14532f370
 void AAxPlayerState::OnRep_NameDecoration()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145577d60
+	OnDecoratedPlayerNameChanged.Broadcast(GetDecoratedPlayerName()); // +0x370, 0x14556ca30
+	OnAnyPlayerStateUpdated.Broadcast(this);
+	OnPlayerStateUpdated.Broadcast(this);
 }
 
 // native thunk 0x14532f6b0
@@ -162,7 +178,17 @@ void AAxPlayerState::Server_SetPresenceString_Implementation(const FString& NewP
 // native thunk 0x14532fe10
 void AAxPlayerState::SetPlatformPlayerName(const FString& NewPlatformPlayerName)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455846f0
+	PlatformPlayerName = NewPlatformPlayerName; // +0x3E8
+	if (!bAnonymousModeEnabled) // +0x3D0
+	{
+		SetPlayerName(NewPlatformPlayerName); // vtable +0x760
+		OnPlayerNameChanged.Broadcast(NewPlatformPlayerName); // +0x358
+		OnDecoratedPlayerNameChanged.Broadcast(GetDecoratedPlayerName());
+		OnAnyPlayerStateUpdated.Broadcast(this);
+		OnPlayerStateUpdated.Broadcast(this);
+	}
 }
 
 // native thunk 0x14532feb0

@@ -43,6 +43,8 @@ public:
 	/** shipping +0x350: native multicast delegate broadcast with GetPlayerName() by OnRep_PlayerName (slot 228, 0x14520e310). */
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnAxPlayerNameChanged, const FString&);
 	FOnAxPlayerNameChanged OnPlayerNameChanged;
+	/** CL 31419 shipping +0x370: broadcast with GetDecoratedPlayerName() whenever the name or its decorations change. Name INFERRED. */
+	FOnAxPlayerNameChanged OnDecoratedPlayerNameChanged;
 	/** per-instance listener list (shipping +0x368) */
 	FOnAxPlayerStateUpdated OnPlayerStateUpdated;
 
