@@ -35,6 +35,40 @@ void AA2SharedSASKioskActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	}
 }
 
+// slot 227, 0x145452be0
+void AA2SharedSASKioskActor::SetWidgetShown(bool bShown)
+{
+	if (!IsValid(WidgetCoreComponent))
+	{
+		return;
+	}
+	if (!bShown)
+	{
+		WidgetCoreComponent->ReturnWidget(); // 0x14557dfa0
+		GetWorldTimerManager().ClearTimer(ProximitySortTimerHandle); // only when the handle is set
+		return;
+	}
+	WidgetCoreComponent->RequestWidgetAtTransform(WidgetTargetComponent->GetComponentTransform()); // 0x14557d4d0
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
+	{
+		UpdatePlayers(LocalPawn->ClientVersionOfServerOnlySettingsAndSafetyData); // +0x1C18, 0x14545ca40
+	}
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
+	{
+		OnSettingsAndSafetyUpdated(LocalPawn->SettingsAndSafetyData); // +0x1CD0, 0x14533b630
+	}
+	if (PlayerSortType == EA2SharedSASPlayerSortType::Proximity) // +0x360
+	{
+		GetWorldTimerManager().SetTimer(ProximitySortTimerHandle, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld())) // lambda 0x14545cd70 (shared with SetPlayerSortingType)
+			{
+				UpdatePlayers(LocalPawn->ClientVersionOfServerOnlySettingsAndSafetyData);
+			}
+		}), 10.f, true, -1.f);
+	}
+}
+
 // 0x145444000
 void AA2SharedSASKioskActor::LoadCredits()
 {

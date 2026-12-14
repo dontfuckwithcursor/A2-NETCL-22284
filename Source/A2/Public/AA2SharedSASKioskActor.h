@@ -42,6 +42,9 @@ public:
 	// 0x145444000: reads the credits file (Temporary/credits.json) and hands the names to UpdateCredits.
 	void LoadCredits();
 
+	// slot 227, 0x145452be0: also refreshes the player list / settings and (re)starts or stops proximity sorting.
+	virtual void SetWidgetShown(bool bShown) override;
+
 private:
 	EA2SharedSASPlayerSortType PlayerSortType = (EA2SharedSASPlayerSortType)0; // shipping +0x360 (non-reflected). Name INFERRED.
 	FTimerHandle ProximitySortTimerHandle;  // shipping +0x368 (SetPlayerSortingType 0x145452060). Name INFERRED.

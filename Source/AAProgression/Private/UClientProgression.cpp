@@ -136,7 +136,12 @@ void UClientProgression::SetProgress(const FGuid& QuestID, const uint8 Progress)
 // native thunk 0x14471a170
 void UClientProgression::SetTransmissionEchoCollected(const FGuid& EchoSeriesID, const int32 EchoSeriesValue) const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x144715360
+	if (PlayerQuestComponent != nullptr) // +0x540
+	{
+		PlayerQuestComponent->Server_SetTransmissionEchoCollected(EchoSeriesID, EchoSeriesValue);
+	}
 }
 
 // native thunk 0x14471a290

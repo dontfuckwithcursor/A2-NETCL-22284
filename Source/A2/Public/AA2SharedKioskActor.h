@@ -52,4 +52,7 @@ public:
 
 	AA2SharedKioskActor(); // 0x14542b1d0
 	virtual void BeginPlay() override; // 0x145434900
+
+	// vtable slot 227 (new in this class), 0x145452b90: shows the widget at WidgetTargetComponent or returns it. Name INFERRED.
+	virtual void SetWidgetShown(bool bShown);
 };
