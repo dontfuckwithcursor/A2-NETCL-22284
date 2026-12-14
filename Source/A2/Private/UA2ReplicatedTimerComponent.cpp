@@ -9,6 +9,30 @@
 // LogA2ReplicatedTimers: category 0x149d7bd20 (shared with A2ReplicatedTimerSubsystem.cpp).
 DEFINE_LOG_CATEGORY(LogA2ReplicatedTimers);
 
+UA2ReplicatedTimerComponent::UA2ReplicatedTimerComponent()
+{
+	// 0x1454663e0
+	SetIsReplicatedByDefault(true); // 0x1437183b0
+	PrimaryComponentTick.bCanEverTick = false; // +0x42 &= ~2
+}
+
+void UA2ReplicatedTimerComponent::BeginPlay()
+{
+	// slot 118, 0x14546df10
+	AActor* Owner = GetOwner();
+	if (!Owner->GetIsReplicated()) // +0x67 & 8
+	{
+		// LOGREC 0x148665f90 (A2ReplicatedTimerComponent.cpp:293)
+		UE_LOG(LogA2ReplicatedTimers, Error, TEXT("Replicated Timer %s is placed on actor %s, which is not replicated. Timer will not function"), *GetReadableName(), *Owner->GetHumanReadableName()); // vtable +0x430, owner +0x6A8
+	}
+	if (GetOwner()->GetLocalRole() == ROLE_Authority) // +0x160
+	{
+		TimeRemaining = TimerLength; // +0x100 <- +0xD8
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2ReplicatedTimerComponent, TimeRemaining, this); // rep index 5
+	}
+	Super::BeginPlay(); // 0x1436f9ba0 (shipping calls it last)
+}
+
 void UA2ReplicatedTimerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);

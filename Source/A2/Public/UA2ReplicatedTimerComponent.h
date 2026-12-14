@@ -24,7 +24,7 @@ public:
 	UPROPERTY(BlueprintAssignable)
 	FTimerTextUpdated OnTextUpdated; // 0x00C8
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Replicated, Category="A2")
-	float TimerLength = 0.f; // 0x00D8
+	float TimerLength = 5.f; // 0x00D8
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	bool bResetWhenFinished = false; // 0x00DC
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -38,7 +38,9 @@ public:
 	UPROPERTY(VisibleInstanceOnly, ReplicatedUsing=OnRep_TimeRemaining, Category="A2")
 	float TimeRemaining = 0.f; // 0x0100
 
+	UA2ReplicatedTimerComponent(); // 0x1454663e0
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override; // slot 118, 0x14546df10
 
 	UFUNCTION(BlueprintPure, Category="A2")
 	float GetTimeElapsed() const; // thunk 0x145335070

@@ -212,3 +212,14 @@ void AA2PlayerProxy::Tick(float DeltaSeconds)
 	PlayerRenderer->PushReplicatedState(Data, Cosmetics); // 0x1454152f0[22284], call site 0x14537a848[22284]
 }
 #endif // CL 22284 reference (stubbed)
+
+void AA2PlayerProxy::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// slot 115, 0x1453c5e00
+	if (PlayerRenderer) // +0x2C8
+	{
+		PlayerRenderer->Destroy(); // 0x1434eda20
+		PlayerRenderer = nullptr;
+	}
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+}

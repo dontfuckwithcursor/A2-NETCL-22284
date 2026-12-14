@@ -8,6 +8,70 @@
 #include "Engine/CollisionProfile.h"
 #include "Engine/GameInstance.h"
 #include "A2Log.h"
+#include "A2NetVarUtils.h"
+
+AGatekeeperVolume::AGatekeeperVolume()
+{
+	// 0x14542d600
+	RootSceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootScene")); // +0x2E0
+	RootComponent = RootSceneComponent;
+	GateCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("GateCollider")); // +0x2A8
+	GateCollider->SetupAttachment(RootComponent);
+	PermCheckerCollider = CreateDefaultSubobject<UBoxComponent>(TEXT("PermCheckerCollider")); // +0x2C0
+	PermCheckerCollider->SetupAttachment(RootComponent);
+	PrimaryActorTick.bCanEverTick = false;           // +0x3A &= 0xF9
+	PrimaryActorTick.bStartWithTickEnabled = false;
+}
+
+void AGatekeeperVolume::BeginPlay()
+{
+	// slot 114, 0x1454360b0
+	Super::BeginPlay(); // 0x1434e8890
+	PermCheckerCollider->OnComponentBeginOverlap.AddDynamic(this, &AGatekeeperVolume::PermCheckerOverlapped);
+	PermCheckerCollider->OnComponentEndOverlap.AddDynamic(this, &AGatekeeperVolume::PermCheckerEndOverlapped);
+	TArray<USceneComponent*> Children;
+	GateCollider->GetChildrenComponents(true, Children); // 0x1437c9c50
+	GateColliders.Add(GateCollider);
+	for (USceneComponent* Child : Children)
+	{
+		if (UBoxComponent* Box = Cast<UBoxComponent>(Child))
+		{
+			GateColliders.Add(Box);
+		}
+	}
+	CollectLockedIndicators(); // 0x14543ec90
+	// 0x145427d90: config.gateKeeperVolumes object subscription (FNames 0x149d70ad8 / 0x149d712b8), handle kept at +0x2F0
+	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem;
+	static const FName NAME_Config(TEXT("config"));
+	static const FName NAME_GateKeeperVolumes(TEXT("gateKeeperVolumes"));
+	const FNetVarRef Group = FNetVarRef::FindOrAddObject(NetVarSystem->GetRootRef(), NAME_Config, NAME_GateKeeperVolumes);
+	GateKeeperSubscription = NetVarSystem->SubscriptionManager->Subscribe(Group, this, FString(TEXT("AGatekeeperVolume::HandleNetVarUpdate")), &AGatekeeperVolume::HandleNetVarUpdate);
+}
+
+void AGatekeeperVolume::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	// slot 115, 0x14543d9b0
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+	if (EndPlayReason != EEndPlayReason::Quit)
+	{
+		A2UnsubscribeNetVar(this, GateKeeperSubscription); // 0x14545b3b0 (copy)
+	}
+}
+
+void AGatekeeperVolume::CollectLockedIndicators()
+{
+	// 0x14543ec90
+	LockedIndicators.Empty(); // +0x2D0
+	TArray<UStaticMeshComponent*> Meshes;
+	GetComponents<UStaticMeshComponent>(Meshes);
+	for (UStaticMeshComponent* Mesh : Meshes)
+	{
+		if (Mesh->GetName().StartsWith(FString("LockedIndicator"))) // 0x140fde250, IgnoreCase
+		{
+			LockedIndicators.Add(Mesh);
+		}
+	}
+}
 
 // native thunk 0x145375aa0
 void AGatekeeperVolume::HandleNetVarUpdate()

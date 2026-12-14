@@ -42,3 +42,14 @@ void AA2NetworkedAudioGenerator::Server_EnableRandomSoundTimer_Implementation()
 	// TODO: reconstruct from IDA
 }
 
+void AA2NetworkedAudioGenerator::BeginPlay()
+{
+	// slot 114, 0x1453ea0e0
+	Super::BeginPlay(); // 0x1434e8890
+	PlusMinusTimerRandomizationPct = FMath::Clamp(PlusMinusTimerRandomizationPct, 0, 100); // +0x2B4
+	if (bStartWithTimerEnabled) // +0x2B8
+	{
+		Server_EnableRandomSoundTimer(); // RPC stub 0x145321e60
+	}
+}
+

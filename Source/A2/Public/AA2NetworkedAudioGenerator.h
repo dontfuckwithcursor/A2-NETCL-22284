@@ -26,6 +26,8 @@ public:
 
 	AA2NetworkedAudioGenerator(); // shipping 0x1453dfa60
 
+	virtual void BeginPlay() override; // slot 114, 0x1453ea0e0
+
 	// Non-reflected (shipping offsets, ctor 0x1453dfa60)
 	TSet<int32> Unknown2C0; // shipping +0x2C0..+0x30F: a default-constructed TSet (MaxBits 128 at +0x2EC, FirstFree -1 at +0x2F0); element type unknown
 	class UA2SoundComponent* NetworkedSound = nullptr; // shipping +0x310 (default subobject "NetworkedSound0", the root component)

@@ -50,6 +50,7 @@ public:
 
 	AA2PlayerProxy(const FObjectInitializer& ObjectInitializer);
 	virtual void BeginPlay() override;           // 0x1453b9fb0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x1453c5e00
 	virtual void Tick(float DeltaSeconds) override; // 0x1453ceb00
 	virtual void SetActorHiddenInGame(bool bNewHidden) override; // 0x1453cd810 (jumps to AActor::SetActorHiddenInGame)
 
