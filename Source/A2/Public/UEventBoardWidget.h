@@ -51,4 +51,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void TestFunction(); // thunk 0x145372110
+
+	// 0x145581180 (native; "SetEventText" in its log): fills Event0..Event2 from Events, empty text for missing entries.
+	void SetEvents(TArray<FStationEventResponse> Events);
 };

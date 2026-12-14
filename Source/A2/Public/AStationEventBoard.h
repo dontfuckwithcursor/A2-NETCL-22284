@@ -39,4 +39,11 @@ public:
 	void ProximityBoxOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x14539bab0
 	UFUNCTION()
 	void TestFunction() const; // thunk 0x14539d9b0
+
+	AStationEventBoard(); // 0x14542df50
+	virtual void BeginPlay() override; // 0x145436a30
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14543da10
+
+	// Non-reflected: last events copied from AStationDashboardManager (shipping +0x2C0).
+	TArray<FStationEventResponse> StationEvents;
 };

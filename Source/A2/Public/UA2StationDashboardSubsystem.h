@@ -68,6 +68,9 @@ private:
 	FTimerHandle TimerHandle_C93C0;        // +0xB0
 	FTimerHandle TimerHandle_D24D0;        // +0xB8
 public:
+	// CL 31419: set by AStationDashboardManager::BeginPlay 0x1454b1530 (shipping +0xF0, non-reflected raw pointer).
+	class AStationDashboardManager* StationDashboardManager = nullptr;
+public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void RefreshFleets(); // thunk 0x14534da50
 };

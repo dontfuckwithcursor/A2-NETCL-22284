@@ -2,6 +2,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "NetVarRef.h"
+#include "NetVarSubscriptionRegistry.h"
 #include "A2Types.h"
 #include "GameFramework/Actor.h"
 #include "UObject/NoExportTypes.h"
@@ -37,4 +39,19 @@ public:
 	void TestTriggerFireworksOff(); // thunk 0x14534e490
 	UFUNCTION()
 	void TestTriggerFireworksOn(); // thunk 0x14534e4c0
+
+	AA2StationFireworksActor(); // 0x14542be00
+	virtual void BeginPlay() override; // 0x145434f20
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14543d330
+	virtual void Tick(float DeltaSeconds) override; // 0x145456a30
+
+	// 0x14545a4d0: config.visualEffects.fireworksOn handler (also the two test UFUNCTIONs).
+	void SetFireworksActive(const bool& bActive);
+	// 0x14543f630: repetition timer; every firework gets a new random start delay.
+	void ResetFireworkDelays();
+
+	// Non-reflected (shipping offsets)
+	TArray<float> FireworkDelays;                  // +0x2A0, one per FireworkRelativeLocations entry
+	FTimerHandle RepetitionTimer;                  // +0x310
+	FNetVarSubscriptionHandle FireworksSubscription; // +0x3B0
 };
