@@ -651,6 +651,7 @@
 #include "UA2GameInstance.h"
 #include "USpectatorManager.h"
 #include "AAxPlayerState.h"
+#include "UA2ToolSpawnerComponent.h"
 #include "AA2GatlingBallGun.h"
 #include "ACTFBall.h"
 #include "UA2ModerationSubsystem.h"
@@ -744,6 +745,16 @@ FTeamColor AVRPawn::MakeNoPreferenceTeamColor()
 	return Color;
 }
 // shipping: sub_145425A80(entity) builds an entity view, sub_144754EA0(view, FA2PlayerCosmeticsFragment::StaticStruct()) returns the fragment
+// CL 31419 0x1455b1d60 (name INFERRED): the entity's replicated-data fragment, or null without an entity view.
+static FA2PlayerReplicatedDataFragment* GetReplicatedDataFragment(const UA2PlayerEntity* Entity)
+{
+	FMassEntityView View;
+	if (!Entity->TryGetEntityView(View)) // 0x145479450
+	{
+		return nullptr;
+	}
+	return View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>(); // StaticStruct 0x145325100, 0x144b06b00
+}
 FA2PlayerCosmeticsFragment* AVRPawn::GetCosmeticsFragment() const
 {
 	// entity->GetEntityView() 0x145425A80[22284] + GetFragmentData 0x144b06c00 (StaticStruct 0x145325230), inlined in shipping with no null
@@ -4419,9 +4430,9 @@ AVRPawn* AVRPawn::GetLocalVRPawn(UObject* WorldContextObject)
 // impl sub_1454EB150
 int32 AVRPawn::GetPawnTeamIndex() const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+
+	// impl 0x1455b2300
+	return TeamComponent->GetPawnTeamIndex(); // +0x1A28, 0x1453c74d0 (int8, sign-extended)
 }
 
 // native thunk 0x1453a9730
@@ -4479,17 +4490,27 @@ int32 AVRPawn::GetPlayerIndex() const
 // impl 0x1455b2a50
 FString AVRPawn::GetPlayerName(UWorld* World, int32 ID)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+
+	// impl 0x1455b2a50: the name is the player state's in CL 31419 (storedName is gone); the world bucket is FindOrAdd'ed
+	TMap<int32, AVRPawn*>& Players = PlayersByWorld.FindOrAdd(GetWorldInstanceKey(World)); // 0x145599df0
+	AVRPawn* const* Found = Players.Find(ID);
+	if (Found == nullptr)
+	{
+		return FString(TEXT("None"));
+	}
+	return (*Found)->GetPlayerState()->GetPlayerName(); // +0x2C0, 0x143d69880 (no null check)
 }
 
 // native thunk 0x1453a9aa0 (inline)
 FString AVRPawn::GetPlayerNameDecoration(EA2NameTagDecoration DecorationType) const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+
+	// impl 0x1455b2e00: the decoration lives on AAxPlayerState in CL 31419
+	if (AAxPlayerState* AxPlayerState = Cast<AAxPlayerState>(GetPlayerState()))
+	{
+		return AxPlayerState->GetPlayerNameDecoration(DecorationType);
+	}
+	return TEXT("");
 }
 
 // native thunk 0x1453a9b80
@@ -4507,9 +4528,24 @@ FString AVRPawn::GetPlayerNameFromState() const
 // impl 0x1455b2ed0
 FVector AVRPawn::GetPositionByID(UWorld* world, int32 id)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+
+	// impl 0x1455b2ed0: copies the world's player map (0x141a3b3e0), then the player's replicated root position
+	const TMap<int32, AVRPawn*>* PlayersInWorld = PlayersByWorld.Find(GetWorldInstanceKey(world));
+	if (PlayersInWorld == nullptr)
+	{
+		return FVector::ZeroVector;
+	}
+	const TMap<int32, AVRPawn*> Players = *PlayersInWorld;
+	AVRPawn* const* Found = Players.Find(id);
+	if (Found == nullptr || (*Found)->entity == nullptr) // +0x1A30
+	{
+		return FVector::ZeroVector;
+	}
+	if (const FA2PlayerReplicatedDataFragment* Fragment = GetReplicatedDataFragment((*Found)->entity)) // 0x1455b1d60
+	{
+		return Fragment->FrequentData.root.position; // fragment +0x08
+	}
+	return FVector::ZeroVector;
 }
 
 // native thunk 0x1453a9ce0
@@ -4636,8 +4672,37 @@ void AVRPawn::HandleGamemodeStopped()
 // impl 0x1455b3e20
 void AVRPawn::HandleSpawnPointOverride()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455b3e20
+	if (!HasAuthority() || bHasAlreadyBeenTeleportedToOverriddenSpawn) // 0x1413935b0
+	{
+		return;
+	}
+	uint8* Values = UA2Config::GetConfigValues(this); // 0x1452ffb20 (+0x130), re-read for every key in shipping
+	if (!*A2ConfigValuePtr<const bool>(Values, A2ConfigKeys::overrideSpawnPoint))
+	{
+		return;
+	}
+	const FVector OverrideLocation(
+		*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnLocationX),
+		*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnLocationY),
+		*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnLocationZ));
+	bHasAlreadyBeenTeleportedToOverriddenSpawn = true;
+	SetVelocity(FVector::ZeroVector, false); // 0x1455c6870
+	const FRotator OverrideRotation(
+		*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnRotationPitch),
+		*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnRotationYaw),
+		*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnRotationRoll));
+	rightHandCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730
+	leftHandCollision->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	bQueuedToEnableHandCollision = true; // +0x16F9
+	if (*CfgUseRollbackPlayer) // +0xF28
+	{
+		RollbackPlayerComponent->State.Position = OverrideLocation;              // +0x7B0 -> +0xB0 +0x1D8
+		RollbackPlayerComponent->State.Rotation = OverrideRotation.Quaternion(); // 0x1410a9780, +0x1F0
+		RollbackPlayerComponent->RootCollision->SetWorldLocation(OverrideLocation, false, nullptr, ETeleportType::None); // +0x1000, 0x1437e1670
+	}
+	TeleportTo(OverrideLocation, OverrideRotation, false, true); // vtable +0x5C8
 }
 
 // native thunk 0x1453aa450
@@ -4784,10 +4849,36 @@ void AVRPawn::GenerateBallSimInput(int32 SimIndex, int32 Frame, bool bLastSubSte
 }
 // native thunk 0x1453aaf30
 // impl 0x1455b88a0
+static bool IsLocalPlayerPawn(const APawn* Pawn); // 0x145443080, defined below
 void AVRPawn::OnControllerChanged(APawn* pawn, AController* oldController, AController* newController)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455b88a0 (unchanged from CL 22284 apart from the LocalPawnByWorld insert, 0x1411de620)
+	if (oldController != nullptr)
+	{
+		RemoveTickPrerequisiteActor(oldController); // vtable +0x380
+	}
+	if (newController == nullptr)
+	{
+		return;
+	}
+	if (AVRPlayerController* VRController = Cast<AVRPlayerController>(newController))
+	{
+		vrController = VRController;
+		LocalInstance = nullptr; // qword_149d7a850
+	}
+	else
+	{
+		vrController = nullptr;
+	}
+	newController->AttachToActor(this, FAttachmentTransformRules::SnapToTargetIncludingScale, NAME_None); // 0x1434e8360, rules 0x149653b08
+	AddTickPrerequisiteActor(newController); // vtable +0x370
+	if (IsLocalPlayerPawn(pawn) && vrController != nullptr) // 0x145443080
+	{
+		LocalPawnByWorld.Add(GetWorldInstanceKey(GetWorld()), this);
+		LocalInstance = this;
+		OnProperLocalBegin(); // 0x1455b9e40
+	}
 }
 
 // 0x145579390 (non-UFUNCTION): plays a haptic value on the hand unless a haptic feedback effect is already active there
@@ -5614,8 +5705,43 @@ void AVRPawn::WriteSettingsAndSafetyPersistentData()
 // impl 0x1455bcd60
 void AVRPawn::PlayerConfigNetVarsChanged()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455bcd60 (CL 31419): the movement tuning moved to the rollback player config; what is left here. UA2Config values
+	// (0x1452ffb20 +0x130) are re-read for every key.
+	uint8* Cfg = UA2Config::GetConfigValues(this);
+	auto CfgBool = [Cfg](const FA2ConfigKey& Key) { return *A2ConfigValuePtr<const bool>(Cfg, Key); };
+	auto CfgFloat = [Cfg](const FA2ConfigKey& Key) { return *A2ConfigValuePtr<const float>(Cfg, Key); };
+
+	GravityComponent->DefaultPlayerGravity = CfgFloat(A2ConfigKeys::defaultPlayerGravity); // 0x149d71328
+	GravityComponent->UpdateTotalGravity(); // 0x1453d2ff0
+	bEnableThrusters = CfgBool(A2ConfigKeys::enableThrusters); // shipping +0x184A (0x149d713b8)
+	bEnableBrake = CfgBool(A2ConfigKeys::enableBrake);         // shipping +0xA58 (0x149d713e8)
+	const bool bEnableTools = CfgBool(A2ConfigKeys::enableTools); // 0x149d713f0
+	if (ToolSpawnerComponent != nullptr)
+	{
+		if (bEnableTools)
+		{
+			ToolSpawnerComponent->Activate(false); // vtable +0x2C0
+		}
+		else
+		{
+			ToolSpawnerComponent->Deactivate(); // vtable +0x2C8
+		}
+		ToolSpawnerComponent->SetComponentTickEnabled(bEnableTools); // vtable +0x3D8
+	}
+	if (LeftGrabber != nullptr)
+	{
+		LeftGrabber->bRequireGrabLineOfSight = *CfgEnableEdgeOnlyStaticGrabbing; // grabber +0x198 = *(shipping +0xAC0)
+	}
+	if (RightGrabber != nullptr)
+	{
+		RightGrabber->bRequireGrabLineOfSight = *CfgEnableEdgeOnlyStaticGrabbing;
+	}
+	if (IsLocallyControlled()) // vtable +0x7D8
+	{
+		enableHandCollision = CfgBool(A2ConfigKeys::enableHandCollision); // 0x149d71568
+		bEnableTouchUI = CfgBool(A2ConfigKeys::EnableTouchUI);            // 0x149d717b0
+	}
 }
 
 // native thunk 0x1453ac4e0
@@ -6469,8 +6595,12 @@ void AVRPawn::SetPersonalBubbleSize(const EA2PersonalBubbleSize Size)
 // impl 0x145504170[22284]
 void AVRPawn::SetPlayerNameDecoration(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455c6790
+	if (AAxPlayerState* AxPlayerState = Cast<AAxPlayerState>(GetPlayerState()))
+	{
+		AxPlayerState->SetPlayerNameDecoration(InNameDecoration, DecorationType);
+	}
 }
 
 // native thunk 0x1453af150
@@ -6725,8 +6855,36 @@ void AVRPawn::TeleportPawn(const FVector& DestLocation, const FRotator& DestRota
 // impl 0x1455ce140
 void AVRPawn::UpdateAllBallIndicatorsInGamemode(bool bEnable)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455ce140
+	if (!IsLocallyControlled() || TeamComponent->GameModeSlot == nullptr || TeamComponent->GameModeSlot->DiscEntities.Num() == 0)
+	{
+		return;
+	}
+	for (int32 Index = 0; Index < TeamComponent->GameModeSlot->DiscEntities.Num(); ++Index) // re-read every iteration
+	{
+		ADiscEntity* Disc = Cast<ADiscEntity>(TeamComponent->GameModeSlot->DiscEntities[Index]);
+		if (Disc == nullptr)
+		{
+			continue;
+		}
+		UHUDIndicatorComponent* Indicator = Disc->FindComponentByClass<UHUDIndicatorComponent>();
+		if (Indicator == nullptr)
+		{
+			continue;
+		}
+		if (bEnable)
+		{
+			Indicator->AddWidgetsToLocalPlayer();
+			Disc->SetVisibilityOfDiscComponents(bEnable);
+		}
+		else if (!Disc->bIsPersonalBall || (Disc->PlayerWhoSpawnedThisBall != nullptr && Disc->PlayerWhoSpawnedThisBall != this)) // +0x302, +0x490
+		{
+			Indicator->RemoveWidgetsFromLocalPlayer();
+			Disc->SetVisibilityOfDiscComponents(false);
+		}
+		currentDiscEntity = Disc;
+	}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -6776,8 +6934,28 @@ static int32 AddItemAndLinkedItems(AVRPawn* Pawn, FName ItemId)
 // impl 0x1455abbb0
 void AVRPawn::UpdateBallIndicators(bool bEnable, ADiscEntity* Ball)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x1455abbb0: the game mode slot moved to the team component (+0x1A28 -> +0x138) in CL 31419
+	if (Ball == nullptr || TeamComponent->GameModeSlot == nullptr)
+	{
+		return;
+	}
+	UHUDIndicatorComponent* Indicator = Ball->FindComponentByClass<UHUDIndicatorComponent>(); // 0x1434f7b60
+	if (Indicator == nullptr)
+	{
+		return;
+	}
+	if (bEnable && TeamComponent->GameModeSlot->DiscEntities.Contains(Ball)) // +0x2A8
+	{
+		Indicator->AddWidgetsToLocalPlayer(); // 0x14546ad40
+	}
+	else
+	{
+		Indicator->RemoveWidgetsFromLocalPlayer();
+		bEnable = false;
+	}
+	Ball->SetVisibilityOfDiscComponents(bEnable); // 0x144a32730
+	currentDiscEntity = Ball; // +0x1940
 }
 
 // native thunk 0x1453b0a20
@@ -10128,76 +10306,6 @@ void AVRPawn::UpdateFrictionClimb(float DeltaSeconds)
 	HandSurfaceStates[1].bGrabFriction = true;
 	HandSurfaceStates[0].bGrabFriction = true;
 }
-// native thunk 0x1453ac470
-// impl 0x1455bcd60
-void AVRPawn::PlayerConfigNetVarsChanged()
-{
-	// Every value is a UA2Config read (sub_14529DA20 = config value block + offset global + 1).
-	uint8* Cfg = UA2Config::GetConfigValues(this);
-	auto CfgBool = [Cfg](const FA2ConfigKey& Key) { return *A2ConfigValuePtr<const bool>(Cfg, Key); };
-	auto CfgFloat = [Cfg](const FA2ConfigKey& Key) { return *A2ConfigValuePtr<const float>(Cfg, Key); };
-
-	GravityComponent->DefaultPlayerGravity = CfgFloat(A2ConfigKeys::defaultPlayerGravity); // +0x930 -> +0xB4 (0x149C54D18[22284])
-	GravityComponent->UpdateTotalGravity();
-	bEnableThrusters = CfgBool(A2ConfigKeys::enableThrusters);                   // +0x1C89 (54D64)
-	SmallThrusterEndStrength = CfgFloat(A2ConfigKeys::smallThrusterEndStrength); // +0x9B8 (54D40)
-	MaxThrusterSpeed = CfgFloat(A2ConfigKeys::maxThrusterSpeed);                 // +0x9A0 (54D58)
-	bEnableBrake = CfgBool(A2ConfigKeys::enableBrake);                           // +0xAB8 (54D7C)
-	PreviousBrakeStrength = BrakeStrength;                                       // +0xA00 = +0x9EC
-	SmallThrusterDeAccelAngleStartCos = FMath::Cos(SmallThrusterDeAccelAngleStartCos * 0.017453292f); // shipping takes cos of the member itself (0x1454f5838[22284])
-	BrakeStrength = CfgFloat(A2ConfigKeys::brakeStrength);                       // +0x9EC (54D1C)
-	SmallThrusterBeginStrength = CfgFloat(A2ConfigKeys::smallThrusterBeginStrength); // +0x9B0 (54D3C)
-	originalSmallThrusterBeginStrength = SmallThrusterBeginStrength;             // +0x9B4
-	if (LeftGrabber != nullptr)
-	{
-		LeftGrabber->bRequireGrabLineOfSight = *CfgEnableEdgeOnlyStaticGrabbing; // 0x1454A9B70[22284]: grabber +0x198 = *(+0xC70)
-	}
-	if (RightGrabber != nullptr)
-	{
-		RightGrabber->bRequireGrabLineOfSight = *CfgEnableEdgeOnlyStaticGrabbing;
-	}
-	if (IsLocallyControlled()) // vtable +0x7D8
-	{
-		const bool bWasHandCollisionEnabled = enableHandCollision;
-		enableHandCollision = CfgBool(A2ConfigKeys::enableHandCollision); // +0xA60 (54E38)
-		if (!bWasHandCollisionEnabled && enableHandCollision)
-		{
-			ResetHandCollisions(); // 0x145501900[22284]
-		}
-		bEnableTouchUI = CfgBool(A2ConfigKeys::EnableTouchUI); // +0x952 (54F30)
-	}
-	shouldClampSpeedOnGrabbed = CfgBool(A2ConfigKeys::shouldClampSpeedOnGrabbed); // +0xD48 (54E74)
-	clampSpeedOnGrabbed = CfgFloat(A2ConfigKeys::clampSpeedOnGrabbed);             // +0xD4C (54E78)
-	enableGrabBoost = CfgBool(A2ConfigKeys::enableGrabBoost);                     // +0xB5C (54D9C)
-	FrictionClimbFrictionStrength = CfgFloat(A2ConfigKeys::FrictionClimbFrictionStrength);         // +0xCF8 (54F20)
-	FrictionClimbGripFrictionStrength = CfgFloat(A2ConfigKeys::FrictionClimbGripFrictionStrength); // +0xCFC (54F24)
-	StrongFrictionClimbImpactSurfaceAngleThreshold = -FMath::Cos(CfgFloat(A2ConfigKeys::StrongFrictionClimbImpactSurfaceAngleThreshold) * 0.017453292f); // +0xD00 (54F28)
-	WeakFrictionClimbImpactSurfaceAngleThreshold = -FMath::Cos(CfgFloat(A2ConfigKeys::WeakFrictionClimbImpactSurfaceAngleThreshold) * 0.017453292f);     // +0xD04 (54F2C)
-	RollbackInputOffset = FMath::RoundToInt(CfgFloat(A2ConfigKeys::rollbackInputOffset)); // +0xD1C; offset global 0x149C54ED0[22284] (schema name as decoded)
-	if (PushOffSpeedCurve != nullptr) // +0xD20
-	{
-		FRichCurve& Curve = PushOffSpeedCurve->FloatCurve; // +0x30
-		Curve.Reset(); // 0x143869170
-		const FKeyHandle K1 = Curve.AddKey(CfgFloat(A2ConfigKeys::pushOffSpeedKey1), CfgFloat(A2ConfigKeys::pushOffSpeedValue1)); // 0x14384cb70
-		const FKeyHandle K2 = Curve.AddKey(CfgFloat(A2ConfigKeys::pushOffSpeedKey2), CfgFloat(A2ConfigKeys::pushOffSpeedValue2));
-		const FKeyHandle K3 = Curve.AddKey(CfgFloat(A2ConfigKeys::pushOffSpeedKey3), CfgFloat(A2ConfigKeys::pushOffSpeedValue3));
-		const FKeyHandle K4 = Curve.AddKey(CfgFloat(A2ConfigKeys::pushOffSpeedKey4), CfgFloat(A2ConfigKeys::pushOffSpeedValue4));
-		Curve.SetKeyInterpMode(K1, RCIM_Linear); // 0x14386d070: key byte +0 (InterpMode) = 0, then AutoSetTangents
-		Curve.SetKeyInterpMode(K2, RCIM_Linear);
-		Curve.SetKeyInterpMode(K3, RCIM_Linear);
-		Curve.SetKeyInterpMode(K4, RCIM_Linear);
-	}
-	if (bDoDebugMovement)
-	{
-		BoostComponent->bBoostEconomyEnabled = false; // +0x1BE0 -> +0xC8
-		bEnableThrusters = true;
-		SmallThrusterBeginStrength = 800.0f;
-		SmallThrusterEndStrength = 800.0f;
-		MaxThrusterSpeed = 800.0f;
-		bEnableBrake = true;
-		BrakeStrength = 1500.0f;
-	}
-}
 // native thunk 0x1453ace70 -> vtable slot 331 (sub_145502360)
 void AVRPawn::Server_AttemptTakeOwnership_Implementation(AActor* actor, AActor* previousOwner, double lastSeenTimestamp, bool isHolding, bool isLeftHandHeld, double timestamp)
 {
@@ -10398,14 +10506,6 @@ void AVRPawn::Server_OnClimbActor_Implementation(const FVector& GrabberPlayerVel
 void AVRPawn::SetEnableSoccerChin(bool bNewEnableSoccerChin)
 {
 	bEnableSoccerChin = bNewEnableSoccerChin;
-}
-// native thunk 0x1453af070
-// impl 0x145504170[22284]
-void AVRPawn::SetPlayerNameDecoration(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)
-{
-	Server_SetPlayerNameDecoration(InNameDecoration);
-	storedNameDecoration = InNameDecoration;
-	OnRep_StoredName();
 }
 // shipping 0x1454EF430[22284] (3 callers; name inferred): root collision hit response.
 void AVRPawn::HandleRootCollisionHit(const FHitResult& Hit)
@@ -10721,65 +10821,10 @@ bool AVRPawn::GetEnableSoccerChin() const
 {
 	return bEnableSoccerChin;
 }
-// native thunk 0x1453a9990
-// impl 0x1455b2a50
-FString AVRPawn::GetPlayerName(UWorld* World, int32 ID)
-{
-	const TMap<int32, AVRPawn*>* Players = PlayersByWorld.Find(GetWorldInstanceKey(World));
-	AVRPawn* const* Found = Players ? Players->Find(ID) : nullptr;
-	if (Found == nullptr)
-	{
-		return FString(TEXT("None"));
-	}
-	return (*Found)->storedName;
-}
-// native thunk 0x1453a9aa0 (inline)
-FString AVRPawn::GetPlayerNameDecoration(EA2NameTagDecoration DecorationType) const
-{
-	return storedNameDecoration;
-}
-// native thunk 0x1453a9c00
-// impl 0x1455b2ed0
-FVector AVRPawn::GetPositionByID(UWorld* world, int32 id)
-{
-	// Same world-key / PlayersByWorld lookup as GetPlayerByID (inlined in shipping); found: entity (+0x928) -> GetLatestData (thunk body
-	// 0x1452ef230[22284] inlined) -> root.position (+0x10); missing: zero.
-	if (AVRPawn* Player = GetPlayerByID(world, id))
-	{
-		return Player->entity->GetLatestData().root.position;
-	}
-	return FVector::ZeroVector;
-}
 // native thunk 0x1453a9ef0 (inline)
 FString AVRPawn::GetStoredName() const
 {
 	return storedName;
-}
-// native thunk 0x1453aa430
-// impl 0x1455b3e20
-void AVRPawn::HandleSpawnPointOverride()
-{
-	// shipping sub_14137D210 == AActor::HasAuthority
-	if (!HasAuthority() || bHasAlreadyBeenTeleportedToOverriddenSpawn)
-	{
-		return;
-	}
-	// config.spawnPointSettings (A2ConfigSchema), read through 0x1452ffb20.
-	uint8* Values = UA2Config::GetConfigValues(this);
-	bHasAlreadyBeenTeleportedToOverriddenSpawn = true; // +0x350
-	if (*A2ConfigValuePtr<const bool>(Values, A2ConfigKeys::overrideSpawnPoint))
-	{
-		const FVector OverrideLocation(
-			*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnLocationX),
-			*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnLocationY),
-			*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnLocationZ));
-		SetVelocity(FVector::ZeroVector, false);
-		const FRotator OverrideRotation(
-			*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnRotationPitch),
-			*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnRotationYaw),
-			*A2ConfigValuePtr<const float>(Values, A2ConfigKeys::overriddenSpawnRotationRoll));
-		TeleportTo(OverrideLocation, OverrideRotation, false, true); // vtable +0x5C8
-	}
 }
 // shipping 0x1454e8da0[22284] (called by ABallSimManager::StepSimulation 0x145464630[22284] for locally controlled players)
 void AVRPawn::GenerateBallSimInput(int32 SimIndex, int32 Frame, bool bLastSubStep)
@@ -10854,104 +10899,6 @@ void AVRPawn::GenerateBallSimInput(int32 SimIndex, int32 Frame, bool bLastSubSte
 	{
 		Server_SubmitInputs(BallSimInputBuffer, SimIndex); // 0x14534ca90[22284]
 	}
-}
-// native thunk 0x1453aaf30
-// impl 0x1455b88a0
-void AVRPawn::OnControllerChanged(APawn* pawn, AController* oldController, AController* newController)
-{
-	if (oldController != nullptr)
-	{
-		RemoveTickPrerequisiteActor(oldController);
-	}
-	if (newController == nullptr)
-	{
-		return;
-	}
-	if (AVRPlayerController* VRController = Cast<AVRPlayerController>(newController))
-	{
-		vrController = VRController;
-		LocalInstance = nullptr;
-	}
-	else
-	{
-		vrController = nullptr;
-	}
-	// 0x1434e8360 = AActor::AttachToActor(newController -> this, rules at 0x149653b08 = {SnapToTarget x3, bWeld false}, NAME_None)
-	newController->AttachToActor(this, FAttachmentTransformRules::SnapToTargetIncludingScale, NAME_None);
-	AddTickPrerequisiteActor(newController);
-
-	if (IsLocalPlayerPawn(pawn) && vrController != nullptr)
-	{
-		LocalPawnByWorld.Add(GetWorldInstanceKey(GetWorld()), this);
-		LocalInstance = this;
-		OnProperLocalBegin(); // 0x1455b9e40
-	}
-}
-// native thunk 0x1453b0790
-// impl 0x1455ce140
-void AVRPawn::UpdateAllBallIndicatorsInGamemode(bool bEnable)
-{
-	if (!IsLocallyControlled() || GameModeSlot == nullptr || GameModeSlot->DiscEntities.Num() == 0)
-	{
-		return;
-	}
-	for (int32 Index = 0; Index < GameModeSlot->DiscEntities.Num(); ++Index)
-	{
-		ADiscEntity* Disc = Cast<ADiscEntity>(GameModeSlot->DiscEntities[Index]);
-		if (Disc == nullptr)
-		{
-			continue;
-		}
-		UHUDIndicatorComponent* Indicator = Disc->FindComponentByClass<UHUDIndicatorComponent>();
-		if (Indicator == nullptr)
-		{
-			continue;
-		}
-		if (bEnable)
-		{
-			Indicator->AddWidgetsToLocalPlayer();
-			Disc->SetVisibilityOfDiscComponents(bEnable);
-		}
-		else if (!Disc->bIsPersonalBall || (Disc->PlayerWhoSpawnedThisBall != nullptr && Disc->PlayerWhoSpawnedThisBall != this))
-		{
-			Indicator->RemoveWidgetsFromLocalPlayer();
-			Disc->SetVisibilityOfDiscComponents(false);
-		}
-		currentDiscEntity = Disc;
-	}
-}
-// native thunk 0x1453b0820
-// impl 0x1455abbb0
-void AVRPawn::UpdateBallIndicators(bool bEnable, ADiscEntity* Ball)
-{
-	if (Ball == nullptr || GameModeSlot == nullptr)
-	{
-		return;
-	}
-	UHUDIndicatorComponent* Indicator = Ball->FindComponentByClass<UHUDIndicatorComponent>();
-	if (Indicator == nullptr)
-	{
-		return;
-	}
-	if (bEnable && GameModeSlot->DiscEntities.Contains(Ball))
-	{
-		Indicator->AddWidgetsToLocalPlayer();
-	}
-	else
-	{
-		Indicator->RemoveWidgetsFromLocalPlayer();
-		bEnable = false;
-	}
-	Ball->SetVisibilityOfDiscComponents(bEnable);
-	currentDiscEntity = Ball;
-}
-// native thunk 0x1453a9700
-// impl sub_1454EB150
-int32 AVRPawn::GetPawnTeamIndex() const
-{
-	// TODO: reconstruct from IDA
-	return int32();
-	return GetTeamIndexInternal();
 }
 // ---------------------------------------------------------------------------------------------
 // Constructor (shipping 0x14559ee10; uses FObjectInitializer::Get())

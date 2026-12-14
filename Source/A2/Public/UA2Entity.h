@@ -42,6 +42,8 @@ public:
 
 	/** shipping 0x145425a80[22284]: view of this entity's Mass entity (World's UMassEntitySubsystem 0x14521af80 + MassHandle), or a default view. */
 	FMassEntityView GetEntityView() const;
+	/** CL 31419 0x145479450 (name INFERRED): the mass entity view when the subsystem and handle are valid. */
+	bool TryGetEntityView(FMassEntityView& OutView) const;
 	/** shipping 0x14542ce10[22284] (name inferred): MassHandle.IsSet() (Index +0xC8 != 0 && SerialNumber +0xCC != 0). */
 	bool HasValidMassHandle() const;
 

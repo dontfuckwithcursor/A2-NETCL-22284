@@ -105,6 +105,18 @@ FMassEntityView UA2Entity::GetEntityView() const
 	return FMassEntityView();
 }
 
+// CL 31419 0x145479450: GetWorld (cached +0xA0), UMassEntitySubsystem (0x14521af80), handle (+0xC8 / +0xCC) set, then the view
+bool UA2Entity::TryGetEntityView(FMassEntityView& OutView) const
+{
+	UMassEntitySubsystem* MassSubsystem = GetWorld()->GetSubsystem<UMassEntitySubsystem>();
+	if (MassSubsystem == nullptr || !MassHandle.IsSet())
+	{
+		return false;
+	}
+	OutView = FMassEntityView(MassSubsystem->GetEntityManager(), MassHandle); // 0x14521b4c0, 0x144af2630
+	return true;
+}
+
 // shipping 0x14542ce10[22284] (pedis): cmp [rcx+0xC8],0 / cmp [rcx+0xCC],0 -> FMassEntityHandle::IsSet.
 bool UA2Entity::HasValidMassHandle() const
 {
