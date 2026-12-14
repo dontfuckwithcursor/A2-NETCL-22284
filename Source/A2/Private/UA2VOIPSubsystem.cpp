@@ -15,7 +15,7 @@
 #include "UA2VOIPSubsystem.h"
 #include "AVRPawn.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogA2VOIPSubsystem, Log, All);
+#include "A2Log.h"
 // native thunk 0x1453532c0, impl 0x1454c80f0
 void UA2VOIPSubsystem::MutePawnForMe(AVRPawn* Pawn, bool bMute)
 {

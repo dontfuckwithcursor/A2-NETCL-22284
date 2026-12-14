@@ -85,8 +85,8 @@ public:
 	UFUNCTION(Server, Unreliable)
 	void Server_ApplyData(const FReplicatedLevelEditorTransformData& NewData); // thunk 0x145308390
 
-	// Non-reflected static multicast delegate (shipping global 0x1495c7eb0[22284], invocation list +0x00, count +0x08; atexit dtor
-	// 0x1472c6cf0[22284]). Broadcast(clientTimestamp, serverTimestamp) by Client_UpdateWorldTime 0x14530a0a0. No C++ binder exists in
+	// Non-reflected static multicast delegate (CL 31419 global 0x1496dab00; 0x1495c7eb0[22284], invocation list +0x00, count +0x08; atexit dtor
+	// 0x1472c6cf0[22284]). Broadcast(clientTimestamp, serverTimestamp) by Client_UpdateWorldTime 0x14530a150. No C++ binder exists in
 	// shipping (the only other reference is its destructor). Name inferred.
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnWorldTimeUpdated, double /*clientTimestamp*/, double /*serverTimestamp*/);
 	static FOnWorldTimeUpdated OnWorldTimeUpdated;
@@ -112,4 +112,7 @@ public:
 	void Server_RequestWorldTime(double clientTimestamp); // thunk 0x145308950
 	UFUNCTION(Server, Reliable)
 	void Server_UnlockObject(const FString& idx); // thunk 0x1453089e0
+	// shipping +0x3C8 (non-reflected): broadcast(SlotID, ArtifactData) by Client_ReturnEditSessionData 0x14530a0a0. Name INFERRED.
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnEditSessionDataReturned, const FString& /*SlotID*/, const TArray<uint8>& /*ArtifactData*/);
+	mutable FOnEditSessionDataReturned OnEditSessionDataReturned;
 };

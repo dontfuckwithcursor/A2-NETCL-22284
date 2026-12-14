@@ -1,4 +1,5 @@
 #include "UVoipComponentManager.h"
+#include "UVoipInputComponent.h"
 
 // native thunk 0x1453a7670
 void UVoipComponentManager::ClearVoipPawnAssociation_Blueprints(AVRPawn* Pawn)
@@ -41,7 +42,15 @@ void UVoipComponentManager::OnWorldReady()
 // native thunk 0x1453af1f0
 void UVoipComponentManager::SetRTPCForAllVoipComponents(const UAkRtpc* RTPC, float Value)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145416990
+	for (UVoipInputComponent* Component : VoipComponents) // +0x318
+	{
+		if (Component != nullptr)
+		{
+			Component->SetRTPCValue(RTPC, Value, 0, FString()); // 0x1452af420
+		}
+	}
 }
 
 // native thunk 0x1453af4f0
@@ -55,6 +64,14 @@ void UVoipComponentManager::SetShouldMuteStationVoip(bool bInShouldMuteStationVo
 // native thunk 0x1453af580
 void UVoipComponentManager::SetSwitchForAllVoipComponents(const UAkSwitchValue* SwitchValue)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145417230 (UAxSoundComponent::SetSwitch inlined)
+	for (UVoipInputComponent* Component : VoipComponents)
+	{
+		if (Component != nullptr)
+		{
+			Component->SetSwitch(const_cast<UAkSwitchValue*>(SwitchValue), FString(), FString()); // UAxSoundComponent::SetSwitch, inlined
+		}
+	}
 }
 

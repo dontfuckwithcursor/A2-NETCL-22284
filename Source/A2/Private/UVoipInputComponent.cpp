@@ -9,6 +9,7 @@
 // NOTE: parent's (0x1452a9ef0). The sample ring buffer is only consumed here.
 // TODO(vivox): the producer that pushes decoded voice samples into VoipSamples and sets bVoipActive is the Vivox integration.
 #include "UVoipInputComponent.h"
+#include "A2Log.h"
 
 // slot 118, 0x1453644d0[22284]: the base BeginPlay (0x145299840), then PostAssociatedAudioInputEvent (vtable slot 199).
 void UVoipInputComponent::BeginPlay()
@@ -26,15 +27,14 @@ void UVoipInputComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 UVoipInputComponent::UVoipInputComponent(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer)
 {
-	bVoipActive.Set(1); // +0x478 = 1
+	bVoipActive.Set(1); // +0x2F8 = 1
 	// Ring buffer sized twice by an inlined helper (capacity = N, counters reset, Num = 0, then N zeroed samples):
 	// first N = 1, then N = 16385.
-	VoipSamplesCapacity = 16385; // +0x490
-	VoipReadCounter.Reset();     // +0x494
-	VoipWriteCounter.Reset();    // +0x498
+	VoipSamplesCapacity = 16385; // +0x310
+	VoipReadCounter.Reset();     // +0x314
+	VoipWriteCounter.Reset();    // +0x318
 	VoipSamples.Reset();
 	VoipSamples.AddZeroed(VoipSamplesCapacity);
-	// NOTE: between the two resizes shipping also stores 0 to +0x24C (inside the Wwise UAkComponent base); no matching member identified.
 }
 // native thunk 0x1453ac4b0
 int32 UVoipInputComponent::PostAssociatedAudioInputEvent()
@@ -46,7 +46,11 @@ int32 UVoipInputComponent::PostAssociatedAudioInputEvent()
 // native thunk 0x1453afb20
 void UVoipInputComponent::StopAssociatedAudioInputEvent()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14541b700
+	PostAkEvent(StopVoipEvent, 0, nullptr, nullptr); // +0x2F0, vtable +0x600
+	UE_LOG(LogA2VOIPSubsystem, Log, TEXT("Voip Audio Input Event Stopped: %s"), *StopVoipEvent->GetName()); // record 0x148656888 (:67)
+	bAudioInputEventPlaying = false; // +0x2FC
 }
 
 

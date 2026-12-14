@@ -1,5 +1,6 @@
 #include "AStationDashboardManager.h"
 #include "Net/UnrealNetwork.h"
+#include "UA2SessionSubsystem.h"
 
 void AStationDashboardManager::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -13,7 +14,10 @@ void AStationDashboardManager::GetLifetimeReplicatedProps(TArray<FLifetimeProper
 // native thunk 0x14539ba10
 void AStationDashboardManager::OnRep_CurrentFleetId() const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454cb450
+	UA2SessionSubsystem::CurrentFleetId = FleetId;     // +0x2C8
+	UA2SessionSubsystem::CurrentStationId = StationId; // +0x2D8
 }
 
 // native thunk 0x14539ba70

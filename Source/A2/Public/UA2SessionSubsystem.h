@@ -89,4 +89,8 @@ public:
 	void HandleRefreshStationsCompleted(); // thunk 0x14533c370
 	UFUNCTION(BlueprintPure, Category="A2")
 	static FString MakeStationDisplayName(const FString& StationName); // thunk 0x14533c3e0
+	// shipping globals 0x149d7c1a8 / 0x149d7c1b8: the station dashboard's replicated ids, copied in by AStationDashboardManager::OnRep_CurrentFleetId
+	// 0x1454cb450 and read back by 0x1454bcf00 (getter). Names INFERRED.
+	static FString CurrentFleetId;
+	static FString CurrentStationId;
 };

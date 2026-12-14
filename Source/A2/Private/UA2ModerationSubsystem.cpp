@@ -1,5 +1,10 @@
 #include "UA2ModerationSubsystem.h"
 #include "A2Log.h"
+#include "Engine/World.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/GameSession.h"
+#include "GameFramework/PlayerController.h"
+#include "TimerManager.h"
 
 // CL 31419 (client binary): the server check is inlined into every moderation entry point and, in this target, always fails.
 // The server-side bodies are not in the shipping image; only the two error logs are.
@@ -24,7 +29,24 @@ void UA2ModerationSubsystem::BanPlayerFromFleet(const APawn* InstigatingPlayer, 
 // native thunk 0x1453226e0
 void UA2ModerationSubsystem::DelayedKick(APlayerController* TargetPlayerController, const FString& Reason)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454b9050: kicks through the game session 5 s later (lambda 0x1454a9ed0), if the controller still exists
+	TWeakObjectPtr<APlayerController> WeakController = TargetPlayerController;
+	FTimerHandle KickTimerHandle;
+	TargetPlayerController->GetWorld()->GetTimerManager().SetTimer(KickTimerHandle, FTimerDelegate::CreateLambda([WeakController, Reason]()
+	{
+		if (!WeakController.IsValid())
+		{
+			return;
+		}
+		AGameSession* GameSession = WeakController->GetWorld()->GetAuthGameMode()->GameSession; // World +0x158, +0x2F8
+		if (GameSession == nullptr)
+		{
+			UE_LOG(LogA2Moderation, Error, TEXT("No GameSession found!")); // :388
+			return;
+		}
+		GameSession->KickPlayer(WeakController.Get(), FText::FromString(Reason)); // vtable +0x798
+	}), 5.f, false, -1.f); // 0x143fb9430
 }
 
 // native thunk 0x145322a20

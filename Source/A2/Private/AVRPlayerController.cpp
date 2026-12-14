@@ -1590,7 +1590,26 @@ void AVRPlayerController::Server_VerifyLoginToken_Implementation(const FString& 
 // native thunk 0x1453d4380
 void AVRPlayerController::SetArcadeControlsEnabled(const bool bEnabled) const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455d6950
+	if (ULocalPlayer* LocalPlayer = GetLocalPlayer()) // 0x143d157a0
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer)) // 0x144836b20
+		{
+			FModifyContextOptions Options;
+			Options.bIgnoreAllPressedKeysUntilRelease = true;
+			Options.bForceImmediately = false;
+			Options.bNotifyUserSettings = false;
+			if (bEnabled)
+			{
+				Subsystem->AddMappingContext(InputMappingArcade, 1, Options); // IEnhancedInputSubsystemInterface vtable +0x98
+			}
+			else
+			{
+				Subsystem->RemoveMappingContext(InputMappingArcade, Options); // vtable +0xA0
+			}
+		}
+	}
 }
 
 // native thunk 0x1453d4410

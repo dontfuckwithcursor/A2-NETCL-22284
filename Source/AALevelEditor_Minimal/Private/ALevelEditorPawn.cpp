@@ -15,7 +15,7 @@
 // TODO(ida31419 0x14530ca90): owned function CHANGED since CL 22284 (0x1452d81b0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: Done: OnRep_Data, Server_ApplyData, Server_RequestWorldTime, Client_FailedLock (empty), the five lock RPCs (one folded body
-// NOTE:   0x14530a030), Client_UpdateWorldTime 0x14530a0a0 and Server_ExitLevelEditor 0x145309ff0. RPC _Implementation slots are
+// NOTE:   0x14530a030), Client_UpdateWorldTime 0x14530a150 (31419 slot 288) and Server_ExitLevelEditor 0x145309ff0. RPC _Implementation slots are
 // NOTE:   0x878..0x8C0 in vtable 0x148518ed8 (slot 271 = Server_ApplyData_Implementation 0x14530bd80).
 // NOTE: Done (vtable sweep): Tick (slot 158), Restart (249), PawnClientRestart (250), EnterLevelEditor 0x14530b4f0 and its timer
 // NOTE:   callback 0x1452d7b70[22284]. Slot 84 0x1453079e0 is the UHT-generated ValidateGeneratedRepEnums (FName "RepData" static init).
@@ -92,7 +92,9 @@ void ALevelEditorPawn::Client_ObjectUnlocked_Implementation(const FString& idx)
 // native thunk 0x1453080f0
 void ALevelEditorPawn::Client_ReturnEditSessionData_Implementation(const FString& SlotID, const TArray<uint8>& ArtifactData) const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14530a0a0
+	OnEditSessionDataReturned.Broadcast(SlotID, ArtifactData); // +0x3C8
 }
 
 // native thunk 0x1453081f0 (impl 0x14530a030, folded)
@@ -101,7 +103,7 @@ void ALevelEditorPawn::Client_SuccessfullyLockedObject_Implementation(const FStr
 	LevelEditorLockLookup(this, idx);
 }
 
-// native thunk 0x145308290, impl 0x14530a0a0: inlined TMulticastDelegate::Broadcast of the static OnWorldTimeUpdated
+// native thunk 0x145308290, impl 0x14530a150: inlined TMulticastDelegate::Broadcast of the static OnWorldTimeUpdated
 // (walks the invocation list backwards calling ExecuteIfSafe (+0x60), then compacts stale entries).
 void ALevelEditorPawn::Client_UpdateWorldTime_Implementation(double clientTimestamp, double serverTimestamp)
 {
@@ -165,7 +167,8 @@ void ALevelEditorPawn::Server_ExitLevelEditor_Implementation(APlayerController* 
 // native thunk 0x145308630
 void ALevelEditorPawn::Server_FreeRefIndex_Implementation(const TArray<uint32>& IndexsToFree) const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x140faad80: an empty (ICF-shared) body in CL 31419
 }
 
 // native thunk 0x1453086d0

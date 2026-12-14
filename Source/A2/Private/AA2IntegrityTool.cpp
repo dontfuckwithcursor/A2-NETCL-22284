@@ -1,4 +1,5 @@
 #include "AA2IntegrityTool.h"
+#include "HAL/FileManager.h"
 
 // native thunk 0x1453225e0
 TArray<AActor*> AA2IntegrityTool::CollectFrustumActors(const FMatrix& ViewProjectionMatrix)
@@ -10,8 +11,9 @@ TArray<AActor*> AA2IntegrityTool::CollectFrustumActors(const FMatrix& ViewProjec
 // native thunk 0x1453227b0
 bool AA2IntegrityTool::DeletePhoto(const FString& CompleteFilePath)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x145568f00
+	return IFileManager::Get().Delete(*CompleteFilePath, false, false, false); // 0x14100b170
 }
 
 // native thunk 0x145322890

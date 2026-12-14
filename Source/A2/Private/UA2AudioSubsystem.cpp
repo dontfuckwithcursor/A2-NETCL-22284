@@ -24,18 +24,28 @@ void UA2AudioSubsystem::UnregisterSoundComponent(UAxSoundComponent* SoundCompone
 {
 	SoundComponents.Remove(SoundComponent);
 }
+// Shipping globals 0x149d7b638 / 0x149d7b648 (TArray<FString>, static initialisers 0x140f15d80 / 0x140f16760)
+static TArray<FString> DriftballGamemodeSlotIDs = {
+	TEXT("TKB_Prime"), TEXT("TKB_Gateway"), TEXT("TKB_PlazaEast"), TEXT("TKB_PlazaWest"), TEXT("TKB_FieldhouseEast"), TEXT("TKB_FieldhouseWest"),
+	TEXT("TKB_Bunker"), TEXT("TKB_Driftplex01"), TEXT("TKB_Driftplex02"), TEXT("TKB_Driftplex03"), TEXT("TKB_Driftplex04"), TEXT("TKB_Driftplex05"),
+	TEXT("TKB_Driftplex06"), TEXT("TKB_DriftplexLab") };
+static TArray<FString> SoccerGamemodeSlotIDs = {
+	TEXT("ScraprunSoccerFront"), TEXT("ScraprunSoccerBack"), TEXT("DriftplexSoccerFront"), TEXT("DriftplexSoccerBack") };
+
 // native thunk 0x14530ff20
 bool UA2AudioSubsystem::IsDriftballGamemode(const FString& SlotID)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x145442ff0 (case-insensitive FString ==)
+	return DriftballGamemodeSlotIDs.Contains(SlotID);
 }
 
 // native thunk 0x14530ffc0
 bool UA2AudioSubsystem::IsSoccerGamemode(const FString& SlotID)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x145443310
+	return SoccerGamemodeSlotIDs.Contains(SlotID);
 }
 
 // native thunk 0x1453100e0

@@ -36,6 +36,8 @@
 #include "Components/PrimitiveComponent.h"
 #include "Components/BoxComponent.h"
 #include "UA2AuthSubsystem.h"
+#include "UClientProgression.h"
+#include "UA2PlayerQuestComponent.h"
 #include "UA2FeatureFlagSubsystem.h"
 #include "Engine/Engine.h"
 #include "Misc/NetworkVersion.h"
@@ -293,8 +295,32 @@ void AA2StationBrowser::SetKioskActive(bool bEnable)
 // native thunk 0x145348a00
 bool AA2StationBrowser::ShouldUseCoreAsDefaultFleet() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x1454d6d90: Core is the default fleet once any of three quests is completed
+	FGuid QuestA;
+	if (!FGuid::Parse(TEXT("4E7AB3BD45BEBBD733AA1C97450C5461"), QuestA)) // 0x1410fbde0
+	{
+		QuestA = FGuid();
+	}
+	FGuid QuestB;
+	if (!FGuid::Parse(TEXT("145641384C278E22EFFEC2B62C638F77"), QuestB))
+	{
+		QuestB = FGuid();
+	}
+	FGuid QuestC;
+	if (!FGuid::Parse(TEXT("82AC5C37405B3B1A36699F9C09DC83A1"), QuestC))
+	{
+		QuestC = FGuid();
+	}
+	UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>();
+	if (Progression == nullptr || Progression->PlayerQuestComponent == nullptr || !Progression->PlayerQuestComponent->bIsInitialized) // 0x14470c080: +0x540, +0x160
+	{
+		return false;
+	}
+	// 0x14470ac90 = ISharedProgression::GetQuestState(QuestInstance, ID) (0x14470aaa0)
+	return Progression->GetQuestState(Progression->QuestInstance, QuestA).State == EA2QuestState::Completed
+		|| Progression->GetQuestState(Progression->QuestInstance, QuestB).State == EA2QuestState::Completed
+		|| Progression->GetQuestState(Progression->QuestInstance, QuestC).State == EA2QuestState::Completed;
 }
 
 // native thunk 0x145348a30

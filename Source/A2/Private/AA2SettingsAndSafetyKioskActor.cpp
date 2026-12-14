@@ -20,6 +20,8 @@
 // NOTE:   0x149b1ac88 = BlockAllDynamic, 0x149b1ac90 = Pawn (from their static initialisers).
 #include "AA2SettingsAndSafetyKioskActor.h"
 #include "AVRPawn.h"
+#include "A2Log.h"
+#include "TimerManager.h"
 #include "AAxPlayerState.h"
 #include "Algo/Sort.h"
 #include "Dom/JsonObject.h"
@@ -130,26 +132,104 @@ void AA2SettingsAndSafetyKioskActor::LoadCredits()
 // native thunk 0x14533c950
 void AA2SettingsAndSafetyKioskActor::OnSettingsAndSafetyUpdatedIfWidgetShown(const FA2SettingsAndSafety& NewSettingsAndSafety)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145449f70
+	if (WidgetComponent->IsVisible()) // vtable +0x510
+	{
+		OnSettingsAndSafetyUpdated(NewSettingsAndSafety); // 0x14533b5d0
+	}
 }
 
 // native thunk 0x14533cb70, impl 0x145451e50
 void AA2SettingsAndSafetyKioskActor::SetPlayerSortingType(const EA2SettingsAndSafetyPlayerSortType Type)
 {
+
+	// impl 0x145451e50: proximity sorting re-sorts every 10 s
 	PlayerSortType = Type;
-	RefreshPlayerEntries();
+	if ((uint8)Type == 1)
+	{
+		GetWorldTimerManager().SetTimer(ProximitySortTimerHandle, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld())) // lambda 0x14545cd30 / 0x14545cd70
+			{
+				UpdatePlayers(LocalPawn->ClientVersionOfServerOnlySettingsAndSafetyData); // +0x1C18
+			}
+		}), 10.f, true, -1.f); // 0x143fb9430
+	}
+	else
+	{
+		GetWorldTimerManager().ClearTimer(ProximitySortTimerHandle); // 0x143fada60 / 0x143fb8fa0
+	}
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
+	{
+		UpdatePlayers(LocalPawn->ClientVersionOfServerOnlySettingsAndSafetyData);
+	}
 }
 
 // native thunk 0x14533cdf0
 void AA2SettingsAndSafetyKioskActor::UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersionOfServerOnlySettingsAndSafety)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14545c7e0
+	if (GetWorld() == nullptr)
+	{
+		A2_LOG_FL(LogA2, Warning, "AA2SettingsAndSafetyKioskActor::UpdatePlayers", 153, TEXT("Invalid world."));
+		return;
+	}
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
+	if (LocalPawn == nullptr)
+	{
+		A2_LOG_FL(LogA2, Warning, "AA2SettingsAndSafetyKioskActor::UpdatePlayers", 160, TEXT("Invalid local player."));
+		return;
+	}
+	if (!LocalPawn->IsOverlappingActor(this)) // 0x1434feaf0
+	{
+		return;
+	}
+	TArray<FA2SettingsAndSafetyPlayerEntry> Entries = NewClientVersionOfServerOnlySettingsAndSafety;
+	if ((uint8)PlayerSortType == 0) // alphabetic
+	{
+		Algo::Sort(Entries, [](const FA2SettingsAndSafetyPlayerEntry& A, const FA2SettingsAndSafetyPlayerEntry& B)
+		{
+			if (!IsValid(A.Pawn) || !IsValid(B.Pawn))
+			{
+				A2_LOG_FL(LogA2, Warning, "AA2SettingsAndSafetyKioskActor::UpdatePlayers::<lambda_1>::operator ()", 181, TEXT("Trying to sort invalid players %s and %s."),
+					A.Pawn != nullptr ? *A.Pawn->GetName() : TEXT("None"), B.Pawn != nullptr ? *B.Pawn->GetName() : TEXT("None"));
+				return false;
+			}
+			return FCString::Stricmp(*A.Pawn->GetStoredName(), *B.Pawn->GetStoredName()) < 0; // 0x1455b3790
+		});
+	}
+	else if ((uint8)PlayerSortType == 1) // proximity
+	{
+		const FVector LocalLocation = LocalPawn->GetRootComponent() != nullptr ? LocalPawn->GetRootComponent()->GetComponentLocation() : FVector::ZeroVector;
+		Algo::Sort(Entries, [LocalLocation](const FA2SettingsAndSafetyPlayerEntry& A, const FA2SettingsAndSafetyPlayerEntry& B)
+		{
+			if (!IsValid(A.Pawn) || !IsValid(B.Pawn))
+			{
+				A2_LOG_FL(LogA2, Warning, "AA2SettingsAndSafetyKioskActor::UpdatePlayers::<lambda_2>::operator ()", 196, TEXT("Trying to sort invalid players %s and %s."),
+					A.Pawn != nullptr ? *A.Pawn->GetName() : TEXT("None"), B.Pawn != nullptr ? *B.Pawn->GetName() : TEXT("None"));
+				return false;
+			}
+			const USceneComponent* RootA = A.Pawn->GetRootComponent();
+			const USceneComponent* RootB = B.Pawn->GetRootComponent();
+			const FVector LocationA = RootA != nullptr ? RootA->GetComponentLocation() : FVector::ZeroVector;
+			const FVector LocationB = RootB != nullptr ? RootB->GetComponentLocation() : FVector::ZeroVector;
+			return FVector::DistSquared(LocalLocation, LocationB) > FVector::DistSquared(LocalLocation, LocationA);
+		});
+	}
+	UpdatePlayerEntries(Entries);
 }
 
 // native thunk 0x14533cf50
 void AA2SettingsAndSafetyKioskActor::UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14545cca0
+	if (WidgetComponent->IsVisible())
+	{
+		UpdatePlayers(SettingsAndSafetyPlayerEntries); // 0x14545c7e0
+	}
 }
 
 

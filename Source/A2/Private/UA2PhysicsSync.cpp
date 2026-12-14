@@ -43,6 +43,7 @@
 
 #include "Net/Core/PushModel/PushModel.h"
 #include "AVRPawn.h"
+#include "GameFramework/PlayerController.h"
 #include "APlayerRenderer.h"
 #include "AA2PhysicsSyncHelper.h"
 #include "UA2Entity.h"
@@ -319,8 +320,24 @@ bool UA2PhysicsSync::IsHeldByOtherActor()
 // native thunk 0x1453299c0
 bool UA2PhysicsSync::IsOwner()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x14547cd30: owned when the first player controller's pawn holds the object, or (no holder) on the authority, or
+	// within the local ownership claim window
+	bool bIsOwner = false;
+	APlayerController* PlayerController = PhysicsSyncRepData.owningActor != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr; // +0xD0, 0x144027dc0
+	if (PlayerController != nullptr && PhysicsSyncRepData.owningActor == PlayerController->GetPawn()) // AController +0x2E0
+	{
+		bIsOwner = true;
+	}
+	else
+	{
+		bIsOwner = (double)LocalOwnerPingOverride > GetWorld()->TimeSeconds - (double)maxOverrideLocalOwnerPingSeconds; // +0x224, +0x220
+	}
+	if (PhysicsSyncRepData.owningActor == nullptr && GetOwner()->GetLocalRole() == ROLE_Authority)
+	{
+		return true;
+	}
+	return bIsOwner;
 }
 
 // native thunk 0x1453299f0, impl 0x14547ce20

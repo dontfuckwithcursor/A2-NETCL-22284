@@ -21,6 +21,8 @@ class A2_API UHandScannerInteraction : public USceneComponent
 	GENERATED_BODY()
 
 public:
+	float LoadingProgress = 0.f; // shipping +0x244 (non-reflected; reset by ResetLoadingBarStatus 0x1454832f0). Name INFERRED.
+	bool bScanning = false;      // shipping +0x248 (non-reflected; set by HandScannerOverlapped 0x14547a350, cleared on end overlap). Name INFERRED.
 	UPROPERTY(EditAnywhere, Category="A2")
 	float TimeToUnlock = 0.f; // 0x024C
 	UPROPERTY(BlueprintAssignable)

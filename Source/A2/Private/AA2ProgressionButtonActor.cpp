@@ -111,11 +111,35 @@ void AA2ProgressionButtonActor::OnQuestProgressionUpdated(const FAAPlayerQuestIn
 // native thunk 0x145335a30
 void AA2ProgressionButtonActor::OnServerDataChanged()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454ffb70
+	UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00
+	if (Progression != nullptr && Progression->QuestInstance.bIsInitialized) // +0x330 +0x1B9
+	{
+		OnQuestProgressionUpdated(Progression->QuestInstance);
+	}
 }
 
 // native thunk 0x142f40b10
 void AA2ProgressionButtonActor::SetLocked_Implementation(const bool bLockedNotUnlocked)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455108f0: a locked button stops overlapping and drops its local press handler
+	if (bLocked == bLockedNotUnlocked) // +0x2BC
+	{
+		return;
+	}
+	bLocked = bLockedNotUnlocked;
+	if (bLockedNotUnlocked)
+	{
+		ButtonBoxComponent->SetGenerateOverlapEvents(false); // +0x2D8, 0x143796f90
+		ButtonBoxComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730
+		ButtonBoxComponent->OnComponentBeginOverlap.RemoveDynamic(this, &AA2ProgressionButtonActor::OnLocalButtonBeginOverlap); // 0x14550a590
+	}
+	else
+	{
+		ButtonBoxComponent->OnComponentBeginOverlap.AddUniqueDynamic(this, &AA2ProgressionButtonActor::OnLocalButtonBeginOverlap); // 0x1453e7240
+		ButtonBoxComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
+		ButtonBoxComponent->SetGenerateOverlapEvents(true);
+	}
 }

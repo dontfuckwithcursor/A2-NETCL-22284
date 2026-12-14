@@ -9,8 +9,10 @@ void AGatekeeperVolume::HandleNetVarUpdate()
 // native thunk 0x145375b80
 bool AGatekeeperVolume::IsVolumeLocked() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x145443430
+	const uint8 Type = (uint8)GatekeeperType; // +0x314
+	return Type <= 3 ? bLockedByType[Type] : false;
 }
 
 // native thunk 0x145376060

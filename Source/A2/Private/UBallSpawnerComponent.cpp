@@ -219,7 +219,25 @@ void UBallSpawnerComponent::AddSmoothOffset(const FVector& Offset)
 // native thunk 0x14535cff0
 void UBallSpawnerComponent::AddSmoothOffsetFromClient(ADiscEntity* LocalDisc, const FVector& Offset)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1453e7690
+	Disc = LocalDisc; // +0x580
+	if (!IsValid(LocalDisc))
+	{
+		return;
+	}
+	if (Disc->physicsSync != nullptr && Disc->physicsSync->IsOwner()) // 0x14547cd30
+	{
+		bSmoothlyOffsetting = true; // +0x58C
+		SmoothOffsetStartTime = (int32)GetWorld()->TimeSeconds; // World +0x6C0
+		SmoothOffsetDestination = Disc->GetActorLocation() + Offset; // +0x598
+		SmoothOffsetStartPosition = Disc->GetActorLocation();        // +0x5B0
+		SetComponentTickEnabled(true);
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("UBallSpawnerComponent::AddSmoothOffsetFromClient -- client who called this is not the owner of the ball")); // :887
+	}
 }
 
 // native thunk 0x14535d0d0
@@ -231,7 +249,16 @@ void UBallSpawnerComponent::AddSmoothOffsetOverTime(const FVector& Offset, float
 // native thunk 0x14535d1b0
 void UBallSpawnerComponent::AddSmoothSpinOverTime(float SpinSpeed, float Seconds)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1453e7920
+	if (SpawnedBalls.Num() != 0 && SpawnedBalls[0] != nullptr)
+	{
+		SmoothSpinLength = Seconds;    // +0x5CC
+		bSmoothlySpinning = true;      // +0x5C8
+		SmoothSpinSpeed = SpinSpeed;   // +0x5D0
+		SmoothSpinStartTime = (int32)GetWorld()->TimeSeconds; // World +0x6C0 (cvttsd2si)
+		SetComponentTickEnabled(true); // vtable +0x3D8
+	}
 }
 
 // native thunk 0x14535d2b0

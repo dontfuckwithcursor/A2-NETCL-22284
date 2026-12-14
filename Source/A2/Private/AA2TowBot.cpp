@@ -191,13 +191,29 @@ bool AA2TowBot::IsGrabbed() const
 // native thunk 0x145353420
 void AA2TowBot::OnGrabbedLocally(UGrabComponent* GrabComponent)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14547dee0: only the instigating pawn's grab counts (GrabComponent is not null-checked)
+	if (GrabComponent->GetOwner() != GetInstigator()) // +0x98 vs AActor +0x198 (0x1434fa0e0)
+	{
+		return;
+	}
+	if (!bPlayedGrabSound) // 31419 +0x320
+	{
+		TowBotSoundComponent->PostAkEvent(PlayerGrabsOnAkEvent, 0, nullptr, nullptr); // vtable +0x600
+		bPlayedGrabSound = true;
+	}
+	SetGrabbed(true); // 0x145484280
 }
 
 // native thunk 0x145353cd0
 void AA2TowBot::OnReleasedLocally(UGrabComponent* GrabComponent)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14547ee00
+	if (IsValid(GrabComponent) && IsValid(GrabComponent->GetOwner()) && GrabComponent->GetOwner() == GetInstigator())
+	{
+		SetGrabbed(false); // 0x145484280
+	}
 }
 
 // native thunk 0x142f40b10 (virtual slot 227 -> 0x145484020)

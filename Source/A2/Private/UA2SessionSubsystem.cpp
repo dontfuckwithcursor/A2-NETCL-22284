@@ -34,6 +34,9 @@
 // NOTE: Log category LogA2SessionSubsystem (Online/A2SessionSubsystem.cpp). Console handler for a2.ConnectToSessionByServerName = 0x145412170[22284] (done);
 // NOTE: a2.LeaveSession's handler is an empty lambda in shipping.
 #include "UA2SessionSubsystem.h"
+
+FString UA2SessionSubsystem::CurrentFleetId;
+FString UA2SessionSubsystem::CurrentStationId;
 #include "UA2TransitionSubsystem.h"
 #include "UA2StationDashboardSubsystem.h"
 #include "Engine/Engine.h"

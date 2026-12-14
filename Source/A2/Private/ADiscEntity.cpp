@@ -828,7 +828,12 @@ void ADiscEntity::SetVisibilityOfDiscComponents(bool newVisibility)
 // native thunk 0x14536c790
 void ADiscEntity::TakeOwnershipOfPersonalBall()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14541b9d0
+	if (bIsPersonalBall && IsValid(PlayerWhoSpawnedThisBall) && physicsSync != nullptr && !physicsSync->IsOwner()) // 0x14547cd30
+	{
+		PlayerWhoSpawnedThisBall->AttemptTakeOwnershipProp(this, nullptr, 0.0, false, false);
+	}
 }
 
 // native thunk 0x14536c7d0
@@ -887,7 +892,26 @@ void ADiscEntity::OnBallSettingsChanged()
 // native thunk 0x14536c860
 void ADiscEntity::UpdateBallSettings(const FBallSettings& NewSettings)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145420690
+	if (!IsValid(sphereComponent) || !IsValid(MovementComponent))
+	{
+		return;
+	}
+	SetRadius(NewSettings.Radius); // 0x145420610 (SetRadius impl)
+	MovementComponent->EffectiveMass = NewSettings.EffectiveMass;
+	MovementComponent->bApplyMagnusEffect = NewSettings.bUseMagnus;
+	MovementComponent->bUseReverseMagnusEffect = NewSettings.bUseReverseMagnus;
+	MovementComponent->MagnusEffectFactor = NewSettings.MagnusEffectFactor;
+	MovementComponent->bScaleMagnusAgainstGravity = NewSettings.bScaleMagnusAgainstGravity;
+	BasePushbackPercentage = NewSettings.AlwaysPushbackPercentage; // +0x2FC
+	MovementComponent->MaxSpeed = NewSettings.MaxSpeed;
+	MovementComponent->Restitution = NewSettings.Restitution;
+	MovementComponent->GravityScale = NewSettings.GravityScale;
+	MovementComponent->RollingFriction = NewSettings.RollingFriction;
+	MovementComponent->EffectiveDrag = NewSettings.EffectiveDrag;
+	MovementComponent->AngularDamping = NewSettings.AngularDamping;
+	MovementComponent->MaxDragAcceleration = NewSettings.MaxDragAcceleration;
 }
 
 

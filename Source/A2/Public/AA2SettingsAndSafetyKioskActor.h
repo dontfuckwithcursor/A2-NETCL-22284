@@ -48,7 +48,8 @@ private:
 
 	FDelegateHandle SettingsDelegateHandleA; // shipping +0x2D8
 	FDelegateHandle SettingsDelegateHandleB; // shipping +0x2E0
-	EA2SettingsAndSafetyPlayerSortType PlayerSortType = EA2SettingsAndSafetyPlayerSortType::Alphabetic; // shipping +0x338
+	EA2SettingsAndSafetyPlayerSortType PlayerSortType = EA2SettingsAndSafetyPlayerSortType::Alphabetic; // shipping +0x348 (22284: +0x338)
+	FTimerHandle ProximitySortTimerHandle; // shipping +0x350 (SetPlayerSortingType 0x145451e50). Name INFERRED.
 public:
 	UFUNCTION()
 	void UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersionOfServerOnlySettingsAndSafety); // thunk 0x14533cdf0

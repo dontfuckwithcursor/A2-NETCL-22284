@@ -172,7 +172,17 @@ bool AAxPlayerState::Server_SetPlayerNameDecoration_Validate(const FString& InNa
 // native thunk 0x14532f990
 void AAxPlayerState::Server_SetPresenceString_Implementation(const FString& NewPresenceString)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14557f020: spectators get a "Spectator - " prefix
+	if (IsSpectator()) // +0x2AA bit 1
+	{
+		PresenceString = FString(TEXT("Spectator - ")) + NewPresenceString; // +0x3A8
+	}
+	else
+	{
+		PresenceString = NewPresenceString;
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(AAxPlayerState, PresenceString, this); // 0x141e31d10, rep index 23
 }
 
 // native thunk 0x14532fe10

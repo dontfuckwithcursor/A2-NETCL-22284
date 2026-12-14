@@ -1,10 +1,15 @@
 #include "ALuauPointLight.h"
 #include "Components/PointLightComponent.h"
 
+TArray<ALuauPointLight*> ALuauPointLight::SpawnedLights;
+
 // native thunk 0x145384850
 void ALuauPointLight::DestroyAndRemove()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14552a410
+	SpawnedLights.Remove(this);
+	Destroy(false); // 0x1434eda20
 }
 
 // native thunk 0x145384870

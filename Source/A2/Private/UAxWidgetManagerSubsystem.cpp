@@ -1,4 +1,6 @@
 #include "UAxWidgetManagerSubsystem.h"
+#include "UAxWidgetCoreComponent.h"
+#include "Blueprint/UserWidget.h"
 
 // native thunk 0x14535d440
 bool UAxWidgetManagerSubsystem::CheckIfWidgetAlreadyRegistered(UUserWidget* CoreWidget)
@@ -10,7 +12,19 @@ bool UAxWidgetManagerSubsystem::CheckIfWidgetAlreadyRegistered(UUserWidget* Core
 // native thunk 0x14535d620
 UAxWidgetCoreComponent* UAxWidgetManagerSubsystem::GetCoreWidget(UUserWidget* WidgetClass)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14556c920: the core widget whose widget class is the given widget's class (WidgetClass is not null-checked past the log)
+	if (WidgetClass == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("AxWidgetManagerSubsystem: WidgetClass is null")); // record 0x148680408 (:112)
+	}
+	for (UAxWidgetCoreComponent* CoreWidget : CoreWidgets)
+	{
+		if (WidgetClass->GetClass() == CoreWidget->GetWidgetClass().Get()) // UWidgetComponent::WidgetClass +0x568
+		{
+			return CoreWidget;
+		}
+	}
 	return nullptr;
 }
 
@@ -36,6 +50,8 @@ UAxWidgetCoreComponent* UAxWidgetManagerSubsystem::SpawnAxWidget(const TSubclass
 // native thunk 0x14535eb70
 void UAxWidgetManagerSubsystem::UnregisterCoreWidget(UAxWidgetCoreComponent* Widget)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145594f80
+	CoreWidgets.Remove(Widget);
 }
 

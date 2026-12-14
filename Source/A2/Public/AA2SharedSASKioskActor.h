@@ -34,4 +34,8 @@ public:
 	void UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersionOfServerOnlySettingsAndSafety); // thunk 0x14533cea0
 	UFUNCTION()
 	void UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries); // thunk 0x14533d000
+
+private:
+	EA2SharedSASPlayerSortType PlayerSortType = (EA2SharedSASPlayerSortType)0; // shipping +0x360 (non-reflected). Name INFERRED.
+	FTimerHandle ProximitySortTimerHandle;  // shipping +0x368 (SetPlayerSortingType 0x145452060). Name INFERRED.
 };

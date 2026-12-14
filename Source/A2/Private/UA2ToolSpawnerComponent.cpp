@@ -26,6 +26,7 @@
 // NOTE:   and that the post-spawn timer (0x143fb9430, lambda 0x1454a2910[22284]) is SetTimerForNextTick.
 #include "UA2ToolSpawnerComponent.h"
 #include "AA2ToolBase.h"
+#include "UA2ToolSpawnerKioskComponent.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "UGrabComponent.h"
@@ -129,7 +130,26 @@ void UA2ToolSpawnerComponent::Client_ResetTool_Implementation()
 // native thunk 0x14534d600
 void UA2ToolSpawnerComponent::OnRep_Tool() const
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145577e50
+	if (!IsValid(Tool))
+	{
+		return;
+	}
+	AVRPawn* OwnerPawn = Cast<AVRPawn>(GetOwner()); // +0x98
+	if (!Tool->bHasHoldingPawn || OwnerPawn != Tool->HoldingPawn) // 31419 +0x302
+	{
+		if (OwnerPawn != nullptr && OwnerPawn->IsLocallyControlled())
+		{
+			Tool->HoldingPawn = OwnerPawn;
+		}
+		if (!Tool->bHasHoldingPawn && Tool->ToolKiosk != nullptr)
+		{
+			Tool->ToolKiosk->Server_ToolTaken(Tool); // 0x14534c570
+		}
+		Tool->bHasHoldingPawn = OwnerPawn != nullptr;
+	}
+	Tool->AttachToPawn(); // vtable +0x728
 }
 
 // native thunk 0x14534db40

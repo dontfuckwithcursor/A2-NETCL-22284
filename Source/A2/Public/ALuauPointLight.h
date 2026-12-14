@@ -45,4 +45,6 @@ public:
 	void SetIntensity(float Value); // thunk 0x145385530
 	UFUNCTION()
 	void SetPosition(const FVector& Value); // thunk 0x145385890
+	// shipping global 0x149d78830 (TArray<ALuauPointLight*>; filled by the Luau light spawner 0x14551c0e0, emptied by DestroyAndRemove). Name INFERRED.
+	static TArray<ALuauPointLight*> SpawnedLights;
 };

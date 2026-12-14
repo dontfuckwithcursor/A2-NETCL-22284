@@ -32,11 +32,13 @@ public:
 
 	// Native state (plain members, shipping offsets). The ring buffer has the layout of Audio::TCircularAudioBuffer<float>
 	// (InternalBuffer, Capacity, ReadCounter, WriteCounter); its producer (the voice chat capture) is not part of this class.
-	FThreadSafeCounter bVoipActive;      // +0x478 (read / cleared with interlocked ops; non-zero = keep the Wwise input alive)
-	TArray<float> VoipSamples;           // +0x480
-	uint32 VoipSamplesCapacity = 0;      // +0x490
-	FThreadSafeCounter VoipReadCounter;  // +0x494
-	FThreadSafeCounter VoipWriteCounter; // +0x498
+	// CL 31419 (ctor 0x1453e47d0): the block sits right after StopVoipEvent (22284: +0x478..+0x49C).
+	FThreadSafeCounter bVoipActive;      // +0x2F8 (read / cleared with interlocked ops; non-zero = keep the Wwise input alive)
+	bool bAudioInputEventPlaying = false; // +0x2FC (cleared by StopAssociatedAudioInputEvent 0x14541b700). Name INFERRED.
+	TArray<float> VoipSamples;           // +0x300
+	uint32 VoipSamplesCapacity = 0;      // +0x310
+	FThreadSafeCounter VoipReadCounter;  // +0x314
+	FThreadSafeCounter VoipWriteCounter; // +0x318
 
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category="A2")
 	int32 PostAssociatedAudioInputEvent(); // thunk 0x1453ac4b0

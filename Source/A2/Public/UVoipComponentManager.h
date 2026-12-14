@@ -54,5 +54,7 @@ public:
 	void SetShouldMuteStationVoip(bool bInShouldMuteStationVoip); // thunk 0x1453af4f0
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetSwitchForAllVoipComponents(const UAkSwitchValue* SwitchValue); // thunk 0x1453af580
+	TArray<TObjectPtr<UVoipInputComponent>> VoipComponents; // shipping +0x318 (non-reflected; per-pawn voice components, walked by Set*ForAllVoipComponents). Name INFERRED.
+	uint8 Pad_0328[0x4] = {};
 	volatile int32 ShouldMuteStationVoip = 0; // shipping +0x32C (non-reflected, accessed with interlocked ops)
 };
