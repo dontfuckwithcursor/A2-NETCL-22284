@@ -124,6 +124,29 @@ public:
 	/** 0x14544d470 (module-ready lambdas 0x145439260 / 0x145430e70): applies the module's "Config" variables; deferred while not Idle. */
 	void ApplyModuleConfig(UModuleState* State);
 
-	uint64 NonReflected_408 = 0;        // shipping +0x408 (ctor zeroes it; no reader found)
+	/** 0x14544f600 (UA2CTFParticipantComponent join 0x14547ceb0): adds the pawn to the team runtime, may start the pre-game. */
+	void AddPawnToTeam(int32 TeamIndex, AVRPawn* Pawn);
+	/** 0x14544f7c0 (participant leave 0x14547d0a0): removes the pawn; an emptied team forfeits the match or cancels the pre-game. */
+	void RemovePawnFromTeam(int32 TeamIndex, AVRPawn* Pawn);
+	/** 0x14544f170 (CheckForScore): one point for ScoringTeam, then the score sequence or the end of the match. */
+	void ScoreFlag(int32 ScoringTeam, AA2CTFBase* ScoringBase, ACTFBall* Flag);
+	/** 0x1454550f0: "Starting Setup", arms the stale-setup timer, GameState = Setup. */
+	void StartSetup();
+	/** 0x145454e80: "Starting Pregame countdown", GameState = PreGame. */
+	void StartPreGame();
+	/** 0x145432330: every team has members and every one of its flags has a base. */
+	bool AreAllTeamsReady() const;
+	/** 0x145439440: a planted base of any flag lies within MinimumDistanceBetweenBases of Location (Flag unused). */
+	bool IsTooCloseToExistingBase(const ACTFBall* Flag, const FVector& Location) const;
+	/** 0x145443180: Pawn is a member of a team other than the one owning Flag. */
+	bool IsPawnOnEnemyTeamOfFlag(const ACTFBall* Flag, const AVRPawn* Pawn) const;
+	/** 0x145440bd0: TeamConfigs[...].TeamColor, black when the team does not exist. */
+	FColor GetTeamColor(int32 TeamIndex) const;
+	/** 0x145454a20 (timer, StaleSetupTimerHandle): "Firing Stale Setup Warning". */
+	void OnStaleSetupWarningTimer();
+	/** 0x145452fc0 (timer, StaleSetupTimerHandle): "Resetting due to stale setup". */
+	void OnStaleSetupTimer();
+
+	FTimerHandle StaleSetupTimerHandle; // shipping +0x408 (name INFERRED): StartSetup / OnStaleSetupWarningTimer, cleared by StartPreGame
 	bool bConfigChangePending = false;  // shipping +0x410 (set when the config changes outside Idle)
 };

@@ -173,4 +173,4 @@ void UGrabbableComponent::SetLocalGrabbingDisabled(bool bDisabled)
 	}
 	bDisableLocalGrabbing = bDisabled; // +0x651
 }
-
+

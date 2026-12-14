@@ -1,6 +1,8 @@
 #include "AA2CTFManager.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
+#include "Engine/World.h"
+#include "TimerManager.h"
 #include "AA2CTFBase.h"
 #include "AA2CTFInclusionVolume.h"
 #include "ACTFBall.h"
@@ -616,12 +618,245 @@ int32 AA2CTFManager::GetLocalPlayerTeamIndex() const
 // 0x14543aad0
 void AA2CTFManager::CheckForScore(ACTFBall* Flag, AA2CTFBase* EnteredBase)
 {
+
 	if (GameState != ECTFGameState::InGame)
 	{
 		return;
 	}
-	UE_LOG(LogA2CTF, Log, TEXT("Checking if there is a score, flag from team %i entered base of team %i"), Flag->TeamIndex, EnteredBase->TeamIndex); // :174
-	// TODO(ida31419 stub): the scoring body (bRequireFlagAtBaseToScore +0x380 path over EnteredBase->ContainedFlags, then the score) is not
-	// reconstructed yet; decompile queued (dec/ctf5.c).
+	const int32 FlagTeam = Flag->TeamIndex;        // +0x67C
+	const int32 BaseTeam = EnteredBase->TeamIndex; // +0x2CC
+	UE_LOG(LogA2CTF, Log, TEXT("Checking if there is a score, flag from team %i entered base of team %i"), FlagTeam, BaseTeam); // :174
+	if (MatchConfig.bRequireFlagAtBaseToScore) // +0x380
+	{
+		// the base's own flag has to be sitting in it ...
+		if (!EnteredBase->ContainedFlags.Contains(EnteredBase->Flag)) // +0x2B8 / +0x2A8
+		{
+			return;
+		}
+		// ... together with at least one enemy flag
+		if (!EnteredBase->ContainedFlags.ContainsByPredicate([EnteredBase](const ACTFBall* Contained) { return Contained->TeamIndex != EnteredBase->TeamIndex; }))
+		{
+			return;
+		}
+		UE_LOG(LogA2CTF, Log, TEXT("Scoring point(s) for team %i for each contained enemy flag"), BaseTeam); // :180
+		for (ACTFBall* Contained : EnteredBase->ContainedFlags)
+		{
+			if (Contained != nullptr && Contained->TeamIndex != BaseTeam
+				&& (Contained->CurrentState == ECTFTeamState::InGame_CarriedByEnemy || Contained->CurrentState == ECTFTeamState::InGame_Dropped))
+			{
+				ScoreFlag(BaseTeam, EnteredBase, Contained); // 0x14544f170
+			}
+		}
+	}
+	else if (BaseTeam != FlagTeam && (Flag->CurrentState == ECTFTeamState::InGame_CarriedByEnemy || Flag->CurrentState == ECTFTeamState::InGame_Dropped))
+	{
+		UE_LOG(LogA2CTF, Log, TEXT("Scoring point for team %i because this is an enemy flag and the flag can be scored"), BaseTeam); // :195
+		ScoreFlag(BaseTeam, EnteredBase, Flag);
+	}
+}
+
+// 0x14544f600
+void AA2CTFManager::AddPawnToTeam(int32 TeamIndex, AVRPawn* Pawn)
+{
+	const int32 Found = TeamConfigs.IndexOfByPredicate([TeamIndex](const FA2CTFTeamConfig& Config) { return Config.TeamIndex == TeamIndex; });
+	if (Found == INDEX_NONE)
+	{
+		return;
+	}
+	UE_LOG(LogA2CTF, Log, TEXT("Pawn %s attempting to join team %i"), *Pawn->GetStoredName(), TeamIndex); // :57, 0x1455b3790
+	if (IsOnTeam(TeamIndex, Pawn))
+	{
+		return;
+	}
+	TeamRuntimes.GetData()[Found].TeamMembers.Add(Pawn); // stride 24, no bounds check
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFManager, TeamRuntimes, this); // rep index 12
+	UE_LOG(LogA2CTF, Log, TEXT("Pawn %s joined team %i"), *Pawn->GetStoredName(), TeamIndex); // :64
+	OnJoinedTeam.Broadcast(TeamIndex, Pawn); // 0x145313700
+	if (GameState == ECTFGameState::Setup && AreAllTeamsReady())
+	{
+		UE_LOG(LogA2CTF, Log, TEXT("Starting pre-game because both teams are now ready")); // :70
+		StartPreGame();
+	}
+}
+
+// 0x14544f7c0
+void AA2CTFManager::RemovePawnFromTeam(int32 TeamIndex, AVRPawn* Pawn)
+{
+	const int32 Found = TeamConfigs.IndexOfByPredicate([TeamIndex](const FA2CTFTeamConfig& Config) { return Config.TeamIndex == TeamIndex; });
+	if (Found == INDEX_NONE)
+	{
+		return;
+	}
+	UE_LOG(LogA2CTF, Log, TEXT("Pawn %s attempting to leave team %i"), *Pawn->GetStoredName(), TeamIndex); // :88
+	if (!IsOnTeam(TeamIndex, Pawn))
+	{
+		return;
+	}
+	FA2CTFTeamRuntime& Runtime = TeamRuntimes.GetData()[Found];
+	Runtime.TeamMembers.Remove(Pawn);
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFManager, TeamRuntimes, this); // rep index 12
+	UE_LOG(LogA2CTF, Log, TEXT("Pawn %s left team %i"), *Pawn->GetStoredName(), TeamIndex); // :96
+	OnLeftTeam.Broadcast(TeamIndex, Pawn);
+	if (GameState != ECTFGameState::Idle && GameState != ECTFGameState::Setup && GameState != ECTFGameState::PostGame && Runtime.TeamMembers.Num() == 0)
+	{
+		EndReason = ECTFGameEndReason::Forfeit;
+		MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFManager, EndReason, this); // rep index 14
+		UE_LOG(LogA2CTF, Log, TEXT("Ending game because all players left team %i"), TeamIndex); // :107
+		if (GameState == ECTFGameState::InGame)
+		{
+			StartPostGame(); // 0x145454d60
+		}
+		else if (GameState == ECTFGameState::PreGame)
+		{
+			UE_LOG(LogA2CTF, Log, TEXT("Cancelling Pregame")); // :706
+			PreGameCountdownTimer->ResetTimer();
+			StartSetup(); // 0x1454550f0
+		}
+	}
+}
+
+// 0x14544f170
+void AA2CTFManager::ScoreFlag(int32 ScoringTeam, AA2CTFBase* ScoringBase, ACTFBall* Flag)
+{
+	const int32 Found = TeamConfigs.IndexOfByPredicate([ScoringTeam](const FA2CTFTeamConfig& Config) { return Config.TeamIndex == ScoringTeam; });
+	if (Found == INDEX_NONE)
+	{
+		return;
+	}
+	FA2CTFTeamRuntime& Runtime = TeamRuntimes.GetData()[Found];
+	++Runtime.Points;
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFManager, TeamRuntimes, this); // rep index 12
+	if (Runtime.Points < MatchConfig.PointsToWin)
+	{
+		Flag->ReleaseFlagPhysics(); // 0x1454553c0
+		Flag->SetFlagState(ECTFTeamState::InGame_Scored); // 0x14545a3d0 (6)
+		OnTeamScored.Broadcast(ScoringTeam); // 0x14344a570
+	}
+	else
+	{
+		EndReason = ECTFGameEndReason::Victory;
+		MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFManager, EndReason, this); // rep index 14
+		StartPostGame();
+	}
+}
+
+// 0x1454550f0
+void AA2CTFManager::StartSetup()
+{
+	UE_LOG(LogA2CTF, Log, TEXT("Starting Setup")); // :679
+	FTimerManager& TimerManager = GetWorldTimerManager();
+	if (MatchConfig.StaleSetupWarning > 0.0f) // +0x378
+	{
+		TimerManager.SetTimer(StaleSetupTimerHandle, this, &AA2CTFManager::OnStaleSetupWarningTimer, MatchConfig.SetupLength - MatchConfig.StaleSetupWarning, false, -1.0f);
+	}
+	else
+	{
+		TimerManager.SetTimer(StaleSetupTimerHandle, this, &AA2CTFManager::OnStaleSetupTimer, MatchConfig.SetupLength, false, -1.0f); // +0x374
+	}
+	SetGameState(ECTFGameState::Setup); // 0x14545a350
+}
+
+// 0x145454e80
+void AA2CTFManager::StartPreGame()
+{
+	FTimerManager& TimerManager = GetWorldTimerManager();
+	if (TimerManager.TimerExists(StaleSetupTimerHandle))
+	{
+		TimerManager.ClearTimer(StaleSetupTimerHandle);
+	}
+	StaleSetupTimerHandle.Invalidate();
+	PreGameCountdownTimer->StartTimer(); // +0x3D8
+	UE_LOG(LogA2CTF, Log, TEXT("Starting Pregame countdown of %f"), PreGameCountdownTimer->TimerLength); // :698
+	SetGameState(ECTFGameState::PreGame); // inlined (log :578, rep index 13, HandleGameStateChanged)
+}
+
+// 0x145432330
+bool AA2CTFManager::AreAllTeamsReady() const
+{
+	for (int32 i = 0; i < TeamConfigs.Num(); ++i)
+	{
+		if (TeamRuntimes.GetData()[i].TeamMembers.Num() == 0)
+		{
+			return false;
+		}
+		for (const ACTFBall* Flag : TeamConfigs.GetData()[i].Flags)
+		{
+			if (Flag->Base == nullptr) // +0x670
+			{
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+// 0x145439440
+bool AA2CTFManager::IsTooCloseToExistingBase(const ACTFBall* Flag, const FVector& Location) const
+{
+	TArray<AA2CTFBase*> Bases;
+	for (const FA2CTFTeamConfig& Config : TeamConfigs)
+	{
+		for (const ACTFBall* TeamFlag : Config.Flags)
+		{
+			if (TeamFlag->Base != nullptr)
+			{
+				Bases.Add(TeamFlag->Base);
+			}
+		}
+	}
+	const float MinDistanceSquared = MatchConfig.MinimumDistanceBetweenBases * MatchConfig.MinimumDistanceBetweenBases; // +0x370
+	for (const AA2CTFBase* ExistingBase : Bases)
+	{
+		if (FVector::DistSquared(Location, ExistingBase->GetActorLocation()) < MinDistanceSquared)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+// 0x145443180
+bool AA2CTFManager::IsPawnOnEnemyTeamOfFlag(const ACTFBall* Flag, const AVRPawn* Pawn) const
+{
+	const int32 FlagTeam = TeamConfigs.IndexOfByPredicate([Flag](const FA2CTFTeamConfig& Config) { return Config.Flags.Contains(Flag); });
+	if (FlagTeam == INDEX_NONE)
+	{
+		return false;
+	}
+	for (int32 i = 0; i < TeamRuntimes.Num(); ++i)
+	{
+		if (i != FlagTeam && TeamRuntimes[i].TeamMembers.Contains(Pawn))
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+// 0x145440bd0
+FColor AA2CTFManager::GetTeamColor(int32 TeamIndex) const
+{
+	const int32 Found = TeamConfigs.IndexOfByPredicate([TeamIndex](const FA2CTFTeamConfig& Config) { return Config.TeamIndex == TeamIndex; });
+	if (Found == INDEX_NONE)
+	{
+		return FColor(0, 0, 0, 255);
+	}
+	return TeamConfigs.GetData()[Found].TeamColor; // +4
+}
+
+// 0x145454a20
+void AA2CTFManager::OnStaleSetupWarningTimer()
+{
+	UE_LOG(LogA2CTF, Log, TEXT("Firing Stale Setup Warning")); // :754
+	BroadcastStaleSetupWarning(); // 0x1453136c0
+	GetWorldTimerManager().SetTimer(StaleSetupTimerHandle, this, &AA2CTFManager::OnStaleSetupTimer, MatchConfig.StaleSetupWarning, false, -1.0f);
+}
+
+// 0x145452fc0
+void AA2CTFManager::OnStaleSetupTimer()
+{
+	UE_LOG(LogA2CTF, Log, TEXT("Resetting due to stale setup")); // :765
+	BroadcastStaleSetup(); // 0x145313680
+	ResetToIdle(); // tail jump 0x14544e0a0
 }
 

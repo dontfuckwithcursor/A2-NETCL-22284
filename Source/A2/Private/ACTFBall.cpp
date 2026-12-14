@@ -6,12 +6,22 @@
 #include "AA2CTFInclusionVolume.h"
 #include "AVRPawn.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
+#include "Components/SphereComponent.h"
+#include "UBasicBoostComponent.h"
+#include "UGrabComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "TimerManager.h"
 #include "UA2PhysicsSync.h"
 #include "UGrabbableComponent.h"
 #include "UHUDIndicatorComponent.h"
 #include "UPropMovementComponent.h"
+#include "AA2CTFBaseSocket.h"
+#include "UA2CTFParticipantComponent.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "EngineUtils.h"
+#include "Kismet/KismetSystemLibrary.h"
+#include "Components/StaticMeshComponent.h"
 
 void ACTFBall::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -24,25 +34,111 @@ void ACTFBall::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetime
 // native thunk 0x1453574f0
 void ACTFBall::EndScoreSequence()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14543dea0
+	if (CurrentState == ECTFTeamState::InGame_Scored || CurrentState == ECTFTeamState::PostGame)
+	{
+		ReturnFlagHome(); // 0x14544efc0
+	}
 }
 
 // native thunk 0x145357ac0
-void ACTFBall::HandleCollisionCTF(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, const FVector& NormalImpulse, const FHitResult& Hit)
+void ACTFBall::HandleCollisionCTF(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145441430
+	if (bNonReflected_768 || CurrentState != ECTFTeamState::Unplanted) // +0x768: plant request already sent
+	{
+		return;
+	}
+	if (PlantPawn == nullptr || !PlantPawn->IsLocallyControlled()) // +0x6D0, vtable +0x7D8
+	{
+		return;
+	}
+	for (const TSubclassOf<AActor>& InvalidType : InvalidPlacementActorTypes) // +0x648
+	{
+		if (OtherActor->IsA(InvalidType))
+		{
+			return;
+		}
+	}
+	if (CTFManager->MatchConfig.bRequireSocketToPlant) // +0x38C
+	{
+		TryPlantInNearbySocket(Hit.ImpactPoint); // 0x14545aa10
+		return;
+	}
+	const ECTFFlagPlantResult Result = CanPlantAt(Hit.ImpactPoint, Hit.ImpactNormal); // 0x145439660
+	if (Result != ECTFFlagPlantResult::CanPlant)
+	{
+		OnFlagPlantFailed.Broadcast(Result); // 0x144723390
+		return;
+	}
+	bNonReflected_768 = true;
+	PlantPawn->CTFParticipant->Server_PlantFlag(this, Hit.ImpactPoint, Hit.ImpactNormal); // 0x145313870
 }
 
 // native thunk 0x145358180
 void ACTFBall::OnBallGrabbedClient(UGrabComponent* GrabComponent)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454460f0
+	if (GrabComponent == nullptr || GrabComponent->Pawn == nullptr) // +0xC8
+	{
+		return;
+	}
+	GrabComponent->Pawn->Server_NotifyBallGrabbed(this); // caller 0x1453a5c60
+	if (!GrabComponent->Pawn->IsLocallyControlled())
+	{
+		return;
+	}
+	AVRPawn* Pawn = GrabComponent->Pawn;
+	bool bEnemyFlag = false;
+	for (int32 i = 0; i < CTFManager->TeamRuntimes.Num(); ++i)
+	{
+		if (CTFManager->TeamRuntimes[i].TeamMembers.Contains(Pawn))
+		{
+			const int32 PawnTeam = CTFManager->TeamConfigs.GetData()[i].TeamIndex; // stride 0x30, no bounds check
+			bEnemyFlag = PawnTeam != -1 && TeamIndex != PawnTeam;
+			break;
+		}
+	}
+	if (CurrentState >= ECTFTeamState::InGame_AtBase && CurrentState <= ECTFTeamState::InGame_Dropped)
+	{
+		if (bEnemyFlag)
+		{
+			Pawn->BoostComponent->SetEnergy(0.0f, false); // 0x145581120, pawn +0x1948
+		}
+		if (CTFManager->MatchConfig.bDisableFlagCarrierThrusters) // +0x381
+		{
+			FTimerManager& TimerManager = GetWorldTimerManager();
+			if (TimerManager.TimerExists(ThrusterDisableTimerHandle)) // +0x6E8
+			{
+				TimerManager.ClearTimer(ThrusterDisableTimerHandle);
+			}
+			ThrusterDisableTimerHandle.Invalidate();
+			Pawn->BoostComponent->AddThrusterDisablingComponent(sphereComponent); // +0x570
+			bThrustersDisabledByFlag = true; // +0x6F0
+		}
+	}
 }
 
 // native thunk 0x145358210
 void ACTFBall::OnBallReleasedClient(UGrabComponent* GrabComponent)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145446280
+	if (GrabComponent == nullptr || GrabComponent->Pawn == nullptr)
+	{
+		return;
+	}
+	bNonReflected_768 = false;
+	GrabComponent->Pawn->Server_NotifyBallReleased(this); // caller 0x1453a5ca0
+	if (!GrabComponent->Pawn->IsLocallyControlled() || !CTFManager->MatchConfig.bDisableFlagCarrierThrusters || !bThrustersDisabledByFlag)
+	{
+		return;
+	}
+	// FTimerDelegate::CreateUObject(this, &ACTFBall::OnThrusterDisableTimerExpired) (0x14544bdc0); rate MatchConfig.FlagThrusterDisableTime (+0x390)
+	GetWorldTimerManager().SetTimer(ThrusterDisableTimerHandle, this, &ACTFBall::OnThrusterDisableTimerExpired, CTFManager->MatchConfig.FlagThrusterDisableTime, false, -1.0f);
 }
 
 // native thunk 0x1453582a0
@@ -122,21 +218,96 @@ void ACTFBall::OnRep_CurrentStateUpdated(ECTFTeamState OldState)
 // native thunk 0x145358a50
 void ACTFBall::ReturnFlagToBase()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14544f140
+	if (GetLocalRole() == ROLE_Authority && CurrentState > ECTFTeamState::InGame_AtBase)
+	{
+		ReturnFlagHome(); // tail jump 0x14544efc0
+	}
 }
 
 // 0x14544f380
 void ACTFBall::OnBallGrabbedServer(AVRPawn* Pawn)
 {
-	// TODO(ida31419 0x14544f380): not reconstructed yet. Switches on CurrentState (+0x660) with CTFManager (+0x668): state 0 sets
-	// PlantPawn (+0x6D0, rep index 24); state 1 plants/returns via 0x14543cb30 / 0x14545a3d0; states 2-4 use AA2CTFManager::IsOnTeam
-	// and 0x145443180 to pick the next state (3 or 5).
+
+	// 0x14544f380
+	if (CTFManager == nullptr) // +0x668
+	{
+		return;
+	}
+	if (CTFManager->GameState == ECTFGameState::Idle)
+	{
+		CTFManager->StartSetup(); // 0x1454550f0
+	}
+	switch (CurrentState)
+	{
+	case ECTFTeamState::Unplanted:
+		break;
+	case ECTFTeamState::PreGame_Planted:
+		if (PlantPawn == nullptr)
+		{
+			PlantPawn = Pawn;
+			MARK_PROPERTY_DIRTY_FROM_NAME(ACTFBall, PlantPawn, this); // rep index 24
+		}
+		if (Pawn == PlantPawn && Base != nullptr)
+		{
+			// the planter picks the flag back up: the base goes away, and a team left without a planted flag is emptied
+			DestroyBase(); // 0x14543cb30
+			SetFlagState(ECTFTeamState::Unplanted);
+			const int32 Team = CTFManager->TeamConfigs.IndexOfByPredicate([this](const FA2CTFTeamConfig& Config) { return Config.TeamIndex == TeamIndex; });
+			if (Team != INDEX_NONE)
+			{
+				const bool bTeamStillPlanted = CTFManager->TeamConfigs.GetData()[Team].Flags.ContainsByPredicate(
+					[](const ACTFBall* Flag) { return Flag->CurrentState == ECTFTeamState::PreGame_Planted; });
+				if (!bTeamStillPlanted)
+				{
+					FA2CTFTeamRuntime& Runtime = CTFManager->TeamRuntimes.GetData()[Team];
+					for (int32 i = Runtime.TeamMembers.Num() - 1; i >= 0; --i)
+					{
+						Runtime.TeamMembers[i]->CTFParticipant->Server_LeaveCTFTeam(); // +0x1AA0, 0x145313830
+					}
+					Runtime.TeamMembers.Reset();
+				}
+			}
+		}
+		break;
+	case ECTFTeamState::InGame_AtBase:
+		if (CTFManager->IsPawnOnEnemyTeamOfFlag(this, Pawn)) // 0x145443180
+		{
+			SetFlagState(ECTFTeamState::InGame_CarriedByEnemy);
+		}
+		return;
+	case ECTFTeamState::InGame_CarriedByEnemy:
+	case ECTFTeamState::InGame_Dropped:
+		if (CTFManager->IsOnTeam(TeamIndex, Pawn))
+		{
+			SetFlagState(ECTFTeamState::InGame_Returned);
+		}
+		else if (CTFManager->IsPawnOnEnemyTeamOfFlag(this, Pawn))
+		{
+			SetFlagState(ECTFTeamState::InGame_CarriedByEnemy);
+		}
+		return;
+	default:
+		return;
+	}
+	PlantPawn = Pawn; // +0x6D0
+	MARK_PROPERTY_DIRTY_FROM_NAME(ACTFBall, PlantPawn, this); // rep index 24
 }
 
 // 0x14544f5c0
 void ACTFBall::OnBallReleasedServer(AVRPawn* Pawn)
 {
-	// TODO(ida31419 0x14544f5c0): not reconstructed yet.
+
+	// 0x14544f5c0 (Pawn unused)
+	if (CurrentState == ECTFTeamState::InGame_CarriedByEnemy)
+	{
+		SetFlagState(ECTFTeamState::InGame_Dropped);
+	}
+	if (CurrentState != ECTFTeamState::InGame_CarriedByEnemy && CurrentState != ECTFTeamState::InGame_Dropped)
+	{
+		ReleaseFlagPhysics(); // 0x1454553c0
+	}
 }
 
 // 0x14543b350 (caller AA2CTFManager::PostInitializeComponents)
@@ -215,15 +386,10 @@ void ACTFBall::ReleaseFlagPhysics()
 // 0x14544d380 (caller AA2CTFManager::ResetToIdle)
 void ACTFBall::ResetFlag()
 {
-	if (Base != nullptr) // +0x670
-	{
-		Base->Destroy(false); // 0x1434eda20
-		Base = nullptr;
-		MARK_PROPERTY_DIRTY_FROM_NAME(ACTFBall, Base, this); // rep index 23
-	}
+	DestroyBase(); // 0x14543cb30 (inlined)
 	ReleaseFlagPhysics(); // 0x1454553c0
-	SetActorLocation(HomeLocation, false, nullptr, ETeleportType::None); // 0x14350cb10, +0x720
-	SetActorRotation(HomeRotation, ETeleportType::None);                // 0x14350d9f0, +0x700
+	SetActorLocation(HomeTransform.GetLocation(), false, nullptr, ETeleportType::None); // 0x14350cb10, +0x720
+	SetActorRotation(HomeTransform.GetRotation(), ETeleportType::None);                // 0x14350d9f0, +0x700
 	PlantPawn = nullptr; // +0x6D0
 	MARK_PROPERTY_DIRTY_FROM_NAME(ACTFBall, PlantPawn, this); // rep index 24
 	if (CurrentState != ECTFTeamState::Unplanted)
@@ -358,7 +524,7 @@ void ACTFBall::UpdateIndicatorVisibility()
 		HUDIndicator->RemoveWidgetsFromLocalPlayer(); // 0x145482e10
 	}
 }
-
+
 
 // 0x145450aa0
 void ACTFBall::SetInInclusionVolume(AA2CTFInclusionVolume* Volume, bool bInside)
@@ -387,4 +553,198 @@ void ACTFBall::OnOutOfVolumeTimerExpired()
 		UE_LOG(LogTemp, Log, TEXT("[CTF] Tried to reset flag from a timer, but it was in an invalid state (%i)"), (int32)CurrentState); // ACTFBall.cpp:566
 	}
 }
-
+
+
+// slot 114, 0x145435a90
+void ACTFBall::BeginPlay()
+{
+	Super::BeginPlay(); // ADiscEntity::BeginPlay 0x1453eaa90
+	if (CTFManager == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("CTF Manager is not set for CTF Ball %s"), *GetHumanReadableName()); // ACTFBall.cpp:361, vtable +0x6A8
+	}
+	GetWorld();
+	sphereComponent->OnComponentHit.AddUniqueDynamic(this, &ACTFBall::HandleCollisionCTF); // +0x570, inline AddUnique ("OnComponentHit")
+	NewGrabbableComponent->OnGrabbed.AddDynamic(this, &ACTFBall::OnBallGrabbedClient);   // +0x588 -> +0x2C8
+	NewGrabbableComponent->OnReleased.AddDynamic(this, &ACTFBall::OnBallReleasedClient); // +0x2D8
+	HomeTransform = GetRootComponent() != nullptr ? GetRootComponent()->GetComponentTransform() : FTransform::Identity; // +0x700 (RefFrame)
+	UnFreeze(true); // 0x145420330
+	ReleaseFlagPhysics(); // 0x1454553c0
+}
+
+
+// 0x14544bdc0
+void ACTFBall::OnThrusterDisableTimerExpired()
+{
+	ThrusterDisableTimerHandle.Invalidate();
+	if (UGameInstance* GameInstance = GetWorld()->GetGameInstance()) // 0x144027d40
+	{
+		if (APlayerController* PC = GameInstance->GetFirstLocalPlayerController(GetWorld())) // 0x143d15dd0
+		{
+			if (AVRPawn* LocalPawn = Cast<AVRPawn>(PC->GetPawn())) // +0x2E0
+			{
+				bThrustersDisabledByFlag = false; // +0x6F0
+				LocalPawn->BoostComponent->RemoveThrusterDisablingComponent(sphereComponent); // +0x570
+			}
+		}
+	}
+}
+
+// 0x14543cb30
+void ACTFBall::DestroyBase()
+{
+	if (Base != nullptr) // +0x670
+	{
+		Base->Destroy(false); // 0x1434eda20
+		Base = nullptr;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ACTFBall, Base, this); // rep index 23
+	}
+}
+
+// 0x145453ed0
+void ACTFBall::SpawnBase(const FTransform& Transform, TSubclassOf<AA2CTFBase> BaseClass, AVRPawn* Pawn)
+{
+	if (Base != nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Tried to spawn flag base when it has already been created")); // ACTFBall.cpp:695
+		DestroyBase();
+	}
+	ReleaseFlagPhysics(); // 0x1454553c0
+	FActorSpawnParameters SpawnParams; // 0x144016810
+	SpawnParams.bDeferConstruction = true;
+	AA2CTFBase* NewBase = BaseClass != nullptr ? Cast<AA2CTFBase>(GetWorld()->SpawnActor(BaseClass, &Transform, SpawnParams)) : nullptr; // 0x143aaa9a0
+	if (NewBase == nullptr)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Failed to spawn base when flag %s was planted"), *GetHumanReadableName()); // ACTFBall.cpp:722
+		return;
+	}
+	Base = NewBase;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ACTFBall, Base, this); // rep index 23
+	Base->Flag = this;            // +0x2A8
+	Base->Manager = CTFManager;   // +0x2B0
+	Base->TeamColor = TeamColor;  // +0x2C8 <- +0x678
+	Base->TeamIndex = TeamIndex;  // +0x2CC <- +0x67C
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFBase, Flag, Base);      // rep index 10
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFBase, Manager, Base);   // rep index 11
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFBase, TeamColor, Base); // rep index 12
+	MARK_PROPERTY_DIRTY_FROM_NAME(AA2CTFBase, TeamIndex, Base); // rep index 13
+	Base->FinishSpawning(Transform, true); // 0x1439092f0
+	SetActorLocation(Base->GetFlagHomeLocation(), false, nullptr, ETeleportType::None); // 0x145313770, 0x14350cb10
+	SetActorRotation(Base->GetActorRotation(), ETeleportType::None); // 0x14350da40
+	SetFlagState(ECTFTeamState::PreGame_Planted); // 0x14545a3d0 (1)
+	if (UA2CTFParticipantComponent* Participant = Pawn->CTFParticipant) // +0x1AA0
+	{
+		Participant->Server_JoinCTFTeam(TeamIndex, CTFManager); // 0x1453137e0
+	}
+	if (CTFManager->GameState == ECTFGameState::Setup && CTFManager->AreAllTeamsReady())
+	{
+		CTFManager->StartPreGame(); // 0x145454e80
+	}
+}
+
+// 0x1454387d0
+FTransform ACTFBall::MakePlantTransform(const FVector& Location, const FVector& Normal, const FVector& Forward)
+{
+	const FVector Y = Normal * FVector::DotProduct(Forward, Normal) - Forward;
+	const FRotator Rotation = UKismetMathLibrary::MakeRotFromZY(Normal, Y);
+	return FTransform(Rotation.Quaternion(), Location, FVector::OneVector); // 0x1410b26e0
+}
+
+// 0x145439660
+ECTFFlagPlantResult ACTFBall::CanPlantAt(const FVector& Location, const FVector& Normal)
+{
+	if (CTFManager->FlagInclusionVolume.Get() != nullptr && !bInInclusionVolume) // +0x3B0, +0x769
+	{
+		return ECTFFlagPlantResult::OutsideVolume;
+	}
+	if (CTFManager->IsTooCloseToExistingBase(this, Location)) // 0x145439440
+	{
+		return ECTFFlagPlantResult::TooClose;
+	}
+	const FVector Forward = PlantPawn->GetFragmentHeadTransWorld().GetRotation().GetAxisX(); // +0x6D0, 0x1455b1790
+	const FTransform PlantTransform = MakePlantTransform(Location, Normal, Forward);
+	const FVector BoxPos = PlantTransform.GetLocation() + PlantTransform.GetRotation().RotateVector(FVector(0.0, 0.0, 142.0));
+	TArray<TEnumAsByte<EObjectTypeQuery>> ObjectTypes;
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldDynamic)); // 0x1438c3a90
+	ObjectTypes.Add(UEngineTypes::ConvertToObjectType(ECC_WorldStatic));
+	TArray<AActor*> ActorsToIgnore;
+	ActorsToIgnore.Reserve(1);
+	ActorsToIgnore.Add(this);
+	TArray<UPrimitiveComponent*> OutComponents;
+	if (!UKismetSystemLibrary::BoxOverlapComponents(this, BoxPos, FVector(100.0, 100.0, 140.0), ObjectTypes, nullptr, ActorsToIgnore, OutComponents))
+	{
+		return ECTFFlagPlantResult::CanPlant;
+	}
+	for (int32 i = OutComponents.Num() - 1; i >= 0; --i)
+	{
+		UPrimitiveComponent* Component = OutComponents[i];
+		if (!Component->IsA<UStaticMeshComponent>() || Component->GetOwner()->IsA<AVRPawn>()) // owner +0x98
+		{
+			OutComponents.RemoveAt(i);
+		}
+	}
+	return OutComponents.Num() != 0 ? ECTFFlagPlantResult::OverlappingGeo : ECTFFlagPlantResult::CanPlant;
+}
+
+// 0x14544faa0
+ECTFFlagPlantResult ACTFBall::TryPlantFlag(AVRPawn* Pawn, const FVector& Location, const FVector& Normal)
+{
+	AA2CTFManager* Manager = CTFManager;
+	const ECTFFlagPlantResult Result = CanPlantAt(Location, Normal);
+	if (Result == ECTFFlagPlantResult::CanPlant)
+	{
+		const FVector Forward = Pawn->GetFragmentHeadTransWorld().GetRotation().GetAxisX(); // 0x1455b1790
+		SpawnBase(MakePlantTransform(Location, Normal, Forward), Manager->MatchConfig.BaseActor, Pawn); // +0x368
+	}
+	return Result;
+}
+
+// 0x14544fc00
+void ACTFBall::TryPlantFlagInSocket(AVRPawn* Pawn, const AA2CTFBaseSocket* Socket)
+{
+	if (!CTFManager->IsTooCloseToExistingBase(this, Socket->GetActorLocation())) // 0x145439440
+	{
+		SpawnBase(Socket->GetRootComponent() != nullptr ? Socket->GetRootComponent()->GetComponentTransform() : FTransform::Identity,
+			CTFManager->MatchConfig.BaseActor, Pawn);
+	}
+}
+
+
+// 0x14545aa10
+void ACTFBall::TryPlantInNearbySocket(const FVector& Point)
+{
+	if (CTFManager->FlagInclusionVolume.Get() != nullptr && !bInInclusionVolume) // +0x3B0, +0x769
+	{
+		OnFlagPlantFailed.Broadcast(ECTFFlagPlantResult::OutsideVolume); // +0x6C0, 0x144723390
+		return;
+	}
+	AA2CTFBaseSocket* BestSocket = nullptr;
+	bool bTooClose = false;
+	double BestDistanceSquared = DBL_MAX;
+	for (TActorIterator<AA2CTFBaseSocket> It(GetWorld()); It; ++It) // EActorIteratorFlags 5
+	{
+		AA2CTFBaseSocket* Socket = *It;
+		const FVector SocketLocation = Socket->GetActorLocation();
+		const double DistanceSquared = FVector::DistSquared(Point, SocketLocation);
+		if (DistanceSquared < Socket->PlantRadius * Socket->PlantRadius && DistanceSquared < BestDistanceSquared) // +0x2A0
+		{
+			if (CTFManager->IsTooCloseToExistingBase(this, SocketLocation)) // 0x145439440
+			{
+				bTooClose = true;
+			}
+			else
+			{
+				BestSocket = Socket;
+				BestDistanceSquared = DistanceSquared;
+			}
+		}
+	}
+	if (BestSocket == nullptr)
+	{
+		OnFlagPlantFailed.Broadcast(bTooClose ? ECTFFlagPlantResult::TooClose : ECTFFlagPlantResult::TooFarFromSocket);
+		return;
+	}
+	bNonReflected_768 = true;
+	PlantPawn->CTFParticipant->Server_PlantFlagInSocket(this, BestSocket); // +0x6D0 -> +0x1AA0, 0x1453138e0
+}
+

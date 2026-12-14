@@ -6,6 +6,10 @@
 #include "UGrabComponent.h"
 #include "UGrabbableComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Net/Core/PushModel/PushModel.h"
+#include "AA2CTFManager.h"
+#include "UClientProgression.h"
+#include "Engine/World.h"
 
 void UA2CTFParticipantComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -58,24 +62,67 @@ bool UA2CTFParticipantComponent::IsOnATeam() const
 // native thunk 0x1453153b0
 void UA2CTFParticipantComponent::Server_JoinCTFTeam_Implementation(int32 TeamIndex, AA2CTFManager* Game)
 {
-	// TODO: reconstruct from IDA
+
+	// slot 152 0x145483fc0 -> 0x14547ceb0
+	if (!Game->CanJoinTeam(TeamIndex, Pawn)) // 0x1454392d0
+	{
+		return;
+	}
+	if (CTFGame != nullptr) // +0xB0
+	{
+		Server_LeaveCTFTeam_Implementation(); // 0x14547d0a0
+	}
+	CTFGame = Game;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2CTFParticipantComponent, CTFGame, this); // rep index 2
+	if (UClientProgression* Progression = GetWorld()->GetSubsystem<UClientProgression>()) // world +0x838, 0x143f709c0
+	{
+		if (IsValid(Progression))
+		{
+			Progression->StopAllActiveQuests(EQuestDelegateEndReason::Canceled);
+		}
+	}
+	UA2PlayerTeamComponent* TeamComponent = Pawn->TeamComponent; // +0x1A28
+	FTeamColor Color = AVRPawn::MakeNoPreferenceTeamColor();
+	Color.Primary = Game->GetTeamColor(TeamIndex); // 0x145440bd0
+	TeamComponent->SetColorAndTeamIndex(Color, (int8)TeamIndex); // 0x1453cd890
+	CTFGame->AddPawnToTeam(TeamIndex, Pawn); // 0x14544f600
 }
 
 // native thunk 0x14351aa20
 void UA2CTFParticipantComponent::Server_LeaveCTFTeam_Implementation()
 {
-	// TODO: reconstruct from IDA
+
+	// slot 151 0x145483fd0 -> 0x14547d0a0
+	if (CTFGame == nullptr)
+	{
+		return;
+	}
+	AVRPawn* OwnerPawn = Pawn;
+	CTFGame->RemovePawnFromTeam(OwnerPawn->TeamComponent->GetPawnTeamIndex(), OwnerPawn); // 0x1453c74d0, 0x14544f7c0
+	Pawn->TeamComponent->ClearTeam(); // 0x1453beff0
+	CTFGame = nullptr;
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2CTFParticipantComponent, CTFGame, this); // rep index 2
 }
 
 // native thunk 0x145315480
 void UA2CTFParticipantComponent::Server_PlantFlag_Implementation(ACTFBall* Flag, const FVector& Location, const FVector& Normal)
 {
-	// TODO: reconstruct from IDA
+
+	// slot 150 0x145484000
+	if (Flag != nullptr)
+	{
+		Flag->TryPlantFlag(Pawn, Location, Normal); // 0x14544faa0
+	}
 }
 
 // native thunk 0x1453155d0
 void UA2CTFParticipantComponent::Server_PlantFlagInSocket_Implementation(ACTFBall* Flag, const AA2CTFBaseSocket* Socket)
 {
-	// TODO: reconstruct from IDA
+
+	// slot 149 0x145483fe0
+	if (Flag != nullptr)
+	{
+		Flag->TryPlantFlagInSocket(Pawn, Socket); // tail jump 0x14544fc00
+	}
 }
 

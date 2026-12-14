@@ -125,4 +125,4 @@ void UHUDCanvas::FlashReturnMessage()
 		PlayAnimation(ReturnFlashAndFade, 0.0f, 1, EUMGSequencePlayMode::Forward, 1.0f, false); // 0x1432f7f70, +0x328
 	}
 }
-
+

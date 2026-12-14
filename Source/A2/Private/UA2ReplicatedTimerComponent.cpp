@@ -238,7 +238,7 @@ void UA2ReplicatedTimerComponent::UnregisterFromSubsystem()
 		bRegisteredWithSubsystem = false;
 	}
 }
-
+
 
 // 0x145493960 (callers OnRep_IsTimerRunning, the subsystem register / tick)
 void UA2ReplicatedTimerComponent::UpdateTimerText(float InTimeRemaining)
@@ -267,4 +267,4 @@ void UA2ReplicatedTimerComponent::UpdateTimerText(float InTimeRemaining)
 	TimerText = FText::FromString(Text); // 0x141054f00, +0x108
 	OnTextUpdated.Broadcast(TimerText);  // 0x145334bb0, +0xC8
 }
-
+

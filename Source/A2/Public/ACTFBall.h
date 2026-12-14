@@ -9,6 +9,7 @@
 #include "ACTFBall.generated.h"
 
 class AA2CTFBase;
+class AA2CTFBaseSocket;
 class AA2CTFManager;
 class AActor;
 class AVRPawn;
@@ -51,6 +52,7 @@ public:
 	TObjectPtr<AVRPawn> PlantPawn; // 0x06D0
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override; // slot 114, 0x145435a90
 	/** shipping 0x14544f380 (name INFERRED; called by AVRPawn::Server_NotifyBallGrabbed_Implementation 0x1455c3100). */
 	void OnBallGrabbedServer(AVRPawn* Pawn);
 	/** shipping 0x14544f5c0 (name INFERRED; called by AVRPawn::Server_NotifyBallReleased_Implementation 0x1455c3120). */
@@ -74,13 +76,31 @@ public:
 
 	FTimerHandle GrabInvulnTimerHandle; // shipping +0x6D8 (name INFERRED): RefreshFlag timer, rate = MatchConfig.FlagGrabInvulnOnPickup
 	bool bGrabInvulnActive = false;     // shipping +0x6E0 (name INFERRED)
+	FTimerHandle ThrusterDisableTimerHandle; // shipping +0x6E8 (name INFERRED): OnBallReleasedClient, rate = MatchConfig.FlagThrusterDisableTime
+	bool bThrustersDisabledByFlag = false;   // shipping +0x6F0 (name INFERRED)
 	/** 0x145450aa0: bInInclusionVolume = bInside when Volume is the manager's FlagInclusionVolume. */
 	void SetInInclusionVolume(class AA2CTFInclusionVolume* Volume, bool bInside);
 	/** 0x14544e050 (timer lambda, OutOfVolumeTimerHandle): carried / dropped -> InGame_Returned, Unplanted -> ResetFlag. */
 	void OnOutOfVolumeTimerExpired();
+	/** 0x14544bdc0 (timer, ThrusterDisableTimerHandle): gives the local pawn its thrusters back. */
+	void OnThrusterDisableTimerExpired();
+	/** 0x14543cb30: destroys the spawned base (rep index 23). */
+	void DestroyBase();
+	/** 0x145453ed0: spawns the team base at Transform, homes the flag on it and puts Pawn on the flag's team. */
+	void SpawnBase(const FTransform& Transform, TSubclassOf<AA2CTFBase> BaseClass, AVRPawn* Pawn);
+	/** 0x145439660: whether a base could go at Location (surface Normal), facing along the plant pawn's view. */
+	ECTFFlagPlantResult CanPlantAt(const FVector& Location, const FVector& Normal);
+	/** 0x14544faa0 (UA2CTFParticipantComponent::Server_PlantFlag). */
+	ECTFFlagPlantResult TryPlantFlag(AVRPawn* Pawn, const FVector& Location, const FVector& Normal);
+	/** 0x14545aa10 (HandleCollisionCTF with bRequireSocketToPlant): asks the server to plant in the nearest free socket whose
+	 *  PlantRadius covers Point, else broadcasts OnFlagPlantFailed. */
+	void TryPlantInNearbySocket(const FVector& Point);
+	/** 0x14544fc00 (UA2CTFParticipantComponent::Server_PlantFlagInSocket). */
+	void TryPlantFlagInSocket(AVRPawn* Pawn, const AA2CTFBaseSocket* Socket);
+	/** 0x1454387d0: transform at Location whose Z is Normal and whose Y is the reverse of Forward projected onto the surface. */
+	static FTransform MakePlantTransform(const FVector& Location, const FVector& Normal, const FVector& Forward);
 
-	FQuat HomeRotation = FQuat(ForceInit);   // shipping +0x700 (name INFERRED): restored by ResetFlag
-	FVector HomeLocation = FVector(ForceInit); // shipping +0x720 (name INFERRED)
+	FTransform HomeTransform;                  // shipping +0x700 (name INFERRED): root ComponentToWorld at BeginPlay, restored by ResetFlag
 	FTimerHandle OutOfVolumeTimerHandle;       // shipping +0x760 (name INFERRED): 3 s after leaving the inclusion volume
 	bool bNonReflected_768 = false;            // shipping +0x768: cleared by OnBallReleasedClient
 	bool bInInclusionVolume = false;           // shipping +0x769 (name INFERRED)
@@ -88,7 +108,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void EndScoreSequence(); // thunk 0x1453574f0
 	UFUNCTION()
-	void HandleCollisionCTF(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, const FVector& NormalImpulse, const FHitResult& Hit); // thunk 0x145357ac0
+	void HandleCollisionCTF(UPrimitiveComponent* HitComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, FVector NormalImpulse, const FHitResult& Hit); // thunk 0x145357ac0
 	UFUNCTION()
 	void OnBallGrabbedClient(UGrabComponent* GrabComponent); // thunk 0x145358180
 	UFUNCTION()
