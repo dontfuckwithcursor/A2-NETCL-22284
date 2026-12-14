@@ -9,10 +9,8 @@
 // TODO(ida31419 0x1447108e0): cited-game function CHANGED since CL 22284 (0x14468f600); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144690190); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144712c30): cited-game function CHANGED since CL 22284 (0x144690ff0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144712580): cited-game function CHANGED since CL 22284 (0x1446910d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144691880); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144714f70): cited-game function CHANGED since CL 22284 (0x144692ec0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144712d10): cited-game function CHANGED since CL 22284 (0x144692f30); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1447170b0): cited-game function CHANGED since CL 22284 (0x144693ee0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144717af0): owned function CHANGED since CL 22284 (0x1446945c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144717dc0): owned function CHANGED since CL 22284 (0x144694880); re-reconstruct from the 31419 binary
@@ -105,17 +103,25 @@ void UA2PlayerQuestComponent::Server_ClearProgress_Implementation(const FGuid& Q
 // native thunk 0x1447192f0
 void UA2PlayerQuestComponent::Server_SetCompletionTime_Implementation(const FGuid& QuestID, uint64 TimespanTicks)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x144711780 (slot 152)
+	if (UWorld* World = GetWorld())
+	{
+		if (UServerProgression* Server = World->GetSubsystem<UServerProgression>()) // 0x144702c80
+		{
+			Server->SetCompletionTime(Cast<APawn>(GetOwner()), QuestID, TimespanTicks); // 0x144712580
+		}
+	}
 }
 
-// native thunk 0x1447193d0, impl 0x144711780
+// native thunk 0x1447193d0, impl 0x144711820 (slot 153)
 void UA2PlayerQuestComponent::Server_SetProgress_Implementation(const FGuid& QuestID, const uint8 Progress)
 {
 	if (UWorld* World = GetWorld())
 	{
 		if (UServerProgression* Server = World->GetSubsystem<UServerProgression>())
 		{
-			Server->SetProgress(Cast<APawn>(GetOwner()), QuestID, Progress); // 0x144712580
+			Server->SetProgress(Cast<APawn>(GetOwner()), QuestID, Progress); // 0x144712d10
 		}
 	}
 }
@@ -139,14 +145,14 @@ void UA2PlayerQuestComponent::Server_SetQuestProgressionAndInitializeQuests_Impl
 	}
 }
 
-// native thunk 0x144719570, impl 0x144711820
+// native thunk 0x144719570, impl 0x1447119e0 (slot 155)
 void UA2PlayerQuestComponent::Server_SetQuests_Implementation(const FAAQuestBundle& FullTable, bool IsRemoving)
 {
 	if (UWorld* World = GetWorld())
 	{
 		if (UServerProgression* Server = World->GetSubsystem<UServerProgression>())
 		{
-			Server->SetQuests(Cast<APawn>(GetOwner()), FullTable, IsRemoving); // 0x144712d10
+			Server->SetQuests(Cast<APawn>(GetOwner()), FullTable, IsRemoving); // 0x144714ff0
 		}
 	}
 }
@@ -154,7 +160,15 @@ void UA2PlayerQuestComponent::Server_SetQuests_Implementation(const FAAQuestBund
 // native thunk 0x144719800
 void UA2PlayerQuestComponent::Server_SetTransmissionEchoCollected_Implementation(const FGuid& EchoSeriesID, const int32 EchoSeriesValue)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x144711a80 (slot 154)
+	if (UWorld* World = GetWorld())
+	{
+		if (UServerProgression* Server = World->GetSubsystem<UServerProgression>()) // 0x144702c80
+		{
+			Server->SetTransmissionEchoCollected(Cast<APawn>(GetOwner()), EchoSeriesID, EchoSeriesValue); // 0x1447153c0
+		}
+	}
 }
 
 // native thunk 0x1447198e0, impl 0x144711b20

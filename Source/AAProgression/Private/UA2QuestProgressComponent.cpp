@@ -3,7 +3,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x14468a540); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14470d2a0): cited-game function CHANGED since CL 22284 (0x14468d070); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144691070); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144712580): cited-game function CHANGED since CL 22284 (0x1446910d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446915a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x144691710); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x144718630): owned function CHANGED since CL 22284 (0x1446951d0); re-reconstruct from the 31419 binary
@@ -110,7 +109,7 @@ void UA2QuestProgressComponent::SetProgressFromServer(APawn* Pawn, const uint8 P
 	{
 		if (UServerProgression* Server = GetWorld()->GetSubsystem<UServerProgression>()) // 0x144702c80
 		{
-			Server->SetProgress(Pawn, QuestID, Progress != 0 ? Progress : DefaultProgress); // 0x144712580
+			Server->SetProgress(Pawn, QuestID, Progress != 0 ? Progress : DefaultProgress); // 0x144712d10
 		}
 		return;
 	}

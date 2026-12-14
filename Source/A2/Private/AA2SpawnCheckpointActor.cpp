@@ -5,6 +5,8 @@
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "Engine/World.h"
+#include "AkGameplayStatics.h"
+#include "Components/StaticMeshComponent.h"
 
 void AA2SpawnCheckpointActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -41,7 +43,21 @@ void AA2SpawnCheckpointActor::LockFromServer()
 // native thunk 0x14533c930
 void AA2SpawnCheckpointActor::OnRep_Unlocked()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145449e90: the door hides and stops colliding when unlocked
+	const FVector DoorLocation = DoorMeshComponent->GetComponentLocation(); // +0x2C0
+	if (bUnlocked)
+	{
+		UAkGameplayStatics::PostEventAtLocation(UnlockSound, DoorLocation, FRotator::ZeroRotator, this); // +0x2B8, 0x1452a8360
+		DoorMeshComponent->SetHiddenInGame(true); // 0x1437dd010
+		DoorMeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730
+	}
+	else
+	{
+		UAkGameplayStatics::PostEventAtLocation(LockSound, DoorLocation, FRotator::ZeroRotator, this); // +0x2A8
+		DoorMeshComponent->SetHiddenInGame(false);
+		DoorMeshComponent->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+	}
 }
 
 // native thunk 0x14533cd20

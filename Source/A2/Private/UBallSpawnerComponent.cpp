@@ -601,22 +601,26 @@ void UBallSpawnerComponent::ResetBallTo(const FVector& Position)
 // native thunk 0x14535df50
 void UBallSpawnerComponent::ResetHeartBall()
 {
-	// TODO: reconstruct from IDA
-}
 
-// native thunk 0x14535df70 (virtual slot 210, 0x145414380 -> jmp 0x145414180)
-void UBallSpawnerComponent::ResetHeartBall_Server_Implementation()
-{
+	// impl 0x145414180 (ResetHeartBall_Server_Implementation, slot 210 0x145414380, tail-jumps here)
 	if (Disc) // +0x580
 	{
-		if (Disc->physicsSync) // CL 31419: null-checked (+0x598)
+		if (Disc->physicsSync) // +0x598
 		{
 			Disc->physicsSync->SleepDestroyTimer = 0.f; // +0xC0
 		}
-		// CL 31419: the simulation flag is sampled before DisableSimulation clears it and becomes the pawn's bShouldPlaySound
+		// the simulation flag is sampled before it is cleared and becomes the pawn's bShouldPlaySound
 		const bool bWasSimulating = Disc->MovementComponent->bSimulationEnabled; // +0x568 -> +0x25C mask 0x04
-		Disc->DisableSimulation(); // inlined
-		Disc->SetVelocity(FVector::ZeroVector); // inlined
+		Disc->MovementComponent->bSimulationEnabled = false;
+		Disc->MovementComponent->bShouldUpdate = false;
+		if (Disc->bIsHeartBall)
+		{
+			Disc->SetActorHiddenInGame(true); // vtable +0x360
+			Disc->bOutlineVisible = false; // +0x305
+		}
+		Disc->GetWorld(); // shipping calls it and drops the result
+		Disc->MovementComponent->Velocity = FVector::ZeroVector;
+		Disc->MovementComponent->AngularVelocity = FVector::ZeroVector;
 		if (!Disc->TeleportTo(GetComponentLocation(), GetComponentQuat().Rotator(), false, true)) // vtable +0x5C8
 		{
 			UE_LOG(LogTemp, Warning, TEXT("Heartball failed to teleport during reset.")); // LOGREC 0x148657800 (BallSpawnerComponent.cpp:320)
@@ -624,13 +628,20 @@ void UBallSpawnerComponent::ResetHeartBall_Server_Implementation()
 		Disc->Freeze(true, true); // 0x1453f9240
 		if (Disc->NewGrabbableComponent) // +0x588
 		{
-			Disc->NewGrabbableComponent->SetGrabbingDisabled(false); // CL 31419: 0x145581d20 (was a direct bDisableGrabbing store)
+			Disc->NewGrabbableComponent->SetGrabbingDisabled(false); // 0x145581d20
 		}
 		if (AVRPawn* Pawn = Cast<AVRPawn>(GetOwner()))
 		{
 			Pawn->Client_OnHeartBallReset(bWasSimulating); // 0x1453a4a70
 		}
 	}
+}
+
+// native thunk 0x14535df70 (virtual slot 210, 0x145414380 -> jmp 0x145414180)
+void UBallSpawnerComponent::ResetHeartBall_Server_Implementation()
+{
+
+	ResetHeartBall(); // slot 210 0x145414380: jmp 0x145414180
 }
 
 // native thunk 0x14535dfb0

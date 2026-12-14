@@ -1623,7 +1623,28 @@ void AVRPlayerController::SetPlayerScale(float newScale)
 // native thunk 0x1453d4490
 void AVRPlayerController::SetThumbstickTurnEnabled(const bool bEnabled)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455d6a00 (same shape as SetArcadeControlsEnabled, priority 0)
+	if (ULocalPlayer* LocalPlayer = GetLocalPlayer())
+	{
+		if (UEnhancedInputLocalPlayerSubsystem* Subsystem = ULocalPlayer::GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(LocalPlayer))
+		{
+			FModifyContextOptions Options;
+			Options.bIgnoreAllPressedKeysUntilRelease = true;
+			Options.bForceImmediately = false;
+			Options.bNotifyUserSettings = false;
+			if (bEnabled)
+			{
+				Subsystem->AddMappingContext(InputMappingThumbstickTurn, 0, Options);
+			}
+			else
+			{
+				Subsystem->RemoveMappingContext(InputMappingThumbstickTurn, Options);
+			}
+			// TODO(ida31419 0x1455d6a00): shipping then zeroes 16 bytes at +0xB1C (two qword stores; a cached turn input, inferred) — no
+			// member at that offset in the CL 31419 layout yet.
+		}
+	}
 }
 
 

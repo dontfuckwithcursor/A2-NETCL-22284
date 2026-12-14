@@ -36,11 +36,14 @@ public:
 	TArray<TObjectPtr<UStaticMeshComponent>> LockedIndicators; // 0x02D0
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
 	TObjectPtr<USceneComponent> RootSceneComponent; // 0x02E0
+	bool bPawnOverlapping = false; // shipping +0x2E8 (non-reflected; guard for PermCheckerOverlapped/EndOverlapped)
+	uint8 Pad_02E9[0x27] = {};
 	bool bLockedByType[4] = {}; // shipping +0x310..+0x313 (non-reflected; one lock per EGatekeeperType, read by IsVolumeLocked 0x145443430)
 	UPROPERTY(EditAnywhere, Category="A2")
 	EGatekeeperType GatekeeperType; // 0x0314
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2OnlineCommunicationsComponent> CommunicationsComponent; // 0x0318
+	FString ActiveChannelId; // shipping +0x320 (non-reflected; set from VolumeChannelId by PermCheckerOverlapped)
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite, Category="A2")
 	FString VolumeChannelId; // 0x0330
 

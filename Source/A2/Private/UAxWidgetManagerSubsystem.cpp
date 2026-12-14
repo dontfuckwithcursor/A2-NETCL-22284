@@ -1,12 +1,25 @@
 #include "UAxWidgetManagerSubsystem.h"
 #include "UAxWidgetCoreComponent.h"
+#include "AAxWidgetCoreActor.h"
 #include "Blueprint/UserWidget.h"
 
 // native thunk 0x14535d440
 bool UAxWidgetManagerSubsystem::CheckIfWidgetAlreadyRegistered(UUserWidget* CoreWidget)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x145565400: a widget view whose core widget already uses this widget's class
+	if (CoreWidget == nullptr)
+	{
+		return false;
+	}
+	for (AAxWidgetCoreActor* WidgetActor : WidgetActors)
+	{
+		if (WidgetActor->AxWidgetComponent != nullptr && WidgetActor->AxWidgetComponent->GetWidgetClass().Get() == CoreWidget->GetClass()) // +0x2A8, +0x568
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 // native thunk 0x14535d620

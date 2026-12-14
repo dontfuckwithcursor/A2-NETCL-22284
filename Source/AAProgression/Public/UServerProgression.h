@@ -36,9 +36,13 @@ public:
 	void InitializePlayerQuests(UA2PlayerQuestComponent* Component, const FA2QuestProgression& Progression);
 	// 0x144707b60 (Server_ClearProgress)
 	void ClearProgress(APawn* Pawn, const FGuid& QuestID);
-	// 0x144712580 (Server_SetProgress, UA2QuestProgressComponent::SetProgressFromServer)
+	// 0x144712d10 (Server_SetProgress, UA2QuestProgressComponent::SetProgressFromServer)
 	void SetProgress(APawn* Pawn, const FGuid& QuestID, uint8 Progress);
-	// 0x144712d10 (Server_SetQuests): re-resolves every player instance, forwards the bundle to each client, then ingests it. Pawn is unused.
+	// 0x144712580 (Server_SetCompletionTime, new in CL 31419): reports the run to UProgressionLeaderboardSystem, then keeps the best time.
+	void SetCompletionTime(APawn* Pawn, const FGuid& QuestID, uint64 TimespanTicks);
+	// 0x1447153c0 (Server_SetTransmissionEchoCollected, new in CL 31419): ORs EchoSeriesValue into the series bitmask and re-replicates.
+	void SetTransmissionEchoCollected(APawn* Pawn, const FGuid& EchoSeriesID, int32 EchoSeriesValue);
+	// 0x144714ff0 (Server_SetQuests): re-resolves every player instance, forwards the bundle to each client, then ingests it. Pawn is unused.
 	void SetQuests(APawn* Pawn, const FAAQuestBundle& Bundle, bool bIsRemoving);
 	// 0x1447170b0 (Server_TurnInQuests): recalculates the player's quests allowing completion and master quest turn-in for TargetQuests.
 	void TurnInQuests(APawn* Pawn, const TSet<FGuid>& TargetQuests);
@@ -46,9 +50,9 @@ public:
 	UPROPERTY(Transient)
 	TMap<TObjectPtr<APawn>, TObjectPtr<UA2PlayerQuestComponent>> PawnMapping; // 0x0300
 
-	// shipping +0x2B0 (non-reflected): per-player quest state ("PlayerInstances" in the log records), pair stride 0x180, find 0x144702710.
+	// shipping +0x350 (non-reflected): per-player quest state ("PlayerInstances" in the log records), pair stride 0x1D0, find 0x144702710.
 	TMap<TWeakObjectPtr<UA2PlayerQuestComponent>, FAAPlayerQuestInstance> PlayerInstances;
-	// shipping +0x300 (non-reflected): "Quest.Type.Master", requested in Initialize.
+	// shipping +0x3A0 (non-reflected): "Quest.Type.Master", requested in Initialize.
 	FGameplayTag MasterQuestTag;
 
 	UFUNCTION(BlueprintCallable, Category="A2")
