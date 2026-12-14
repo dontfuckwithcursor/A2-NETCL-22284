@@ -353,8 +353,24 @@ void ULoadedGameMode::OnObjectRemoved(const FNetVarRef& Child)
 
 void ULoadedGameMode::Unload()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// TODO(ida31419 unverified): CL 22284 behaviour; the prefab id is the NetworkGUId string the sandbox engine keys objectMap with.
+	if (RootRef.Holder != nullptr && RootRef.Holder->SubscriptionManager != nullptr)
+	{
+		RootRef.Holder->SubscriptionManager->Context->SubscriptionRegistry->UnregisterAll(this); // 0x1446f7fe0
+	}
+	if (ObjectPrefabManagerSystem != nullptr)
+	{
+		const TArray<TObjectPtr<UPrefabComponent>> Prefabs = loadedPrefabs;
+		for (UPrefabComponent* Prefab : Prefabs)
+		{
+			if (Prefab != nullptr)
+			{
+				ObjectPrefabManagerSystem->DespawnPrefab(Prefab->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens), this);
+			}
+		}
+	}
+	loadedPrefabs.Empty();
+	IsLoaded = false;
 }
 
 // slot 22, 0x1446cb180[22284]
@@ -414,27 +430,3 @@ void ULoadedGameMode::UnloadGamemode()
 		AttachedSlot->LoadingState = 1;
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-void ULoadedGameMode::Unload()
-{
-	if (RootRef.Holder != nullptr && RootRef.Holder->SubscriptionManager != nullptr)
-	{
-		RootRef.Holder->SubscriptionManager->Context->SubscriptionRegistry->UnregisterAll(this); // 0x1446f7fe0
-	}
-	if (ObjectPrefabManagerSystem != nullptr)
-	{
-		const TArray<TObjectPtr<UPrefabComponent>> Prefabs = loadedPrefabs;
-		for (UPrefabComponent* Prefab : Prefabs)
-		{
-			if (Prefab != nullptr)
-			{
-				ObjectPrefabManagerSystem->DespawnPrefab(Prefab->NetworkGUId, this);
-			}
-		}
-	}
-	loadedPrefabs.Empty();
-	IsLoaded = false;
-}
-#endif // CL 22284 reference (stubbed)

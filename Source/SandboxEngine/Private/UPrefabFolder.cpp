@@ -14,9 +14,15 @@ UPrefabFolder* UPrefabFolder::FindOrMakeSubFolder(const FString& Name)
 	}
 
 	UPrefabFolder* NewFolder = NewObject<UPrefabFolder>(this, FName(*Name));
-	NewFolder->ParentFolder = this;
+	NewFolder->ParentFolder = this; // shipping: TWeakObjectPtr assign 0x1413a2200
 	NewFolder->FolderName = Name;
 	SubFolderMaps.Add(Name, NewFolder);
 	SubFolders.Add(NewFolder);
+	// CL 31419: the parent's path gets a trailing "/" (EndsWith 0x140fd4a50, append 0x140fd13b0) and the child's is <parent path><name>/.
+	if (!FolderPath.EndsWith(TEXT("/")))
+	{
+		FolderPath += TEXT("/");
+	}
+	NewFolder->FolderPath = FolderPath + Name + TEXT("/");
 	return NewFolder;
 }

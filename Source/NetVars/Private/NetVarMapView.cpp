@@ -142,8 +142,13 @@ static void NetVarWatcherUnregister(TNetVarMapWatcher<T>* Watcher)
 {
 	if (U_Interface_NetVarSystem* Holder = Watcher->View.Ref.Holder) // +0x38
 	{
-		// Holder +0x30 (manager) -> +0x00 (system) -> +0x80 (registry), no null checks
-		Holder->SubscriptionManager->Context->SubscriptionRegistry->UnregisterAll(reinterpret_cast<UObject*>(Watcher)); // 0x1446f7fe0
+		// Holder +0x30 (manager) -> +0x00 (system) -> +0x80 (registry). Shipping has no null checks; at PIE end the owner (UModuleState) is purged
+		// after the holder's manager is cleared, so the chain is checked here (CODE_DEVIATIONS D-31419-WATCHER-TEARDOWN).
+		if (Holder->SubscriptionManager != nullptr && Holder->SubscriptionManager->Context != nullptr
+			&& Holder->SubscriptionManager->Context->SubscriptionRegistry != nullptr)
+		{
+			Holder->SubscriptionManager->Context->SubscriptionRegistry->UnregisterAll(reinterpret_cast<UObject*>(Watcher)); // 0x1446f7fe0
+		}
 	}
 	// (mc helper #59) the +0xA0 map's elements (handle FString at element +0x18, 0x141fdd970) are freed by the member dtor that follows.
 }

@@ -8,6 +8,8 @@
 #include "UImGuiDebuggable.h"
 #include "USandboxEngine.generated.h"
 
+SANDBOXENGINE_API DECLARE_LOG_CATEGORY_EXTERN(LogSandbox, Log, All); // shipping 0x149d25bb0
+
 // (details, title, message)
 DECLARE_MULTICAST_DELEGATE_ThreeParams(FSandboxContentErrorEvent, const FString&, const FString&, const FString&);
 
@@ -15,6 +17,7 @@ class UGamemodesManager;
 class ULoadedGameMode;
 class UObjectPrefabDefinition;
 class UPrefabFolder;
+class UPrefabComponent;
 class UPrefabLODSystem;
 class UPrefabTypeManager;
 class USandboxProjectManager;
@@ -83,6 +86,12 @@ public:
 	 *  ComponentFName, records the class in LuauBehaviorComponentNames and runs the CDO's slot 192 on the class's
 	 *  PrefabTypeManager->NetworkedPropertiesByComponent entry (engine pointer set first). Name INFERRED. */
 	void RegisterLuauBehaviorClasses();
+
+	/** CL 31419 shipping +0xC0: SandboxEngine/PropertyMappings.json (read by BeginPlay 0x1447afd60). */
+	FPropertyMappings PropertyMappings;
+	/** Stand-in for the CL 31419 prefab registry (shipping +0x380, keyed by FPrefabComponentID, plus the 0x168-byte native runtime at +0x378):
+	 *  this tree keeps the prefab data's idx as the string it decodes (CODE_DEVIATIONS D-31419-SANDBOX-PIPELINE). */
+	TMap<FString, TObjectPtr<UPrefabComponent>> objectMap;
 
 	FMigrationHistoryFullState MigrationHistory; // shipping +0x58 (SandboxMigrations.json; +0xA8 version, +0xB0 changes)
 	/** shipping +0x338: error reports (title, message, details) raised while loading content (listener array at its +0x38, notify 0x14470e370[22284]). */

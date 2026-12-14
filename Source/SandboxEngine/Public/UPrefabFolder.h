@@ -28,4 +28,5 @@ public:
 
 	UPrefabFolder* ParentFolder = nullptr; // shipping +0x98 (non-reflected)
 	FString FolderName;                    // shipping +0xA0 (non-reflected)
+	FString FolderPath;                    // shipping +0xB0 (non-reflected, CL 31419): "/Game/A2/Prefabs/" on the root, parent path + name + "/" below
 };

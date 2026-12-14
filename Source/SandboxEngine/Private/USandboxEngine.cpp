@@ -82,6 +82,53 @@
 #include "JsonObjectConverter.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/Package.h"
+#include "ULuauBlueprintComponent.h"
+#include "UObjectPrefabDefinitionSettings.h"
+
+DEFINE_LOG_CATEGORY(LogSandbox); // 0x149d25bb0 (static init 0x140ea62c0)
+
+// 0x1447bfe60: "struct.<Name>" / "enum.<Name>" (when the text has a "."), else null / num / bool / str / obj / arr / lclr; anything else is null.
+static TSharedPtr<FSEVariableType> ParseSandboxVariableType(FString Text)
+{
+	TSharedPtr<FSEVariableType> Type = MakeShared<FSEVariableType>();
+	if (Text.Find(TEXT(".")) != INDEX_NONE)
+	{
+		if (Text.RemoveFromStart(TEXT("struct.")))
+		{
+			Type->StructName = FName(*Text);
+			return Type;
+		}
+		if (Text.RemoveFromStart(TEXT("enum.")))
+		{
+			// UEnum::LookupEnumName (0x14126da80) of "<Enum>::<Enum>_MAX", any package
+			UEnum* Enum = nullptr;
+			UEnum::LookupEnumName(FName(), FName(*(Text + TEXT("::") + Text + TEXT("_MAX"))), EFindFirstObjectOptions::EnsureIfAmbiguous, &Enum);
+			Type->Enum = Enum;
+			return Type;
+		}
+	}
+	static const TCHAR* const Primitives[] = {TEXT("null"), TEXT("num"), TEXT("bool"), TEXT("str"), TEXT("obj"), TEXT("arr")};
+	for (uint8 Kind = 0; Kind < UE_ARRAY_COUNT(Primitives); ++Kind)
+	{
+		if (FCString::Strcmp(*Text, Primitives[Kind]) == 0) // 0x141004ab0
+		{
+			Type->Kind = Kind;
+			return Type;
+		}
+	}
+	if (FCString::Strcmp(*Text, TEXT("lclr")) == 0)
+	{
+		Type->Kind = 7;
+		Type->CustomKind = 5;
+	}
+	return Type;
+}
+
+bool FFullVariableType::ImportTextItem(const TCHAR*& Buffer, int32 PortFlags, UObject* Parent, FOutputDevice* ErrorText)
+{
+	Type = ParseSandboxVariableType(FString(Buffer));
+	return true;
+}
 
 // ctor 0x1447a4ef0: default constructor (parent constructed without a forwarded FObjectInitializer); besides zero-inits it sets the values below.
 USandboxEngine::USandboxEngine()
@@ -163,8 +210,10 @@ void USandboxEngine::OnWorldBeginPlay(UWorld& InWorld)
 	}); // handle -> +0x240
 }
 
-// 0x1446d4e40[22284]: the component template of ComponentClass on ActorClass: the CDO's components first, then the blueprint construction
-// scripts up the class chain (null for a non-actor or pending-kill class). Name INFERRED.
+// 0x1447594e0 (0x1446d4e40[22284]): the component template of ComponentClass on ActorClass: the CDO's components first, then the
+// construction-script nodes (AllNodes +0x38, then RootNodes +0x28) of each blueprint class up to AActor whose ComponentClass (+0x28) is a
+// ComponentClass, as USCS_Node::GetActualComponentTemplate (0x143e0c350) of the original blueprint class, so inherited overrides resolve.
+// Null for a non-actor or pending-kill class. Name INFERRED.
 static UActorComponent* FindPrefabDefaultComponent(UClass* ActorClass, UClass* ComponentClass)
 {
 	if (ActorClass == nullptr || !ActorClass->IsChildOf(AActor::StaticClass()) || !IsValid(ActorClass))
@@ -178,18 +227,24 @@ static UActorComponent* FindPrefabDefaultComponent(UClass* ActorClass, UClass* C
 			return Component;
 		}
 	}
-	for (UBlueprintGeneratedClass* BlueprintClass = Cast<UBlueprintGeneratedClass>(ActorClass); BlueprintClass != nullptr;
+	UBlueprintGeneratedClass* ActualClass = Cast<UBlueprintGeneratedClass>(ActorClass);
+	for (UBlueprintGeneratedClass* BlueprintClass = ActualClass; BlueprintClass != nullptr;
 		BlueprintClass = Cast<UBlueprintGeneratedClass>(BlueprintClass->GetSuperClass()))
 	{
 		if (BlueprintClass->SimpleConstructionScript == nullptr)
 		{
 			continue;
 		}
-		for (USCS_Node* Node : BlueprintClass->SimpleConstructionScript->GetAllNodes())
+		const TArray<USCS_Node*>* NodeLists[] = {&BlueprintClass->SimpleConstructionScript->GetAllNodes(),
+			&BlueprintClass->SimpleConstructionScript->GetRootNodes()};
+		for (const TArray<USCS_Node*>* Nodes : NodeLists)
 		{
-			if (Node != nullptr && Node->ComponentTemplate != nullptr && Node->ComponentTemplate->IsA(ComponentClass))
+			for (USCS_Node* Node : *Nodes)
 			{
-				return Node->ComponentTemplate;
+				if (ComponentClass != nullptr && Node->ComponentClass != nullptr && Node->ComponentClass->IsChildOf(ComponentClass))
+				{
+					return Node->GetActualComponentTemplate(ActualClass);
+				}
 			}
 		}
 	}
@@ -227,25 +282,200 @@ void USandboxEngine::UpdateMigrationState()
 	MigrationHistory.LatestState.LuaBlueprintMigrationStates = MoveTemp(NewStates); // 0x1446fc4a0[22284] (+0x58)
 }
 
-// 0x144726f80[22284]
+// 0x1447cb450 (0x144726f80[22284]). CL 31419 has no prefab collections: every UObjectPrefabDefinition under /Game/A2/Prefabs/ is a native
+// definition (NativeDefinitions); those with a UPrefabComponent template, and a transient definition for each prefab blueprint there without
+// one, are filed into the RootFolder tree by path and kept in RawPrefabDefinitions.
 void USandboxEngine::LoadPrefabCollections()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const FString PrefabsPath(TEXT("/Game/A2/Prefabs/"));
+
+	UObjectLibrary* DefinitionLibrary = UObjectLibrary::CreateLibrary(UObjectPrefabDefinition::StaticClass(), false, false); // 0x143ba5e40
+	DefinitionLibrary->LoadAssetsFromPath(PrefabsPath); // vtable +0x2E8
+	RawPrefabDefinitions.Empty(); // +0x1D8
+	TArray<UObjectPrefabDefinition*> LoadedDefinitions;
+	DefinitionLibrary->GetObjects<UObjectPrefabDefinition>(LoadedDefinitions); // 0x144794a70
+
+	RootFolder = NewObject<UPrefabFolder>(this, FName(TEXT("Root"))); // +0x180
+	RootFolder->FolderPath = PrefabsPath; // +0xB0
+
+	// files a definition under the folder path of PathObject below PrefabsPath (the last path element, the asset itself, is dropped)
+	auto FileIntoFolders = [this, &PrefabsPath](UObject* PathObject, UObjectPrefabDefinition* Definition)
+	{
+		const FString PathName = PathObject->GetPathName(); // 0x141390d20
+		FString PackagePath;
+		FString ObjectName;
+		if (!PathName.Split(TEXT("."), &PackagePath, &ObjectName)) // 0x140fdded0
+		{
+			return false;
+		}
+		PackagePath.RemoveFromStart(PrefabsPath); // 0x140fdace0
+		TArray<FString> Folders;
+		PackagePath.ParseIntoArray(Folders, TEXT("/"), true); // 0x140fd8380
+		Folders.Pop(); // the asset itself
+		UPrefabFolder* Folder = RootFolder;
+		for (const FString& FolderName : Folders)
+		{
+			Folder = Folder->FindOrMakeSubFolder(FString(FolderName)); // 0x144759c50
+		}
+		Folder->PrefabDefinitions.Add(Definition); // +0x88
+		RawPrefabDefinitions.Add(Definition);      // +0x1D8
+		return true;
+	};
+
+	TSet<UClass*> DefinedBlueprints;
+	for (UObjectPrefabDefinition* Definition : LoadedDefinitions)
+	{
+		DefinedBlueprints.Add(Definition->Blueprint.Get()); // 0x14478dca0 (+0x30)
+		NativeDefinitions.Add(Definition);                  // +0x188 (0x140fe1c30)
+		UPrefabComponent* PrefabTemplate = Cast<UPrefabComponent>(FindPrefabDefaultComponent(Definition->Blueprint.Get(), UPrefabComponent::StaticClass())); // 0x1447594e0
+		if (PrefabTemplate == nullptr)
+		{
+			UE_LOG(LogSandbox, Error, TEXT("Loading prefab from Prefab Definition that doesnt have a PrefabComponent. \"%s\" \"%s\""), *Definition->GetName(),
+				*Definition->GetPathName()); // SandboxEngine.cpp:208
+			continue;
+		}
+		Definition->Settings = PrefabTemplate->Settings; // +0x38 <- template +0xD0
+		FileIntoFolders(Definition, Definition);
+	}
+
+	// prefab blueprints without a definition asset get a transient one
+	TArray<UBlueprintGeneratedClass*> Blueprints;
+	UObjectLibrary* BlueprintLibrary = UObjectLibrary::CreateLibrary(AActor::StaticClass(), true, false);
+	BlueprintLibrary->LoadBlueprintsFromPath(PrefabsPath); // vtable +0x2F8
+	BlueprintLibrary->GetObjects<UBlueprintGeneratedClass>(Blueprints); // 0x144794950
+	for (UBlueprintGeneratedClass* BlueprintClass : Blueprints)
+	{
+		const FString ClassName = BlueprintClass->GetName();
+		if (ClassName.Contains(TEXT("SKEL_")) || ClassName.Contains(TEXT("REINST_")) || DefinedBlueprints.Contains(BlueprintClass))
+		{
+			continue;
+		}
+		UObjectPrefabDefinition* Definition = NewObject<UObjectPrefabDefinition>(GetTransientPackage()); // 0x1412e75f0
+		UPrefabComponent* PrefabTemplate = Cast<UPrefabComponent>(FindPrefabDefaultComponent(BlueprintClass, UPrefabComponent::StaticClass()));
+		if (PrefabTemplate == nullptr)
+		{
+			// (details, title, message) on +0x4C8 (0x144737360); the details are the path name of a null object
+			OnContentError.Broadcast(FString(TEXT("None")), TEXT("There was an issue loading the level editor asset"), TEXT("Failed to load Level Editor Asset"));
+			UE_LOG(LogSandbox, Error, TEXT("Loading prefab raw Blueprint that doesnt have a PrefabComponent. \"%s\" \"%s\""), *BlueprintClass->GetName(),
+				*BlueprintClass->GetPathName()); // SandboxEngine.cpp:271
+			continue;
+		}
+		Definition->Blueprint = BlueprintClass;
+		Definition->Settings = PrefabTemplate->Settings;
+		FileIntoFolders(BlueprintClass, Definition);
+	}
 }
 
-// slot 95 (NEW game virtual), 0x1447c6820
+// slot 95 (NEW game virtual), 0x1447afd60
 void USandboxEngine::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// (0x141388b90 is the inlined NewObject outer/name check)
+	PrefabTypeManager = NewObject<UPrefabTypeManager>(this); // +0x160
+	LODSystem = NewObject<UPrefabLODSystem>(this);           // +0x178
+	LODSystem->SandboxEngine = this;                         // +0x88
+
+	GamemodesManager = GetWorld()->GetSubsystem<UGamemodesManager>();          // 0x14473bb80
+	SandboxProjectManager = GetWorld()->GetSubsystem<USandboxProjectManager>(); // 0x14473bd80
+
+	// shipping also counts the started engines (0x14969206c), allocates a 0x168-byte native runtime at +0x378 (engine back pointer +0x160,
+	// authority flag +0x159, world +0xF0) and a 1-byte helper at +0x250; objectMap / isAuthority / world carry that state here
+	// (CODE_DEVIATIONS D-31419-SANDBOX-PIPELINE).
+
+	// 0x144794cd0 on the game instance, or the global override instance (0x149d23ab0 / 0x149d23ab8)
+	UNetVarsManager* NetVarsManager = GetWorld()->GetGameInstance()->GetSubsystem<UNetVarsManager>();
+
+	// shipping +0x258: the ULuauVM subsystem's native state (+0x5B8)
+	ULuauVM* LuauVM = GetWorld()->GetSubsystem<ULuauVM>();
+	(void)LuauVM;
+
+	RegisterLuauBehaviorClasses(); // 0x1447c7170
+
+	const FString MigrationsPath = FPaths::Combine(FPaths::ProjectContentDir() /* 0x1411234e0 */, TEXT("SandboxEngine"), TEXT("SandboxMigrations.json"));
+	FString MigrationsJson(TEXT(""));
+	if (!FFileHelper::LoadFileToString(MigrationsJson, *MigrationsPath)) // 0x1410f8670
+	{
+		UE_LOG(LogSandbox, Fatal, TEXT("Migrations failed to load, MigrationsLocation = \"%s\""), *MigrationsPath); // SandboxEngine.cpp:690
+		return;
+	}
+	FMigrationHistoryFullState LoadedHistory;
+	if (FJsonObjectConverter::JsonObjectStringToUStruct(MigrationsJson, &LoadedHistory, 0, 0)) // 0x1447950d0
+	{
+		MigrationHistory = MoveTemp(LoadedHistory); // +0x58
+	}
+	else
+	{
+		UE_LOG(LogSandbox, Fatal, TEXT("Migrations failed to parse, MigrationsLocation = \"%s\""), *MigrationsPath); // SandboxEngine.cpp:697
+	}
+
+	const FString PropertiesPath = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("SandboxEngine"), TEXT("PropertyMappings.json"));
+	FString PropertiesJson(TEXT(""));
+	if (!FFileHelper::LoadFileToString(PropertiesJson, *PropertiesPath))
+	{
+		UE_LOG(LogSandbox, Fatal, TEXT("Properties failed to load, PropertyMappings = \"%s\""), *PropertiesPath); // SandboxEngine.cpp:710
+		return;
+	}
+	FPropertyMappings LoadedMappings;
+	if (FJsonObjectConverter::JsonObjectStringToUStruct(PropertiesJson, &LoadedMappings, 0, 0)) // 0x1447952d0
+	{
+		PropertyMappings = MoveTemp(LoadedMappings); // +0xC0 (0x144731fc0)
+	}
+	else
+	{
+		UE_LOG(LogSandbox, Fatal, TEXT("Properties failed to parse, PropertyMappings = \"%s\""), *PropertiesPath); // SandboxEngine.cpp:717
+	}
+
+	UpdateMigrationState();  // 0x1447dcd70 TODO(ida31419 0x1447dcd70): the CL 31419 pass also rewrites PropertyMappings.json; this is the CL 22284 body
+	LoadPrefabCollections(); // 0x1447cb450
+
+	if (RootFolder == nullptr) // +0x180
+	{
+		bHasContentErrors = true; // +0x50
+		return;
+	}
+
+	UUnrealLuaBridge* LuaBridge = GEngine->GetEngineSubsystem<UUnrealLuaBridge>(); // shipping +0x248
+	(void)LuaBridge;
+	UNetVarSystem* NetVarSystem = NetVarsManager->netVarSystem; // manager +0x58
+
+	// shipping binds the prefab LOD refresh (0x1447d0410 -> UPrefabLODSystem 0x144775a70) twice to a NetVarSystem event (+0x88, AddUObject
+	// 0x141f92b70); this tree keeps the CL 22284 60 Hz view-location timer below (D-31419-SANDBOX-PIPELINE).
+
+	UGamemodesManager* Gamemodes = GetWorld()->GetSubsystem<UGamemodesManager>();
+	UWorld* MyWorld = GetWorld();
+	isAuthority = MyWorld == nullptr || MyWorld->GetNetMode() != NM_Client; // +0x430 (and runtime +0x159)
+	SetupPrefabTypes();                  // 0x1447c7750
+	Gamemodes->Init(this, NetVarSystem); // 0x1447646e0
+	world = GetWorld();                  // (runtime +0xF0)
+	bEngineStarted = true;               // +0x432
+
+	// shipping registers two net event handlers on UNetEventsManager (0x14473bc00): "Request_Recompile_Script" (delegate vtable 0x14811d3c8)
+	// and "Recompile_Script" (0x14811d430), with the CL 31419 event payload API; this tree keeps the CL 22284 server listener.
+	UNetEventsManager* NetEvents = GetWorld()->GetSubsystem<UNetEventsManager>();
+	NetEvents->AddServerListener(this, &USandboxEngine::HandleRecompileScript, FString(TEXT("Recompile_Script"))); // TODO(ida31419 unverified)
+
+	// CL 22284 lambda 0x14471af90[22284]: the first player's view location drives the prefab LOD (60 Hz)
+	FTimerDelegate LODDelegate = FTimerDelegate::CreateWeakLambda(this, [this]()
+	{
+		APlayerController* Controller = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
+		if (Controller != nullptr && Controller->PlayerCameraManager != nullptr && LODSystem != nullptr)
+		{
+			LODSystem->UpdateViewLocation(Controller->PlayerCameraManager->GetCameraLocation());
+		}
+	});
+	GetWorld()->GetTimerManager().SetTimer(RecompileTimerHandle, LODDelegate, 1.0f / 60.0f, true, -1.0f);
 }
 
-// slot 22, 0x1447afc30
+// slot 22, 0x1447afc30 -> 0x1447d6200, then UObject::BeginDestroy (0x1412e2940)
 void USandboxEngine::BeginDestroy()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x1447d6200: the started-engine count is released, PrefabTypeManager cleared, the native runtime (+0x378) and the helper (+0x250) deleted,
+	// and the level editor's ImGui textures (+0x2C0 / +0x270 maps) released; the timer and objectMap stand in for the runtime here.
+	PrefabTypeManager = nullptr;
+	if (UWorld* MyWorld = GetWorld())
+	{
+		MyWorld->GetTimerManager().ClearTimer(RecompileTimerHandle);
+	}
+	objectMap.Empty();
 	Super::BeginDestroy();
 }
 
@@ -273,259 +503,25 @@ void USandboxEngine::RegisterLuauBehaviorClasses()
 	}
 }
 
-namespace
-{
-	// shipping 0x1446f6ab0[22284]: parent links down the collection tree; children without an AssetTexture inherit their parent's.
-void A2SetCollectionParent(UObjectPrefabCollection* Collection, UObjectPrefabCollection* Parent)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-}
 
-// shipping 0x14472d020[22284]
-void USandboxEngine::ValidateUniquePrefabIDs()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-// shipping 0x144725100[22284]
-void USandboxEngine::SetupPrefabTypes()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-// 0x14472a980[22284]
-AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, const FNetVarRef& Ref, ULoadedGameMode* Gamemode)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return nullptr;
-}
-
-// 0x1446efa50[22284] (body)
-void USandboxEngine::DespawnPrefab(const FString& Idx, ULoadedGameMode* Gamemode)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-// "Recompile_Script" (0x144710ff0[22284])
-void USandboxEngine::HandleRecompileScript()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x144726f80[22284]
-void USandboxEngine::LoadPrefabCollections()
-{
-	const FString PrefabsPath(TEXT("/Game/A2/Prefabs/"));
-
-	// the CoreObjects collection is looked up first (asset registry, then FAssetData::GetAsset), then replaced by the PrefabsRoot
-	// primary asset's collection at the end (both in prefabCollections[0])
-	IAssetRegistry& AssetRegistry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
-	const FAssetData CoreObjectsData = AssetRegistry.GetAssetByObjectPath(FSoftObjectPath(TEXT("/Game/A2/Prefabs/CoreObjects.CoreObjects")));
-	prefabCollections.SetNum(1);
-	prefabCollections[0] = Cast<UObjectPrefabCollection>(CoreObjectsData.GetAsset());
-
-	UObjectLibrary* DefinitionLibrary = UObjectLibrary::CreateLibrary(UObjectPrefabDefinition::StaticClass(), false, false); // 0x143c15eb0[22284]
-	DefinitionLibrary->LoadAssetsFromPath(PrefabsPath); // vtable +0x2E8
-	RawPrefabs.Reset();
-	TArray<UObjectPrefabDefinition*> LoadedDefinitions;
-	DefinitionLibrary->GetObjects<UObjectPrefabDefinition>(LoadedDefinitions); // 0x14470da20[22284]
-	RawPrefabs.Append(LoadedDefinitions);
-
-	RootFolder = NewObject<UPrefabFolder>(this, FName(TEXT("Root"))); // +0xE0
-
-	// files a definition under the folder path of Object below PrefabsPath (the last path element, the asset itself, is dropped)
-	auto FileIntoFolders = [this, &PrefabsPath](UObject* PathObject, UObjectPrefabDefinition* Definition)
-	{
-		const FString PathName = PathObject->GetPathName();
-		FString PackagePath;
-		FString ObjectName;
-		if (!PathName.Split(TEXT("."), &PackagePath, &ObjectName))
-		{
-			return false;
-		}
-		TArray<FString> Folders;
-		PackagePath.RightChop(PrefabsPath.Len() - 1).ParseIntoArray(Folders, TEXT("/"), true);
-		if (Folders.Num() > 0)
-		{
-			Folders.RemoveAt(Folders.Num() - 1);
-		}
-		UPrefabFolder* Folder = RootFolder;
-		for (const FString& FolderName : Folders)
-		{
-			Folder = Folder->FindOrMakeSubFolder(FolderName); // 0x144759c50
-		}
-		Folder->PrefabDefinitions.Add(Definition); // +0x88
-		return true;
-	};
-
-	TSet<UClass*> DefinedBlueprints;
-	for (UObjectPrefabDefinition* Definition : RawPrefabs)
-	{
-		DefinedBlueprints.Add(Definition->Blueprint.Get()); // +0x30
-		UPrefabComponent* PrefabTemplate = Cast<UPrefabComponent>(FindPrefabDefaultComponent(Definition->Blueprint.Get(), UPrefabComponent::StaticClass()));
-		Definition->Settings = PrefabTemplate->Settings; // +0x38 <- +0x258, unchecked
-		FileIntoFolders(Definition, Definition);
-	}
-
-	// prefab blueprints without a definition asset get a transient one
-	TArray<UBlueprintGeneratedClass*> Blueprints;
-	UObjectLibrary* BlueprintLibrary = UObjectLibrary::CreateLibrary(AActor::StaticClass(), true, false);
-	BlueprintLibrary->LoadBlueprintsFromPath(PrefabsPath); // vtable +0x2F8
-	BlueprintLibrary->GetObjects<UBlueprintGeneratedClass>(Blueprints); // 0x14470d900[22284]
-	for (UBlueprintGeneratedClass* BlueprintClass : Blueprints)
-	{
-		const FString ClassName = BlueprintClass->GetName();
-		if (ClassName.Contains(TEXT("SKEL_")) || ClassName.Contains(TEXT("REINST_")) || DefinedBlueprints.Contains(BlueprintClass))
-		{
-			continue;
-		}
-		UObjectPrefabDefinition* Definition = NewObject<UObjectPrefabDefinition>(GetTransientPackage());
-		UPrefabComponent* PrefabTemplate = Cast<UPrefabComponent>(FindPrefabDefaultComponent(BlueprintClass, UPrefabComponent::StaticClass()));
-		if (PrefabTemplate == nullptr)
-		{
-			OnContentError.Broadcast(FString(TEXT("None")), /* GetPathName(nullptr) */ TEXT("There was an issue loading the level editor asset"),
-				TEXT("Failed to load Level Editor Asset")); // 0x14470e370[22284] on +0x338
-			continue;
-		}
-		Definition->Blueprint = BlueprintClass;
-		Definition->Settings = PrefabTemplate->Settings;
-		if (FileIntoFolders(BlueprintClass, Definition))
-		{
-			RawPrefabs.Add(Definition); // +0xF8
-		}
-	}
-
-	// 0x1446da420[22284]: UPrefabsRootDataAsset (primary asset type "PrefabsRoot") -> PrefabCollection (+0x30)
-	UObjectPrefabCollection* RootCollection = nullptr;
-	if (UAssetManager* AssetManager = UAssetManager::GetIfInitialized())
-	{
-		TArray<FAssetData> RootAssets;
-		if (AssetManager->GetPrimaryAssetDataList(FPrimaryAssetType(TEXT("PrefabsRoot")), RootAssets) && RootAssets.Num() > 0)
-		{
-			if (const UPrefabsRootDataAsset* Root = Cast<UPrefabsRootDataAsset>(RootAssets[0].GetAsset()))
-			{
-				RootCollection = Root->PrefabCollection;
-			}
-		}
-	}
-	prefabCollections.SetNum(1);
-	prefabCollections[0] = RootCollection;
-}
-// slot 95 (NEW game virtual), 0x1447c6820
-void USandboxEngine::BeginPlay()
-{
-	// (0x141388b90 is the inlined NewObject outer/name check)
-	LODSystem = NewObject<UPrefabLODSystem>(this);
-	LODSystem->SandboxEngine = this;
-
-	GamemodesManager = GetWorld()->GetSubsystem<UGamemodesManager>();          // sub_1446B2DA0 (confirmed)
-	SandboxProjectManager = GetWorld()->GetSubsystem<USandboxProjectManager>(); // sub_1446B2FA0 (confirmed)
-
-	// shipping also allocates a 0x168-byte runtime at +0x298 (prefab registry by id, the authority flag +0x159, the world +0xF0) and a
-	// 1-byte helper at +0x170; here objectMap / isAuthority / world carry that state.
-
-	UNetVarsManager* NetVarsManager = GetWorld()->GetGameInstance()->GetSubsystem<UNetVarsManager>();
-
-	// shipping +0x178: pointer into the ULuauVM subsystem (+0x460, the VM's native state)
-	ULuauVM* LuauVM = GetWorld()->GetSubsystem<ULuauVM>();
-	(void)LuauVM;
-
-	const FString MigrationsPath = FPaths::Combine(FPaths::ProjectContentDir() /* 0x1411234e0 */, TEXT("SandboxEngine"), TEXT("SandboxMigrations.json"));
-	FString MigrationsJson(TEXT(""));
-	if (!FFileHelper::LoadFileToString(MigrationsJson, *MigrationsPath)) // 0x1410f8670 (FFileHelper::LoadFileToString)
-	{
-		UE_LOG(LogTemp, Fatal, TEXT("Migrations failed to load, MigrationsLocation = \"%s\""), *MigrationsPath); // SandboxEngine.cpp:423
-		return;
-	}
-
-	// 0x1454e2190 = FJsonObjectConverter::JsonObjectStringToUStruct<FMigrationHistoryFullState> (0x143ff7fb0) into +0x58
-	if (!FJsonObjectConverter::JsonObjectStringToUStruct(MigrationsJson, &MigrationHistory, 0, 0))
-	{
-		UE_LOG(LogTemp, Fatal, TEXT("Migrations failed to parse, MigrationsLocation = \"%s\""), *MigrationsPath); // SandboxEngine.cpp:430
-		return;
-	}
-	UpdateMigrationState(); // 0x14472c6f0[22284]
-	LoadPrefabCollections(); // 0x144726f80[22284]
-
-	if (prefabCollections.Num() != 0 && prefabCollections[0] != nullptr)
-	{
-		UUnrealLuaBridge* LuaBridge = GEngine->GetEngineSubsystem<UUnrealLuaBridge>(); // shipping +0x168
-		(void)LuaBridge;
-		UNetVarSystem* NetVarSystem = NetVarsManager->netVarSystem;
-		UGamemodesManager* Gamemodes = GetWorld()->GetSubsystem<UGamemodesManager>();
-
-		UWorld* MyWorld = GetWorld();
-		isAuthority = MyWorld == nullptr || MyWorld->GetNetMode() != NM_Client;
-		// (the native runtime's authority flag at +0x159 receives the same value)
-
-		SetupPrefabTypes(); // 0x144725100[22284]
-		Gamemodes->Init(this, NetVarSystem); // 0x1446e1af0[22284]
-		world = GetWorld(); // (runtime +0xF0)
-		bEngineStarted = true;
-		// (++global sandbox engine counter dword_149C09ACC)
-
-		UNetEventsManager* NetEvents = GetWorld()->GetSubsystem<UNetEventsManager>();
-		if (NetEvents != nullptr)
-		{
-			NetEvents->AddServerListener(this, &USandboxEngine::HandleRecompileScript, FString(TEXT("Recompile_Script"))); // 0x144710ff0[22284]
-		}
-
-		// lambda 0x14471af90[22284]: the first player's view location drives the prefab LOD (60 Hz, rate 0x14939d7e4[22284] = 1/60)
-		FTimerDelegate LODDelegate = FTimerDelegate::CreateWeakLambda(this, [this]()
-		{
-			APlayerController* Controller = GetWorld() != nullptr ? GetWorld()->GetFirstPlayerController() : nullptr;
-			if (Controller != nullptr && Controller->PlayerCameraManager != nullptr && LODSystem != nullptr)
-			{
-				LODSystem->UpdateViewLocation(Controller->PlayerCameraManager->GetCameraLocation()); // 0x1446fe2f0[22284]
-			}
-		});
-		GetWorld()->GetTimerManager().SetTimer(RecompileTimerHandle, LODDelegate, 1.0f / 60.0f, true, -1.0f); // 0x143fb9430
-		return;
-	}
-
-	prefabCollections.Empty();
-	bHasContentErrors = true; // +0x50: no prefab collection
-}
-// slot 22, 0x1447afc30
-void USandboxEngine::BeginDestroy()
-{
-	// 0x1447d6200: the LOD timer is cleared, the engine counter released, the runtime destroyed
-	if (UWorld* MyWorld = GetWorld())
-	{
-		MyWorld->GetTimerManager().ClearTimer(RecompileTimerHandle);
-	}
-	objectMap.Empty();
-	Super::BeginDestroy();
-}
-	// shipping 0x1446f6ab0[22284]: parent links down the collection tree; children without an AssetTexture inherit their parent's.
-	void A2SetCollectionParent(UObjectPrefabCollection* Collection, UObjectPrefabCollection* Parent)
-	{
-		Collection->parentCollection = Parent; // +0x60
-		for (UObjectPrefabCollection* Child : Collection->subCollections) // +0x50
-		{
-			if (Collection->AssetTexture != nullptr && Child->AssetTexture == nullptr) // +0x78
-			{
-				Child->AssetTexture = Collection->AssetTexture;
-			}
-			A2SetCollectionParent(Child, Collection);
-		}
-	}
-// shipping 0x14472d020[22284]
+// 0x1447dd8c0 (0x14472d020[22284]; log text "ValidatePrefabInvarients")
 void USandboxEngine::ValidateUniquePrefabIDs()
 {
 	TMap<FName, TArray<UObjectPrefabDefinition*>> ById;
-	for (UObjectPrefabDefinition* Definition : RawPrefabs) // +0xF8
+	for (UObjectPrefabDefinition* Definition : RawPrefabDefinitions) // +0x1D8
 	{
-		ById.FindOrAdd(Definition->Settings->UniqueID).Add(Definition); // settings +0xF0
+		if (Definition == nullptr)
+		{
+			UE_LOG(LogSandbox, Error, TEXT("ValidatePrefabInvarients: RawPrefab nullptr.")); // SandboxEngine.cpp:315
+			continue;
+		}
+		if (Definition->Settings == nullptr)
+		{
+			UE_LOG(LogSandbox, Error, TEXT("ValidatePrefabInvarients: RawPrefab->Settings nullptr. \"%s\" \"%s\""), *Definition->GetName(),
+				*Definition->GetPathName()); // SandboxEngine.cpp:320
+			continue;
+		}
+		ById.FindOrAdd(Definition->Settings->UniqueID).Add(Definition); // settings +0x8C
 	}
 	for (const TPair<FName, TArray<UObjectPrefabDefinition*>>& Pair : ById)
 	{
@@ -533,138 +529,146 @@ void USandboxEngine::ValidateUniquePrefabIDs()
 		{
 			continue;
 		}
-		UE_LOG(LogTemp, Warning, TEXT("Duplicate prefab UniqueID %s:"), *Pair.Key.ToString());
+		UE_LOG(LogSandbox, Error, TEXT("Prefab ID Conflict. Two or more prefabs share the same ID/Name")); // SandboxEngine.cpp:331
 		for (int32 Index = 0; Index < Pair.Value.Num(); ++Index)
 		{
-			UE_LOG(LogTemp, Warning, TEXT("  %d: %s"), Index, *GetPathNameSafe(Pair.Value[Index]));
+			UE_LOG(LogSandbox, Error, TEXT("%i: %s"), Index, *Pair.Value[Index]->GetPathName()); // SandboxEngine.cpp:335
 		}
 		bHasContentErrors = true; // +0x50
 	}
 }
-// shipping 0x144725100[22284]
+
+// 0x1447c7750 (0x144725100[22284])
 void USandboxEngine::SetupPrefabTypes()
 {
-	if (bPrefabTypesSetUp) // +0x2F0
+	if (bPrefabTypesSetUp) // +0x420
 	{
 		return;
 	}
 	bPrefabTypesSetUp = true;
-	for (UObjectPrefabCollection* Collection : prefabCollections) // +0xE8
-	{
-		A2SetCollectionParent(Collection, nullptr); // 0x1446f6ab0[22284]
-		// PLUGIN(imgui): shipping then registers every sub-collection's AssetTexture with the vendor ImGui module ("LE_Asset_" + folderName,
-		// module vtable +0x70) into +0x1E0 for the level editor UI, and keeps the root's handle at +0x230; the vendor ImGui plugin source
-		// is not staged in this project (Plugins/UnrealImGui/README_VENDOR_A2.txt).
-	}
-	ValidateUniquePrefabIDs(); // 0x14472d020[22284]
+	// PLUGIN(imgui): when the ImGui module is loaded shipping registers the level editor's folder icon (/Game/A2/LevelEditor/UI/T_FolderIcon_D,
+	// "LE_Folder_ICON", +0x310) and below every definition's AssetTexture ("LE_Asset_" + UniqueID, +0x270); the vendor ImGui plugin is not staged.
+	ValidateUniquePrefabIDs(); // 0x1447dd8c0
 
-	for (UObjectPrefabDefinition* Definition : RawPrefabs)
+	for (UObjectPrefabDefinition* Definition : RawPrefabDefinitions) // +0x1D8
 	{
-		if (Definition == nullptr)
+		if (Definition == nullptr || Definition->Blueprint == nullptr || !Definition->Blueprint->IsChildOf(AActor::StaticClass()))
 		{
 			continue;
 		}
-		// PLUGIN(imgui): AssetTexture thumbnails ("LE_Asset_" + UniqueID) into +0x190, as above.
-		if (Definition->Blueprint != nullptr && Definition->Blueprint->IsChildOf(AActor::StaticClass()))
+		// the networked-property slot of the prefab's Luau blueprint component, by its CustomComponentName (+0x458)
+		if (ULuauBlueprintComponent* LuauTemplate = Cast<ULuauBlueprintComponent>(FindPrefabDefaultComponent(Definition->Blueprint.Get(),
+			ULuauBlueprintComponent::StaticClass())))
 		{
-			// Shipping builds (and discards) messages for prefab blueprints without a ULuauBlueprintComponent / UPrefabComponent (0x1446d4e40[22284]).
-			prefabTypes.Add(Definition->Settings->UniqueID, Definition); // 0x1410b75a0, key settings +0xF0
+			PrefabTypeManager->NetworkedPropertiesByComponent.FindOrAdd(FName(*LuauTemplate->CustomComponentName)); // +0x28 (0x14478e260)
 		}
+		// Shipping builds (and discards) messages for prefab blueprints without a UPrefabComponent (0x1447594e0, twice).
+		prefabTypes.Add(Definition->Settings->UniqueID, Definition); // +0x1E8 (0x1410b75a0), key settings +0x8C
 	}
 
 	// Component templates need their class defaults before any prefab spawns.
 	for (const TPair<FName, TObjectPtr<UObjectPrefabDefinition>>& Pair : prefabTypes)
 	{
-		for (const TSubclassOf<ULuauBehavior>& ComponentClass : Pair.Value->Settings->prefabComponents)
+		if (Pair.Value == nullptr)
 		{
-			if (ComponentClass != nullptr)
+			continue;
+		}
+		for (const TPair<FName, TSubclassOf<ULuauBehavior>>& Component : Pair.Value->Settings->prefabComponentsMap) // settings +0x38
+		{
+			UClass* ComponentClass = Component.Value.Get();
+			if (ComponentClass != nullptr && ComponentClass->IsChildOf(ULuauBehavior::StaticClass()))
 			{
 				ComponentClass->GetDefaultObject(); // 0x141239bd0
 			}
 		}
 	}
-
-	// Every ULuauBehavior subclass by its ComponentName (Luau component lookup).
-	TArray<UClass*> BehaviorClasses;
-	GetDerivedClasses(ULuauBehavior::StaticClass(), BehaviorClasses, true); // 0x1412df040
-	for (UClass* BehaviorClass : BehaviorClasses)
-	{
-		if (const ULuauBehavior* Default = Cast<ULuauBehavior>(BehaviorClass->GetDefaultObject()))
-		{
-			LuauBehaviorClassesByName.Add(FName(*Default->ComponentName), BehaviorClass); // CDO +0x360
-		}
-	}
 }
-// 0x14472a980[22284]
+
+// 0x1447d66c0 (0x14472a980[22284])
 AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, const FNetVarRef& Ref, ULoadedGameMode* Gamemode)
 {
-	if (Data.bServerOnly && isAuthority) // +0x78 / +0x300
+	if (Data.bServerOnly && isAuthority) // +0x78 / +0x430
 	{
 		return nullptr;
 	}
-	const TObjectPtr<UObjectPrefabDefinition>* Definition = prefabTypes.Find(Data.PrefabType); // +0x108
-	if (Definition == nullptr || *Definition == nullptr || Gamemode == nullptr)
+	const TObjectPtr<UObjectPrefabDefinition>* Definition = prefabTypes.Find(Data.PrefabType); // +0x1E8
+	if (Definition == nullptr)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SpawnPrefab: no prefab type '%s' for %s"), *Data.PrefabType.ToString(), *Data.Name);
 		return nullptr;
 	}
+	// (shipping builds the path name of a Deprecated (settings +0x89) definition here and discards it)
 	UClass* ActorClass = (*Definition)->Blueprint.Get(); // +0x30
 	UWorld* MyWorld = GetWorld();
-	if (ActorClass == nullptr || MyWorld == nullptr)
+	if (MyWorld->bIsTearingDown || ActorClass == nullptr || !ActorClass->IsChildOf(AActor::StaticClass())) // World +0x13D bit 5
 	{
-		UE_LOG(LogTemp, Warning, TEXT("SpawnPrefab: prefab type '%s' has no blueprint"), *Data.PrefabType.ToString());
 		return nullptr;
 	}
 
-	FActorSpawnParameters Params;
-	Params.Name = MakeUniqueObjectName(MyWorld->PersistentLevel, ActorClass, FName(*Data.Name)); // name from the data (+0x20)
-	Params.NameMode = FActorSpawnParameters::ESpawnActorNameMode::Requested;
-	Params.Owner = Gamemode->AttachedSlot; // +0x320
-	Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; // 3
-	AActor* Actor = MyWorld->SpawnActor<AActor>(ActorClass, Data.Position, Data.Rotation, Params); // 0x143b1c570[22284]
+	FActorSpawnParameters Params; // 0x144016810
+	Params.Name = FName(*Data.Name); // FName(Len, Data, FNAME_Add) 0x141149ae0
+	Params.NameMode = FActorSpawnParameters::ESpawnActorNameMode::Requested; // +0x33 = 3
+	Params.Owner = Gamemode->AttachedSlot;           // +0x390
+	Params.OverrideLevel = MyWorld->PersistentLevel; // World +0x30
+	FVector Location = Data.Position;
+	FRotator Rotation = Data.Rotation;
+	if (!FMath::IsFinite(Location.X) || !FMath::IsFinite(Location.Y) || !FMath::IsFinite(Location.Z))
+	{
+		Location = FVector::ZeroVector; // 0x1495cc2e0
+	}
+	if (!FMath::IsFinite(Rotation.Pitch) || !FMath::IsFinite(Rotation.Yaw) || !FMath::IsFinite(Rotation.Roll))
+	{
+		Rotation = FRotator::ZeroRotator; // 0x1495cc3f8
+	}
+	AActor* Actor = MyWorld->SpawnActor(ActorClass, &Location, &Rotation, Params); // 0x143aabd40
 	if (Actor == nullptr)
 	{
+		UE_LOG(LogSandbox, Error, TEXT("There was an error spawning the prefab, The actor was null")); // SandboxEngine.cpp:1189
 		return nullptr;
 	}
-	if (Gamemode->parentActor != nullptr)
+	if (Gamemode->AttachedSlot->bAllObjectsVisibleAtAllTimes) // slot +0x314
 	{
-		Actor->AttachToActor(Gamemode->parentActor, FAttachmentTransformRules::KeepRelativeTransform);
+		Actor->SetActorHiddenInGame(false); // vtable +0x360
 	}
-	if (MyWorld->bIsTearingDown)
-	{
-		return nullptr;
-	}
-	if (Gamemode->AttachedSlot != nullptr && Gamemode->AttachedSlot->bAllObjectsVisibleAtAllTimes) // slot +0x2FC
-	{
-		Actor->SetActorHiddenInGame(false);
-	}
-
-	UE_LOG(LogTemp, Verbose, TEXT("SpawnPrefab %s (%s) spawned"), *Data.Name, *Data.PrefabType.ToString());
-	UPrefabComponent* Prefab = Actor->FindComponentByClass<UPrefabComponent>(); // 0x14476d790[22284]
+	Actor->AttachToActor(Gamemode->parentActor, FAttachmentTransformRules::KeepRelativeTransform); // 0x1434e8360 (+0x148), rules 0x149b21694
+	UPrefabComponent* Prefab = Actor->FindComponentByClass<UPrefabComponent>(); // 0x1447395a0
 	if (Prefab == nullptr)
 	{
-		UE_LOG(LogTemp, Error, TEXT("Prefab %s (%s) has no UPrefabComponent"), *Data.Name, *Data.PrefabType.ToString());
-		Actor->Destroy();
+		UE_LOG(LogSandbox, Error, TEXT("An actor was insteated that didnt have ObjectPrefabComponent")); // SandboxEngine.cpp:1205
+		Actor->Destroy(); // 0x1434eda20
 		return nullptr;
 	}
-	ULuauScriptComponent* Script = Actor->FindComponentByClass<ULuauScriptComponent>();
+	ULuauScriptComponent* Script = Actor->FindComponentByClass<ULuauScriptComponent>(); // vtable +0x6F0
 
-	TArray<UStaticMeshComponent*> Meshes;
-	Actor->GetComponents(Meshes);
-	for (UStaticMeshComponent* Mesh : Meshes)
+	for (UActorComponent* Component : Actor->GetComponents()) // OwnedComponents (+0x228, 0x14124be00)
 	{
-		Prefab->StaticMeshes.Add(Mesh); // +0x260
+		if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component))
+		{
+			Prefab->StaticMeshes.Add(Mesh); // +0xD8
+		}
 	}
+	// shipping: Script->FolderLocation (+0xE8) = <Gamemode->ModuleFile (+0x2D0)->FullPath (+0x30)>/Scripts when the module file is set, without a
+	// null check of the script component; this tree resolves scripts against the gamemode's ProjectFolder (D-31419-SANDBOX-PIPELINE).
 	if (Script != nullptr && !Gamemode->ProjectFolder.IsEmpty())
 	{
-		Script->FolderLocation = FPaths::Combine(Gamemode->ProjectFolder, TEXT("Scripts")); // runner +0xE0
+		Script->FolderLocation = FPaths::Combine(Gamemode->ProjectFolder, TEXT("Scripts"));
 	}
+	// shipping then sets the runner's callable (+0x100: lambda 0x1447b1da0 -> 0x1447acba0 with the prefab) and, below, its script message hook
+	// (+0xB0: lambda 0x1447b9f00 with the prefab and the engine) and execution instance (+0xE0 weak <- Gamemode +0x60); not modelled here.
+
+	Prefab->actor = Actor;                  // +0x260
+	Prefab->prefabDefinition = *Definition; // +0xF0
+	Prefab->RootRef = FNetVarRef(Ref);      // +0x218 (inlined FNetVarRef::operator=, 0x1446f1700 / 0x1446cca10)
+	Prefab->Gamemode = Gamemode;            // +0x2B8
+	Prefab->scriptComponent = Script;       // +0xF8
 
 	TArray<ULuauBehavior*> Behaviors;
-	Actor->GetComponents(Behaviors);
+	Actor->GetComponents(Behaviors); // 0x142d8f800
 	for (ULuauBehavior* Behavior : Behaviors)
 	{
-		Behavior->LuauSlot190_InitComponentName(); // slot 190
+		Behavior->LuauSlot190_InitComponentName(); // vtable +0x5F0
+	}
+	for (ULuauBehavior* Behavior : Behaviors)
+	{
 		if (Behavior->ComponentName.IsEmpty())
 		{
 			// Components whose constructor sets no name (their ctors are not all reconstructed) use the name every one of them follows: the
@@ -678,49 +682,42 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 			}
 			Behavior->ComponentName = Name;
 		}
-		Prefab->CComponentsIDTable.Add(Behavior->ComponentName, Behavior);              // +0x2F0
-		Prefab->CComponentsNameTable.Add(Behavior->ComponentName.ToLower(), Behavior);  // +0x340 (0x1447b31f0)
+		Prefab->CComponentsIDTable.Add(Behavior->ComponentName, Behavior);              // +0x168 (key +0x368)
+		Prefab->CComponentsNameTable.Add(Behavior->ComponentName.ToLower(), Behavior);  // +0x1B8 (0x1447b31f0)
 	}
-
-	Prefab->actor = Actor;                  // +0x3E8
-	Prefab->prefabDefinition = *Definition; // +0x278
-	Prefab->RootRef = FNetVarRef(Ref);      // +0x3A0
-	Prefab->Gamemode = Gamemode;            // +0x440
-	Prefab->scriptComponent = Script;       // +0x280
-	Prefab->SetupBehaviors(this);           // 0x144763430
+	Prefab->SetupBehaviors(this); // 0x144763430
 	for (ULuauBehavior* Behavior : Behaviors)
 	{
-		Behavior->LuauComp = Script;
-		Behavior->ObjectPrefabComponent = Prefab;
-		Behavior->LoadedGameMode = Gamemode;                // +0x440
-		Behavior->ModuleSlot = Gamemode->AttachedSlot;      // +0x448
-		Behavior->LuauSlot194_BindPrefab();                 // slot 194
+		Behavior->LuauSlot194_BindPrefab();                // vtable +0x610
+		Behavior->LoadedGameMode = Gamemode;               // +0x440
+		Behavior->ModuleSlot = Gamemode->AttachedSlot;     // +0x448
 	}
-	Prefab->ApplyData(Data);           // 0x1446e3340[22284]
-	Prefab->NetworkGUId = Data.Idx;    // +0x248
+	Prefab->ApplyData(Data); // 0x144766410
+	// shipping copies the data's FPrefabComponentID (+0x10) to NetworkGUId (+0xC0); the idx is the decoded GUID string here
+	FGuid::Parse(Data.Idx, Prefab->NetworkGUId.ID);
 
-	objectMap.Add(Data.Idx, Prefab);   // +0x2A0
-	if (LODSystem != nullptr)
-	{
-		LODSystem->RegisterPrefab(Prefab); // 0x1446f3690[22284]
-	}
+	objectMap.Add(Data.Idx, Prefab); // +0x380 (0x141850190); shipping also registers the prefab with the native runtime (0x14477da60)
+	LODSystem->RegisterPrefab(Prefab); // 0x144775370
 	if (Script != nullptr)
 	{
-		Script->LoadPrefabScripts(Prefab);
+		Script->LoadPrefabScripts(Prefab); // CL 22284 path (D-31419-SANDBOX-PIPELINE)
 	}
 
-	// node subscriptions: the prefab data (0x1446eb6d0[22284]) and its serverData (0x1446eee50[22284]), both run once now
+	// "UPrefabComponent::OnChange" (0x144799f90, handler 0x14476dd60) on the prefab node, then once now with the decoded data; shipping also
+	// subscribes "UPrefabComponent::OnMetadataChange" (handler 0x14476fe10) on the "__metadata" child (0x14473a600).
 	if (Ref.Holder != nullptr && Ref.Holder->SubscriptionManager != nullptr)
 	{
 		Ref.Holder->SubscriptionManager->Subscribe(Ref, Prefab, &UPrefabComponent::OnPrefabDataChanged);
 	}
 	Prefab->OnPrefabDataChanged();
 
-	Prefab->bSpawned = true;             // +0x390
-	Gamemode->loadedPrefabs.Add(Prefab); // +0x2C0
+	Prefab->bSpawned = true;             // +0x208
+	Gamemode->loadedPrefabs.Add(Prefab); // +0x2E0
+	// shipping broadcasts the spawned prefab on +0x498 (a native multicast with no binder in this tree)
 	return Actor;
 }
-// 0x1446efa50[22284] (body)
+
+// 0x1446efa50[22284] (body). TODO(ida31419 unverified): CL 22284 behaviour; the CL 31419 function takes an FPrefabComponentID.
 void USandboxEngine::DespawnPrefab(const FString& Idx, ULoadedGameMode* Gamemode)
 {
 	const TObjectPtr<UPrefabComponent>* Found = objectMap.Find(Idx);
@@ -741,7 +738,8 @@ void USandboxEngine::DespawnPrefab(const FString& Idx, ULoadedGameMode* Gamemode
 	objectMap.Remove(Idx);
 	Prefab->DespawnPrefab();
 }
-// "Recompile_Script" (0x144710ff0[22284])
+
+// "Recompile_Script" (0x144710ff0[22284]). TODO(ida31419 unverified): CL 22284 behaviour.
 void USandboxEngine::HandleRecompileScript()
 {
 	for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : objectMap)
@@ -760,12 +758,3 @@ void USandboxEngine::HandleRecompileScript()
 		}
 	}
 }
-
-	// shipping 0x1446f6ab0[22284]: parent links down the collection tree; children without an AssetTexture inherit their parent's.
-void A2SetCollectionParent(UObjectPrefabCollection* Collection, UObjectPrefabCollection* Parent)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginDestroy();
-}
-#endif // CL 22284 reference (stubbed)

@@ -118,10 +118,17 @@ namespace
 		return Result;
 	}
 
+// TODO(ida31419 unverified): CL 22284 behaviour over the objectMap stand-in (D-31419-SANDBOX-PIPELINE).
 UPrefabComponent* FindPrefabById(USandboxEngine* Engine, uint32 B, uint32 C, uint32 D)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : Engine->objectMap)
+	{
+		FGuid Guid;
+		if (FGuid::Parse(Pair.Key, Guid) && Guid.B == B && Guid.C == C && Guid.D == D)
+		{
+			return Pair.Value;
+		}
+	}
 	return nullptr;
 }
 
@@ -350,19 +357,3 @@ void ULuauScriptComponent::CallScriptFunction(const char* Name)
 		}
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-	UPrefabComponent* FindPrefabById(USandboxEngine* Engine, uint32 B, uint32 C, uint32 D)
-	{
-		for (const TPair<FString, TObjectPtr<UPrefabComponent>>& Pair : Engine->objectMap)
-		{
-			FGuid Guid;
-			if (FGuid::Parse(Pair.Key, Guid) && Guid.B == B && Guid.C == C && Guid.D == D)
-			{
-				return Pair.Value;
-			}
-		}
-		return nullptr;
-	}
-#endif // CL 22284 reference (stubbed)

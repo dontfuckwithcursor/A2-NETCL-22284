@@ -571,12 +571,38 @@ struct SANDBOXENGINE_API FComponentMethod
 	TObjectPtr<UObject> Object; // 0x0000
 };
 
-// size 0x10
+// A parsed sandbox variable type (native, not reflected). Shipping uses three polymorphic classes: a primitive one (vtable 0x14811a0d8, a
+// 3-byte packed kind at +8), a struct one (0x1447a46f0, FName) and an enum one (0x1447a4570, UEnum*); this tree folds them into one
+// (CODE_DEVIATIONS D-31419-SANDBOX-PIPELINE).
+struct FSEVariableType
+{
+	// 0 null, 1 num, 2 bool, 3 str, 4 obj, 5 arr, 6 ast, 7 custom (ToString 0x1447d89d0)
+	uint8 Kind = 0;
+	// Kind 7: 1 vec, 2 rot, 5 lclr
+	uint16 CustomKind = 0;
+	FName StructName;       // "struct.<name>" (0x1447a46f0)
+	UEnum* Enum = nullptr;  // "enum.<name>" (0x1447a4570)
+};
+
+// size 0x10: TSharedPtr to the parsed type (object +0, reference controller +8)
 USTRUCT(BlueprintType)
 struct SANDBOXENGINE_API FFullVariableType
 {
 	GENERATED_BODY()
 
+	TSharedPtr<FSEVariableType> Type;
+
+	// 0x1447c5e50: parses the whole buffer (0x1447bfe60) and always succeeds; the buffer is not advanced.
+	bool ImportTextItem(const TCHAR*& Buffer, int32 PortFlags, UObject* Parent, FOutputDevice* ErrorText);
+};
+
+template<>
+struct TStructOpsTypeTraits<FFullVariableType> : public TStructOpsTypeTraitsBase2<FFullVariableType>
+{
+	enum
+	{
+		WithImportTextItem = true,
+	};
 };
 
 // size 0x38

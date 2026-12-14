@@ -41,6 +41,7 @@
 #include "ULuauVM.h"
 THIRD_PARTY_INCLUDES_START
 #include "lua.h"
+#include "lualib.h"
 THIRD_PARTY_INCLUDES_END
 
 DEFINE_LOG_CATEGORY_STATIC(LogLuauScriptRunner, Log, All);
@@ -327,9 +328,62 @@ namespace
 	// globals, and returns what the chunk returns (its environment when it returns nothing).
 int RequireModule(lua_State* L)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	ULuauScriptRunner* Runner = static_cast<ULuauScriptRunner*>(lua_tolightuserdata(L, lua_upvalueindex(1)));
+	const FString Name = UTF8_TO_TCHAR(luaL_checkstring(L, 1));
+	if (Runner == nullptr || !IsValid(Runner))
+	{
+		luaL_error(L, "require: no script runner");
+	}
+	FString Path = FPaths::Combine(Runner->FolderLocation, Name);
+	if (!Path.EndsWith(TEXT(".luau")) && !Path.EndsWith(TEXT(".lua")))
+	{
+		Path += TEXT(".luau");
+	}
+	FPaths::NormalizeFilename(Path);
+	const FTCHARToUTF8 PathKey(*Path);
+
+	lua_getfield(L, LUA_REGISTRYINDEX, ModuleCacheKey);
+	if (!lua_istable(L, -1))
+	{
+		lua_pop(L, 1);
+		lua_createtable(L, 0, 4);
+		lua_pushvalue(L, -1);
+		lua_setfield(L, LUA_REGISTRYINDEX, ModuleCacheKey);
+	}
+	const int Cache = lua_gettop(L);
+	lua_getfield(L, Cache, PathKey.Get());
+	if (!lua_isnil(L, -1))
+	{
+		return 1;
+	}
+	lua_pop(L, 1);
+
+	FString Source;
+	if (!FFileHelper::LoadFileToString(Source, *Path))
+	{
+		luaL_error(L, "require: module '%s' not found", TCHAR_TO_UTF8(*Name));
+	}
+	TArray<FString> ExternalNames;
+	const FString Rewritten = LuauBinding::RewriteExternalDefinitions(Source, ExternalNames);
+	LuauBinding::NewEnvironment(L); // the module's environment
+	const int Env = lua_gettop(L);
+	lua_pushlightuserdata(L, Runner);
+	lua_pushcclosure(L, &RequireModule, "require", 1);
+	lua_setfield(L, Env, "require");
+	FString Error;
+	if (!LuauBinding::LoadChunk(L, FPaths::GetCleanFilename(Path), Rewritten, Env, Error))
+	{
+		luaL_error(L, "require: %s", TCHAR_TO_UTF8(*Error));
+	}
+	lua_call(L, 0, 1);
+	if (lua_isnil(L, -1))
+	{
+		lua_pop(L, 1);
+		lua_pushvalue(L, Env);
+	}
+	lua_pushvalue(L, -1);
+	lua_setfield(L, Cache, PathKey.Get());
+	return 1;
 }
 }
 
@@ -479,68 +533,3 @@ void ULuauScriptRunner::CallScriptEvent(const char* EventName, const FKey& Key)
 		}
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-	// 0x1445e1bb0[22284] "require": upvalue 1 = the script runner. Loads <FolderLocation>/<Name>.luau once, in its own environment over the
-	// globals, and returns what the chunk returns (its environment when it returns nothing).
-	int RequireModule(lua_State* L)
-	{
-		ULuauScriptRunner* Runner = static_cast<ULuauScriptRunner*>(lua_tolightuserdata(L, lua_upvalueindex(1)));
-		const FString Name = UTF8_TO_TCHAR(luaL_checkstring(L, 1));
-		if (Runner == nullptr || !IsValid(Runner))
-		{
-			luaL_error(L, "require: no script runner");
-		}
-		FString Path = FPaths::Combine(Runner->FolderLocation, Name);
-		if (!Path.EndsWith(TEXT(".luau")) && !Path.EndsWith(TEXT(".lua")))
-		{
-			Path += TEXT(".luau");
-		}
-		FPaths::NormalizeFilename(Path);
-		const FTCHARToUTF8 PathKey(*Path);
-
-		lua_getfield(L, LUA_REGISTRYINDEX, ModuleCacheKey);
-		if (!lua_istable(L, -1))
-		{
-			lua_pop(L, 1);
-			lua_createtable(L, 0, 4);
-			lua_pushvalue(L, -1);
-			lua_setfield(L, LUA_REGISTRYINDEX, ModuleCacheKey);
-		}
-		const int Cache = lua_gettop(L);
-		lua_getfield(L, Cache, PathKey.Get());
-		if (!lua_isnil(L, -1))
-		{
-			return 1;
-		}
-		lua_pop(L, 1);
-
-		FString Source;
-		if (!FFileHelper::LoadFileToString(Source, *Path))
-		{
-			luaL_error(L, "require: module '%s' not found", TCHAR_TO_UTF8(*Name));
-		}
-		TArray<FString> ExternalNames;
-		const FString Rewritten = LuauBinding::RewriteExternalDefinitions(Source, ExternalNames);
-		LuauBinding::NewEnvironment(L); // the module's environment
-		const int Env = lua_gettop(L);
-		lua_pushlightuserdata(L, Runner);
-		lua_pushcclosure(L, &RequireModule, "require", 1);
-		lua_setfield(L, Env, "require");
-		FString Error;
-		if (!LuauBinding::LoadChunk(L, FPaths::GetCleanFilename(Path), Rewritten, Env, Error))
-		{
-			luaL_error(L, "require: %s", TCHAR_TO_UTF8(*Error));
-		}
-		lua_call(L, 0, 1);
-		if (lua_isnil(L, -1))
-		{
-			lua_pop(L, 1);
-			lua_pushvalue(L, Env);
-		}
-		lua_pushvalue(L, -1);
-		lua_setfield(L, Cache, PathKey.Get());
-		return 1;
-	}
-#endif // CL 22284 reference (stubbed)

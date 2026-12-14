@@ -8,7 +8,8 @@
 #include "USandboxProjectQuestData.h"
 #include "USandboxProjectDataBundle.h"
 
-DEFINE_LOG_CATEGORY_STATIC(LogSandbox, Log, All); // 0x149d25bb0 (static init 0x140ea62c0)
+// LogSandbox (0x149d25bb0, static init 0x140ea62c0) is defined in USandboxEngine.cpp and declared in USandboxEngine.h.
+#include "USandboxEngine.h"
 #include "HAL/FileManager.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
