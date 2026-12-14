@@ -2774,12 +2774,130 @@ void AVRPawn::ApplyClimbSeparation(AVRPawn* Other, const FVector& SeparationVect
 	PendingImpulse += SeparationVector * 50.0;
 	PushOffMomentum += SeparationVector * 50.0;
 }
-// shipping 0x1454DD820[22284] (rdx = Grabbable, r8 = Grabber)
+// 0x1455a6690 (0x1454DD820[22284]; rdx = Grabbable, r8 = Grabber)
 bool AVRPawn::BeginClimb(UGrabbableComponent* Grabbable, UGrabComponent* Grabber)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	bool bSameTeam = false;
+	if (CurrentClimber != nullptr)
+	{
+		CurrentClimber->ReleaseGrabbed(true); // 0x1455cd890
+	}
+	ClimbStartVelocity = PawnVelocity;
+	ClimbVectorF50 = FVector::ZeroVector;
+	const FVector HandLocation = Grabber->HandScene->GetComponentLocation();
+	ClimbGrabOffset = Grabber->ComputeGrabOffset(Grabbable).GetTranslation(); // 0x1455acfb0
+	ClimbGrabHandDistance = GetClimbHandLocalDistance(Grabber, Grabbable);   // 0x1455acd10
+	bool bSeparate = false;
+	bool bTackle = false;
+	bool bTackleOther = false;
+	bool bForceRelease = false;
+	bool bLeeching = false;
+	FVector TackleImpulse = FVector::ZeroVector;
+	ClimbPointPrevious = HandLocation;
+	ClimbGrabOffsetSize = (float)ClimbGrabOffset.Size();
+
+	const int32 Hand = Grabber->isLeftHand ? 0 : 1; // +0xEC
+	if (Grabbable->GetOwner()->IsA(AVRPawn::StaticClass())) // owner (+0x98) read unchecked
+	{
+		// CL 31419: with the rollback player on, the pending grab reset lives in the rollback state's hand contacts.
+		const FVector& ResetVector = *CfgUseRollbackPlayer ? RollbackPlayerComponent->State.HandContacts[Hand].GrabResetVector : HandContacts[Hand].GrabResetVector;
+		const bool bResetPending = *CfgUseRollbackPlayer ? RollbackPlayerComponent->State.HandContacts[Hand].bGrabResetPending : HandContacts[Hand].bGrabResetPending;
+		if (!ResetVector.IsNearlyZero(0.0001) && !bResetPending)
+		{
+			return false;
+		}
+		AVRPawn* Other = Cast<AVRPawn>(Grabbable->GetOwner());
+		if (Other->TeamComponent->GetPawnTeamIndex() == TeamComponent->GetPawnTeamIndex()) // 0x1453c74d0
+		{
+			bSameTeam = true;
+		}
+		UA2PlayerEntity* OtherEntity = Other->FindComponentByClass<UA2PlayerEntity>(); // vtable +0x6F0
+		FVector SeparationVector;
+		ResolveClimbOnPlayer(ClimbStartVelocity, Other, bSeparate, SeparationVector, bTackle, bTackleOther, TackleImpulse, bForceRelease, bLeeching); // 0x1455ca3d0
+		if (bSeparate)
+		{
+			if (Grabber->ReleaseGrabbed(false) && Grabber->Pawn->vrController != nullptr)
+			{
+				Grabber->Pawn->vrController->PlayHapticEffect(Grabber->hapticForceRelease, Grabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right,
+					1.f, false); // 0x143d1d560
+				Grabber->Pawn->gripBroken.Broadcast(Grabber->isLeftHand); // 0x144723390
+			}
+			ApplyClimbSeparation(Other, SeparationVector); // 0x1455ae8b0
+			Server_OnClimbActor(ClimbStartVelocity, Other, false, true, false, false, false, TackleImpulse); // 0x1453a5ce0
+			return false;
+		}
+		if (bTackle)
+		{
+			if (!bLeeching && *CfgStunOnTackle)
+			{
+				RollbackPlayerComponent->GrabbingMovement.ReleaseAllGrabs(RollbackPlayerComponent->State, RollbackPlayerComponent->Config,
+					*CfgTackleDisableGrabTime); // 0x14552a550
+			}
+			lastMomentumTransferPlayer = Other;
+			OtherEntity->SetLocalVelocityOverride(TackleImpulse); // 0x1454ac610
+			const FTransform HandTransform = leftGrabbedActor == Other ? GetFragmentLeftHandTransWorld() : GetFragmentRightHandTransWorld(); // 0x1455b1db0 / 0x1455b3570
+			if (bTackleOther)
+			{
+				FA2TackleEvent Tackle;
+				Tackle.Tackler = this;
+				Tackle.Tacklee = Other;
+				Tackle.TacklersSpeed = (float)PawnVelocity.Size();
+				Tackle.TackleesSpeed = (float)Other->PawnVelocity.Size();
+				Tackle.MomentumTransferImpulse = -TackleImpulse;
+				Tackle.PointOfContact = HandTransform.GetTranslation();
+				Tackle.bForceRelease = true; // 0x101 word store
+				Tackle.bFailedTackle = true;
+				Tackle.bLeeching = false;
+				DoTackle(Tackle); // 0x1455ae9e0
+				if (bForceRelease)
+				{
+					Server_OnClimbActor(ClimbStartVelocity, Other, false, false, true, true, true, TackleImpulse);
+					return false;
+				}
+			}
+		}
+		else if (OtherEntity->GetCurrentReplicatedVelocity().Size() > *Other->CfgClampSpeedOnGrabbed) // 0x1454bf830, Other +0xA68
+		{
+			OtherEntity->SetLocalVelocityClamp(*Other->CfgClampSpeedOnGrabbed, 0.5f); // 0x1454ac520
+		}
+	}
+
+	HandContacts[Hand].bGrabResetPending = true;
+	HandContacts[Hand].GrabResetVector = FVector::ZeroVector;
+	if (*CfgUseRollbackPlayer)
+	{
+		RollbackPlayerComponent->State.HandContacts[Hand].bGrabResetPending = true;
+		RollbackPlayerComponent->State.HandContacts[Hand].GrabResetVector = FVector::ZeroVector;
+	}
+	Server_OnClimbActor(ClimbStartVelocity, Grabbable->GetOwner(), true, false, bTackle, bTackleOther, bForceRelease, TackleImpulse);
+	bClimbing = true;
+	CurrentClimber = Grabber;
+	if (!bSameTeam)
+	{
+		timeBeganClimbing = GetWorld()->TimeSeconds;
+	}
+	Vector1788 = FVector::ZeroVector;
+	if (*CfgUseRollbackPlayer)
+	{
+		RollbackPlayerComponent->State.ProjectionBoostLastPushOffVector = FVector::ZeroVector;
+	}
+	if (Grabbable->GetIsGrabConveyor()) // 0x14556e580
+	{
+		const bool bLeft = LeftGrabber == CurrentClimber;
+		if (bLeft)
+		{
+			if (GetRenderer() != nullptr) // 0x1455b3510
+			{
+				GetRenderer()->LeftGrabConveyorChanged(bClimbing, Grabbable->GetIsConveyorGrindRail()); // 0x1453878d0
+			}
+		}
+		else if (GetRenderer() != nullptr)
+		{
+			GetRenderer()->RightGrabConveyorChanged(bClimbing, Grabbable->GetIsConveyorGrindRail()); // 0x145387b20
+		}
+		(bLeft ? leftHandCollision : rightHandCollision)->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730 (0)
+	}
+	return true;
 }
 // shipping 0x1454E7470[22284] (rdx = Grabber, r8b = bStartingNewGrab)
 void AVRPawn::EndClimb(UGrabComponent* Grabber, bool bStartingNewGrab)
@@ -5571,9 +5689,8 @@ double AVRPawn::GetDiffFromServerTime(double timestamp) const
 // native thunk 0x14534fd90[22284] (inline)
 bool AVRPawn::GetEnableSoccerChin() const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	// CL 31419: the thunk writes true without reading the pawn; bEnableSoccerChin is gone.
+	return true;
 }
 
 // native thunk 0x1453a8df0
@@ -7973,8 +8090,7 @@ void AVRPawn::ServerBroadcastThrown_Implementation(UGrabbableComponent* grabbabl
 // native thunk 0x145354b80[22284] (inline)
 void AVRPawn::SetEnableSoccerChin(bool bNewEnableSoccerChin)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: the thunk reads the parameter and stores nothing.
 }
 
 // native thunk 0x1453ae8e0
@@ -10893,102 +11009,6 @@ void AVRPawn::ResolveClimbOnPlayer(AVRPawn* Other, bool& bSeparate, FVector& Sep
 	}
 }
 // shipping 0x1454DD820[22284] (rdx = Grabbable, r8 = Grabber)
-bool AVRPawn::BeginClimb(UGrabbableComponent* Grabbable, UGrabComponent* Grabber)
-{
-	bool bSameTeam = false;
-	if (CurrentClimber != nullptr) // +0xF20
-	{
-		CurrentClimber->ForceRelease(true, false);
-	}
-	ClimbStartVelocity = PawnVelocity;          // +0xE50 <- +0xDF0
-	ClimbVectorF50 = FVector::ZeroVector;       // +0xF50
-	const FVector HandLocation = Grabber->HandScene->GetComponentLocation(); // +0xD0 -> +0x1F0
-	ClimbGrabOffset = Grabber->ComputeGrabOffset(Grabbable).GetTranslation(); // 0x1454A4970[22284] -> +0xF38
-	ClimbGrabHandDistance = GetClimbHandLocalDistance(Grabber, Grabbable);   // 0x1454E5EB0[22284] -> +0x594
-	ClimbPointPrevious = HandLocation;          // +0xF98
-	ClimbGrabOffsetSize = (float)ClimbGrabOffset.Size(); // +0x590
-
-	bool bTackle = false;
-	bool bTackleOther = false;
-	bool bForceRelease = false;
-	FA2PawnHandContactState& Contact = HandContacts[Grabber->isLeftHand ? 0 : 1]; // +0xEC; 0x280 stride
-	if (Grabbable->GetOwner()->IsA(AVRPawn::StaticClass())) // owner (+0x98) read unchecked
-	{
-		// A pending grab reset (non-zero reset vector, not yet consumed) blocks climbing onto a player.
-		if (!Contact.GrabResetVector.IsNearlyZero(0.0001) && !Contact.bGrabResetPending) // +0x1490 / +0x14A8
-		{
-			return false;
-		}
-		AVRPawn* Other = Cast<AVRPawn>(Grabbable->GetOwner());
-		bSameTeam = Other->GetPawnTeamIndex() == GetPawnTeamIndex();
-		UA2PlayerEntity* OtherEntity = Other->FindComponentByClass<UA2PlayerEntity>(); // vtable +0x6F0
-		bool bSeparate = false;
-		FVector SeparationVector;
-		FVector TackleImpulse;
-		ResolveClimbOnPlayer(Other, bSeparate, SeparationVector, bTackle, bTackleOther, TackleImpulse, bForceRelease); // 0x14550AE20[22284]
-		if (bSeparate)
-		{
-			Grabber->ForceRelease(false, true);
-			ApplyClimbSeparation(Other, SeparationVector);                 // 0x1454E7290[22284]
-			Server_OnClimbActor(Other, false, true, false, false, false);  // 0x14534C4E0[22284]
-			return false;
-		}
-		if (bTackle)
-		{
-			if (*CfgStunOnTackle) // +0xEA8
-			{
-				DisableGrabbingFor(*CfgTackleDisableGrabTime); // +0x1C68
-			}
-			if (bTackleOther)
-			{
-				DoTackle(-TackleImpulse, bForceRelease);
-				if (bForceRelease)
-				{
-					Server_OnClimbActor(Other, false, false, true, true, true);
-					return false;
-				}
-			}
-			else
-			{
-				lastMomentumTransferPlayer = Other;              // +0xE88
-				OtherEntity->SetLocalVelocityOverride(TackleImpulse); // 0x145413730[22284]
-			}
-		}
-		else if (OtherEntity->GetCurrentReplicatedVelocity().Size() > Other->clampSpeedOnGrabbed) // 0x145427D90[22284], +0xD4C
-		{
-			OtherEntity->SetLocalVelocityClamp(Other->clampSpeedOnGrabbed, 0.5f); // 0x1454135F0[22284] (0x1472550c0 = 0.5f)
-		}
-	}
-
-	Contact.bGrabResetPending = true;
-	Contact.GrabResetVector = FVector::ZeroVector;
-	Server_OnClimbActor(Grabbable->GetOwner(), true, false, bTackle, bTackleOther, bForceRelease);
-	CurrentClimber = Grabber;
-	bClimbing = true; // +0x1C50
-	if (!bSameTeam)
-	{
-		timeBeganClimbing = GetWorld()->TimeSeconds; // +0xD40 <- World +0x6C0
-	}
-	GrabBoostChargesRemaining = grabBoostMaxCharges; // +0xAC8 <- +0xAC4
-	Vector1788 = FVector::ZeroVector;
-	if (Grabbable->GetIsGrabConveyor())
-	{
-		const bool bLeft = CurrentClimber == LeftGrabber; // +0x710
-		if (APlayerRenderer* Renderer = GetRenderer())
-		{
-			if (bLeft)
-			{
-				Renderer->LeftGrabConveyorChanged(bClimbing, Grabbable->GetIsConveyorGrindRail()); // 0x145334230[22284]
-			}
-			else
-			{
-				Renderer->RightGrabConveyorChanged(bClimbing, Grabbable->GetIsConveyorGrindRail()); // 0x145334480[22284]
-			}
-		}
-		(bLeft ? leftHandCollision : rightHandCollision)->SetCollisionEnabled(ECollisionEnabled::NoCollision); // vtable +0x730 (0)
-	}
-	return true;
-}
 // shipping 0x1454F6C50[22284] (0xac0 bytes). mc helper #43 from q2.c:722-1136 + pedis (sound block 0x1454f75e8[22284]..0x1454f76ba[22284]).
 void AVRPawn::UpdateClimbing(float DeltaSeconds)
 {
@@ -12024,12 +12044,6 @@ void AVRPawn::Server_OnClimbActor_Implementation(const FVector& GrabberPlayerVel
 	const bool bPredictedTackleToGrabbed = predictedTackle && !predictedTackleInitiator;
 	Client_OnClimbActorResponse(grabbedActor, bPredictedTackleToGrabbed, bAppliedTackleToGrabbed, TackleGeneration);
 }
-// native thunk 0x142dbedb0
-// native thunk 0x145354b80[22284] (inline)
-void AVRPawn::SetEnableSoccerChin(bool bNewEnableSoccerChin)
-{
-	bEnableSoccerChin = bNewEnableSoccerChin;
-}
 // shipping 0x1454EF430[22284] (3 callers; name inferred): root collision hit response.
 void AVRPawn::HandleRootCollisionHit(const FHitResult& Hit)
 {
@@ -12337,12 +12351,6 @@ void AVRPawn::DoTackle(const FA2TackleEvent& TackleEvent)
 		}
 	}
 	OnPlayerTackled(momentumTransferImpulse, forceRelease);
-}
-// native thunk 0x143373a30
-// native thunk 0x14534fd90[22284] (inline)
-bool AVRPawn::GetEnableSoccerChin() const
-{
-	return bEnableSoccerChin;
 }
 // native thunk 0x1453a9ef0 (inline)
 FString AVRPawn::GetStoredName() const

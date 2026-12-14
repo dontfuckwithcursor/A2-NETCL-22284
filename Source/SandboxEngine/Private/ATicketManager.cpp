@@ -108,6 +108,7 @@
 #include "NetVarRef.h"
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 // shipping global 0x1496906b0 (TMap<int32, TArray<ATicketManager*>>; destroyed by the atexit stub 0x1472b1200[22284])
 TMap<int32, TArray<ATicketManager*>> ATicketManager::TicketManagersByWorld;
@@ -436,9 +437,28 @@ void ATicketManager::CheckTicketSuccess(TScriptInterface<ITicketHolder> Pawn, in
 // native thunk 0x144734a70
 bool ATicketManager::CheckWhitelist(int32 TeamIndex, const FString& PlayerName)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	// impl 0x1447b2310. CL 31419: one switch per team (+0x2EB / +0x2EC); team 0 reads WhitelistStrings[0], team 1 WhitelistStrings[1];
+	// any other team, or a team whose switch is off, passes.
+	const bool bUseTeamWhitelist = TeamIndex == 0 ? bUseTeam0Whitelist : (TeamIndex == 1 ? bUseTeam1Whitelist : false);
+	if (!bUseTeamWhitelist)
+	{
+		return true;
+	}
+	bool bFound = false;
+	if (TeamIndex < WhitelistStrings.Num()) // +0x2F0
+	{
+		TArray<FString> Names;
+		WhitelistStrings[TeamIndex].ParseIntoArray(Names, TEXT(","), true); // 0x140fd8380
+		for (FString Name : Names) // each entry is copied (inline FString copy) before the compare
+		{
+			// 0x140fde9e0 = FString::ToLower() const& on both sides
+			if (Name.ToLower().Equals(PlayerName.ToLower(), ESearchCase::CaseSensitive))
+			{
+				bFound = true;
+			}
+		}
+	}
+	return bFound;
 }
 
 // native thunk 0x144734b60
@@ -771,8 +791,62 @@ void ATicketManager::KickOutSpecificPlayer(const TScriptInterface<ITicketHolder>
 // native thunk 0x1447355f0
 void ATicketManager::OnConfigChanged()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// impl 0x1447cf2b0. Each config leaf is looked up twice (IsSet, then the read); each optional dies at the end of its statement.
+	// CL 31419: one whitelist switch per team (bUseTeam0Whitelist / bUseTeam1Whitelist) and push-model dirty marks (rep indexes 10..12).
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client)
+	{
+		return;
+	}
+	bool bNewUseTeam0Whitelist = false;
+	bool bNewUseTeam1Whitelist = false;
+	FString Team0Whitelist;
+	FString Team1Whitelist;
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseTeam0Whitelist")).IsSet()) // 0x1446b9ff0
+	{
+		bNewUseTeam0Whitelist = static_cast<const FNetworkedBool*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseTeam0Whitelist"))))->Value;
+	}
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseTeam1Whitelist")).IsSet())
+	{
+		bNewUseTeam1Whitelist = static_cast<const FNetworkedBool*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseTeam1Whitelist"))))->Value;
+	}
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist")).IsSet()) // 0x1446b9b90
+	{
+		Team0Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist"))))->Value;
+	}
+	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist")).IsSet())
+	{
+		Team1Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist"))))->Value;
+	}
+	Team0Whitelist.RemoveSpacesInline(); // 0x140fdadb0
+	Team1Whitelist.RemoveSpacesInline();
+	if (bNewUseTeam0Whitelist != bUseTeam0Whitelist)
+	{
+		bUseTeam0Whitelist = bNewUseTeam0Whitelist;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, bUseTeam0Whitelist, this); // 0x141e31d10, rep index 10
+	}
+	if (bNewUseTeam1Whitelist != bUseTeam1Whitelist)
+	{
+		bUseTeam1Whitelist = bNewUseTeam1Whitelist;
+		MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, bUseTeam1Whitelist, this); // rep index 11
+	}
+	if (WhitelistStrings.Num() <= 0)
+	{
+		WhitelistStrings.Add(Team0Whitelist);
+	}
+	else if (!WhitelistStrings[0].Equals(Team0Whitelist, ESearchCase::CaseSensitive))
+	{
+		WhitelistStrings[0] = Team0Whitelist; // non-const range assign 0x140fd16e0
+	}
+	if (WhitelistStrings.Num() <= 1)
+	{
+		WhitelistStrings.Add(Team1Whitelist);
+	}
+	else if (!WhitelistStrings[1].Equals(Team1Whitelist, ESearchCase::CaseSensitive))
+	{
+		WhitelistStrings[1] = Team1Whitelist;
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, WhitelistStrings, this); // rep index 12
 }
 
 // native thunk 0x144735610 (this body is inlined into the thunk; it calls 0x1447c7530)
@@ -1173,78 +1247,3 @@ void ATicketManager::UpdateTicketSettings(const TArray<int32>& NewMaxTeamSizes)
 	}
 }
 #endif // CL 22284 reference
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x144734a70
-bool ATicketManager::CheckWhitelist(int32 TeamIndex, const FString& PlayerName)
-{
-	// impl 0x1447b2310
-	bool bFound = false;
-	if (!bUseWhitelist)
-	{
-		return true;
-	}
-	if (TeamIndex >= 0 && TeamIndex < WhitelistStrings.Num())
-	{
-		TArray<FString> Names;
-		WhitelistStrings[TeamIndex].ParseIntoArray(Names, TEXT(","), true);
-		for (FString Name : Names) // each entry is copied (inline FString copy) before the compare
-		{
-			// 0x140fde9e0 = FString::ToLower() const& (copy 0x140fcdca0 + ToLowerInline 0x140fdea60: 'A'..'Z' += 32), on both sides
-			if (Name.ToLower().Equals(PlayerName.ToLower(), ESearchCase::CaseSensitive))
-			{
-				bFound = true;
-			}
-		}
-	}
-	return bFound;
-}
-// native thunk 0x1447355f0
-void ATicketManager::OnConfigChanged()
-{
-	// impl 0x1447cf2b0. Each config leaf is looked up twice (IsSet, then the read); each optional dies at the end of its statement.
-	UWorld* World = GetWorld();
-	if (World != nullptr && World->GetNetMode() == NM_Client)
-	{
-		return;
-	}
-	FString Team0Whitelist;
-	FString Team1Whitelist;
-	bool bNewUseWhitelist = false;
-	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseWhitelist")).IsSet()) // 0x1446b9ff0 on State +0xE8
-	{
-		bNewUseWhitelist = static_cast<const FNetworkedBool*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("bUseWhitelist"))))->Value;
-	}
-	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist")).IsSet())
-	{
-		Team0Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team0Whitelist"))))->Value;
-	}
-	if (ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist")).IsSet())
-	{
-		Team1Whitelist = static_cast<const FNetworkedString*>(TicketManagerLeafNode(ModuleSlot->ModuleState->ConfigRef.FindLeaf(FName("Team1Whitelist"))))->Value;
-	}
-	Team0Whitelist.RemoveSpacesInline(); // 0x140fdadb0
-	Team1Whitelist.RemoveSpacesInline();
-	if (bNewUseWhitelist != bUseWhitelist)
-	{
-		bUseWhitelist = bNewUseWhitelist;
-	}
-	if (WhitelistStrings.Num() <= 0)
-	{
-		WhitelistStrings.Add(Team0Whitelist);
-	}
-	else if (!WhitelistStrings[0].Equals(Team0Whitelist, ESearchCase::CaseSensitive))
-	{
-		WhitelistStrings[0] = Team0Whitelist; // non-const range assign 0x140fd16e0
-	}
-	if (WhitelistStrings.Num() <= 1)
-	{
-		WhitelistStrings.Add(Team1Whitelist);
-	}
-	else if (!WhitelistStrings[1].Equals(Team1Whitelist, ESearchCase::CaseSensitive))
-	{
-		WhitelistStrings[1] = Team1Whitelist;
-	}
-}
-#endif // CL 22284 reference (stubbed)
