@@ -197,9 +197,33 @@ int32 FA2AnimationSubsystemImpl::AllocateInstance(UObject* Owner, FName DataAsse
 // read without a null check on the cast result.
 int32 FA2AnimationSubsystemImpl::FindDataAssetIndex(UObject* Owner, FName DataAssetName) const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	if (!DataAssetName.IsNone())
+	{
+		for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
+		{
+			if (DataAssetRecords[i].DataAssetName == DataAssetName)
+			{
+				return i;
+			}
+		}
+		if (Owner != nullptr)
+		{
+			USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedAsset->GetSkeleton();
+			UE_LOG(LogTemp, Error, TEXT("Animation data asset %s for skeleton %s not found"), *DataAssetName.ToString(), *Skeleton->GetName());
+		}
+		return -1;
+	}
+
+	USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedAsset->GetSkeleton();
+	for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
+	{
+		if (DataAssetRecords[i].SkeletonName == Skeleton->GetFName())
+		{
+			return i;
+		}
+	}
+	UE_LOG(LogTemp, Error, TEXT("Animation data asset for skeleton %s not found"), *Skeleton->GetName());
+	return -1;
 }
 
 // 0x1453b8fe0 (member of the baked set in shipping: this = Set).
@@ -1739,36 +1763,7 @@ void UA2AnimationSubsystem::DetachFromSocket(int32 InstanceId, FName SocketName,
 // 0x1453c6b80 (this = &DataAssetRecords in shipping). LogTemp (0x1497f2c88), Error; records 0x148654e38 (Impl.cpp:323), 0x148654f20 (:341).
 // Owner is cast to APlayerRenderer (StaticClass 0x145386bb0) and its CurrentSkinnedMesh (+0x968) -> GetSkeleton() (vtable +0x410) is
 // read without a null check on the cast result.
-int32 FA2AnimationSubsystemImpl::FindDataAssetIndex(UObject* Owner, FName DataAssetName) const
-{
-	if (!DataAssetName.IsNone())
-	{
-		for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
-		{
-			if (DataAssetRecords[i].DataAssetName == DataAssetName)
-			{
-				return i;
-			}
-		}
-		if (Owner != nullptr)
-		{
-			USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedAsset->GetSkeleton();
-			UE_LOG(LogTemp, Error, TEXT("Animation data asset %s for skeleton %s not found"), *DataAssetName.ToString(), *Skeleton->GetName());
-		}
-		return -1;
-	}
 
-	USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedAsset->GetSkeleton();
-	for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
-	{
-		if (DataAssetRecords[i].SkeletonName == Skeleton->GetFName())
-		{
-			return i;
-		}
-	}
-	UE_LOG(LogTemp, Error, TEXT("Animation data asset for skeleton %s not found"), *Skeleton->GetName());
-	return -1;
-}
 // 0x1453c3db0 (Tick stage 4, name inferred): pogo compression. Only with DataAsset->bEnablePogo (+0x169) and a baked pogo bone. The
 // pogo socket's world matrix (socket * bone * owner root ComponentToWorld; no root rotation) is measured against the floor plane input:
 // the depth below the plane, divided by how vertical the socket's Y axis is (>= 0.01), capped at MaxPogoCompression, is the target. The

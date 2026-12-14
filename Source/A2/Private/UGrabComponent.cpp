@@ -247,9 +247,70 @@ void UGrabComponent::Server_BroadcastReleased_Implementation(UGrabbableComponent
 // impl 0x1455cd210
 bool UGrabComponent::TryGrab(UGrabbableComponent* Grabbable)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	AActor* GrabbableOwner = Grabbable->GetOwner();
+	UA2PhysicsSync* Sync = GrabbableOwner->FindComponentByClass<UA2PhysicsSync>(); // AActor vfunc +0x6F0
+	const bool bQueueGrab = Sync && Sync->bRecentlyHeld;
+	if (Sync)
+	{
+		if (queuedToGrabPhysics && Sync == queuedToGrabPhysics && !Sync->IsOwningActor()) // 0x14547ce20
+		{
+			return false;
+		}
+		if (!Sync->IsOwningActor())
+		{
+			// CL 31419: a prop another player holds can only be taken when the grabbable allows stealing (+0x267).
+			if (!Grabbable->bAllowStealing && Sync->IsHeldByOtherActor())
+			{
+				return false;
+			}
+			// CL 31419 stamps the claim with the server time (pawn time offset + world time) instead of the sync's last timestamp.
+			Pawn->AttemptTakeOwnershipProp(GrabbableOwner, Sync->PhysicsSyncRepData.owningActor, Pawn->ServerTimeOffset + Pawn->GetWorld()->TimeSeconds,
+				true, isLeftHand); // 0x1453a5a40
+			if (bQueueGrab)
+			{
+				queuedToGrabPhysics = Sync;
+				QueuedGrabTime = GetWorld()->TimeSeconds;
+				return false;
+			}
+			ClaimLocalPhysicsOwnership(Sync); // 0x1454925d0
+		}
+		if (Sync == queuedToGrabPhysics)
+		{
+			queuedToGrabPhysics = nullptr;
+		}
+	}
+
+	if (Grabbable->bIsGrabbed && Grabbable->Grabber && Grabbable->Grabber != this)
+	{
+		Grabbable->Grabber->ReleaseGrabbed(true); // 0x1455cd890
+	}
+	GrabOffset = ComputeGrabOffset(Grabbable); // 0x1455acfb0
+	if (Grabbable->bIsClimbable)
+	{
+		if (!Pawn->BeginClimb(Grabbable, this)) // 0x1455a6690
+		{
+			return false;
+		}
+		Grabbable->OnBeginClimb.Broadcast(this); // 0x1455633e0
+	}
+	else
+	{
+		AttachGrabbable(Grabbable); // 0x1455bc170
+	}
+	if (!currentGrabbable)
+	{
+		currentGrabbable = Grabbable;
+		Pawn->ReleaseMagnetHands(isLeftHand, !isLeftHand, false); // inlined in CL 31419
+	}
+	if (Pawn->vrController)
+	{
+		Pawn->vrController->PlayHapticEffect(hapticGrab, isLeftHand ? EControllerHand::Left : EControllerHand::Right, hapticScale, false); // 0x143d1d560
+	}
+	// 0x145570ba0
+	Grabbable->Grabber = this;
+	Grabbable->bIsGrabbed = true;
+	Grabbable->OnGrabbed.Broadcast(this);
+	return currentGrabbable != nullptr;
 }
 
 
@@ -650,63 +711,5 @@ UGrabComponent::UGrabComponent()
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
 // native thunk 0x145380450
 // impl 0x1455cd210
-bool UGrabComponent::TryGrab(UGrabbableComponent* Grabbable)
-{
-	AActor* GrabbableOwner = grabbable->GetOwner();
-	UA2PhysicsSync* Sync = GrabbableOwner->FindComponentByClass<UA2PhysicsSync>(); // AActor vfunc +0x6F0
-	const bool bQueueGrab = Sync && Sync->bRecentlyHeld;
-	if (Sync)
-	{
-		if (queuedToGrabPhysics && Sync == queuedToGrabPhysics && !Sync->IsOwningActor())
-		{
-			return false;
-		}
-		if (!Sync->IsOwningActor())
-		{
-			Pawn->AttemptTakeOwnershipProp(GrabbableOwner, Sync->PhysicsSyncRepData.owningActor, Sync->PhysicsSyncRepData.timestamp, true, isLeftHand);
-			if (bQueueGrab)
-			{
-				queuedToGrabPhysics = Sync;
-				QueuedGrabTime = GetWorld()->TimeSeconds;
-				return false;
-			}
-			ClaimLocalPhysicsOwnership(Sync); // shipping passes GetOwner() in rdx too; the callee never reads it
-		}
-		if (Sync == queuedToGrabPhysics)
-		{
-			queuedToGrabPhysics = nullptr;
-		}
-	}
 
-	if (grabbable->bIsGrabbed && grabbable->Grabber && grabbable->Grabber != this)
-	{
-		grabbable->Grabber->ReleaseGrabbed(true);
-	}
-	GrabOffset = ComputeGrabOffset(grabbable);
-	if (grabbable->bIsClimbable)
-	{
-		if (!Pawn->BeginClimb(grabbable, this)) // 0x1454dd820[22284]
-		{
-			return false;
-		}
-		grabbable->OnBeginClimb.Broadcast(this);
-	}
-	else
-	{
-		AttachGrabbable(grabbable);
-	}
-	if (!currentGrabbable)
-	{
-		currentGrabbable = grabbable;
-		Pawn->ReleaseMagnetHands(isLeftHand, !isLeftHand, false);
-	}
-	if (Pawn->vrController)
-	{
-		Pawn->vrController->PlayHapticEffect(hapticGrab, isLeftHand ? EControllerHand::Left : EControllerHand::Right, hapticScale, false);
-	}
-	grabbable->Grabber = this;
-	grabbable->bIsGrabbed = true;
-	grabbable->OnGrabbed.Broadcast(this);
-	return currentGrabbable != nullptr;
-}
 #endif // CL 22284 reference (stubbed)

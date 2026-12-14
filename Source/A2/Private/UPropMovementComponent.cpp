@@ -229,16 +229,25 @@ void UPropMovementComponent::InitializeComponent()
 
 // Config overrides of BeginPlay 0x14546f130: a member takes its config value only when the key's override flag is set
 // (block + Offset + 0x560; the value is at block + Offset + 1).
+// CL 31419 (0x14546f35c): the override flags are read from config +0x140 and the value from config +0x130; this tree keeps both in the
+// one value block (UA2Config.h).
 template<typename T> static void ApplyPropConfigOverride(const UObject* Context, T& Member, const FA2ConfigKey& Key)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
+	if (Block->OverrideFlags[Key.Offset] != 0)
+	{
+		Member = *reinterpret_cast<const T*>(Block->Values + Key.Offset);
+	}
 }
 // Byte-enum members stored as float config values: rounded half up ((int)(v + v + 0.5) >> 1).
 static void ApplyPropConfigOverrideRounded(const UObject* Context, uint8& Member, const FA2ConfigKey& Key)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
+	if (Block->OverrideFlags[Key.Offset] != 0)
+	{
+		const float Value = *reinterpret_cast<const float*>(Block->Values + Key.Offset);
+		Member = (uint8)((int32)(Value + Value + 0.5f) >> 1);
+	}
 }
 
 // Config bindings of BeginPlay 0x14546f130 (config.ballSettings.<Key>, FNames 0x149d70ad8 / 0x149C54A38[22284] / the key global): a value
@@ -1722,29 +1731,3 @@ void UPropMovementComponent::BallSimSafeMove(FHitResult& OutHit, const FVector& 
 	A2QuantizeDecimals(OutHit.ImpactNormal, 2);
 	A2QuantizeDecimals(OutHit.Normal, 2);
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// Config overrides of BeginPlay 0x14546f130: a member takes its config value only when the key's override flag is set
-// (block + Offset + 0x560; the value is at block + Offset + 1).
-template<typename T>
-static void ApplyPropConfigOverride(const UObject* Context, T& Member, const FA2ConfigKey& Key)
-{
-	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
-	if (Block->OverrideFlags[Key.Offset] != 0)
-	{
-		Member = *reinterpret_cast<const T*>(Block->Values + Key.Offset);
-	}
-}
-// Byte-enum members stored as float config values: rounded half up ((int)(v + v + 0.5) >> 1).
-static void ApplyPropConfigOverrideRounded(const UObject* Context, uint8& Member, const FA2ConfigKey& Key)
-{
-	const FA2ConfigValueBlock* Block = reinterpret_cast<const FA2ConfigValueBlock*>(UA2Config::GetConfigValues(Context));
-	if (Block->OverrideFlags[Key.Offset] != 0)
-	{
-		const float Value = *reinterpret_cast<const float*>(Block->Values + Key.Offset);
-		Member = (uint8)((int32)(Value + Value + 0.5f) >> 1);
-	}
-}
-
-#endif // CL 22284 reference (stubbed)
