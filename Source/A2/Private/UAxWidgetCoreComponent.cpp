@@ -1,5 +1,12 @@
 #include "UAxWidgetCoreComponent.h"
 
+// slot 118, shipping 0x145564af0: draws the widget once so the render target is valid before the first tick.
+void UAxWidgetCoreComponent::BeginPlay()
+{
+	Super::BeginPlay(); // UWidgetComponent::BeginPlay 0x14328fe20
+	DrawWidgetToRenderTarget(1.0f); // vtable +0xAC8 (slot 345)
+}
+
 // native thunk 0x14535d280
 UTextureRenderTarget2D* UAxWidgetCoreComponent::AxGetRenderTarget()
 {

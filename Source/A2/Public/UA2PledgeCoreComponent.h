@@ -121,6 +121,9 @@ public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	bool bLogOverlapChanges = false; // 0x0439
 
+	// UActorComponent
+	virtual void BeginPlay() override; // slot 118, 0x1455645c0
+
 	UFUNCTION()
 	void ReceiveGripAction(AVRPawn* GripOwner, URollbackGrabberRef* Grabber, bool ActionState); // thunk 0x14532f460
 	UFUNCTION(BlueprintCallable, Category="A2")

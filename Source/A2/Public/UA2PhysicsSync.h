@@ -130,9 +130,17 @@ protected:
 	bool HasLocalAuthority() const;                         // shipping 0x145430a70[22284]
 	FReplicatedPhysicsObjectData BuildLatestData() const;   // 0x145425040[22284]
 	void ApplyServerData(const FReplicatedPhysicsObjectData& Data); // 0x145415b30[22284]
-	/** 0x1454137F0[22284]: LastOwnershipTimestamp = replicated timestamp; ForceNetUpdate on authority. */
+	/** 0x14546ad10 (0x1454137F0[22284]): LastOwnershipTimestamp = replicated timestamp; ForceNetUpdate on authority. */
 	void RecordOwnershipTimestamp();
-	float LastPlayerHitTime = 0.f; // shipping +0x190 (stored as world time + 0.5 after a reported hit; read as a double in shipping)
+	/** CL 31419 0x145483c30 (non-reflected, name INFERRED): sends BuildLatestData (client: AVRPawn::Server_SendPhysicsPropData, else
+	 *  ApplyServerData) unless the movement, transform, scale, radius and holding state still match PhysicsSyncRepData. */
+	void SendDataIfChanged();
+	/** CL 31419 0x145483f30 (non-reflected, name INFERRED): the server takes the prop back when its holder is gone. */
+	void ReclaimServerOwnership();
+	double LastPlayerHitTime = 0.0; // CL 31419 +0x1C0 (world time + 0.5 as float, stored as a double after a reported hit)
+	/** CL 31419 +0x1B0 (non-reflected, name INFERRED): run on the server once the prop has been asleep for SleepTimeoutSeconds. */
+	FSimpleDelegate OnSleepTimeoutNative;
+	float SleepTimeoutSeconds = 90.f; // CL 31419 +0x1EC (ctor 0x145466160)
 public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")

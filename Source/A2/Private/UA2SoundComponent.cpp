@@ -10,6 +10,13 @@
 
 #include "A2Log.h" // LogA2Audio: 0x149D7B360 (static init 0x140f153d0), shared with UA2AnnouncementManagerComponent in CL 31419
 
+// CL 31419 BeginPlay override (bp1.c): the component never needs a render-state update (+0x91 |= 0x80).
+void UA2SoundComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	bNeverNeedsRenderUpdate = true;
+}
+
 namespace
 {
 	// 0x149D7B0F8

@@ -26,4 +26,5 @@ public:
 	TArray<FReplicatedFrequentData> FrequentDataArray; // 0x02C8
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override; // CL 31419 shipping override
 };

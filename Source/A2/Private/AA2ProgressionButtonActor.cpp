@@ -120,6 +120,30 @@ void AA2ProgressionButtonActor::OnServerDataChanged()
 	}
 }
 
+// slot 114, shipping 0x1454eca10
+void AA2ProgressionButtonActor::BeginPlay()
+{
+	Super::BeginPlay(); // 0x1434e8890
+	// Flip the flag, then set it back through SetLocked so its lock / unlock side effects run once.
+	const bool bWasLocked = bLocked; // +0x2BC
+	bLocked = !bWasLocked;
+	SetLocked(bWasLocked); // 0x145334c30
+	UProgressionButtonComponent* Button = FindComponentByClass<UProgressionButtonComponent>(); // vtable +0x6F0
+	if (Button == nullptr)
+	{
+		return;
+	}
+	Button->OnServerDataChanged.AddDynamic(this, &AA2ProgressionButtonActor::OnServerDataChanged); // +0x460
+	if (UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>()) // 0x144702b00
+	{
+		ClientProgression->OnQuestProgressionUpdated.AddDynamic(this, &AA2ProgressionButtonActor::OnQuestProgressionUpdated); // +0x300
+		if (ClientProgression->QuestInstance.bIsInitialized) // +0x4E9
+		{
+			OnQuestProgressionUpdated(ClientProgression->QuestInstance); // +0x330
+		}
+	}
+}
+
 // native thunk 0x142f40b10
 void AA2ProgressionButtonActor::SetLocked_Implementation(const bool bLockedNotUnlocked)
 {

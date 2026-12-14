@@ -3,6 +3,17 @@
 #include "Wwise/Stats/AkAudio.h"
 
 // native thunk 0x145358a90
+// CL 31419 BeginPlay override (bp1.c)
+void AAxAmbientSound::BeginPlay()
+{
+	Super::BeginPlay();
+	SetHidden(true); // 0x14350fb40: bHidden (bit 7 of the +0x64 replication bitfield) with push-model dirty
+	if (AutoPost) // +0x2A9
+	{
+		StartAmbientSound(); // StartPlaying 0x14541b090
+	}
+}
+
 void AAxAmbientSound::StartAmbientSound()
 {
 

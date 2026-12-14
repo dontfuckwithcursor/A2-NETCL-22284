@@ -26,4 +26,6 @@ public:
 	void StartAmbientSound(); // thunk 0x145358a90
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category="A2")
 	void StopAmbientSound(); // thunk 0x145358ad0
+
+	virtual void BeginPlay() override; // CL 31419 shipping override
 };

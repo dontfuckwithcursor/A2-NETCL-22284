@@ -35,4 +35,6 @@ public:
 	void ReturnWidget(); // thunk 0x14535df90
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void ReturnWidgetView(AAxWidgetView* WidgetView); // thunk 0x142dfaff0
+
+	virtual void BeginPlay() override; // slot 118, 0x145564af0
 };

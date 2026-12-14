@@ -25,4 +25,6 @@ public:
 	void Broadcast_NotifyNodesMined(const TArray<uint64>& IDs); // thunk 0x145493ef0
 	UFUNCTION(NetMulticast, Reliable)
 	void Broadcast_NotifyScan(const UA2MassAttractorComponent* Attractor, int32 Mode, const FVector& Position, float Radius, float Duration); // thunk 0x145493f90
+
+	virtual void BeginPlay() override; // CL 31419 shipping override
 };

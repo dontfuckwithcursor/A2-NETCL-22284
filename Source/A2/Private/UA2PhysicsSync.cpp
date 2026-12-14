@@ -50,6 +50,8 @@
 #include "UA2LODComponent.h"
 #include "UGrabbableComponent.h"
 #include "UPropMovementComponent.h"
+#include "URollbackGrabberRef.h"
+#include "ABallSimManager.h"
 #include "Components/PrimitiveComponent.h"
 #include "Components/SphereComponent.h"
 #include "MassEntitySubsystem.h"
@@ -72,6 +74,55 @@ static void SetHelperSimulationEnabled(AA2PhysicsSyncHelper* Helper, bool bEnabl
 	Helper->PropMovement->bShouldUpdate = bEnabled;
 	Helper->SphereComp->SetActive(bEnabled, false);
 	Helper->PropMovement->SetComponentTickEnabled(bEnabled);
+}
+// CL 31419 AA2PhysicsSyncHelper 0x1454d6460 (inlined here as a file helper): the helper takes the replicated pose and velocities and
+// mirrors the prop's movement settings; its sphere gets the prop's effective radius. (The scale argument is unused in shipping.)
+static void InitHelperFromRepData(AA2PhysicsSyncHelper* Helper, const FVector& Location, const FRotator& Rotation, const FVector& Velocity,
+	const FVector& AngularVelocity, const UPropMovementComponent* Src)
+{
+	UPropMovementComponent* Dst = Helper->PropMovement; // +0x2A8
+	Dst->bShouldUpdate = Src->bShouldUpdate;
+	Helper->SetActorLocationAndRotation(Location, Rotation); // 0x14350ce60
+	Helper->SphereComp->SetSphereRadius(Src->EffectiveRadius, true); // +0x2A0, 0x143828fe0
+	Dst->Velocity = Velocity;
+	Dst->AngularVelocity = AngularVelocity;
+	Dst->GravityScale = Src->GravityScale;
+	Dst->Restitution = Src->Restitution;
+	Dst->Friction = Src->Friction;
+	Dst->bBounceAngleAffectsFriction = Src->bBounceAngleAffectsFriction;
+	Dst->bFrictionAffectsBounceDirection = Src->bFrictionAffectsBounceDirection;
+	Dst->RestitutionFactorSpeedCurve = Src->RestitutionFactorSpeedCurve;
+	Dst->RollingBounceSpeedThreshold = Src->RollingBounceSpeedThreshold;
+	Dst->PreviousRollingNormal = Src->PreviousRollingNormal;
+	Dst->PreviousHitNormal = Src->PreviousHitNormal;
+	Dst->PreviousHitTime = Src->PreviousHitTime;
+	Dst->bUseSlidingFriction = Src->bUseSlidingFriction;
+	Dst->gravityComponent = Src->gravityComponent;
+	Dst->MaxSpeed = Src->MaxSpeed;
+	Dst->MaxAngularSpeed = Src->MaxAngularSpeed;
+	Dst->EffectiveDrag = Src->EffectiveDrag;
+	Dst->MaxDragAcceleration = Src->MaxDragAcceleration;
+	Dst->AngularDamping = Src->AngularDamping;
+	Dst->AngularDampingWhenStopped = Src->AngularDampingWhenStopped;
+	Dst->CrossSpinAngularDecayFactor = Src->CrossSpinAngularDecayFactor;
+	Dst->bApplyMagnusEffect = Src->bApplyMagnusEffect;
+	Dst->MagnusEffectFactor = Src->MagnusEffectFactor;
+	Dst->BounceMode = Src->BounceMode;
+	Dst->MassDistribution = Src->MassDistribution;
+	Dst->MomentOfInertia = Src->MomentOfInertia;
+	Dst->EffectiveMass = Src->EffectiveMass;
+	Dst->EffectiveRadius = Src->EffectiveRadius;
+	Dst->RollingFriction = Src->RollingFriction;
+	Dst->KineticFriction = Src->KineticFriction;
+	Dst->StaticFriction = Src->StaticFriction;
+	Dst->FrictionBounceScale = Src->FrictionBounceScale;
+	Dst->SpinBounceFrictionScale = Src->SpinBounceFrictionScale;
+	Dst->CrossSpinCurveStrength = Src->CrossSpinCurveStrength;
+}
+// CL 31419 AA2PhysicsSyncHelper 0x1454c7fd0 (inlined here as a file helper): steps the helper's movement by DeltaTime.
+static void SimulateHelper(AA2PhysicsSyncHelper* Helper, float DeltaTime)
+{
+	Helper->PropMovement->TickComponent(DeltaTime, LEVELTICK_ViewportsOnly, nullptr); // vtable +0x3C8
 }
 UA2PhysicsSync::UA2PhysicsSync()
 {
@@ -207,9 +258,165 @@ void UA2PhysicsSync::EndPlay(const EEndPlayReason::Type EndPlayReason)
 // vtable slot 121, shipping 0x14548aa80
 void UA2PhysicsSync::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
+
+	if (bFullyThrown && PhysicsSyncRepData.isHolding) // +0x164, +0x14E
+	{
+		RecordOwnershipTimestamp(); // (inlined)
+	}
+
+	double ReleasedTime;
+	if (PhysicsSyncRepData.isHolding)
+	{
+		TimeSinceReleased = 0.0;
+		bFullyThrown = false;
+		TimeSinceHeld += GetWorld()->DeltaTimeSeconds; // world +0x6E4
+		ReleasedTime = 0.0;
+	}
+	else
+	{
+		if (TimeSinceReleased <= 0.0)
+		{
+			ReleaseTimestamp = PhysicsSyncRepData.timestamp;
+		}
+		TimeSinceHeld = 0.0;
+		TimeSinceReleased += GetWorld()->DeltaTimeSeconds;
+		ReleasedTime = TimeSinceReleased;
+	}
+	bRecentlyHeld = ReleasedTime <= 0.2000000029802322; // +0x158
+
+	UWorld* World = GetWorld();
+	if ((World == nullptr || World->GetNetMode() != NM_Client) && !IsOwner()) // 0x14547cd30
+	{
+		if (!IsValid(PhysicsSyncRepData.owningActor))
+		{
+			ReclaimServerOwnership(); // 0x145483f30
+		}
+	}
+
+	if (!bFullyThrown && !PhysicsSyncRepData.isHolding && PhysicsSyncRepData.owningActor != nullptr)
+	{
+		if (FVector::Dist(GetOwner()->GetActorLocation(), PhysicsSyncRepData.owningActor->GetActorLocation()) >= FullyThrownAboveDistance) // +0x168
+		{
+			bFullyThrown = true;
+		}
+	}
+
+	World = GetWorld();
+	if ((World == nullptr || World->GetNetMode() != NM_Client) && OnSleepTimeoutNative.IsBound()) // +0x1B0
+	{
+		if (propMovement != nullptr && !propMovement->bSimulationEnabled)
+		{
+			SleepDestroyTimer += DeltaTime; // +0xC0
+			if (SleepDestroyTimer >= SleepTimeoutSeconds) // +0x1EC
+			{
+				OnSleepTimeoutNative.Execute();
+				SleepDestroyTimer = 0.f;
+			}
+		}
+		else
+		{
+			SleepDestroyTimer = 0.f;
+		}
+	}
+
+	if (IsOwner()) // 0x14547cd30
+	{
+		UPropMovementComponent* Movement = propMovement;
+		const float Threshold = SleepBelowSpeed; // +0x160
+		if (bAllowSleep && Movement != nullptr && Movement->bSimulationEnabled
+			&& FMath::Abs(Movement->Velocity.X) <= Threshold && FMath::Abs(Movement->Velocity.Y) <= Threshold && FMath::Abs(Movement->Velocity.Z) <= Threshold
+			&& FMath::Abs(Movement->EffectiveRadius * Movement->AngularVelocity.X) <= Threshold
+			&& FMath::Abs(Movement->EffectiveRadius * Movement->AngularVelocity.Y) <= Threshold
+			&& FMath::Abs(Movement->EffectiveRadius * Movement->AngularVelocity.Z) <= Threshold)
+		{
+			if (++SleepFrameCounter > SleepFramesThreshold) // +0x1E8, +0x1E4
+			{
+				Movement->bSimulationEnabled = false;
+				OnGoToSleepNative.Broadcast(); // +0x198 (0x140feb5b0)
+			}
+		}
+		else
+		{
+			SleepFrameCounter = 0;
+		}
+		SendDataIfChanged(); // 0x145483c30
+		return;
+	}
+
+	// a still-held grabbable is force-released (URollbackGrabberRef 0x14552c920)
+	if (grabbableComp != nullptr && grabbableComp->bIsGrabbed && grabbableComp->GrabberRef != nullptr) // +0x218, +0x272, +0x280
+	{
+		grabbableComp->GrabberRef->ForceRelease(true);
+	}
+
+	switch (SyncMode) // +0x1F0
+	{
+	case 1:
+		if (currentHand != nullptr && CurrentPawn != nullptr && CurrentPawn->entity != nullptr) // +0x238, +0x2A0, pawn +0x1A30
+		{
+			FTransform HandTransform = FTransform::Identity;
+			if (IsValid(CurrentPawn) && IsValid(CurrentPawn->entity))
+			{
+				FMassEntityView View;
+				if (CurrentPawn->entity->TryGetEntityView(View)) // 0x145479450
+				{
+					if (const FA2PlayerTransformsFragment* Transforms = View.GetFragmentDataPtr<FA2PlayerTransformsFragment>())
+					{
+						HandTransform = PhysicsSyncRepData.isLeftHandHeld ? Transforms->CurrentLeftHandTransWorld : Transforms->CurrentRightHandTransWorld;
+					}
+				}
+			}
+			if (grabbableComp != nullptr)
+			{
+				AActor* HeldActor = grabbableComp->GetOwner();
+				if (UPrimitiveComponent* Primitive = HeldActor->FindComponentByClass<UPrimitiveComponent>()) // 0x145461050
+				{
+					const FTransform Held = grabbableComp->ComputeHeldTransform(HeldActor, Primitive, HandTransform, CurrentOffset); // 0x145586440
+					GetOwner()->SetActorLocationAndRotation(Held.GetLocation(), Held.GetRotation()); // 0x14350ccc0
+				}
+			}
+		}
+		break;
+
+	case 2:
+	{
+		AActor* Owner = GetOwner();
+		const FVector CurrentLocation = Owner->GetActorLocation();
+		const FVector TargetLocation = PhysicsSyncRepData.position;
+		if (FVector::DistSquared(TargetLocation, CurrentLocation) <= 62500.0)
+		{
+			const float Alpha = FMath::Min(DeltaTime * LerpToRepDataRate, 1.0f); // +0x1E0
+			const FVector NewLocation = CurrentLocation + (TargetLocation - CurrentLocation) * Alpha;
+			const FQuat TargetQuat = A2BallSim::DecompressQuat(PhysicsSyncRepData.rotation.CompressedValue); // 0x145370bd0
+			const FQuat NewQuat = FQuat::Slerp(Owner->GetActorQuat(), TargetQuat, Alpha); // 0x1410b1870 + normalize
+			Owner->SetActorLocationAndRotation(NewLocation, NewQuat.Rotator()); // 0x14350ce60
+		}
+		else
+		{
+			Owner->SetActorLocationAndRotation(TargetLocation, A2BallSim::DecompressQuat(PhysicsSyncRepData.rotation.CompressedValue), false, nullptr,
+				ETeleportType::TeleportPhysics); // 0x14350ccc0
+		}
+		break;
+	}
+
+	case 0:
+		if (physicsSyncHelper != nullptr && bLerpToHelper) // +0x1D8, +0x2B4
+		{
+			const FVector HelperLocation = physicsSyncHelper->GetActorLocation();
+			const FVector NewLocation = FMath::VInterpTo(GetOwner()->GetActorLocation(), HelperLocation, DeltaTime, catchupRate); // 0x1410b4700
+			GetOwner()->SetActorLocation(NewLocation); // 0x14350cb10
+			if (FVector::Dist(NewLocation, HelperLocation) <= SnapToHelperDistance) // +0x2C4
+			{
+				GetOwner()->SetActorLocation(HelperLocation);
+				bLerpToHelper = false;
+			}
+		}
+		break;
+
+	default:
+		break;
+	}
 }
 void UA2PhysicsSync::SetComponentTickEnabled(bool bEnabled)
 {
@@ -281,9 +488,61 @@ bool UA2PhysicsSync::HasLocalAuthority() const
 // without one); isHolding / isLeftHandHeld from the grabbable (+0x262 held flag, grabber +0xEC). owningActor stays null.
 FReplicatedPhysicsObjectData UA2PhysicsSync::BuildLatestData() const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	// CL 31419 0x145478b90: rotations are sent compressed (0x145327f80); the held prop also sends its grab offset.
+	FReplicatedPhysicsObjectData Data; // zeroed, ctor 0x145367bd0
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client)
+	{
+		Data.timestamp = AVRPawn::GetLocalInstanceWithWorld(GetWorld())->GetServerWorldTime(); // 0x1455b2040 (unchecked)
+	}
+	else
+	{
+		Data.timestamp = GetWorld()->TimeSeconds; // world +0x6C0
+		if (bAllowAuthorityOverride) // +0xC4
+		{
+			Data.timestamp -= 0.05000000074505806;
+		}
+	}
+	if (propMovement != nullptr) // +0xB0
+	{
+		USceneComponent* Updated = propMovement->UpdatedComponent; // +0xA8
+		Data.position = Updated->GetComponentLocation();
+		Data.rotation.CompressedValue = ABallSimManager::CompressQuat(Updated->GetComponentRotation().Quaternion()); // 0x1410a9780
+		Data.scale = (float)Updated->GetRelativeScale3D().X; // +0x160
+		Data.velocity = propMovement->Velocity;                     // +0xC0
+		Data.angVelocity = propMovement->AngularVelocity;           // +0x4E8
+		Data.simulationEnabled = propMovement->bSimulationEnabled;  // +0x25C bit 2
+		Data.bShouldUpdate = propMovement->bShouldUpdate;           // +0x122
+		Data.bounces = propMovement->bounces;                       // +0x134
+		Data.hitsCount = propMovement->hits;                        // +0x138
+		Data.EffectiveRadius = propMovement->EffectiveRadius;       // +0x5B0
+	}
+	else
+	{
+		const USceneComponent* Root = GetOwner()->GetRootComponent();
+		Data.position = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector;
+		const FRotator Rotation = Root != nullptr ? Root->GetComponentRotation() : FRotator::ZeroRotator;
+		Data.rotation.CompressedValue = ABallSimManager::CompressQuat(Rotation.Quaternion());
+		Data.scale = (float)GetOwner()->GetActorRelativeScale3D().X; // 0x1434f6580
+	}
+	FQuat OffsetQuat = FQuat::Identity;
+	if (grabbableComp != nullptr && grabbableComp->bIsGrabbed && grabbableComp->GrabberRef != nullptr) // +0x218, +0x272, +0x280
+	{
+		Data.isHolding = true;
+		Data.isLeftHandHeld = grabbableComp->GrabberRef->Hand == PlayerLeftHand; // +0x28
+		const FTransform& GrabToHand = grabbableComp->GrabberRef->GrabberState->GrabToHandTransform; // +0x38 -> +0x10
+		Data.OffsetPosition = GrabToHand.GetTranslation();
+		OffsetQuat = GrabToHand.GetRotation();
+	}
+	else
+	{
+		Data.isHolding = false;
+		Data.isLeftHandHeld = false;
+		Data.OffsetPosition = FVector::ZeroVector;
+	}
+	Data.OffsetRotation.CompressedValue = ABallSimManager::CompressQuat(OffsetQuat);
+	Data.owningActor = nullptr;
+	return Data;
 }
 // 0x1454137F0[22284] (also called by AVRPawn on a strong hit of a prop it owns): the replicated timestamp becomes LastOwnershipTimestamp and an
 // authoritative owner forces a net update.
@@ -302,8 +561,143 @@ void UA2PhysicsSync::RecordOwnershipTimestamp()
 // update flag forces a net update.
 void UA2PhysicsSync::ApplyServerData(const FReplicatedPhysicsObjectData& InData)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419 0x14546b430: the state is copied (and marked dirty) only when some field other than the timestamp differs; the
+	// compressed rotations are compared packed (rotation) and unpacked (OffsetRotation), as in shipping.
+	FReplicatedPhysicsObjectData& Data = const_cast<FReplicatedPhysicsObjectData&>(InData); // shipping writes owningActor into it
+	const double OldTimestamp = PhysicsSyncRepData.timestamp;
+	const bool bWasUpdating = PhysicsSyncRepData.bShouldUpdate;
+	const int32 OldHits = PhysicsSyncRepData.hitsCount;
+	const bool bWasSimulating = PhysicsSyncRepData.simulationEnabled;
+	const bool bWasHolding = PhysicsSyncRepData.isHolding;
+	const bool bWasLeftHand = PhysicsSyncRepData.isLeftHandHeld;
+	const FVector OldVelocity = PhysicsSyncRepData.velocity;
+	Data.owningActor = PhysicsSyncRepData.owningActor;
+
+	const FReplicatedPhysicsObjectData& Rep = PhysicsSyncRepData;
+	const bool bChanged = FVector(Rep.OffsetPosition) != FVector(Data.OffsetPosition)
+		|| FVector(Rep.position) != FVector(Data.position)
+		|| Data.rotation.CompressedValue != Rep.rotation.CompressedValue
+		|| Rep.scale != Data.scale
+		|| FVector(Rep.velocity) != FVector(Data.velocity)
+		|| FVector(Rep.angVelocity) != FVector(Data.angVelocity)
+		|| A2BallSim::DecompressQuat(Data.OffsetRotation.CompressedValue) != A2BallSim::DecompressQuat(Rep.OffsetRotation.CompressedValue)
+		|| Data.bounces != Rep.bounces
+		|| Data.hitsCount != Rep.hitsCount
+		|| Data.simulationEnabled != Rep.simulationEnabled
+		|| Data.bShouldUpdate != Rep.bShouldUpdate
+		|| Data.isHolding != Rep.isHolding
+		|| Data.isLeftHandHeld != Rep.isLeftHandHeld
+		|| Rep.EffectiveRadius != Data.EffectiveRadius;
+	if (bChanged)
+	{
+		PhysicsSyncRepData = Data;
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2PhysicsSync, PhysicsSyncRepData, this); // rep index 2
+	}
+
+	if (bWasHolding && !PhysicsSyncRepData.isHolding)
+	{
+		if (AVRPawn* Thrower = Cast<AVRPawn>(PhysicsSyncRepData.owningActor))
+		{
+			const FVector ThrowerVelocity = Thrower->FindComponentByClass<UA2PlayerEntity>()->GetBaseVelocity(); // vtable +0x6F0
+			if ((FVector(PhysicsSyncRepData.velocity) - ThrowerVelocity).Size() > PossessionChangeAboveSpeed) // +0x180
+			{
+				RecordOwnershipTimestamp(); // 0x14546ad10
+			}
+		}
+	}
+	AActor* Owner = GetOwner();
+	if (bWasHolding != Data.isHolding || bWasLeftHand != Data.isLeftHandHeld)
+	{
+		Owner->ForceNetUpdate(); // vtable +0x6C8
+	}
+	if (OldHits < Data.hitsCount)
+	{
+		const double WorldTime = GetWorld()->TimeSeconds;
+		ADiscEntity* Disc = Cast<ADiscEntity>(Owner);
+		if (Disc != nullptr && (WorldTime > LastPlayerHitTime || Disc->RollbackPreviousPlayerHit != Disc->RollbackRecentPlayerHit)) // +0x1C0, +0x358 / +0x34C
+		{
+			Disc->PlayerHitOnServerLuau(Disc, Data, bWasLeftHand);
+			const float DeltaTime = (float)(Data.timestamp - OldTimestamp);
+			if (DeltaTime > 0.f)
+			{
+				const double Acceleration = (FVector(Data.velocity) - OldVelocity).Size() * (1.0 / DeltaTime);
+				Disc->Multicast_UnreliablePlayerHit((float)Acceleration); // 0x145368f40
+			}
+			LastPlayerHitTime = (float)(WorldTime + 0.5);
+		}
+		Owner->ForceNetUpdate();
+	}
+	if (bWasSimulating != Data.simulationEnabled)
+	{
+		Owner->ForceNetUpdate();
+	}
+	if (OldVelocity.IsNearlyZero(1e-4) != FVector(Data.velocity).IsNearlyZero(1e-4))
+	{
+		Owner->ForceNetUpdate();
+	}
+	if (bWasUpdating != PhysicsSyncRepData.bShouldUpdate)
+	{
+		Owner->ForceNetUpdate();
+	}
+}
+// CL 31419 0x145483c30
+void UA2PhysicsSync::SendDataIfChanged()
+{
+	const double Tolerance = 0.01099999994039536;
+	const auto Near = [Tolerance](const FVector& A, const FVector& B)
+	{
+		return FMath::Abs(A.X - B.X) <= Tolerance && FMath::Abs(A.Y - B.Y) <= Tolerance && FMath::Abs(A.Z - B.Z) <= Tolerance;
+	};
+	UPropMovementComponent* Movement = propMovement; // +0xB0
+	if (Movement == nullptr
+		|| (!Movement->bSimulationEnabled && !PhysicsSyncRepData.simulationEnabled
+			&& Near(Movement->UpdatedComponent->GetComponentLocation(), PhysicsSyncRepData.position)))
+	{
+		if (Near(GetOwner()->GetRootComponent()->GetComponentLocation(), PhysicsSyncRepData.position)) // root unchecked in shipping
+		{
+			if (Movement != nullptr)
+			{
+				if (FMath::Abs(Movement->UpdatedComponent->GetRelativeScale3D().X - (double)PhysicsSyncRepData.scale) <= Tolerance
+					&& FMath::Abs(Movement->EffectiveRadius - PhysicsSyncRepData.EffectiveRadius) <= 0.011f)
+				{
+					return;
+				}
+			}
+			else if (grabbableComp == nullptr || (!grabbableComp->bIsGrabbed && !PhysicsSyncRepData.isHolding))
+			{
+				return;
+			}
+		}
+	}
+
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client)
+	{
+		if (AVRPawn* LocalPawn = AVRPawn::GetLocalInstanceWithWorld(GetWorld())) // 0x1455b2040
+		{
+			LocalPawn->Server_SendPhysicsPropData(GetOwner(), BuildLatestData()); // 0x1453a6020
+		}
+	}
+	else
+	{
+		ApplyServerData(BuildLatestData()); // 0x14546b430
+	}
+}
+// CL 31419 0x145483f30: the holder is gone; the server clears the ownership (keeping the timestamp) and tells listeners.
+void UA2PhysicsSync::ReclaimServerOwnership()
+{
+	PhysicsSyncRepData.owningActor = nullptr;
+	PhysicsSyncRepData.isHolding = false;
+	PhysicsSyncRepData.isLeftHandHeld = false;
+	OwnershipChangeWorldTime = GetWorld()->TimeSeconds; // +0x178
+	LastOwnershipTimestamp = PhysicsSyncRepData.timestamp; // +0x170
+	AActor* Owner = GetOwner();
+	if (Owner->GetLocalRole() == ROLE_Authority)
+	{
+		Owner->ForceNetUpdate();
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PhysicsSync, PhysicsSyncRepData, this);
+	OnServerReclaimOwnership.Broadcast(); // +0x188, 0x14322ca20
 }
 // native thunk 0x145329990
 bool UA2PhysicsSync::IsHeldByOtherActor()
@@ -355,8 +749,195 @@ bool UA2PhysicsSync::IsOwningActor()
 // native thunk 0x145329a40, impl 0x14547ee60
 void UA2PhysicsSync::OnRep_Data()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// `test rcx, rcx` then bHasBegunPlay (+0x93 & 0x10); no RF_MirroredGarbage test, so this is not IsValid(this).
+	if (this == nullptr || !HasBegunPlay())
+	{
+		return;
+	}
+
+	if (LocalOwnerPingOverride > 0.0f && AVRPawn::GetLocalInstanceWithWorld(GetWorld())) // +0x224
+	{
+		if (Cast<AVRPawn>(PhysicsSyncRepData.owningActor) == AVRPawn::GetLocalInstanceWithWorld(GetWorld()))
+		{
+			LocalOwnerPingOverride = -1.0f;
+		}
+	}
+
+	if (IsOwner() || bAllowAuthorityOverride) // 0x14547cd30, +0xC4
+	{
+		if (GetOwner()->GetLocalRole() != ROLE_Authority && primitiveComp)
+		{
+			primitiveComp->SetSimulatePhysics(bSavedSimulatePhysics); // 0x143796f90, +0x210
+			if (primitiveComp->BodyInstance.bNotifyRigidBodyCollision != bSavedNotifyRigidBodyCollision) // +0x211
+			{
+				primitiveComp->SetNotifyRigidBodyCollision(bSavedNotifyRigidBodyCollision); // vtable +0x728
+			}
+		}
+		return;
+	}
+
+	if (GetOwner()->GetLocalRole() != ROLE_Authority && primitiveComp)
+	{
+		primitiveComp->SetSimulatePhysics(false);
+		if (primitiveComp->BodyInstance.bNotifyRigidBodyCollision)
+		{
+			primitiveComp->SetNotifyRigidBodyCollision(false);
+		}
+	}
+
+	CurrentPawn = Cast<AVRPawn>(PhysicsSyncRepData.owningActor); // +0x2A0
+	bool bOwnerChanged = false;
+	if (PhysicsSyncRepData.owningActor != currentOwner)
+	{
+		LastHitsCount = 0;
+		bOwnerChanged = true;
+		currentOwner = PhysicsSyncRepData.owningActor;
+	}
+
+	bool bLODSimOff = bForceLODSimOff;
+	if (!bLODSimOff && LODComponent)
+	{
+		bLODSimOff = ForceLODSimOffAboveDistance < LODComponent->GetLODDistance() || !LODComponent->IsInView();
+	}
+	// *qword_149D7BD90 (a2.SpectatorForceCodeLODsOff) vetoes the LOD sim-off
+	const bool bSimOff = IsSpectatorForceCodeLODsOff() ? false : bLODSimOff;
+
+	if (propMovement != nullptr)
+	{
+		if (ADiscEntity* Disc = Cast<ADiscEntity>(GetOwner()))
+		{
+			Disc->SetRadius(PhysicsSyncRepData.EffectiveRadius); // 0x145420610
+		}
+	}
+
+	if (CurrentPawn != nullptr && PhysicsSyncRepData.isHolding && CurrentPawn->GetRenderer() != nullptr) // 0x1455b3510
+	{
+		if (propMovement)
+		{
+			propMovement->bSimulationEnabled = false;
+		}
+		if (physicsSyncHelper)
+		{
+			SetHelperSimulationEnabled(physicsSyncHelper, false); // 0x1454d62c0
+		}
+		if (primitiveComp)
+		{
+			primitiveComp->Deactivate(); // vtable +0x2C8
+		}
+		currentHand = PhysicsSyncRepData.isLeftHandHeld ? CurrentPawn->GetRenderer()->lHand : CurrentPawn->GetRenderer()->rHand; // +0x390 / +0x398
+		CurrentOffset = FTransform(A2BallSim::DecompressQuat(PhysicsSyncRepData.OffsetRotation.CompressedValue), PhysicsSyncRepData.OffsetPosition); // +0x240
+		bLerpToHelper = false;
+		SyncMode = 1;
+		return;
+	}
+
+	if (!PhysicsSyncRepData.simulationEnabled || bSimOff)
+	{
+		if (propMovement)
+		{
+			propMovement->bSimulationEnabled = false;
+		}
+		if (physicsSyncHelper)
+		{
+			SetHelperSimulationEnabled(physicsSyncHelper, false);
+		}
+		if (primitiveComp)
+		{
+			primitiveComp->Deactivate();
+		}
+		SyncMode = 2;
+		return;
+	}
+
+	if (!propMovement)
+	{
+		return;
+	}
+
+	propMovement->bSimulationEnabled = true;
+	propMovement->bShouldUpdate = true;
+	if (primitiveComp)
+	{
+		primitiveComp->Activate(false); // vtable +0x2C0
+	}
+
+	float ExtrapolationTime = 0.f;
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() == NM_Client && AVRPawn::GetLocalInstanceWithWorld(GetWorld()))
+	{
+		const float Diff = (float)AVRPawn::GetLocalInstanceWithWorld(GetWorld())->GetDiffFromServerTime(PhysicsSyncRepData.timestamp); // 0x1455b13d0
+		ExtrapolationTime = FMath::Max(FMath::Min(maxExtrapolationTime, Diff), 0.f); // +0x2C8
+	}
+
+	FVector SimulatedLocation = PhysicsSyncRepData.position;
+	if (physicsSyncHelper)
+	{
+		if (propMovement->bSimulationEnabled && bMassTickEnabled) // +0xA8
+		{
+			SetHelperSimulationEnabled(physicsSyncHelper, true);
+		}
+		const FRotator RepRotation = A2BallSim::DecompressQuat(PhysicsSyncRepData.rotation.CompressedValue).Rotator(); // 0x1410896e0
+		InitHelperFromRepData(physicsSyncHelper, PhysicsSyncRepData.position, RepRotation, PhysicsSyncRepData.velocity,
+			PhysicsSyncRepData.angVelocity, propMovement); // 0x1454d6460
+		SimulateHelper(physicsSyncHelper, ExtrapolationTime); // 0x1454c7fd0
+		SimulatedLocation = physicsSyncHelper->GetActorLocation();
+	}
+
+	AActor* Owner = GetOwner();
+	const float Distance = (SimulatedLocation - Owner->GetActorLocation()).Size();
+	bool bNeedsCorrection = Distance > LerpCorrectionMinDistanceThreshold;
+	if (Distance > LerpCorrectionMaxDistanceThreshold)
+	{
+		bNeedsCorrection = true;
+	}
+	const bool bWithinLerpRange = Distance <= LerpCorrectionMaxDistanceThreshold;
+	if (currentHand)
+	{
+		currentHand = nullptr;
+		bNeedsCorrection = true;
+	}
+
+	if (LastHitsCount < PhysicsSyncRepData.hitsCount)
+	{
+		if (ADiscEntity* Disc = Cast<ADiscEntity>(Owner))
+		{
+			if ((double)Disc->LastHitWorldTime < GetWorld()->TimeSeconds) // +0x344
+			{
+				Disc->LastHitWorldTime = (float)GetWorld()->TimeSeconds;
+			}
+		}
+		bNeedsCorrection = true;
+		LastHitsCount = PhysicsSyncRepData.hitsCount;
+	}
+
+	const bool bForceUpdate = bNeedsCorrection || bOwnerChanged;
+	const bool bWasStopped = propMovement->Velocity.IsNearlyZero(0.0001f);
+	const bool bIsStopped = FVector(PhysicsSyncRepData.velocity).IsNearlyZero(0.0001f);
+	const bool bChanged = bForceUpdate || (bIsStopped != bWasStopped);
+
+	if ((SyncMode != 0 || bChanged) && !currentHand)
+	{
+		if (!bWithinLerpRange || !physicsSyncHelper)
+		{
+			Owner->SetActorLocationAndRotation(PhysicsSyncRepData.position, A2BallSim::DecompressQuat(PhysicsSyncRepData.rotation.CompressedValue).Rotator()); // 0x14350ce60
+		}
+		if (propMovement)
+		{
+			propMovement->Velocity = PhysicsSyncRepData.velocity;
+			propMovement->AngularVelocity = PhysicsSyncRepData.angVelocity;
+		}
+		if (bWithinLerpRange && physicsSyncHelper)
+		{
+			bLerpToHelper = true;
+			SyncMode = 0;
+			return;
+		}
+		if (propMovement)
+		{
+			propMovement->TickComponent(ExtrapolationTime, LEVELTICK_ViewportsOnly, nullptr); // vtable +0x3C8
+		}
+	}
+	SyncMode = 0;
 }
 
 // native thunk 0x145329aa0, impl 0x14556b920

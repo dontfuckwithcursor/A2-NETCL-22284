@@ -54,4 +54,6 @@ public:
 	void OnServerDataChanged(); // thunk 0x145335a30
 	UFUNCTION(BlueprintNativeEvent, Category="A2")
 	void SetLocked(const bool bLockedNotUnlocked); // thunk 0x142f40b10
+
+	virtual void BeginPlay() override; // slot 114, 0x1454eca10
 };

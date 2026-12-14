@@ -38,7 +38,7 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void OnGrabbed_BP(UGrabComponent* GrabComponent);
 	UFUNCTION()
-	void OnReleased(UGrabComponent* GrabComponent); // thunk 0x143bc8380
+	virtual void OnReleased(UGrabComponent* GrabComponent); // thunk 0x143bc8380 -> vtable slot 229 (0x145577b90)
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void OnReleased_BP(UGrabComponent* GrabComponent);
 	UFUNCTION()

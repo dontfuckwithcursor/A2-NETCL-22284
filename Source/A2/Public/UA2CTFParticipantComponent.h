@@ -38,4 +38,7 @@ public:
 	void Server_PlantFlag(ACTFBall* Flag, const FVector& Location, const FVector& Normal); // thunk 0x145315480
 	UFUNCTION(Server, Reliable)
 	void Server_PlantFlagInSocket(ACTFBall* Flag, const AA2CTFBaseSocket* Socket); // thunk 0x1453155d0
+
+	virtual void BeginPlay() override; // CL 31419 shipping override
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // CL 31419 shipping override
 };

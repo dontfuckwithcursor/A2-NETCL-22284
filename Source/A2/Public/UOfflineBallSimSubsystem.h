@@ -38,6 +38,8 @@ public:
 	void RefreshOfflineSimulation();
 	/** CL 31419 0x1455466c0 (name INFERRED; caller AVRPawn::BeginPlay for the local pawn): LocalPlayer = Pawn, then bPropsDirty. */
 	void SetLocalPlayer(AVRPawn* Pawn);
+	/** CL 31419 0x145546740 (name INFERRED; caller AA2RollbackManager::BeginPlay): RollbackManager = Manager, then bPropsDirty. */
+	void SetRollbackManager(AA2RollbackManager* Manager);
 	/** CL 31419 0x1455550b0 (name INFERRED; caller AVRPawn::EndPlay): when LocalPlayer is Pawn, clear it and set bPropsDirty. */
 	void ClearLocalPlayer(AVRPawn* Pawn);
 	/** CL 31419 0x1455466e0: Props.Add, then bPropsDirty. */

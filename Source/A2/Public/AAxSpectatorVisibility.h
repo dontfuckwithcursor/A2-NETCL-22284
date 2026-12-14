@@ -16,4 +16,6 @@ class A2_API AAxSpectatorVisibility : public AActor
 public:
 	UPROPERTY(EditAnywhere, Category="A2")
 	bool bEditorTestMode = false; // 0x02A0
+
+	virtual void BeginPlay() override; // slot 114, 0x145525710
 };

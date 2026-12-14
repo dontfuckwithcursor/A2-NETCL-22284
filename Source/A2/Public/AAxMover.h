@@ -56,6 +56,10 @@ public:
 	UPROPERTY()
 	float CurrentTime = 0.f; // 0x0348
 
+	AAxMover(); // shipping 0x145464d40
+	virtual void BeginPlay() override; // slot 114, 0x14546c700
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x145476de0
+
 	UFUNCTION()
 	void DebugColorChangesByDistance(); // thunk 0x1453574d0
 	UFUNCTION()
@@ -70,8 +74,9 @@ public:
 	void ResetWPO(); // thunk 0x145358a30
 	UFUNCTION()
 	void TimeUpdate(float ServerTime, float DeltaTime); // thunk 0x145358b70
+	/** Native thunk 0x142dfabd0 calls vtable slot 227 (base body 0x140faad80 is empty; AAxCurveMover / AAxOrbitMover override it). */
 	UFUNCTION()
-	void Update(float ServerTime); // thunk 0x142dfabd0
+	virtual void Update(float ServerTime);
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void UpdateByMode(float ServerTime); // thunk 0x145358c40
 	UFUNCTION()

@@ -19,6 +19,8 @@ public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FA2OnProgressionButtonServerDataChanged);
 	UPROPERTY()
 	FProgressionQuestReference TargetQuest; // 0x0450
+	/** shipping +0x460 (non-reflected; AA2ProgressionButtonActor::BeginPlay 0x1454eca10 binds OnServerDataChanged to it). Name INFERRED. */
+	FA2OnProgressionButtonServerDataChanged OnServerDataChanged;
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void OnPressed(); // thunk 0x14538e440

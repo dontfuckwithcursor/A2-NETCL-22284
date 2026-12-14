@@ -10,6 +10,7 @@
 #include "UA2CosmeticLoadout.h"
 #include "UA2GlyphMeshComponent.h"
 #include "UA2QuestProgressComponent.h"
+#include "UA2GameObjectSceneManagerComponent.h"
 
 // shipping 0x1454e4040 (ictor 0x1453330b0). Default ctor: calls AA2ProgressionButtonActor() 0x1454e3e20 with `this` only.
 AA2ProgressionButtonGlyphActor::AA2ProgressionButtonGlyphActor()
@@ -30,6 +31,14 @@ UA2CosmeticLoadout* AA2ProgressionButtonGlyphActor::GetCosmeticLoadout() const
 }
 
 // IGlyphMeshInterface +0x10, 0x145510640 (folded): the difficulty's ones and tens digits go into the PlayerId vec2 parameter
+// slot 114, shipping 0x1454eccb0
+void AA2ProgressionButtonGlyphActor::BeginPlay()
+{
+	Super::BeginPlay(); // 0x1454eca10
+	UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(GlyphMeshComponent, true); // 0x1454824b0 (+0x300)
+	QuestProgressComponent->OnLocalQuestUpdated.AddDynamic(this, &AA2ProgressionButtonGlyphActor::OnLocalQuestUpdated); // +0x308, +0xA8
+}
+
 void AA2ProgressionButtonGlyphActor::SetGlyphDifficulty(int32 Difficulty)
 {
 	GetCosmeticLoadout()->SetMaterialVector2Parameter(EA2CosmeticMaterialVec2Param::PlayerId, FVector2D((float)(Difficulty % 10), (float)(Difficulty / 10))); // 0x145416540

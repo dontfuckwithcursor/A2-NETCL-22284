@@ -23,4 +23,8 @@ public:
 	TObjectPtr<AModuleSlot> OwningSlot; // 0x00B0
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2GamemodeOptimizerManagerComponent> Manager; // 0x00B8
+
+	UA2GamemodeOptimizerComponent(); // shipping 0x145465f40
+	virtual void BeginPlay() override; // slot 118, 0x14546d4d0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x145477150
 };

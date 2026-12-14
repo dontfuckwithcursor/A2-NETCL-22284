@@ -57,4 +57,7 @@ public:
 	void UpdatePlayers(const TArray<FA2SettingsAndSafetyPlayerEntry>& NewClientVersionOfServerOnlySettingsAndSafety); // thunk 0x145324290
 	UFUNCTION()
 	void UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries); // thunk 0x145324340
+
+	virtual void BeginPlay() override; // slot 114, 0x145563420
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14556a640
 };

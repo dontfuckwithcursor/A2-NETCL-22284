@@ -19,4 +19,8 @@ public:
 	float ServerWorldTime = 0.f; // 0x0040
 	UPROPERTY()
 	TArray<TObjectPtr<AAxMover>> Movers; // 0x0048
+
+	// FTickableGameObject (secondary vtable)
+	virtual void Tick(float DeltaTime) override; // 0x145487340
+	virtual TStatId GetStatId() const override;
 };

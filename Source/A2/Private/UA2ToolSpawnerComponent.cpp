@@ -176,7 +176,7 @@ void UA2ToolSpawnerComponent::SpawnTool()
 	const FRotator Rotation = GetComponentRotation();
 
 	Tool = Cast<AA2ToolBase>(GetWorld()->SpawnActor(ToolClass.Get(), &Location, &Rotation, SpawnParams)); // 0x143aabd40 (unchecked)
-	Tool->SetReplicateMovement(true); // vtable +0x360
+	Tool->SetActorHiddenInGame(true); // vtable +0x360
 	MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, Tool, this);
 	if (Tool != nullptr)
 	{

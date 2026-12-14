@@ -31,4 +31,8 @@ public:
 	TArray<FBallSimBallState> PastStates; // 0x01D0
 	UPROPERTY(Transient)
 	TObjectPtr<ABallSimManager> BallSimManager; // 0x01F0
+	/** shipping +0x1F8 (non-reflected; cleared by BeginPlay 0x145525fc0). Name INFERRED. */
+	bool bUnknown1F8 = false;
+
+	virtual void BeginPlay() override; // slot 118, 0x145525fc0
 };

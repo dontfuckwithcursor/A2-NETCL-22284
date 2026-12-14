@@ -1,4 +1,17 @@
 #include "AA2MassMinableReplicator.h"
+#include "UA2MassMinableSystem.h"
+#include "Engine/World.h"
+
+// CL 31419 BeginPlay override (bp1.c): clients route minable broadcasts through this replicator.
+void AA2MassMinableReplicator::BeginPlay()
+{
+	Super::BeginPlay();
+	UWorld* World = GetWorld();
+	if (World && World->GetNetMode() == NM_Client)
+	{
+		GetWorld()->GetSubsystem<UA2MassMinableSystem>()->Root = this; // 0x1454613a0, +0x50
+	}
+}
 
 // native thunk 0x145493d40
 void AA2MassMinableReplicator::Broadcast_CreateNode_Implementation(uint64 ID, const FVector& Position, int32 Amount)

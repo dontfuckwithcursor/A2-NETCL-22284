@@ -4950,9 +4950,9 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	FHandContactPoint HandContacts[2]; // 0x0678
 	UPROPERTY()
-	FVector currentPushOffMomentum; // 0x0B68
+	FVector currentPushOffMomentum = FVector::ZeroVector; // 0x0B68
 	UPROPERTY()
-	FVector startingPushOffMomentum; // 0x0B80
+	FVector startingPushOffMomentum = FVector::ZeroVector; // 0x0B80
 	UPROPERTY()
 	float DisableMagnetHandsTimer = 0.f; // 0x0B98
 	UPROPERTY()
@@ -4985,7 +4985,7 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	int8 CurrentClimber = 0; // 0x0D34
 	UPROPERTY()
-	FVector velocityOnStartedClimbing; // 0x0D38
+	FVector velocityOnStartedClimbing = FVector::ZeroVector; // 0x0D38
 	UPROPERTY()
 	FVector ClimbableToHandOffset; // 0x0D50
 	UPROPERTY()

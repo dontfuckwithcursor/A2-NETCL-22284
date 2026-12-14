@@ -36,4 +36,6 @@ public:
 	virtual void SetGlyphDifficulty(int32 Difficulty) override; // 0x145510640
 	virtual void SetGlyphIndex(int32 GlyphIndex) override;      // 0x1455105e0
 	virtual void SetGlyphColor(const FLinearColor& Color) override; // 0x145510610
+
+	virtual void BeginPlay() override; // slot 114, 0x1454eccb0
 };

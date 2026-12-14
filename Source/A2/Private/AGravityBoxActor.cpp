@@ -7,6 +7,13 @@
 #include "AVRPawn.h"
 #include "UA2GravityComponent.h"
 
+// slot 114, shipping 0x1455a6f00
+void AGravityBoxActor::BeginPlay()
+{
+	Super::BeginPlay();
+	boxTrigger->SetCollisionProfileName(CollisionProfileName, true); // +0x2B8, vtable +0x738, +0x2C0
+}
+
 // The shipping category (byte 0x14b80d7f8[22284]) is runtime-initialised; declared here with a Warning default so the per-tick Display line
 // below stays silent unless the category is raised.
 DEFINE_LOG_CATEGORY_STATIC(LogGravityBoxActor, Warning, All);

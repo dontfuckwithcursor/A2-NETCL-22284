@@ -44,6 +44,8 @@ public:
 	TObjectPtr<UBoxComponent> boxTrigger; // 0x02B8
 	UPROPERTY(EditAnywhere, Category="A2")
 	FName CollisionProfileName; // 0x02C0
+
+	virtual void BeginPlay() override; // slot 114, 0x1455a6f00 (identical code shared with AGravitySphereActor)
 	UPROPERTY(EditAnywhere, Category="A2")
 	float gravity = 0.f; // 0x02C8
 

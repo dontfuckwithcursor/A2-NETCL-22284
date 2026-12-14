@@ -28,4 +28,6 @@ public:
 	TObjectPtr<UStaticMeshComponent> OutlineMeshComponent; // 0x0300
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Instanced, Category="A2")
 	TObjectPtr<UA2EntityRenderer> EntityRenderer; // 0x0308
+
+	virtual void BeginPlay() override; // slot 114, 0x145525790
 };

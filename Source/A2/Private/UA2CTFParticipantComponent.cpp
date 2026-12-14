@@ -89,6 +89,27 @@ void UA2CTFParticipantComponent::Server_JoinCTFTeam_Implementation(int32 TeamInd
 }
 
 // native thunk 0x14351aa20
+// CL 31419 BeginPlay override (bp1.c)
+void UA2CTFParticipantComponent::BeginPlay()
+{
+	Super::BeginPlay();
+	Pawn = Cast<AVRPawn>(GetOwner()); // +0xA8
+}
+
+// CL 31419 EndPlay override (bp1.c): a destroyed participant leaves its team on the server.
+void UA2CTFParticipantComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (EndPlayReason == EEndPlayReason::Destroyed && CTFGame != nullptr)
+	{
+		UWorld* World = GetWorld();
+		if (!(World && World->GetNetMode() == NM_Client))
+		{
+			Server_LeaveCTFTeam_Implementation(); // 0x14547d0a0
+		}
+	}
+	Super::EndPlay(EndPlayReason);
+}
+
 void UA2CTFParticipantComponent::Server_LeaveCTFTeam_Implementation()
 {
 

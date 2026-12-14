@@ -23,4 +23,9 @@ public:
 
 	UFUNCTION()
 	void OnRep_Inputs(); // thunk 0x145329a60
+
+	virtual void BeginPlay() override; // CL 31419 shipping override
+
+	/** CL 31419 shipping +0x2A0 (non-reflected): Iris exclusion group holding this actor (FNetObjectGroupHandle raw value). */
+	uint32 ExclusionGroupHandle = 0;
 };

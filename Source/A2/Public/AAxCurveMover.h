@@ -23,4 +23,8 @@ public:
 
 	UFUNCTION()
 	FVector GetTimelineInfoAtTime(float ServerTime); // thunk 0x145357650
+
+	AAxCurveMover(); // shipping 0x145355e00 (ictor body)
+	virtual void BeginPlay() override; // slot 114, 0x14546c680
+	virtual void Update(float ServerTime) override; // slot 227, 0x145493010
 };

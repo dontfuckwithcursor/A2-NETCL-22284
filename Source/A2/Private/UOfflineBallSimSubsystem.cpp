@@ -11,6 +11,7 @@
 // NOTE:   LocalPlayer, 0x14547b6e0[22284]) and UPropMovementComponent (after editing Props, 0x14547b700[22284]).
 #include "UOfflineBallSimSubsystem.h"
 #include "ABallSimManager.h"
+#include "AA2RollbackManager.h"
 #include "AVRPawn.h"
 #include "UPropMovementComponent.h"
 
@@ -70,6 +71,13 @@ void UOfflineBallSimSubsystem::RemoveProp(UPropMovementComponent* Prop)
 void UOfflineBallSimSubsystem::SetLocalPlayer(AVRPawn* Pawn)
 {
 	LocalPlayer = Pawn;
+	bPropsDirty = true;
+}
+
+// CL 31419 0x145546740
+void UOfflineBallSimSubsystem::SetRollbackManager(AA2RollbackManager* Manager)
+{
+	RollbackManager = Manager;
 	bPropsDirty = true;
 }
 

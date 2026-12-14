@@ -29,4 +29,5 @@ public:
 	void SubscribeToPlayerEnterExitArena(AVRPawn* Player); // thunk 0x14533cc90
 
 	UA2SoundComponent(const FObjectInitializer& ObjectInitializer); // real Wwise UAkGameObject only has the FObjectInitializer ctor
+	virtual void BeginPlay() override; // CL 31419 shipping override
 };

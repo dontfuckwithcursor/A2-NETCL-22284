@@ -23,4 +23,6 @@ public:
 	void OnQuestProgressionUpdated(const FAAPlayerQuestInstance& QuestProgression); // thunk 0x145353870
 	UFUNCTION()
 	void UpdateQuestLineData(); // thunk 0x145354140
+
+	virtual void BeginPlay() override; // slot 114, 0x145435480
 };

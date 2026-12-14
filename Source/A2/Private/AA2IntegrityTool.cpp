@@ -1,4 +1,30 @@
 #include "AA2IntegrityTool.h"
+#include "AVRPawn.h"
+
+// slot 114, shipping 0x145563420 (AActor::BeginPlay is called directly: AA2WieldableToolBase has no override)
+void AA2IntegrityTool::BeginPlay()
+{
+	Super::BeginPlay(); // 0x1434e8890
+	if (AVRPawn* LocalPlayer = AVRPawn::GetLocalPlayer(GetWorld())) // 0x1455b2170
+	{
+		LocalPlayer->OnClientVersionOfServerOnlySettingsAndSafetyUpdated.AddDynamic(this, &AA2IntegrityTool::UpdatePlayersIfWidgetShown); // +0x1C08
+	}
+}
+
+// slot 115, shipping 0x14556a640
+void AA2IntegrityTool::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	AVRPawn* LocalPlayer = AVRPawn::GetLocalPlayer(GetWorld());
+	if (IsValid(LocalPlayer))
+	{
+		LocalPlayer->OnClientVersionOfServerOnlySettingsAndSafetyUpdated.RemoveDynamic(this, &AA2IntegrityTool::UpdatePlayersIfWidgetShown);
+	}
+	if (bIsGrabbed) // +0x2C0
+	{
+		OnReleased(Grabber); // vtable slot 229, +0x2B8
+	}
+	Super::EndPlay(EndPlayReason); // AActor::EndPlay 0x1434f09d0
+}
 #include "HAL/FileManager.h"
 
 // native thunk 0x1453225e0
