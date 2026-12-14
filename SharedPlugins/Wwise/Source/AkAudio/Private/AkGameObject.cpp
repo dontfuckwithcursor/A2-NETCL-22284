@@ -71,6 +71,18 @@ public:
 #endif
 };
 
+// A2 CL 31419: attenuation scaling on the game object (see AkGameObject.h). UAkComponent overrides the setter to forward to Wwise.
+void UAkGameObject::SetAttenuationScalingFactor(float Value)
+{
+	AttenuationScalingFactor = Value;
+}
+
+void UAkGameObject::SetOverrideAttenuationScalingFactor(bool bOverride)
+{
+	bOverrideAttenuationScalingFactor = bOverride;
+	SetAttenuationScalingFactor(AttenuationScalingFactor);
+}
+
 UAkGameObject::UAkGameObject(const class FObjectInitializer& ObjectInitializer) :
 Super(ObjectInitializer)
 {

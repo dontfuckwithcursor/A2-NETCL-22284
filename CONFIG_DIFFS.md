@@ -17,6 +17,7 @@ The shipping file is kept VERBATIM, and a marked block is appended at the end; l
 | D1 | CookerSettings bAllowCookedDataInEditorBuilds; cook.AllowCookedDataInEditorBuilds; s.AllowUnversionedContentInEditor | False / unset | True / 1 / 1 | the editor loads the shipping cooked, unversioned packages directly (no uncooked source assets exist) |
 | D2 | [AssetRegistry] LoadCookedPackagesWithoutAssetData | default | False | stops the editor sync-loading every cooked package that lacks an IsAsset export during the startup scan |
 | D3 | +ClassRedirects ReplicationGraphNode_GridSpatialization3D -> /Script/A2EngineFork | none | added | shipping's forked engine class lives in our A2EngineFork module |
+| D3b | +ClassRedirects AxLevelTransform, AxLevelTransformEditorParent (/Script/Engine) -> /Script/A2EngineFork | none | added | CL 31419 engine-fork actors (Station_Prime_P places AxLevelTransform_TKB_Annex); the stock engine has no such classes |
 | D4 | [DevOptions.Shaders] NumUnusedShaderCompilingThreads | default | 8 | A2ViewerAids (Maya): 12 ShaderCompileWorkers ran out of memory on this machine (editor-only) |
 
 Earlier project overrides that are now DROPPED, because shipping covers them:

@@ -16,6 +16,7 @@
 #include "UObject/Class.h"
 #include "UObject/UObjectGlobals.h"
 #include "Misc/CoreDelegates.h"
+#include "Components/SceneComponent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2ForkCompat, Log, All);
 
@@ -78,7 +79,20 @@ const FForkProp GForkProps[] = {
 	{ TEXT("/Script/Engine.StereoLayerComponent"), TEXT("bBicubicFiltering"), TEXT("bAutoFiltering"), 1, true, nullptr },
 	{ TEXT("/Script/Engine.StereoLayerComponent"), TEXT("bAutoFiltering"), TEXT("SuperSamplingType"), 1, true, nullptr },
 	{ TEXT("/Script/Engine.StereoLayerComponent"), TEXT("SuperSamplingType"), TEXT("SharpenType"), 1, true, nullptr },
+	// CL 31419 fork additions (diff of the 31419 shipping reflection vs this editor's dump).
+	{ TEXT("/Script/Engine.Actor"), TEXT("PrimaryActorTick"), TEXT("AxHiddenBits"), 4, true, TEXT("PivotOffset") },
+	{ TEXT("/Script/Engine.SceneComponent"), TEXT("ComponentVelocity"), TEXT("AxHiddenBits"), 4, true, TEXT("@SpriteComponent") },
+	{ TEXT("/Script/Engine.WorldSettings"), TEXT("bGenerateSingleClusterForLevel"), TEXT("bExcludedFromOutsideCullingRoom"), 1, false, nullptr },
 };
+
+#if WITH_EDITORONLY_DATA
+// Editor-only, non-reflected USceneComponent::SpriteComponent (8 bytes, null while a component's cooked data loads) is the
+// scratch memory for a zero-masked SceneComponent sink.
+struct FA2SceneComponentAccess : public USceneComponent
+{
+	static int32 SpriteComponentOffset() { return (int32)STRUCT_OFFSET(FA2SceneComponentAccess, SpriteComponent); }
+};
+#endif
 
 FProperty* FindOwnProperty(UStruct* S, FName Name)
 {
@@ -112,12 +126,19 @@ void InjectForkProperties(bool bFinal)
 		int32 ElementSize = P.WireBytes;
 		if (P.bZeroable)
 		{
-			FProperty* Sink = P.ZeroSink ? FindOwnProperty(S, P.ZeroSink) : nullptr;
+			FProperty* Sink = (P.ZeroSink && P.ZeroSink[0] != TEXT('@')) ? FindOwnProperty(S, P.ZeroSink) : nullptr;
 			if (Sink && Sink->GetSize() >= P.WireBytes)
 			{
 				Offset = Sink->GetOffset_ForInternal();
 				Flags |= CPF_ZeroConstructor | CPF_NoDestructor | CPF_IsPlainOldData;
 			}
+#if WITH_EDITORONLY_DATA
+			else if (P.ZeroSink && FCString::Strcmp(P.ZeroSink, TEXT("@SpriteComponent")) == 0)
+			{
+				Offset = FA2SceneComponentAccess::SpriteComponentOffset();
+				Flags |= CPF_ZeroConstructor | CPF_NoDestructor | CPF_IsPlainOldData;
+			}
+#endif
 			else
 			{
 				// No scratch memory: a zero-masked value would hit a checkf in LoadZero. Classes in this state

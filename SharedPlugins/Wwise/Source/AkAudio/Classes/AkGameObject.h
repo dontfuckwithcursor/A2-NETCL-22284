@@ -35,9 +35,25 @@ class AKAUDIO_API UAkGameObject: public USceneComponent
 public:
 	UAkGameObject(const class FObjectInitializer& ObjectInitializer);
 
+	// A2 CL 31419: the shipping integration keeps the attenuation scaling on the game object (moved from UAkComponent);
+	// property order bOverrideAttenuationScalingFactor, AttenuationScalingFactor, AkAudioEvent, bAttenuationScalingMigrated.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AkGameObject")
+	bool bOverrideAttenuationScalingFactor = false;
+
+	/** Modifies the attenuation computations on this game object to simulate sounds with a larger or smaller area of effect. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AkGameObject", meta=(EditCondition="bOverrideAttenuationScalingFactor"))
+	float AttenuationScalingFactor = 1.f;
+
 	/** Associated Wwise Event to be posted on this game object */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AkEvent")
 	UAkAudioEvent* AkAudioEvent = nullptr;
+
+	/** Sets the attenuation scaling factor, which modifies the attenuation computations on this game object. */
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Audiokinetic|AkGameObject")
+	virtual void SetAttenuationScalingFactor(float Value);
+
+	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category = "Audiokinetic|AkGameObject")
+	void SetOverrideAttenuationScalingFactor(bool bOverride);
 
 	/**
 	 * Posts this game object's AkAudioEvent to Wwise, using this as the game object source
@@ -130,4 +146,8 @@ protected:
 	// Whether an event was posted on the game object. Never reset to false. 
 	bool bEventPosted;
 	bool IsRegisteredWithWwise = false;
+
+private:
+	UPROPERTY()
+	bool bAttenuationScalingMigrated = false;
 };

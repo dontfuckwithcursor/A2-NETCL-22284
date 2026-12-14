@@ -25,6 +25,8 @@ Copyright (c) 2024 Audiokinetic Inc.
 
 #include "AkGeometryData.generated.h"
 
+class UMaterialInterface;
+
 class UPhysicalMaterial;
 
 USTRUCT()
@@ -88,6 +90,10 @@ struct FAkGeometryData
 
 	UPROPERTY(DisplayName = "To Override Transmission Loss")
 	TArray<UPhysicalMaterial*> ToOverrideOcclusion;
+
+	// A2 CL 31419: the shipping integration has this map after ToOverrideOcclusion (cooked unversioned property order).
+	UPROPERTY()
+	TMap<UMaterialInterface*, int32> MaterialToSurfaceIndex;
 
 	void AddBox(AkSurfIdx surfIdx, FVector center, FVector extent, FRotator rotation);
 	void AddSphere(AkSurfIdx surfIdx, const FVector& Center, const float Radius, int32 NumSides, int32 NumRings);

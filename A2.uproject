@@ -5,6 +5,11 @@
 	"Description": "A2 (reconstructed)",
 	"Modules": [
 		{
+			"Name": "NetConfig",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		},
+		{
 			"Name": "A2",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
@@ -31,11 +36,6 @@
 		},
 		{
 			"Name": "NetVars",
-			"Type": "Runtime",
-			"LoadingPhase": "Default"
-		},
-		{
-			"Name": "NetConfig",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		},

@@ -8,7 +8,39 @@
 #include "Misc/FileHelper.h"
 #include "A2ReflectionDumpCommandlet.h"
 
-IMPLEMENT_MODULE(FDefaultModuleImpl, A2DevTools);
+#include "Misc/CoreDelegates.h"
+#include "HAL/IConsoleManager.h"
+#include "Editor.h"
+
+// Tooling: "A2.PIE" starts a Play-In-Editor session from the console / -ExecCmds (headless PIE smoke tests).
+static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
+{
+	if (GEditor)
+	{
+		FRequestPlaySessionParams Params;
+		GEditor->RequestPlaySession(Params);
+	}
+}));
+
+// Tooling: "-A2DumpReflection=<path>" dumps the native reflection as soon as every module has loaded (before UEngine::Init,
+// so no content, world or subsystem is needed) and exits. Same output as the A2ReflectionDump commandlet.
+class FA2DevToolsModule : public FDefaultModuleImpl
+{
+public:
+	virtual void StartupModule() override
+	{
+		FString Out;
+		if (FParse::Value(FCommandLine::Get(), TEXT("A2DumpReflection="), Out))
+		{
+			FCoreDelegates::OnAllModuleLoadingPhasesComplete.AddLambda([Out]()
+			{
+				GetMutableDefault<UA2ReflectionDumpCommandlet>()->Main(FString(TEXT("out=")) + Out);
+				FPlatformMisc::RequestExit(true);
+			});
+		}
+	}
+};
+IMPLEMENT_MODULE(FA2DevToolsModule, A2DevTools);
 
 int32 UA2ReflectionDumpCommandlet::Main(const FString& Params)
 {
