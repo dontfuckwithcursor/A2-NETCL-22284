@@ -1472,4 +1472,7 @@ public:
 	void ClientWriteCosmeticPersistentData();
 	/** shipping 0x1455cdff0 (name INFERRED): MutePawnForMe for every bMuteDirty entry; clears TryMuteForOtherPawnsTimer when none. */
 	void TryMuteForOtherPawns();
+	/** shipping 0x1455ae850 (name INFERRED; caller ACTFBall::RefreshFlag): SetLocalGrabbingDisabled on the body, shoulder and regrab
+	 *  grabbables (+0x19D0, +0x19E0, +0x19C0), each null-checked. */
+	void SetRegrabLocalGrabbingDisabled(bool bDisabled);
 };

@@ -14,3 +14,10 @@ bool URollbackGrabberRef::IsGrabbing()
 	return GrabberState->CurrentGrabbable != nullptr;
 }
 
+// 0x14552c920
+void URollbackGrabberRef::ForceRelease(bool bForced)
+{
+	// TODO(ida31419 stub): FA2RollbackGrabbingMovement release 0x145554e00 (Player->GrabbingMovement +0x10C0, &Player->State +0xB0, Hand,
+	// Player +0xCC0 (left / other) or +0xD50 (right), Player->Config +0xFE8, bForced) is not reconstructed yet.
+}
+

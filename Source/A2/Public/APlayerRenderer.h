@@ -165,7 +165,7 @@ public:
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2BatchableStaticMeshComponent> GhostMeshComponent; // 0x0990
 	UPROPERTY(EditAnywhere, Category="A2")
-	float PersonalBubbleAttachmentFadeThreshold = 0.f; // 0x099C
+	float PersonalBubbleAttachmentFadeThreshold = 0.5f; // 0x099C (0.5f from ctor 0x1454a5f30)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FColor PartyColor; // 0x09A4
 	UPROPERTY()
@@ -369,11 +369,14 @@ public:
 	float BlinkDurationCurrent = 0.f; // shipping +0x4F8 (label; class not laid out to shipping)
 	float BlinkDelayCurrent = 0.f; // shipping +0x4FC (label; class not laid out to shipping)
 	float CommsVFXTimer = 0.f; // shipping +0x504 (label; class not laid out to shipping)
-	float HUDSpeedUpdateTimer = 0.f; // shipping +0x8F0 (label; class not laid out to shipping)
-	float HUDPacketLossUpdateTimer = 0.f; // shipping +0x8F4 (label; class not laid out to shipping)
-	bool bShowNetDebugText = false; // shipping +0x8F8 (label; class not laid out to shipping)
-	int32 MissedInputCount = -1; // shipping +0x948 (label; class not laid out to shipping)
-	int32 MissedInputBufferCount = -1; // shipping +0x94C (label; class not laid out to shipping)
+	float HUDSpeedUpdateTimer = 0.f; // shipping +0x8D8 (CL 31419; label; class not laid out to shipping)
+	float HUDPacketLossUpdateTimer = 0.f; // shipping +0x8DC (CL 31419; label)
+	bool bShowNetDebugText = false; // shipping +0x8E0 (CL 31419; label)
+	int32 MissedInputCount = -1; // shipping +0x930 (CL 31419; label)
+	int32 MissedInputBufferCount = -1; // shipping +0x934 (CL 31419; label)
+	// CL 31419: the round-trip time and boost percentage are no longer in FReplicatedFrequentData; the renderer keeps its own copies.
+	float LatestRoundTripTime = 0.f; // shipping +0x938 (seconds; UpdateLocalHUD shows it as "RTT: %dms")
+	float LatestBoostPercentage = 0.f; // shipping +0x93C (UpdateLocalHUD -> UHUDCanvas::UpdateBoostMeter)
 	// Character scene (bin1 #6, Theo-approved additive): written by UA2CharacterSceneManagerComponent::TickComponent.
 	// ctor 0x8-byte -1 store with +0x948; -1 = no animation manager slot
 	int32 AnimationInstanceId = -1; // shipping +0x944 (label; class not laid out to shipping)
@@ -390,9 +393,9 @@ public:
 	bool bLeftHandSlidingSFX = false; // shipping +0xD4C (label; class not laid out to shipping)
 	bool bRightHandSlidingSFX = false; // shipping +0xD4D (label; class not laid out to shipping)
 	// both Left/Right VFX handlers write this same byte
-	bool bHandSlidingVFX = false; // shipping +0xD4E (label; class not laid out to shipping)
+	bool bLeftHandSlidingVFX = false; // shipping +0xD4E (label; class not laid out to shipping)
 	// read by OnLODUpdated 0x1454c91d0 for RightRoller's trail (+0xD4E is LeftRoller's there); no writer identified (mc helper #46)
-	bool bNonReflected_D4F = false; // shipping +0xD4F (label; class not laid out to shipping)
+	bool bRightHandSlidingVFX = false; // shipping +0xD4F (label; class not laid out to shipping)
 	bool bLowerBodyColliding = false; // shipping +0xD54 (label; class not laid out to shipping)
 	bool bLeftOnConveyor = false; // shipping +0xD55 (label; class not laid out to shipping)
 	bool bLeftOnGrindRail = false; // shipping +0xD56 (label; class not laid out to shipping)
@@ -400,7 +403,7 @@ public:
 	bool bRightOnGrindRail = false; // shipping +0xD58 (label; class not laid out to shipping)
 	bool bBigBoostActive = false; // shipping +0xD59 (label; class not laid out to shipping)
 	// meaning unknown
-	bool bNonReflected_9C8 = true; // shipping +0x9C8 (label; class not laid out to shipping)
+	bool bNonReflected_9C8 = true; // shipping +0x9F0 (CL 31419; label; class not laid out to shipping): chassis dirty, read/cleared by ApplyChassisMetadata 0x1454ad230
 
 	// ctor 0x14540d17f[22284]..0x14540d1a0[22284] (mc helper #42): -1/-1/1/1, read by the remote hand-roller update 0x14544b3e0[22284]; meaning unknown
 	float NonReflected_360 = -1.f; // shipping +0x360 (label; class not laid out to shipping)
@@ -409,6 +412,9 @@ public:
 	float NonReflected_374 = 1.f; // shipping +0x374 (label; class not laid out to shipping)
 	// ctor 0x14540c0ec[22284] (mc helper #42): -1; meaning unknown
 	int32 NonReflected_D44 = -1; // shipping +0xD44 (label; class not laid out to shipping)
+	bool bGhostActive = false;            // shipping +0x998 (CL 31419 ctor; SetGhostMode 0x1454bacd0; label)
+	float CurrentFadeValue = -1.f;        // shipping +0x9A0 (CL 31419 ctor; UpdatePersonalBubbleFade 0x1454de5e0; label)
+	int32 RendererVisibilityFlags = 62;   // shipping +0xD7C (CL 31419 ctor; SetRendererVisibility 0x1454d5d40; label)
 
 	// Local hand state pushed by the AVRPawn every tick (setters below); read by the local hand-roller update 0x14544a560[22284]. Names inferred.
 	FQuat RollerRotation[2] = { FQuat::Identity, FQuat::Identity }; // shipping +0x2F0 / +0x310 (label) roller rotation relative to the hand (0x14544a560[22284])
@@ -454,11 +460,12 @@ public:
 	// UpdateFloorPlane; not written by the ctor
 	FPlane4f FloorPlane; // shipping +0x950 (label; class not laid out to shipping)
 
-	/** 0x1454152f0[22284]: builds an FA2PlayerTransformsFragment from Data and forwards everything to UpdateFromFragments. */
-	void PushReplicatedState(const FReplicatedFrequentData& Data, const FA2PlayerCosmeticsFragment& Cosmetics);
+	/** 0x1454ae320 (CL 31419; 0x1454152f0[22284]): builds an FA2PlayerTransformsFragment from Data and forwards everything to UpdateFromFragments.
+	 *  CL 31419 adds the climbing data (split out of FReplicatedFrequentData). */
+	void PushReplicatedState(const FReplicatedFrequentData& Data, const FReplicatedClimbingData& ClimbData, const FA2PlayerCosmeticsFragment& Cosmetics);
 	/** 0x1454146b0[22284] (callers 0x1454152f0[22284] and 0x145416000[22284]): applies transforms, velocities, cosmetics and animation for one frame. */
 	void UpdateFromFragments(const FA2PlayerTransformsFragment& Transforms, const FReplicatedFrequentData& Data,
-		const FA2PlayerCosmeticsFragment& Cosmetics, const FVRControllerState* ControllerState);
+		const FReplicatedClimbingData& ClimbData, const FA2PlayerCosmeticsFragment& Cosmetics, const FVRControllerState* ControllerState);
 	/** 0x1454364e0[22284]: FloorPlane = plane through the root lowered by headToFloorDistance along the actor up vector. */
 	void UpdateFloorPlane();
 	/** 0x145440d50[22284]: NameTagText text (skipped for the local player / local proxy or when unchanged). Name taken by value. */
@@ -490,6 +497,18 @@ public:
 	/** 0x145413b90[22284] (bin1 #13; only caller ApplyCosmeticsFragment; name inferred): per slot, applies the equipped item's catalog
 	 *  metadata (colour preset, chassis, pattern, eyes, badge) and creates/attaches the wearable mesh components. */
 	void ApplyEquippedItems(const TArray<FName>& EquippedItems);
+	/** 0x1454ac7f0 (CL 31419; name INFERRED): Vec4 params Color1..Emissive onto the chassis, rollers, heart / personal ball and inheriting wearables. */
+	void SetChassisColors(const FVector4f& Color1, const FVector4f& Color2, const FVector4f& Color3, const FVector4f& Emissive);
+	/** 0x1454ac730 (CL 31419; name INFERRED): PatternTextureIndex onto the chassis and colour-inheriting wearables. */
+	void SetPatternTextureIndex(float TextureIndex);
+	/** 0x1454d63f0 (CL 31419; name INFERRED): roller sliding trail on / off. */
+	void SetRollerTrailVFX(USceneComponent* Roller, bool bEnable);
+	/** 0x1454d6340 (CL 31419; name INFERRED): one hand's slide-brake sparks on / off (not for the local player proxy). */
+	void SetSlideBrakeHandVFX(bool bRightHand, bool bEnable);
+	/** 0x1454bacd0 (CL 31419; name INFERRED): ghost mesh on / off. */
+	void SetGhostMode(bool bGhost);
+	/** 0x1454de5e0 (CL 31419; name INFERRED): personal-bubble fade (material swap, visibility threshold, FadeValue params). */
+	void UpdatePersonalBubbleFade(float InFadeValue);
 
 	// Non-reflected state for the per-update visuals (bin1 #11). Labels as above. Ctor 0x1454a5f30 zeroes
 	// +0x930..+0x941, +0x978, +0xD38/+0xD39, +0xD48..+0xD57; +0x4F4 = 0 through the qword store of BlinkDelay.Max (+0x4F0).

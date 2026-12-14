@@ -127,6 +127,8 @@ public:
 	void SetAllowPaddling(bool bAllow); // thunk 0x14537b680
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetGrabbingDisabled(bool bDisabled); // thunk 0x14537b960
+	/** 0x1455830e0 (non-reflected, name INFERRED): when disabling, force-releases the current Grabber and GrabberRef; stores bDisableLocalGrabbing. */
+	void SetLocalGrabbingDisabled(bool bDisabled);
 	UFUNCTION()
 	bool ShouldEndClimb(const FVector& Pos) const; // thunk 0x14537bb70
 };

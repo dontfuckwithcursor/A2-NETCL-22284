@@ -160,7 +160,7 @@ public:
 	 * 0x14548be10[22284]: converts a recorded player into the replicated-data / cosmetics fragments that APlayerRenderer::PushReplicatedState
 	 * consumes (resets both outputs to their defaults first). Callers: ApplyFrame and UInstantReplaySubsystem::Tick. Name inferred.
 	 */
-	static void BuildRendererState(const FReplayPlayer& Player, FReplicatedFrequentData& OutData, FA2PlayerCosmeticsFragment& OutCosmetics);
+	static void BuildRendererState(const FReplayPlayer& Player, FReplicatedFrequentData& OutData, FReplicatedClimbingData& OutClimbData, FA2PlayerCosmeticsFragment& OutCosmetics);
 };
 
 #if !WITH_CASE_PRESERVING_NAME

@@ -89,6 +89,9 @@ public:
 	void AddSpeedLiningComponent(AVRPawn* Pawn, const FA2VisualEffectsSpeedLinesProperties& SpeedLinesProperties); // 0x14549da10[22284]
 	void RemoveSpeedLiningComponent(AVRPawn* Pawn); // 0x1454c0110[22284]
 	bool GetPawnIsSpeedLining(AVRPawn* Pawn);       // 0x1454b07e0[22284]
+	// CL 31419 (callers APlayerRenderer::SetSlideBrakeHandVFX 0x1454d6340 and 6 more for the remove); names INFERRED.
+	void AddSlideBrakingHand(AVRPawn* Pawn, USceneComponent* Hand, bool bRightHand, const FA2VisualEffectsSlideBrakeProperties& Properties); // 0x145561e30
+	void RemoveSlideBrakingHand(USceneComponent* Hand); // 0x14557c310
 
 private:
 	UInstancedStaticMeshComponent* CreateInstancedStaticMeshComponentIfNotExisting(const FA2VisualEffectsMeshKey& StaticMeshKey); // 0x1454af420[22284]

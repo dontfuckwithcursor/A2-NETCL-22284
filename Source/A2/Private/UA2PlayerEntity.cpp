@@ -561,7 +561,7 @@ void UA2PlayerEntity::UpdatePlayerRenderer()
 				TransformsView = FMassEntityView(MassSubsystem->GetEntityManager(), MassHandle); // 0x14521b4c0 / 0x144af2630
 			}
 			const FA2PlayerTransformsFragment& Transforms = TransformsView.GetFragmentData<FA2PlayerTransformsFragment>();
-			PlayerRenderer->UpdateFromFragments(Transforms, ReplicatedData.FrequentData, Cosmetics, &pawn->ControllerState);
+			PlayerRenderer->UpdateFromFragments(Transforms, ReplicatedData.FrequentData, ReplicatedData.ClimbingData, Cosmetics, &pawn->ControllerState); // CL 31419: climbing data split out (+0xA0)
 		}
 	}
 }

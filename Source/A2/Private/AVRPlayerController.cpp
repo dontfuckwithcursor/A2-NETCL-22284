@@ -1599,11 +1599,11 @@ static bool FindManualHandAdjustmentTargets(AVRPlayerController* PlayerControlle
 	AVRPawn* VRPawn = Cast<AVRPawn>(PlayerController->GetPawn()); // +0x2D8
 	UWorld* World = VRPawn != nullptr ? VRPawn->GetWorld() : nullptr;
 	APlayerRenderer* Renderer = VRPawn != nullptr ? VRPawn->GetRenderer() : nullptr;
-	if (World == nullptr || Renderer == nullptr || Renderer->CurrentSkinnedMesh == nullptr)
+	if (World == nullptr || Renderer == nullptr || Renderer->CurrentSkinnedAsset == nullptr)
 	{
 		return false;
 	}
-	OutSkeleton = Renderer->CurrentSkinnedMesh->GetSkeleton();
+	OutSkeleton = Renderer->CurrentSkinnedAsset->GetSkeleton();
 	UA2AnimationSubsystem* AnimationSubsystem = World->GetSubsystem<UA2AnimationSubsystem>(); // 0x145461320
 	UA2GameInstance* GameInstance = Cast<UA2GameInstance>(World->GetGameInstance());          // 0x1453ea390[22284]
 	UDataTable* Table = GameInstance != nullptr ? GameInstance->CosmeticMeshMetadataTable.Get() : nullptr;

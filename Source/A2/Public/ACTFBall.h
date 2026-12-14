@@ -55,6 +55,35 @@ public:
 	void OnBallGrabbedServer(AVRPawn* Pawn);
 	/** shipping 0x14544f5c0 (name INFERRED; called by AVRPawn::Server_NotifyBallReleased_Implementation 0x1455c3120). */
 	void OnBallReleasedServer(AVRPawn* Pawn);
+	// ---- non-reflected (CL 31419; names INFERRED; callers AA2CTFManager) ----
+	/** 0x14543b350 (AA2CTFManager::PostInitializeComponents): manager / team binding, team delegates, HUD indicator colours. */
+	void InitForManager(AA2CTFManager* InManager, const FColor& InTeamColor, int32 InTeamIndex);
+	/** 0x14544d380 (AA2CTFManager::ResetToIdle): clears the plant pawn, moves back to the spawn transform, state Unplanted. */
+	void ResetFlag();
+	/** 0x14544efc0 (AA2CTFManager::StartPostGame): drops a carried / dropped flag back onto its base. */
+	void ReturnFlagHome();
+	/** 0x14545a3d0: CurrentState (rep index 22) + the transition broadcasts. */
+	void SetFlagState(ECTFTeamState NewState);
+	/** 0x14545c2f0: decides whether the local player may grab the flag (state, team, plant pawn) and runs the grab-invulnerability timer. */
+	void RefreshFlag(bool bForce);
+	/** 0x14545c770: shows or hides the HUD indicator for the local player's team and the flag state. */
+	void UpdateIndicatorVisibility();
+	/** 0x1454553c0 (authority only): drops ownership (physics sync owner cleared, OnServerReclaimOwnership), unfreezes, zeroes the
+	 *  movement velocities and turns its simulation off. */
+	void ReleaseFlagPhysics();
+
+	FTimerHandle GrabInvulnTimerHandle; // shipping +0x6D8 (name INFERRED): RefreshFlag timer, rate = MatchConfig.FlagGrabInvulnOnPickup
+	bool bGrabInvulnActive = false;     // shipping +0x6E0 (name INFERRED)
+	/** 0x145450aa0: bInInclusionVolume = bInside when Volume is the manager's FlagInclusionVolume. */
+	void SetInInclusionVolume(class AA2CTFInclusionVolume* Volume, bool bInside);
+	/** 0x14544e050 (timer lambda, OutOfVolumeTimerHandle): carried / dropped -> InGame_Returned, Unplanted -> ResetFlag. */
+	void OnOutOfVolumeTimerExpired();
+
+	FQuat HomeRotation = FQuat(ForceInit);   // shipping +0x700 (name INFERRED): restored by ResetFlag
+	FVector HomeLocation = FVector(ForceInit); // shipping +0x720 (name INFERRED)
+	FTimerHandle OutOfVolumeTimerHandle;       // shipping +0x760 (name INFERRED): 3 s after leaving the inclusion volume
+	bool bNonReflected_768 = false;            // shipping +0x768: cleared by OnBallReleasedClient
+	bool bInInclusionVolume = false;           // shipping +0x769 (name INFERRED)
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void EndScoreSequence(); // thunk 0x1453574f0

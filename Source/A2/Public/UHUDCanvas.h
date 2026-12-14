@@ -77,4 +77,25 @@ public:
 
 	/** shipping 0x145484740 (name INFERRED): MuteMicImage (+0x2E8) SelfHitTestInvisible while the mic is muted, else Collapsed. */
 	void SetMicMutedIconVisible(bool bMuted);
+
+	virtual void NativeTick(const FGeometry& MyGeometry, float InDeltaTime) override; // vtable slot 110, 0x14547de00
+
+	// CL 31419 non-reflected helpers (the CL 22284 SetSpeedText UFUNCTION and the boost colour members are gone). Names INFERRED.
+	/** 0x145484fa0: SpeedTextBlock (+0x300) text. */
+	void SetSpeedText(const FText& Text);
+	/** 0x145484770: PacketLossText (+0x2F8): SelfHitTestInvisible / Hidden, red (bWarning) or white, then the text. */
+	void SetPacketLossText(const FText& Text, bool bVisible, bool bWarning);
+	/** 0x145484930: NetDebugText (+0x2F0): SelfHitTestInvisible / Hidden, then the text. */
+	void SetNetDebugText(const FText& Text, bool bVisible);
+	/** 0x145484030: BoostMeterBar (+0x2E0) percent; red when it falls below 0.33, blue when it rises above. */
+	void UpdateBoostMeter(float BoostPercentage);
+
+	FTimerHandle ReturnMessageTimer;    // shipping +0x310 (set by 0x14547fc80)
+	bool bReturnMessageShown = false;   // shipping +0x338
+	float ThrusterWarningDuration = 0.f; // shipping +0x3D0
+	bool bThrusterWarningActive = false; // shipping +0x3D4
+	/** 0x14547fc80 (name INFERRED): shows the RES-Q bot return text and starts the IntermittentMessagePeriod timer (ReturnMessageTimer). */
+	void ShowReturnMessage();
+	/** 0x14547cb40 (name INFERRED; ReturnMessageTimer callback): replays ReturnFlashAndFade while the player is still out of bounds. */
+	void FlashReturnMessage();
 };

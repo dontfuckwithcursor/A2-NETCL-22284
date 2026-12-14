@@ -927,3 +927,18 @@ void UA2VisualEffectsSubsystem::TickSlideBraking()
 	}
 }
 #endif // CL 22284 reference (stubbed)
+
+// 0x145561e30 (CL 31419): registers Hand in SlideBrakingHands (+0x140) under the subsystem lock (+0x40) once the mesh key's static mesh
+// (Properties +0x40) is valid and the frame budget (+0x134) allows; an existing entry is only re-flagged (+0x08 = 1). Logs under
+// bLogSlideBraking (+0x138) with "StaticMesh %s, NumCustomFloats %d, MaterialOverrides %d" (record 0x148683ce0).
+void UA2VisualEffectsSubsystem::AddSlideBrakingHand(AVRPawn* Pawn, USceneComponent* Hand, bool bRightHand, const FA2VisualEffectsSlideBrakeProperties& Properties)
+{
+	// TODO(ida31419 stub): new in CL 31419, not yet reconstructed (decompile C:/RE/A2_31419/work/dec/vfx1.c).
+}
+
+// 0x14557c310 (CL 31419): removes Hand's SlideBrakingHands entry and frees its instances.
+void UA2VisualEffectsSubsystem::RemoveSlideBrakingHand(USceneComponent* Hand)
+{
+	// TODO(ida31419 stub): new in CL 31419, not yet reconstructed (decompile C:/RE/A2_31419/work/dec/vfx1.c).
+}
+

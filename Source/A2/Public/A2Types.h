@@ -821,11 +821,11 @@ struct A2_API FA2CTFTeamConfig
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	int32 TeamIndex = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FColor TeamColor; // 0x0004
+	FColor TeamColor = FColor(0, 0, 0, 255); // 0x0004 (default 0xFF000000: AA2CTFManager::GetTeamConfigFromIndex 0x145440c40)
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<TObjectPtr<ACTFBall>> Flags; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	int32 MaxTeamSize = 0; // 0x0018
+	int32 MaxTeamSize = 10; // 0x0018 (default 10: GetTeamConfigFromIndex 0x145440c40)
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FString> AllowList; // 0x0020
 };

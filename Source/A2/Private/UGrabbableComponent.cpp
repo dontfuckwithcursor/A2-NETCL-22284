@@ -18,6 +18,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "UGrabComponent.h"
+#include "URollbackGrabberRef.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 
@@ -156,3 +157,20 @@ bool UGrabbableComponent::ShouldEndClimb(const FVector& Pos) const
 	return ShouldEndClimbFunc(Pos);
 }
 
+// 0x1455830e0
+void UGrabbableComponent::SetLocalGrabbingDisabled(bool bDisabled)
+{
+	if (bDisabled)
+	{
+		if (Grabber != nullptr) // +0x278
+		{
+			Grabber->ForceRelease(true, true); // 0x1455b0c50
+		}
+		if (GrabberRef != nullptr) // +0x280
+		{
+			GrabberRef->ForceRelease(true); // 0x14552c920
+		}
+	}
+	bDisableLocalGrabbing = bDisabled; // +0x651
+}
+

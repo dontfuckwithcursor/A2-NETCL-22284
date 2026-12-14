@@ -11296,3 +11296,21 @@ AVRPawn::AVRPawn()
 	}
 }
 #endif // CL 22284 reference (stubbed)
+
+// 0x1455ae850
+void AVRPawn::SetRegrabLocalGrabbingDisabled(bool bDisabled)
+{
+	if (regrabBodyGrabbableComponent != nullptr)
+	{
+		regrabBodyGrabbableComponent->SetLocalGrabbingDisabled(bDisabled); // 0x1455830e0
+	}
+	if (regrabShoulderGrabbableComponent != nullptr)
+	{
+		regrabShoulderGrabbableComponent->SetLocalGrabbingDisabled(bDisabled);
+	}
+	if (regrabGrabbableComponent != nullptr)
+	{
+		regrabGrabbableComponent->SetLocalGrabbingDisabled(bDisabled);
+	}
+}
+

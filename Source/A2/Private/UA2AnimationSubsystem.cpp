@@ -1752,13 +1752,13 @@ int32 FA2AnimationSubsystemImpl::FindDataAssetIndex(UObject* Owner, FName DataAs
 		}
 		if (Owner != nullptr)
 		{
-			USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedMesh->GetSkeleton();
+			USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedAsset->GetSkeleton();
 			UE_LOG(LogTemp, Error, TEXT("Animation data asset %s for skeleton %s not found"), *DataAssetName.ToString(), *Skeleton->GetName());
 		}
 		return -1;
 	}
 
-	USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedMesh->GetSkeleton();
+	USkeleton* Skeleton = Cast<APlayerRenderer>(Owner)->CurrentSkinnedAsset->GetSkeleton();
 	for (int32 i = 0; i < DataAssetRecords.Num(); ++i)
 	{
 		if (DataAssetRecords[i].SkeletonName == Skeleton->GetFName())

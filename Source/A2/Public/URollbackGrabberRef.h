@@ -28,4 +28,8 @@ public:
 
 	/** shipping +0x38 (non-reflected; name INFERRED): the hand's grabber state inside the owning rollback player's state. */
 	FRollbackPlayerGrabberState* GrabberState = nullptr;
+
+	/** 0x14552c920 (non-reflected, name INFERRED): releases this hand's grab inside the rollback player
+	 *  (FA2RollbackGrabbingMovement 0x145554e00 on Player->GrabbingMovement, State, Hand, the hand's grabber state, Config, bForced). */
+	void ForceRelease(bool bForced);
 };

@@ -456,7 +456,7 @@ void UA2ReplaySystem::ApplyFrame(const FReplayFrame& Frame, const FReplayPlaybac
 // FReplayPlayer::SetFromReplicatedData 0x1455114b0 / SetFromCosmetics 0x145482f80[22284]. Not written (stay default): timestamps, ping, CommsData,
 // lowerBodyColliding, slide brake/paddling, bCanHoldBall, tackleGeneration, headToFloorDistance, CurrentBigChinDistance, boostPercentage;
 // PartyId, EquippedItems, PreferredTeam, CustomTeam.
-void UA2ReplaySystem::BuildRendererState(const FReplayPlayer& Player, FReplicatedFrequentData& OutData, FA2PlayerCosmeticsFragment& OutCosmetics)
+void UA2ReplaySystem::BuildRendererState(const FReplayPlayer& Player, FReplicatedFrequentData& OutData, FReplicatedClimbingData& OutClimbData, FA2PlayerCosmeticsFragment& OutCosmetics)
 {
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.

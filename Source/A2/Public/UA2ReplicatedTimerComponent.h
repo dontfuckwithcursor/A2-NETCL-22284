@@ -6,6 +6,9 @@
 #include "Components/ActorComponent.h"
 #include "UA2ReplicatedTimerComponent.generated.h"
 
+// static init 0x140f178d0: default Warning (3), compile-time All (7)
+A2_API DECLARE_LOG_CATEGORY_EXTERN(LogA2ReplicatedTimers, Warning, All);
+
 
 // shipping size 0x120
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
@@ -55,4 +58,22 @@ public:
 	void StartTimer(); // thunk 0x145335cf0
 	UFUNCTION(NetMulticast, Reliable)
 	void TimerCompleted(); // thunk 0x14400b6b0
+
+	// ---- non-reflected (CL 31419; names INFERRED) ----
+	/** 0x145493930 (caller AA2CTFManager::ApplyModuleConfig "GameLength"): TimerLength (rep index 2 dirty), then StopTimerInternal. */
+	void SetTimerLength(float NewLength);
+	/** 0x145483430: stops a running timer (rep index 3), clears the delegates' fired flags, TimeRemaining = TimerLength (rep index 5). */
+	void StopTimerInternal();
+	/** 0x14547a060: server time since TimerStartTimestamp while running, else 0. */
+	float GetTimeSinceStart() const;
+	/** 0x145482850: adds this timer to UA2ReplicatedTimerSubsystem and sets bRegisteredWithSubsystem. */
+	void RegisterWithSubsystem();
+	/** 0x145492f00: removes this timer from UA2ReplicatedTimerSubsystem and clears bRegisteredWithSubsystem. */
+	void UnregisterFromSubsystem();
+
+	/** 0x145493960: formats [m:]ss[.f] into TimerText and broadcasts OnTextUpdated. */
+	void UpdateTimerText(float InTimeRemaining);
+
+	FText TimerText;                       // shipping +0x108 (name INFERRED)
+	bool bRegisteredWithSubsystem = false; // shipping +0x118 (name INFERRED)
 };

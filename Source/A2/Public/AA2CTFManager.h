@@ -12,6 +12,7 @@ class ACTFBall;
 class AModuleSlot;
 class AVRPawn;
 class UA2ReplicatedTimerComponent;
+class UModuleState;
 
 // shipping size 0x418
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
@@ -65,7 +66,10 @@ public:
 	UPROPERTY(Replicated)
 	ECTFGameEndReason EndReason; // 0x0401
 
+	AA2CTFManager();
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override;                // slot 114, 0x145433b60
+	virtual void PostInitializeComponents() override; // slot 164, 0x14544b1e0
 
 	UFUNCTION(NetMulticast, Reliable)
 	void BroadcastStaleSetup(); // thunk 0x1434525e0
@@ -99,4 +103,27 @@ public:
 	void OnRep_TeamConfigs(); // thunk 0x1453152b0
 	UFUNCTION()
 	void OnRep_TeamRuntimes(const TArray<FA2CTFTeamRuntime>& OldTeamRuntimes); // thunk 0x1453152d0
+
+	// ---- non-reflected (CL 31419; names INFERRED) ----
+	/** 0x14545a350: logs the transition, GameState = NewState (rep index 13 dirty), then HandleGameStateChanged(old). */
+	void SetGameState(ECTFGameState NewState);
+	/** 0x145441b40 (also OnRep_GameState): pending config re-apply on authority + the state-transition broadcasts. */
+	void HandleGameStateChanged(ECTFGameState OldState);
+	/** 0x145454d60 (callers OnGameTimerComplete and the flag scoring path): enters PostGame. */
+	void StartPostGame();
+	/** 0x14544e0a0 (caller OnPostGameTimerComplete): clears teams and flags, back to Idle. */
+	void ResetToIdle();
+	/** 0x14545c710 (OnRep_TeamConfigs, OnRep_TeamRuntimes): refreshes every flag. */
+	void RefreshAllFlags();
+	/** 0x1454392d0: team exists, has room (bCapTeamSizes) and the pawn's player name is allow-listed. */
+	bool CanJoinTeam(int32 TeamIndex, const AVRPawn* Pawn) const;
+	/** 0x1454404e0: TeamConfigs[i].TeamIndex of the first runtime team with a locally controlled member, or -1. */
+	int32 GetLocalPlayerTeamIndex() const;
+	/** 0x14543aad0 (caller AA2CTFBase::OnEnteredTeamBoundary, InGame only): scores when a flag reaches a base ("Checking if there is a score"). */
+	void CheckForScore(ACTFBall* Flag, AA2CTFBase* EnteredBase);
+	/** 0x14544d470 (module-ready lambdas 0x145439260 / 0x145430e70): applies the module's "Config" variables; deferred while not Idle. */
+	void ApplyModuleConfig(UModuleState* State);
+
+	uint64 NonReflected_408 = 0;        // shipping +0x408 (ctor zeroes it; no reader found)
+	bool bConfigChangePending = false;  // shipping +0x410 (set when the config changes outside Idle)
 };

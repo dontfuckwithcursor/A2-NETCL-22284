@@ -366,7 +366,7 @@ void UA2CharacterSceneManagerComponent::TickComponent(float DeltaTime, ELevelTic
 		const FVector ActorLocation = Renderer->GetActorLocation();
 		FCharacterSceneRenderBucket* Bucket = Entry.Bucket;
 		const float DistanceSquared = (float)FVector::DistSquared(ActorLocation, ViewOrigin);
-		const int32 NumLODs = Renderer->CurrentSkinnedMesh->GetResourceForRendering()->LODRenderData.Num(); // vtable +0x3A0
+		const int32 NumLODs = Renderer->CurrentSkinnedAsset->GetResourceForRendering()->LODRenderData.Num(); // vtable +0x3A0
 
 		int32 LOD = 0;
 		if (Entry.LODDistanceSquaredThresholds.Num() != 0)

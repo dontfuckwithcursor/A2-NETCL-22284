@@ -216,10 +216,11 @@ void UInstantReplaySubsystem::Tick(float DeltaTime)
 		{
 			// Shipping indexes the pool from 0 for every playback entry (not offset by earlier entries).
 			FReplicatedFrequentData Data;          // default bodies inlined (0x145326c80 / 0x1452ec720[22284])
+			FReplicatedClimbingData ClimbData;
 			FA2PlayerCosmeticsFragment Cosmetics;
-			UA2ReplaySystem::BuildRendererState(NotablePlayers[PlayerIndex], Data, Cosmetics); // 0x14548be10[22284]
+			UA2ReplaySystem::BuildRendererState(NotablePlayers[PlayerIndex], Data, ClimbData, Cosmetics); // 0x145517710
 			Cosmetics.TeamIndex = -1;                                                          // byte store 0xFF at 0x1454880e0[22284]
-			PlayerRenderers[PlayerIndex]->PushReplicatedState(Data, Cosmetics);                // 0x1454152f0[22284]
+			PlayerRenderers[PlayerIndex]->PushReplicatedState(Data, ClimbData, Cosmetics);     // 0x1454ae320 (call 0x1455157f2)
 			PlayerRenderers[PlayerIndex]->UpdateFloorPlane();                                  // 0x1454364e0[22284] (no name tag here)
 		}
 

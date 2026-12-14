@@ -1,4 +1,10 @@
 #include "UA2CTFParticipantComponent.h"
+#include "AA2CTFBase.h"
+#include "ACTFBall.h"
+#include "AVRPawn.h"
+#include "UA2PlayerTeamComponent.h"
+#include "UGrabComponent.h"
+#include "UGrabbableComponent.h"
 #include "Net/UnrealNetwork.h"
 
 void UA2CTFParticipantComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -10,8 +16,37 @@ void UA2CTFParticipantComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProp
 // native thunk 0x145314780
 bool UA2CTFParticipantComponent::IsCarryingEnemyFlag() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x14547cbe0: a flag held in either hand (left first) whose base belongs to another team
+	if (CTFGame == nullptr) // +0xB0
+	{
+		return false;
+	}
+	ACTFBall* Flag = nullptr;
+	UGrabComponent* Left = Pawn->LeftGrabber;   // pawn +0x19E8
+	UGrabComponent* Right = Pawn->RightGrabber; // +0x19F0
+	if (Left->currentGrabbable != nullptr) // +0xC0
+	{
+		Flag = Cast<ACTFBall>(Left->currentGrabbable->GetOwner()); // 0x1437c5460
+	}
+	if (Flag == nullptr)
+	{
+		if (Right->currentGrabbable == nullptr)
+		{
+			return false;
+		}
+		Flag = Cast<ACTFBall>(Right->currentGrabbable->GetOwner());
+		if (Flag == nullptr)
+		{
+			return false;
+		}
+	}
+	const int8 PawnTeam = Pawn->TeamComponent->GetPawnTeamIndex(); // +0x1A28, 0x1453c74d0
+	if (Flag->Base == nullptr) // +0x670
+	{
+		return false;
+	}
+	return Flag->Base->TeamIndex != (int32)PawnTeam; // +0x2CC
 }
 
 // native thunk 0x1453147b0

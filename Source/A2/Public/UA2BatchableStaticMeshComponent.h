@@ -36,4 +36,6 @@ public:
 	// Non-reflected; ctor 0x145465bf0 stores -1 / NAME_None.
 	int32 AnimationInstanceId = -1; // shipping +0x5F8 (asserted in the .cpp)
 	FName AnimationSocketName;      // shipping +0x5FC (asserted in the .cpp)
+	// CL 31419: byte at +0x614 written only by 0x14546ab60 (APlayerRenderer::SetRendererVisibility, wearables); name INFERRED.
+	bool bBatchHidden = false;      // shipping +0x614 (label)
 };
