@@ -14,3 +14,40 @@ void UA2HapticsComponent::Play(EPlayerHand Hand, UMetaXRHapticClip* HapticClip)
 	Player->Play();                    // tail jmp 0x144ae7520
 }
 
+
+// 0x145579440
+void UA2HapticsComponent::PlayWithInputs(EPlayerHand Hand, UMetaXRHapticClip* HapticClip, float Amplitude, float FrequencyShift, bool bLooping, int32 Priority)
+{
+	if (Hand != PlayerLeftHand)
+	{
+		RightHaptics->SetHapticClip(HapticClip); // 0x144ae77f0
+		RightHaptics->PlayWithInputs(EMetaXRHapticController::Right, Priority, Amplitude, FrequencyShift, bLooping); // tail jmp 0x144ae7550
+		return;
+	}
+	LeftHaptics->SetHapticClip(HapticClip);
+	LeftHaptics->PlayWithInputs(EMetaXRHapticController::Left, Priority, Amplitude, FrequencyShift, bLooping);
+}
+
+// 0x14557fa10
+void UA2HapticsComponent::SetAmplitude(EPlayerHand Hand, float Amplitude)
+{
+	(Hand != PlayerLeftHand ? RightHaptics : LeftHaptics)->SetAmplitude(Amplitude); // 0x144ae7730
+}
+
+// 0x1455818e0
+void UA2HapticsComponent::SetFrequencyShift(EPlayerHand Hand, float FrequencyShift)
+{
+	(Hand != PlayerLeftHand ? RightHaptics : LeftHaptics)->SetFrequencyShift(FrequencyShift); // 0x144ae7790
+}
+
+// 0x14556c780
+float UA2HapticsComponent::GetClipDuration(EPlayerHand Hand) const
+{
+	return (Hand != PlayerLeftHand ? RightHaptics : LeftHaptics)->GetClipDuration(); // 0x144ae6b70
+}
+
+// 0x14558f980 (player Stop inlined)
+void UA2HapticsComponent::Stop(EPlayerHand Hand)
+{
+	(Hand != PlayerLeftHand ? RightHaptics : LeftHaptics)->Stop();
+}

@@ -125,4 +125,22 @@ public:
 	void ReloadWeaponOnRelease(UGrabComponent* GrabComponent); // thunk 0x14531e6b0
 	UFUNCTION()
 	void UpdateServerTriggerStateOnServer(bool bNewTriggerState, const FVector& Start, const FVector& AimDirection); // thunk 0x14531ec40
+
+	AA2GatlingBallGun(); // 0x1453b7070
+	virtual void BeginPlay() override; // 0x1453b9b50
+
+private:
+	// 0x1453ce430: one-shot clip on the grabbing hand; the move loop stays off until the clip (scaled) has played out.
+	void PlayHapticOneShot(TObjectPtr<UMetaXRHapticClip> Clip, UGrabComponent* Grabber, float Amplitude, float DurationScale);
+	// 0x1453cb3f0: dry-fire feedback (TriggerSound + HapticTriggerClip).
+	void PlayTriggerFeedback(UGrabComponent* Grabber);
+	// 0x1453d2550: looping move haptic driven by the muzzle's speed and acceleration.
+	void UpdateMoveHaptics(TObjectPtr<UMetaXRHapticClip> Clip, UGrabComponent* Grabber);
+
+	// Non-reflected (shipping offsets; the constructor leaves them to the zeroed UObject memory)
+	int32 HapticState;          // +0x3D8: 0 idle, 1 move loop playing, 2 one-shot playing
+	float HapticDuration;       // +0x3DC
+	float HapticStartTime;      // +0x3E0
+	FVector LastHapticLocation; // +0x3E8
+	FVector LastHapticVelocity; // +0x400
 };

@@ -23,4 +23,11 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void Play(EPlayerHand Hand, UMetaXRHapticClip* HapticClip); // thunk 0x14531e400
+
+	// Non-reflected helpers (hand 0 -> LeftHaptics, otherwise RightHaptics)
+	void PlayWithInputs(EPlayerHand Hand, UMetaXRHapticClip* HapticClip, float Amplitude, float FrequencyShift, bool bLooping, int32 Priority); // 0x145579440
+	void SetAmplitude(EPlayerHand Hand, float Amplitude);           // 0x14557fa10
+	void SetFrequencyShift(EPlayerHand Hand, float FrequencyShift); // 0x1455818e0
+	float GetClipDuration(EPlayerHand Hand) const;                  // 0x14556c780
+	void Stop(EPlayerHand Hand);                                    // 0x14558f980
 };
