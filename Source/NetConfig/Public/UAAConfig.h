@@ -38,4 +38,19 @@ public:
 	static TArray<FString> GetFloatValueParameterNames(); // thunk 0x145300700
 	UFUNCTION()
 	static TArray<FString> GetStringValueParameterNames(); // thunk 0x145300830
+
+	// CL 31419 Blueprint parameter tables (non-reflected): name -> value offset for each type (globals 0x1496da5e0 bool, 0x1496da540 float,
+	// 0x1496da680 string) and the matching name lists (0x149d70108, 0x149d700f8, 0x149d70118), built once by 0x145301480.
+	static TMap<FName, int32> BoolParameterOffsets;
+	static TMap<FName, int32> FloatParameterOffsets;
+	static TMap<FName, int32> StringParameterOffsets;
+	static TArray<FString> BoolParameterNames;
+	static TArray<FString> FloatParameterNames;
+	static TArray<FString> StringParameterNames;
+
+	// Deviation D-31419-CONFIG: the NetConfig value block is not reconstructed; the A2 config shim (UA2Config.cpp) fills these two hooks.
+	// ResolveValueBuffer stands in for 0x1452ffb20 + the value buffer pointer (+0x130); BuildParameterTables for the once-only 0x145301480,
+	// which shipping runs from Initialize (slot 88, 0x1453012f0) and the name getters (here also from the Blueprint getters).
+	static const uint8* (*ResolveValueBuffer)(const UObject* Context);
+	static void (*BuildParameterTables)();
 };
