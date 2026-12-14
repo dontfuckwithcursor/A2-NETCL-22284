@@ -26,3 +26,24 @@ void URollbackGrabberRef::ForceRelease(bool bForced)
 	Player->GrabbingMovement.ReleaseGrab(Player->State, HandIndex, Grabber, Player->Config, bForced); // +0x10C0, +0xB0, +0xFE8
 }
 
+// 0x14552c850. Hand 1 uses RightGrabber (+0xD50), any other the left (+0xCC0); the config is Player +0xFE8.
+bool URollbackGrabberRef::ForceGrab(UGrabbableComponent* Grabbable)
+{
+	const int32 HandIndex = (int32)Hand.GetValue(); // +0x28
+	FRollbackPlayerGrabberState& Grabber = HandIndex == 1 ? Player->State.RightGrabber : Player->State.LeftGrabber;
+	if (Grabber.CurrentGrabbable != nullptr)
+	{
+		if (Grabber.CurrentGrabbable == Grabbable)
+		{
+			return true;
+		}
+		Player->GrabbingMovement.ReleaseGrab(Player->State, HandIndex, Grabber, Player->Config, true); // 0x145554e00
+	}
+	return Player->GrabbingMovement.BeginGrab(Player->State, HandIndex, Grabber, Player->Config, Grabbable); // 0x145554510
+}
+
+// 0x14552dfa0
+FVector URollbackGrabberRef::GetHandLocation() const
+{
+	return Player->State.GetHandTransform((int32)Hand.GetValue(), true).GetTranslation(); // +0x30 -> +0xB0, 0x14552e0e0
+}

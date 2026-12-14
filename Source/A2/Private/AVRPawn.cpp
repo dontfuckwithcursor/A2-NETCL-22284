@@ -599,6 +599,7 @@
 #include "UA2MassAttractorComponent.h"
 #include "Engine/OverlapResult.h"
 #include "URollbackGrabberRef.h"
+#include "UGrabbableComponentCache.h"
 #include "UNetEventsBridge.h"
 #include "UNetVarsBridge.h"
 #include "UHUDIndicatorComponent.h"
@@ -1577,8 +1578,11 @@ void AVRPawn::SetHandHapticsByValue(uint8 Hand, float Frequency, float Amplitude
 // shipping 0x145501900[22284]
 void AVRPawn::ResetHandCollisions()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419 has no out-of-line form; TeleportSucceeded (0x1455cb4f0) inlines this when the rollback player is on (*CfgUseRollbackPlayer, +0xF28).
+	if (*CfgUseRollbackPlayer)
+	{
+		RollbackPlayerComponent->PaddleMovement.ResetHandContacts(RollbackPlayerComponent->State); // 0x14554b000 (+0x7B0 -> +0x1070, +0xB0)
+	}
 }
 // vtable slot 115, CL 31419 0x1455af9c0
 void AVRPawn::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -5011,7 +5015,9 @@ void AVRPawn::Client_HitProp_Response_Implementation(AActor* actor, bool success
 // native thunk 0x1453a7f60
 void AVRPawn::Client_NewSendServerSimResults_Implementation(int32 SimIndex, int32 CommandFrame, const TArray<FBallSimBallState>& BallStates, const FFastRollbackPlayerState& FastPlayerState)
 {
-	// TODO: reconstruct from IDA
+	// TODO(ida31419 stub): impl (vtable slot 311) 0x1455ab9e0 forwards to RollbackManager (+0x1660) 0x1455052c0 when SimIndex >= 0: the
+	// simulation keyed by SimIndex (TSet at manager +0x2C0, 0xA8-byte elements) takes BallStates and FastPlayerState when CommandFrame is not
+	// older than its last one. The manager's simulation set is not reconstructed (multiplayer only). CODE_DEVIATIONS D-31419-STUBS.
 }
 
 // native thunk 0x1453a8120 -> vtable slot 311 (sub_1454E2FB0)
@@ -5082,8 +5088,8 @@ void AVRPawn::SetBrakeStrength(float NewBrakeStrength)
 // shipping 0x1455c6850 (mc helper #34)
 void AVRPawn::SetSmallThrusterBeginStrength(float NewStrength)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419: the setter only logs; the rollback movement has no small-thruster begin strength.
+	UE_LOG(LogTemp, Warning, TEXT("SetThrusterBeginStrength not implemented with new movement")); // record 0x148686050 (VRPawn.cpp:3250), LogTemp 0x1497f2c88
 }
 // shipping 0x1455c67f0 (mc helper #34)
 void AVRPawn::SetFloatAC0(float NewValue)
@@ -5572,14 +5578,77 @@ void AVRPawn::ClientPersistenceSubsystemOnLoadSettingsAndSafetyFailed(FString Us
 // shipping 0x1454e18f0[22284]
 void AVRPawn::ClientPersistenceSubsystemOnLoadInventory(FString UserId, FString KeyName, FString JsonData)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x1455aa680. CL 31419 also returns both held cosmetics to their home slots after a parse (0x1455c1660, right hand first).
+	if (KeyName != InventoryPersistenceKey) // 0x149d7ce40
+	{
+		return;
+	}
+	FA2ItemSlots LoadedSlots;
+	if (FJsonObjectConverter::JsonObjectStringToUStruct(JsonData, &LoadedSlots, 0, 0)) // 0x14559c040
+	{
+		for (int32 SlotIndex = 0; SlotIndex < LoadedSlots.Slots.Num(); ++SlotIndex)
+		{
+			if (LocalEquipItemById(LoadedSlots.Slots[SlotIndex], (EA2ItemSlot)SlotIndex)) // 0x1455b7690
+			{
+				entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0 (entity +0x1A30, ItemSlots +0x1910), unchecked
+			}
+		}
+		ReleaseHeldCosmetic(true);
+		ReleaseHeldCosmetic(false);
+	}
+	else
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientPersistenceSubsystemOnLoadInventory: Unable to parse inventory.")); // 0x148686a20
+	}
+	if (UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>()) // 0x1454e2090
+	{
+		if (InventoryLoadSucceededHandle.IsValid()) // +0x1920
+		{
+			Persistence->OnLoadSucceeded.Remove(InventoryLoadSucceededHandle); // 0x140ffde10
+		}
+		if (InventoryLoadFailedHandle.IsValid()) // +0x1928
+		{
+			Persistence->OnLoadFailed.Remove(InventoryLoadFailedHandle);
+		}
+		bInventoryLoadRequested = false; // word +0x1938 = 0x0100
+		bInventoryLoaded = true;         // +0x1939
+	}
+	else
+	{
+		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::ClientPersistenceSubsystemOnLoadInventory: Unable to get persistence subsystem.")); // 0x148686ae0
+	}
 }
 // shipping 0x1454e1ac0[22284]
 void AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed(FString UserId, uint8 Code, const FString& KeyName)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x1455aa800. CL 31419: code 5 (no saved inventory) marks the inventory loaded, so the defaults stay and Tick stops asking.
+	if (KeyName != InventoryPersistenceKey)
+	{
+		UE_LOG(LogA2Persistence, Warning, TEXT("AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed: failed with other key %s."), *KeyName); // 0x148686bb8
+		return;
+	}
+	if (UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>())
+	{
+		if (InventoryLoadSucceededHandle.IsValid())
+		{
+			Persistence->OnLoadSucceeded.Remove(InventoryLoadSucceededHandle);
+		}
+		if (InventoryLoadFailedHandle.IsValid())
+		{
+			Persistence->OnLoadFailed.Remove(InventoryLoadFailedHandle);
+		}
+		bInventoryLoadRequested = false; // +0x1938
+		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed: Code %d."), Code); // 0x148686d70
+		if (Code == 5)
+		{
+			UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed: MISSING, Setting default values")); // 0x148686e18
+			bInventoryLoaded = true; // +0x1939
+		}
+	}
+	else
+	{
+		UE_LOG(LogA2Progression, Warning, TEXT("AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed: Unable to get persistence subsystem.")); // 0x148686c88
+	}
 }
 // native thunk 0x1453a89c0
 // impl sub_1454E71C0
@@ -6597,7 +6666,8 @@ void AVRPawn::OnRep_ClientVersionOfServerOnlySettingsAndSafetyData(const TArray<
 // native thunk 0x1453ab730
 void AVRPawn::OnRep_CurrentRollbackSimulationOutline()
 {
-	// TODO: reconstruct from IDA
+	// TODO(ida31419 stub): exec 0x1453ab730 calls 0x1455ba4a0 on RollbackManager (+0x1660) with &CurrentRollbackSimulationOutline (+0x1710).
+	// The manager's simulation set is not reconstructed (multiplayer only). CODE_DEVIATIONS D-31419-STUBS.
 }
 
 // native thunk 0x1453ab770
@@ -7210,7 +7280,122 @@ void AVRPawn::PlayerConfigNetVarsChanged()
 // native thunk 0x1453ac4e0
 void AVRPawn::ReceiveGripAction(AVRPawn* OwnerPawn, URollbackGrabberRef* Grabber, bool ActionState)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455bfd80. OwnerPawn is not read.
+	const bool bRightHand = Grabber->Hand.GetValue() != PlayerLeftHand; // +0x28
+	const bool bLeftHand = !bRightHand;
+	const FVector HandLocation = Grabber->GetHandLocation(); // 0x14552dfa0
+	bool& bCooldown = bGripSwapCooldown[bRightHand];                  // +0x1B08 / +0x1B09
+	FTimerHandle& CooldownTimer = GripSwapCooldownTimers[bRightHand]; // +0x1AF8 / +0x1B00
+	EA2ItemSlot& HomeSlot = bRightHand ? RightHandItemHomeSlot : LeftHandItemHomeSlot; // +0x1AF1 / +0x1AF2
+	const EA2ItemSlot HandSlot = bRightHand ? EA2ItemSlot::RightHand : EA2ItemSlot::LeftHand;
+	if (Grabber->GrabberState->CurrentGrabbable != nullptr) // +0x38 -> +0x08
+	{
+		ReleaseHeldCosmetic(bLeftHand); // 0x1455c1660
+		return;
+	}
+	if (ActionState)
+	{
+		if (!bCooldown || ItemSlots.Slots[(uint8)HandSlot].IsNone())
+		{
+			TakeItemFromBodySocket(bLeftHand, HandLocation, bCooldown, HandSlot, HomeSlot, CooldownTimer); // 0x1455cd5e0
+			return;
+		}
+	}
+	else if (bCooldown)
+	{
+		return;
+	}
+	StoreItemInBodySocket(bLeftHand, HandLocation, bCooldown, HandSlot, HomeSlot, CooldownTimer); // 0x1455cd950
+}
+
+// 0x1455b63e0. Shipping also runs the TObjectPtr read barrier (0x14126de80) on the subsystem when the barrier global 0x1498ce538 is set.
+bool AVRPawn::IsNearSocket(const FVector& Location, const FName& SocketName, float Radius) const
+{
+	UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>(); // 0x1434fbf50, 0x145461320
+	APlayerRenderer* Renderer = GetRenderer(); // 0x1455b3510
+	if (AnimationSubsystem == nullptr || Renderer == nullptr)
+	{
+		return false;
+	}
+	FMatrix SocketMatrix;
+	AnimationSubsystem->GetSocketMatrix(Renderer->AnimationInstanceId, SocketName, 0, SocketMatrix); // 0x1453c7950 (renderer +0x92C), world space
+	const FVector SocketLocation = SocketMatrix.GetOrigin();
+	return Radius * Radius > (SocketLocation.X - Location.X) * (SocketLocation.X - Location.X) + (SocketLocation.Y - Location.Y) * (SocketLocation.Y - Location.Y)
+		+ (SocketLocation.Z - Location.Z) * (SocketLocation.Z - Location.Z);
+}
+
+void AVRPawn::StartGripSwapCooldown(bool& bCooldown, FTimerHandle& CooldownTimer)
+{
+	bCooldown = true;
+	bool* Flag = &bCooldown;
+	GetWorldTimerManager().SetTimer(CooldownTimer, FTimerDelegate::CreateLambda([Flag]() { *Flag = false; }), 1.0f, false, -1.0f); // 0x1434fc030, 0x143fb9430
+}
+
+// 0x1455cd5e0. A hand at none of the sockets still starts the cooldown.
+void AVRPawn::TakeItemFromBodySocket(bool bLeftHand, const FVector& HandLocation, bool& bCooldown, EA2ItemSlot HandSlot, EA2ItemSlot& HomeSlot, FTimerHandle& CooldownTimer)
+{
+	if (!ItemSlots.Slots[(uint8)HandSlot].IsNone())
+	{
+		return;
+	}
+	if (IsNearSocket(HandLocation, FName(TEXT("BackSocketL")), 15.f))
+	{
+		HomeSlot = EA2ItemSlot::BackLeft;
+		SwapEquippedItemsWithHand(HandSlot, bLeftHand, EA2ItemSlot::BackLeft); // 0x1455cb280
+	}
+	else if (IsNearSocket(HandLocation, FName(TEXT("BackSocketR")), 15.f))
+	{
+		HomeSlot = EA2ItemSlot::BackRight;
+		SwapEquippedItemsWithHand(HandSlot, bLeftHand, EA2ItemSlot::BackRight);
+	}
+	else if (IsNearSocket(HandLocation, FName(bLeftHand ? TEXT("HandRSocket") : TEXT("HandLSocket")), 15.f))
+	{
+		SwapEquippedItemsWithHand(HandSlot, bLeftHand, bLeftHand ? EA2ItemSlot::RightHand : EA2ItemSlot::LeftHand); // the other hand; home slot unchanged
+	}
+	else if (IsNearSocket(HandLocation, FName(bLeftHand ? TEXT("ForearmRIntegritySocket") : TEXT("ForearmLIntegritySocket")), 15.f))
+	{
+		const EA2ItemSlot ForearmSlot = bLeftHand ? EA2ItemSlot::RightForearmTool : EA2ItemSlot::LeftForearmTool;
+		HomeSlot = ForearmSlot;
+		SwapEquippedItemsWithHand(HandSlot, bLeftHand, ForearmSlot);
+	}
+	StartGripSwapCooldown(bCooldown, CooldownTimer);
+}
+
+// 0x1455cd950. A socket is used when it is free or the cooldown is on; the cooldown timer starts only while the hand still holds an item.
+void AVRPawn::StoreItemInBodySocket(bool bLeftHand, const FVector& HandLocation, bool& bCooldown, EA2ItemSlot HandSlot, EA2ItemSlot& HomeSlot, FTimerHandle& CooldownTimer)
+{
+	CooldownTimer.Invalidate();
+	if (ItemSlots.Slots[(uint8)HandSlot].IsNone())
+	{
+		return;
+	}
+	EA2ItemSlot Target;
+	if (IsNearSocket(HandLocation, FName(TEXT("BackSocketL")), 15.f) && (bCooldown || ItemSlots.Slots[(uint8)EA2ItemSlot::BackLeft].IsNone()))
+	{
+		Target = EA2ItemSlot::BackLeft;
+	}
+	else if (IsNearSocket(HandLocation, FName(TEXT("BackSocketR")), 15.f) && (bCooldown || ItemSlots.Slots[(uint8)EA2ItemSlot::BackRight].IsNone()))
+	{
+		Target = EA2ItemSlot::BackRight;
+	}
+	else
+	{
+		Target = bLeftHand ? EA2ItemSlot::RightForearmTool : EA2ItemSlot::LeftForearmTool;
+		if (!IsNearSocket(HandLocation, FName(bLeftHand ? TEXT("ForearmRIntegritySocket") : TEXT("ForearmLIntegritySocket")), 15.f)
+			|| (!bCooldown && !ItemSlots.Slots[(uint8)Target].IsNone()))
+		{
+			ReleaseHeldCosmetic(bLeftHand); // 0x1455c1660
+			return;
+		}
+	}
+	HomeSlot = Target;
+	SwapEquippedItemsWithHand(HandSlot, bLeftHand, Target); // 0x1455cb280
+	bCooldown = true;
+	if (ItemSlots.Slots[(uint8)HandSlot].IsNone())
+	{
+		return;
+	}
+	StartGripSwapCooldown(bCooldown, CooldownTimer);
 }
 
 // native thunk 0x1453ac5f0
@@ -7228,7 +7413,42 @@ void AVRPawn::RefreshOnlineInventory()
 // native thunk 0x1453ac630
 void AVRPawn::ReleaseHeldCosmetic(bool UseLeftHand)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455c1660: the hand slot's item goes back to its home slot (LeftHandItemHomeSlot +0x1AF1 / RightHandItemHomeSlot +0x1AF2).
+	// Without a home slot it is unequipped; a taken home slot falls back to BackLeft, then BackRight; with both backs taken it is unequipped.
+	const EA2ItemSlot HandSlot = UseLeftHand ? EA2ItemSlot::LeftHand : EA2ItemSlot::RightHand;
+	const FName HeldItem = ItemSlots.Slots[(uint8)HandSlot]; // +0x1910
+	if (HeldItem.IsNone())
+	{
+		return;
+	}
+	EA2ItemSlot HomeSlot = UseLeftHand ? LeftHandItemHomeSlot : RightHandItemHomeSlot;
+	if (HomeSlot == EA2ItemSlot::Chassis)
+	{
+		if (LocalUnequipItemById(HeldItem)) // 0x1455b81b0
+		{
+			entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
+		}
+		RefreshHandItemGrab(UseLeftHand);
+		return;
+	}
+	if (!ItemSlots.Slots[(uint8)HomeSlot].IsNone())
+	{
+		if (ItemSlots.Slots[(uint8)EA2ItemSlot::BackLeft].IsNone())
+		{
+			HomeSlot = EA2ItemSlot::BackLeft;
+		}
+		else if (ItemSlots.Slots[(uint8)EA2ItemSlot::BackRight].IsNone())
+		{
+			HomeSlot = EA2ItemSlot::BackRight;
+		}
+		else
+		{
+			ClientUnequipItemBySlot(HandSlot);
+			RefreshHandItemGrab(UseLeftHand);
+			return;
+		}
+	}
+	SwapEquippedItemsWithHand(HandSlot, UseLeftHand, HomeSlot); // 0x1455cb280
 }
 
 // native thunk 0x1453ac6c0
@@ -8452,7 +8672,39 @@ void AVRPawn::SwapEquippedItems(EA2ItemSlot SlotA, EA2ItemSlot SlotB)
 // native thunk 0x1453afc10
 void AVRPawn::SwapEquippedItemsWithHand(EA2ItemSlot HandSlot, bool IsLeft, EA2ItemSlot OtherSlot)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1455cb280. Shipping also default-constructs and destroys an unused FA2ItemState (0x1446b3a20).
+	SwapEquippedItems(OtherSlot, HandSlot); // 0x1455caff0
+	RefreshHandItemGrab(IsLeft);
+	if (OtherSlot == EA2ItemSlot::LeftHand || OtherSlot == EA2ItemSlot::RightHand)
+	{
+		Swap(LeftHandItemHomeSlot, RightHandItemHomeSlot);
+		RefreshHandItemGrab(!IsLeft);
+	}
+}
+
+// 0x1455c6de0
+void AVRPawn::RefreshHandItemGrab(bool bLeftHand)
+{
+	if (BallSimManager == nullptr) // +0x1658
+	{
+		return;
+	}
+	FA2ItemState Item;
+	const bool bHasItem = GetItemFromInventoryBySlot(bLeftHand ? EA2ItemSlot::LeftHand : EA2ItemSlot::RightHand, Item); // 0x1455b14f0
+	URollbackGrabberRef* GrabberRef = bLeftHand ? RollbackPlayerComponent->LeftGrabberRef : RollbackPlayerComponent->RightGrabberRef; // +0x7B0 -> +0xFF0 / +0xFF8
+	USceneComponent* HandComponent = bLeftHand ? LeftHandLocal : RightHandLocal; // +0x1968 / +0x1970
+	if (bHasItem)
+	{
+		UGrabbableComponent* Grabbable = GetWorld()->GetSubsystem<UGrabbableComponentCache>()->PopFromPool(); // 0x14551e120, 0x14557cee0 (unchecked)
+		Grabbable->GetOwner()->AttachToComponent(HandComponent, FAttachmentTransformRules::SnapToTargetIncludingScale); // 0x1434e83e0, rules 0x149653b08
+		Grabbable->GetOwner()->SetActorLocation(HandComponent->GetComponentLocation(), false, nullptr, ETeleportType::None); // 0x14350cb10
+		Grabbable->bIsClimbable = false; // +0x271
+		GrabberRef->ForceGrab(Grabbable); // 0x14552c850
+	}
+	else if (GrabberRef->GrabberState->CurrentGrabbable != nullptr) // +0x38 -> +0x08
+	{
+		GrabberRef->ForceRelease(true); // 0x14552c920
+	}
 }
 
 // native thunk 0x1453afd20

@@ -32,4 +32,9 @@ public:
 	/** 0x14552c920 (non-reflected, name INFERRED): releases this hand's grab inside the rollback player
 	 *  (FA2RollbackGrabbingMovement 0x145554e00 on Player->GrabbingMovement, State, Hand, the hand's grabber state, Config, bForced). */
 	void ForceRelease(bool bForced);
+	/** 0x14552c850 (non-reflected, name INFERRED): makes this hand hold Grabbable. A different held grabbable is force-released first
+	 *  (0x145554e00); then FA2RollbackGrabbingMovement::BeginGrab (0x145554510). Holding Grabbable already returns true without a grab. */
+	bool ForceGrab(UGrabbableComponent* Grabbable);
+	/** 0x14552dfa0 (non-reflected, name INFERRED): this hand's world location from the owning rollback player's state (0x14552e0e0). */
+	FVector GetHandLocation() const;
 };

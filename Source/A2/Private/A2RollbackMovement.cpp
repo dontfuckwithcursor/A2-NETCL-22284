@@ -2642,7 +2642,7 @@ UGrabbableComponent* FA2RollbackGrabbingMovement::FindGrabbable(FRollbackPlayerS
 			UGrabbableComponentCache* Cache = Player->GetWorld()->GetSubsystem<UGrabbableComponentCache>(); // 0x14551e120
 			Grabbable = Cache->PopFromPool(); // 0x14557cee0 (shipping does not handle an empty pool)
 			Grabbable->bIsClimbable = true; // +0x271
-			Grabbable->GetOwner()->AttachToComponent(Primitive, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // 0x1434e83e0
+			Grabbable->GetOwner()->AttachToComponent(Primitive, FAttachmentTransformRules::SnapToTargetIncludingScale); // 0x1434e83e0, rules 0x149653b08 = {2,2,2,0}
 			Grabbable->GetOwner()->SetActorLocation(State.GetHandTransform(Hand, true).GetTranslation(), false, nullptr, ETeleportType::None); // 0x14350cb10
 		}
 		if (!Grabbable->bIsFrozen && !Grabbable->bDisableLocalGrabbing && !Grabbable->bDisableGrabbing

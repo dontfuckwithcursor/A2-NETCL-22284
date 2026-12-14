@@ -486,8 +486,11 @@ FVector UA2PlayerEntity::GetBaseVelocity() const
 // native thunk 0x1453297d0
 FReplicatedFrequentData UA2PlayerEntity::GetLatestDataBP_Deprecated() const
 {
-	// TODO: reconstruct from IDA
-	return FReplicatedFrequentData();
+	// inline in the thunk: the replicated-data fragment's FrequentData, else a default fragment's (function static 0x149d732e0)
+	static const FA2PlayerReplicatedDataFragment DefaultFragment;
+	FMassEntityView View;
+	const FA2PlayerReplicatedDataFragment* Fragment = TryGetEntityView(View) ? View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>() : nullptr; // 0x145479450, 0x144b06b00
+	return (Fragment != nullptr ? *Fragment : DefaultFragment).FrequentData;
 }
 
 // native thunk 0x145329950
@@ -531,7 +534,17 @@ void UA2PlayerEntity::Server_SetClimbingData_Implementation(const FReplicatedCli
 // native thunk 0x14532a570
 void UA2PlayerEntity::Server_SetCosmeticDataOutsideInventorySystem_Implementation(const FCosmeticDataOutsideInventorySystem& Data)
 {
-	// TODO: reconstruct from IDA
+	// impl (vtable slot 151) 0x1454d4b30: fragment +0x70 (16 bytes) = Data, then ApplyCosmeticsFragment 0x1454d48f0
+	FMassEntityView View;
+	if (!TryGetEntityView(View)) // 0x145479450
+	{
+		return;
+	}
+	if (FA2PlayerCosmeticsFragment* Fragment = View.GetFragmentDataPtr<FA2PlayerCosmeticsFragment>()) // 0x144b06b00
+	{
+		Fragment->CosmeticMaterialMetadata.LogoAtlasUVOffsets = Data.PlayerIdAtlasUVOffsets;
+		ApplyCosmeticsFragment(*Fragment);
+	}
 }
 
 // native thunk 0x14532a600, impl (slot 149) 0x14543fbc0[22284]

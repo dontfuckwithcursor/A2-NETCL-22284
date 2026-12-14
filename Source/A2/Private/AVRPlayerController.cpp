@@ -731,13 +731,17 @@ bool AVRPlayerController::HasStationDashboardPermission(const EStationDashboardP
 // native thunk 0x1453d3ea0
 void AVRPlayerController::OnLevelEditorRolePossiblySet()
 {
-	// TODO: reconstruct from IDA
+	// TODO(ida31419 stub): impl 0x1455d5460 removes itself from OnClientSetStationDashboardRoles (+0xB48), clears the +0x9A0 flag and, with
+	// fleet permission 44, runs 0x1455d1b50 (registers the pawn in a static list, then 0x1453a5ac0 on it). Station-dashboard roles come from
+	// Mothership only. CODE_DEVIATIONS D-31419-STUBS.
 }
 
 // native thunk 0x1453d3ec0
 void AVRPlayerController::OnRep_MothershipId()
 {
-	// TODO: reconstruct from IDA
+	// TODO(ida31419 stub): impl 0x1455d5830 tail-calls OnLoginFlowCompleteOnClient 0x1455d5510 (progression binder read 0x1454f02d0, then on
+	// the pawn 0x1455c0f20, 0x1455aaa90, 0x1455aab90, RefreshOnlineInventory, 0x1453a5dd0, 0x1455bf650). MothershipId only replicates after a
+	// Mothership login. CODE_DEVIATIONS D-31419-STUBS.
 }
 
 // native thunk 0x1453d3ee0 (inlined)

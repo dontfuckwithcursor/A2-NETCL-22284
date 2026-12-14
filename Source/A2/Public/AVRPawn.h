@@ -503,6 +503,10 @@ public:
 	EA2ItemSlot LeftHandItemHomeSlot; // 0x1AF1
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	EA2ItemSlot RightHandItemHomeSlot; // 0x1AF2
+	/** shipping +0x1AF8 / +0x1B00 (non-reflected, name INFERRED): per hand (index 1 = right), the 1 s timer that ends the grip-swap cooldown. */
+	FTimerHandle GripSwapCooldownTimers[2];
+	/** shipping +0x1B08 / +0x1B09 (non-reflected, name INFERRED): per hand, set by a grip swap and cleared by its timer. */
+	bool bGripSwapCooldown[2] = {};
 	UPROPERTY(ReplicatedUsing=OnRep_Freezing)
 	bool bFreezing = false; // 0x1B18
 	UPROPERTY(ReplicatedUsing=OnRep_Health)
@@ -1027,6 +1031,17 @@ private:
 	bool LocalUnequipItemFromAllSlots(FName InItemId);
 	/** shipping 0x1455b14f0 (name INFERRED): copies the catalog state of the item in InItemSlot; false when the slot is empty or unknown. */
 	bool GetItemFromInventoryBySlot(EA2ItemSlot InItemSlot, FA2ItemState& OutItem) const;
+	/** shipping 0x1455c6de0 (name INFERRED): puts the item in the hand slot (LeftHand / RightHand) into that hand as a pooled grabbable,
+	 *  or releases what the hand holds when the slot is empty. Only with a ball sim manager (+0x1658). */
+	void RefreshHandItemGrab(bool bLeftHand);
+	/** shipping 0x1455b63e0 (name INFERRED): Location is within Radius of the renderer's SocketName (UA2AnimationSubsystem 0x1453c7950, world space). */
+	bool IsNearSocket(const FVector& Location, const FName& SocketName, float Radius) const;
+	/** shipping 0x1455cd5e0 (name INFERRED): grip pressed with an empty hand slot: takes the item from the body socket the hand is at. */
+	void TakeItemFromBodySocket(bool bLeftHand, const FVector& HandLocation, bool& bCooldown, EA2ItemSlot HandSlot, EA2ItemSlot& HomeSlot, FTimerHandle& CooldownTimer);
+	/** shipping 0x1455cd950 (name INFERRED): grip released with an item in hand: stores it in the body socket the hand is at, else ReleaseHeldCosmetic. */
+	void StoreItemInBodySocket(bool bLeftHand, const FVector& HandLocation, bool& bCooldown, EA2ItemSlot HandSlot, EA2ItemSlot& HomeSlot, FTimerHandle& CooldownTimer);
+	/** The 1 s cooldown timer both helpers start (lambda 0x143e909a0 clears the flag; rate 1.0 0x1473e991c, no loop, first delay -1). */
+	void StartGripSwapCooldown(bool& bCooldown, FTimerHandle& CooldownTimer);
 	/** shipping sub_1454EFC70 */
 	bool IsCosmeticMaterialMetadataUnchanged(const FA2CosmeticMaterialMetadata& NewMetadata) const;
 	/** shipping sub_14542CE10 + sub_145425A80 + sub_144754EA0: the entity's FA2PlayerTransformsFragment. */

@@ -76,6 +76,7 @@
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
 #include "AVRPawn.h"
+#include "APlayerRenderer.h"
 #include "AVRPlayerController.h"
 #include "AModuleSlot.h"
 #include "UBallSpawnerComponent.h"
@@ -530,8 +531,8 @@ FVector ADiscEntity::GetGravityDirection()
 // native thunk 0x14536a160
 FVector ADiscEntity::GetLastGravityDirection()
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+	// inline in the thunk: UA2GravityComponent::GetLastGravityDir 0x142fbc1a0 on gravityComponent (+0x560), unchecked
+	return gravityComponent->GetLastGravityDir();
 }
 
 // native thunk 0x14536a1b0
@@ -660,7 +661,45 @@ void ADiscEntity::OnRep_ModuleSlot()
 // native thunk 0x14536a900
 void ADiscEntity::OnRep_PlayerWhoSpawnedThisBall()
 {
-	// TODO: reconstruct from IDA
+	// impl 0x1454081a0
+	if (!IsValid(PlayerWhoSpawnedThisBall)) // +0x490
+	{
+		return;
+	}
+	if (bIsHeartBall) // +0x5BC
+	{
+		PlayerWhoSpawnedThisBall->HeartBall = this; // +0x1B98
+		if (PlayerWhoSpawnedThisBall->IsLocallyControlled()) // vtable +0x7D8
+		{
+			PlayerWhoSpawnedThisBall->Client_GrabHeartBall(); // event caller 0x1453a4940
+		}
+	}
+	if (bIsPersonalBall) // +0x302
+	{
+		AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
+		if (IsValid(LocalPawn))
+		{
+			if (LocalPawn == PlayerWhoSpawnedThisBall)
+			{
+				LocalPawn->SetLocalClientPersonalBall(this); // 0x1455c6490
+				bIsPersonalBall = true;
+				if (IsValid(PlayerWhoSpawnedThisBall) && physicsSync != nullptr && !physicsSync->IsOwner()) // +0x598, 0x14547cd30
+				{
+					PlayerWhoSpawnedThisBall->AttemptTakeOwnershipProp(this, nullptr, physicsSync->PhysicsSyncRepData.timestamp, false, false); // 0x1455a6610, +0xC8
+				}
+			}
+			else if (LocalPawn->PersonalBall == this) // +0x1BA0
+			{
+				LocalPawn->SetLocalClientPersonalBall(nullptr);
+			}
+		}
+	}
+	PlayerWhoSpawnedThisBallEvent_Blueprint(); // event caller 0x1453691a0
+	APlayerRenderer* Renderer = PlayerWhoSpawnedThisBall->GetRenderer(); // 0x1455b3510
+	if (IsValid(Renderer))
+	{
+		Renderer->InvalidateCachedCosmetics(); // 0x1454c5cd0
+	}
 }
 
 // native thunk 0x14536a920
@@ -828,7 +867,8 @@ void ADiscEntity::SetVelocity(const FVector& vel)
 // native thunk 0x14536c6e0
 void ADiscEntity::SetVisibilityOfDiscComponents(bool newVisibility)
 {
-	// TODO: reconstruct from IDA
+	// impl 0x144a32730 (CL 31419 native; 5 callers): one byte store
+	bOutlineVisible = newVisibility; // +0x305
 }
 
 // native thunk 0x14536c790
