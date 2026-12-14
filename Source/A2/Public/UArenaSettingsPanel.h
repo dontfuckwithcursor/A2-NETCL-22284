@@ -5,6 +5,7 @@
 #include "A2Types.h"
 #include "Blueprint/UserWidget.h"
 #include "Engine/TimerHandle.h"
+#include "NetVarRef.h"
 #include "UArenaSettingsPanel.generated.h"
 
 class AModuleSlot;
@@ -65,6 +66,10 @@ public:
 	TObjectPtr<AModuleSlot> ModuleSlot; // 0x0360
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString SlotID; // 0x0368
+	// non-reflected, shipping +0x378..+0x397: config.allowArenaSettingsPanel bool subscription made by GetModuleSlot (0x14556edc0). Name INFERRED.
+	FNetVarSubscriptionHandle AllowArenaSettingsPanelSubscription;
+	// 0x1455949c0 (non-reflected; name from the subscription's debug string): OnArenaSettingsChanged.Broadcast(bAllowed)
+	void ToggleArenaSettings(const bool& bAllowed);
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void GetModuleSlot(); // thunk 0x1453575e0
