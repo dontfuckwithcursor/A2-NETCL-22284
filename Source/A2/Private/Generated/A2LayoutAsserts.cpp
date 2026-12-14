@@ -82,17 +82,19 @@
 // A2/Public/A2ConfigSchema.h
 static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Size) == 0x8, "FA2ConfigSchemaNode::Size +0x8 (A2ConfigSchema.h:27)");
 static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Offset) == 0xC, "FA2ConfigSchemaNode::Offset +0xC (A2ConfigSchema.h:28)");
-static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, End) == 0x10, "FA2ConfigSchemaNode::End +0x10 (A2ConfigSchema.h:29)");
-static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, bIsGroup) == 0x14, "FA2ConfigSchemaNode::bIsGroup +0x14 (A2ConfigSchema.h:30)");
-static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Type) == 0x18, "FA2ConfigSchemaNode::Type +0x18 (A2ConfigSchema.h:31)");
-static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Unused24) == 0x24, "FA2ConfigSchemaNode::Unused24 +0x24 (A2ConfigSchema.h:33)");
+static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Index) == 0x10, "FA2ConfigSchemaNode::Index +0x10 (A2ConfigSchema.h:29)");
+static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, End) == 0x14, "FA2ConfigSchemaNode::End +0x14 (A2ConfigSchema.h:30)");
+static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, bIsGroup) == 0x18, "FA2ConfigSchemaNode::bIsGroup +0x18 (A2ConfigSchema.h:31)");
+static_assert(STRUCT_OFFSET(FA2ConfigSchemaNode, Type) == 0x1C, "FA2ConfigSchemaNode::Type +0x1C (A2ConfigSchema.h:32)");
 static_assert(STRUCT_OFFSET(FA2ConfigSchemaFloat, Default) == 0x28, "FA2ConfigSchemaFloat::Default +0x28 (A2ConfigSchema.h:61)");
 static_assert(STRUCT_OFFSET(FA2ConfigSchemaGroup, Unused28) == 0x28, "FA2ConfigSchemaGroup::Unused28 +0x28 (A2ConfigSchema.h:78)");
+static_assert(STRUCT_OFFSET(FA2ConfigSchemaGroup, IndexEnd) == 0x2C, "FA2ConfigSchemaGroup::IndexEnd +0x2C (A2ConfigSchema.h:79)");
 static_assert(STRUCT_OFFSET(FA2ConfigSchemaGroup, ChildMap) == 0x40, "FA2ConfigSchemaGroup::ChildMap +0x40 (A2ConfigSchema.h:80)");
 static_assert(STRUCT_OFFSET(FA2ConfigValueBlock, Flag000) == 0x0, "FA2ConfigValueBlock::Flag000 +0x0 (A2ConfigSchema.h:93)");
 static_assert(STRUCT_OFFSET(FA2ConfigValueBlock, Values) == 0x1, "FA2ConfigValueBlock::Values +0x1 (A2ConfigSchema.h:94)");
 static_assert(STRUCT_OFFSET(FA2ConfigValueBlock, Pad_ABF) == 0xABF, "FA2ConfigValueBlock::Pad_ABF +0xABF (A2ConfigSchema.h:96)");
 static_assert(STRUCT_OFFSET(FA2ConfigKey, Offset) == 0x0, "FA2ConfigKey::Offset +0x0 (A2ConfigSchema.h:111)");
+static_assert(STRUCT_OFFSET(FA2ConfigKey, Index) == 0x4, "FA2ConfigKey::Index +0x4 (A2ConfigSchema.h:112)");
 // A2/Public/A2StationDashboardClient.h
 static_assert(STRUCT_OFFSET(FDashboardApiRequest, Request) == 0x0, "FDashboardApiRequest::Request +0x0 (A2StationDashboardClient.h:77)");
 // A2/Public/A2Types.h

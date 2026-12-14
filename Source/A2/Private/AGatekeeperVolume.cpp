@@ -1,4 +1,5 @@
 #include "AGatekeeperVolume.h"
+#include "UA2Config.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "UA2OnlineCommunicationsComponent.h"
@@ -76,7 +77,28 @@ void AGatekeeperVolume::CollectLockedIndicators()
 // native thunk 0x145375aa0
 void AGatekeeperVolume::HandleNetVarUpdate()
 {
-	// TODO: reconstruct from IDA
+
+	// 0x145441a90: one config.gateKeeperVolumes lock per EGatekeeperType; a set lock switches the required permission
+	bLockedByType[0] = *reinterpret_cast<const bool*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::circuitLoungeLocked));
+	if (bLockedByType[0])
+	{
+		PermissionName = (EStationDashboardPermission)39;
+	}
+	bLockedByType[1] = *reinterpret_cast<const bool*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::driftplexLocked));
+	if (bLockedByType[1])
+	{
+		PermissionName = (EStationDashboardPermission)40;
+	}
+	bLockedByType[2] = *reinterpret_cast<const bool*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::complexLocked));
+	if (bLockedByType[2])
+	{
+		PermissionName = (EStationDashboardPermission)41;
+	}
+	bLockedByType[3] = *reinterpret_cast<const bool*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::officeLocked));
+	if (bLockedByType[3])
+	{
+		PermissionName = (EStationDashboardPermission)42;
+	}
 }
 
 // native thunk 0x145375b80

@@ -86,6 +86,7 @@
 // NOTE: Finding: input handlers use FEnhancedInputActionHandlerValueSignature (BindAction template 0x1453b6230/0x14550DDF0[22284], non-inlined copy 0x14550DD40[22284]);
 // NOTE:   void() handlers use 0x1453df2e0/0x145491050[22284]. Trigger/grip "pressed" threshold is 0.5f. vtable slot 455 = APlayerController::SetupInputComponent.
 #include "AVRPlayerController.h"
+#include "UA2SessionSubsystem.h"
 #include "AVRPawn.h"
 #include "UA2PlayerEntity.h"
 #include "AVRGorillaPawn.h"
@@ -699,11 +700,31 @@ bool AVRPlayerController::GetThrustersOn() const
 	return bThrustersOn;
 }
 
+// 0x1454c3e00
+bool AVRPlayerController::HasFleetPermission(const TArray<FFleetPermEnum>& Permissions, const EStationDashboardPermission& Permission, bool IgnoreAdmin, bool bRequireGlobalPermission)
+{
+	const FString FleetId = UA2SessionSubsystem::CurrentFleetId; // copied up front (global 0x149d7c1a8)
+	const FFleetPermEnum* Found = Permissions.FindByPredicate([&](const FFleetPermEnum& Entry)
+	{
+		return Entry.Permission == Permission || (Entry.Permission == EStationDashboardPermission::Admin && !IgnoreAdmin);
+	});
+	if (Found == nullptr)
+	{
+		return false;
+	}
+	if (bRequireGlobalPermission)
+	{
+		return Found->FleetId.IsNone();
+	}
+	return Found->FleetId == FName(*FleetId) || Found->FleetId.IsNone(); // 0x141149ae0 (FNAME_Add)
+}
+
 // native thunk 0x1453d3c00
 bool AVRPlayerController::HasStationDashboardPermission(const EStationDashboardPermission& Permission, const bool IgnoreAdmin, const bool bRequireGlobalPermission) const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+
+	// impl 0x1455d4af0
+	return HasFleetPermission(StationDashboardPermissions, Permission, IgnoreAdmin, bRequireGlobalPermission); // +0x918
 }
 
 // native thunk 0x1453d3ea0

@@ -331,6 +331,9 @@ public:
 	bool GetThrustersOn() const; // thunk 0x1453d3be0
 	UFUNCTION(BlueprintPure, Category="A2")
 	bool HasStationDashboardPermission(const EStationDashboardPermission& Permission, const bool IgnoreAdmin, const bool bRequireGlobalPermission) const; // thunk 0x1453d3c00
+	// 0x1454c3e00 (all five callers are in this class): the first entry granting Permission (or Admin unless IgnoreAdmin) decides; a
+	// global entry (FleetId None) always passes, a fleet entry only for the current fleet, and bRequireGlobalPermission accepts global entries only.
+	static bool HasFleetPermission(const TArray<FFleetPermEnum>& Permissions, const EStationDashboardPermission& Permission, bool IgnoreAdmin, bool bRequireGlobalPermission);
 	UFUNCTION()
 	void OnLevelEditorRolePossiblySet(); // thunk 0x1453d3ea0
 	UFUNCTION()
