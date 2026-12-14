@@ -43,6 +43,8 @@
 // NOTE:   generators 0x145432a40[22284] / 0x145433210[22284] and the +0x70 delegate (UA2VOIPSubsystem is not owned here).
 #include "UA2OnlineCommunicationsComponent.h"
 #include "UA2VOIPSubsystem.h"
+#include "UA2FeatureFlagSubsystem.h"
+#include "Engine/Engine.h"
 #include "UA2AuthSubsystem.h"
 #include "HAL/IConsoleManager.h"
 #include "GameFramework/Actor.h"
@@ -163,6 +165,53 @@ void UA2OnlineCommunicationsComponent::TickComponent(float DeltaTime, ELevelTick
 		// subsystem's Vivox channel session. TODO(vivox): decode 0x1454798a0[22284] (fix the IDA bounds of 0x145478020[22284]) once the plugin exists.
 		(void)bPositionUpdated;
 	}
+}
+// CL 31419 0x1454c0d40
+void UA2OnlineCommunicationsComponent::OnGodVoiceInput(const FInputActionValue& Value)
+{
+	const bool bPressed = Value.Get<bool>();
+	if (VOIPSubsystem == nullptr) // +0x1A0
+	{
+		return;
+	}
+	if (!bPressed)
+	{
+		VOIPSubsystem->StopGlobalVoice(); // 0x145217840
+		return;
+	}
+	const AVRPlayerController* Controller = Cast<AVRPlayerController>(GetOwner()); // +0x98
+	const EStationDashboardPermission Permission = EStationDashboardPermission::GlobalVoip; // 36
+	if (Controller != nullptr && Controller->HasStationDashboardPermission(Permission, false, false)) // 0x1455d4af0
+	{
+		VOIPSubsystem->StartGlobalVoice(); // 0x1452176f0
+		return;
+	}
+	if (UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>()) // 0x1454254a0
+	{
+		FA2FeatureFlag DevModeFlag;
+		FeatureFlags->GetFeatureFlag(FName(TEXT("IsDevMode")), DevModeFlag); // 0x1453c6d80
+		if (DevModeFlag.Defined && DevModeFlag.BoolVal)
+		{
+			VOIPSubsystem->StartGlobalVoice();
+		}
+	}
+}
+// CL 31419 0x1454cc350
+void UA2OnlineCommunicationsComponent::OnPushToTalkInput(const FInputActionValue& Value)
+{
+	const bool bPressed = Value.Get<bool>();
+	if (VOIPSubsystem == nullptr || LocalVRPawn == nullptr) // +0x1A0 / +0x1A8
+	{
+		return;
+	}
+	const EA2MicSetting MicSetting = LocalVRPawn->SettingsAndSafetyData.MicSetting; // pawn +0x1CD4
+	if (MicSetting != EA2MicSetting::PushToTalk && MicSetting != EA2MicSetting::PushToMute)
+	{
+		return;
+	}
+	const bool bMuted = bPressed != (MicSetting == EA2MicSetting::PushToTalk);
+	VOIPSubsystem->MuteInput(bMuted); // 0x145214fa0
+	LocalVRPawn->SetHUDMicMutedIconVisible(bMuted); // 0x1455c6320
 }
 // shipping 0x1454438a0[22284]
 void UA2OnlineCommunicationsComponent::StartPushToTalk(const FInputActionValue& Value)

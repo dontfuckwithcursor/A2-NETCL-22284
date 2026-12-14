@@ -59,6 +59,9 @@
 #include "Engine/GameInstance.h"
 #include "Algo/Sort.h"
 #include "UA2ReplaySystem.h"
+#include "UVRPawnTickPool.h"
+#include "ABallSimManager.h"
+#include "Kismet/GameplayStatics.h"
 
 // 0x14542c7a0. Parent ctor called without an incoming initializer -> default constructor.
 AAxGameState::AAxGameState()
@@ -137,16 +140,40 @@ void AAxGameState::PostInitializeComponents()
 	Super::PostInitializeComponents();
 }
 
-// 0x14543ea70
+// 0x14543ea70: Target (+0x28) -> TickPrePhysics(DeltaTime, TickGroup byte +0x8)
 void AAxGameState::FAxTickFunction::ExecuteTick(float DeltaTime, ELevelTick TickType, ENamedThreads::Type CurrentThread, const FGraphEventRef& MyCompletionGraphEvent)
 {
-	// shipping tests the byte at +0x8 of the tick function (TickGroup) against 0
-	if (Target && TickGroup == TG_PrePhysics)
+	if (Target)
 	{
-		if (UAxMassEntitySystem* MassSystem = Target->GetWorld()->GetSubsystem<UAxMassEntitySystem>())
-		{
-			MassSystem->ExecutePrePhysicsProcessors(DeltaTime); // 0x144e5dcf0[22284]
-		}
+		Target->TickPrePhysics(DeltaTime, TickGroup);
+	}
+}
+
+// 0x14545a160
+void AAxGameState::TickPrePhysics(float DeltaTime, ETickingGroup InTickGroup)
+{
+	if (InTickGroup != TG_PrePhysics)
+	{
+		return;
+	}
+	UWorld* World = GetWorld();
+	if (UAxMassEntitySystem* MassSystem = World->GetSubsystem<UAxMassEntitySystem>()) // 0x14521af80
+	{
+		MassSystem->ExecutePrePhysicsProcessors(DeltaTime); // 0x14521b8b0
+	}
+	// UGameplayStatics::GetActorOfClass(AA2RollbackManager) (0x143909e20), then a direct call to the empty COMDAT 0x140faad80 with
+	// DeltaTime: no effect.
+	if (UVRPawnTickPool* PawnPool = World->GetSubsystem<UVRPawnTickPool>()) // world +0x838 collection, 0x143f709c0
+	{
+		PawnPool->TickActors(DeltaTime); // 0x14469de00
+	}
+	if (!IsValid(BallSimManager)) // +0x3E8
+	{
+		BallSimManager = Cast<ABallSimManager>(UGameplayStatics::GetActorOfClass(World, ABallSimManager::StaticClass())); // 0x143909e20
+	}
+	if (BallSimManager)
+	{
+		BallSimManager->Tick(DeltaTime); // vtable slot 158
 	}
 }
 

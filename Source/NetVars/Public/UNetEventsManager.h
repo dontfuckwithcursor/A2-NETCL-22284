@@ -257,6 +257,10 @@ public:
 	// slot 91 (0x1446ea660)
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 
+	// 0x1446d1f60 (name INFERRED; caller AVRPawn::BeginPlay for the local pawn): a non-authority manager adopts Bridge as myBridge and moves
+	// the client-events flag (+0xB4) from the old bridge to it.
+	void AdoptLocalBridge(UNetEventsBridge* Bridge);
+
 	// 0x1446e4ee0: runs the listeners registered for EventID (server listeners only when bHasAuthority).
 	void TriggerEvent(const FString& EventID);
 	// 0x14466a240[22284]: same, with a serialized payload (read through FMemoryReader).

@@ -39,4 +39,8 @@ public:
 
 	// 0x145214fe0 (non-reflected; name INFERRED): the same on the output devices (client vt+0x30).
 	void MuteOutput(const bool bMute);
+	// 0x1452176f0 / 0x145217840 (non-reflected; names INFERRED): while the Vivox login (+0x250 == 1) and session (+0x268, state 2) are
+	// up, switch transmission to the global channel (+0x108, input volume -7) and back to the normal channel (+0xB8, volume 0).
+	void StartGlobalVoice();
+	void StopGlobalVoice();
 };

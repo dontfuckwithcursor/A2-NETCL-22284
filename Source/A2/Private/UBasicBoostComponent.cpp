@@ -360,10 +360,10 @@ void UBasicBoostComponent::StartChargingImpulse()
 	bChargingImpulse = true;
 }
 
-// slot 121, 0x1454cde70[22284]: energy recharge (after the recharge delay, up to the zone limit), impulse cancel and cooldown timers
-void UBasicBoostComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+// slot 149, 0x145571cf0 (CL 22284: TickComponent 0x1454cde70[22284]): energy recharge (after the recharge delay, up to the zone limit),
+// impulse cancel and cooldown timers. The getters are inlined in shipping.
+void UBasicBoostComponent::TickBoost(float DeltaTime)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	if (bBoostEconomyEnabled || bForceZoneBoostEconomy)
 	{
 		if (RechargeDelayTimer > 0.f)

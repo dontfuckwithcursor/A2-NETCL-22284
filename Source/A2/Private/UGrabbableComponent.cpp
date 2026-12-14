@@ -174,3 +174,44 @@ void UGrabbableComponent::SetLocalGrabbingDisabled(bool bDisabled)
 	bDisableLocalGrabbing = bDisabled; // +0x651
 }
 
+// 0x145533490
+bool UGrabbableComponent::IsGrabDisabled() const
+{
+	if (bDisableLocalGrabbing || bDisableGrabbing) // +0x651, +0x650
+	{
+		return true;
+	}
+	return GrabDisabledUntilTime > GetWorld()->TimeSeconds; // +0x654 vs World +0x6C0
+}
+
+// 0x14556a630
+void UGrabbableComponent::BroadcastEndClimb(UGrabComponent* InGrabber)
+{
+	OnEndClimb.Broadcast(InGrabber); // +0x2B8
+}
+
+// 0x14557bc10
+void UGrabbableComponent::ClearGrabber(UGrabComponent* InGrabber)
+{
+	if (InGrabber == Grabber) // +0x278
+	{
+		OnReleased.Broadcast(Grabber); // +0x2D8
+		Grabber = nullptr;
+		bIsGrabbed = false; // +0x272
+	}
+}
+
+// 0x145586440 (UGrabbableComponent, name INFERRED): world transform the held prop should take for the hand. Free = Inverse(GrabToHand) * Hand;
+// the constrained modes (0x14558ae40 / 0x14558c900 / 0x14555e520+0x145587eb0 / 0x14558a190 / 0x1455875f0) are not reconstructed yet and
+// keep the primitive where it is (the switch's default result).
+FTransform UGrabbableComponent::ComputeHeldTransform(AActor* HeldActor, UPrimitiveComponent* Primitive, const FTransform& HandTransform, const FTransform& GrabToHandTransform) const
+{
+	switch (ConstrainedMovement) // +0x338
+	{
+	case EGrabbableConstrainedMovement::Free:
+		return GrabToHandTransform.Inverse() * HandTransform;
+	default:
+		// TODO(ida31419 stub): constrained grab solvers, see D-31419-STUBS
+		return Primitive->GetComponentTransform(); // +0x1E0
+	}
+}

@@ -596,6 +596,9 @@
 #include "UA2SoundComponent.h"
 #include "UBallSpawnerComponent.h"
 #include "UBasicBoostComponent.h"
+#include "UA2MassAttractorComponent.h"
+#include "Engine/OverlapResult.h"
+#include "URollbackGrabberRef.h"
 #include "UNetEventsBridge.h"
 #include "UNetVarsBridge.h"
 #include "UHUDIndicatorComponent.h"
@@ -657,6 +660,9 @@
 #include "UA2ModerationSubsystem.h"
 #include "AAxGameState.h"
 #include "UA2RollbackPlayer.h"
+#include "URollbackPlayerConfig.h"
+#include "UA2PlatformMessagesSubsystem.h"
+#include "AA2RollbackManager.h"
 #include "ALevelEditorPawn.h"
 #include "ULevelEditorMinimalSubsystem.h"
 #include "Engine/BlueprintGeneratedClass.h"
@@ -671,6 +677,14 @@
 #include "A2Log.h"
 #include "CoreGlobals.h"
 #include "UA2CTFParticipantComponent.h"
+#include "UA2HapticsComponent.h"
+#include "UA2PledgeCoreComponent.h"
+#include "UA2PlayerTeamComponent.h"
+#include "UA2PawnNetInputComponent.h"
+#include "UA2PreventQuestCheatingComponent.h"
+#include "UA2PlayerModerationComponent.h"
+#include "UAxMothershipTransactionComponent.h"
+#include "UVRPawnTickPool.h"
 
 AVRPawn* AVRPawn::LocalInstance = nullptr;
 AVRPawn::FOnAnyPawnArenaSlotEvent AVRPawn::OnAnyPlayerEnteredArena;
@@ -698,8 +712,333 @@ void AVRPawn::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeP
 
 AVRPawn::AVRPawn()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419 ctor 0x14559ee10 (0x30b5 bytes). Reflected defaults from the constant stores (struct members by the 31419 reflection
+	// offsets); non-reflected members keep their in-class initialisers in AVRPawn.h.
+	LocalFreqData.bCanHoldBall = true;             // dword +0xE70 (LocalFreqData +0x98) = 0x00000100
+	LocalFreqData.CurrentBigChinDistance = 50;     // dword +0xE74 = 0xFFFF3200
+	LocalFreqData.headToFloorDistance = 0xFFFF;
+	SettingsAndSafetyData.AnnouncerVolume = 0.8f;  // +0x1CD0
+	SettingsAndSafetyData.MusicVolume = 0.8f;      // +0x1CD8
+	SettingsAndSafetyData.SoundEffectsVolume = 0.8f; // +0x1CDC
+	SettingsAndSafetyData.VOIPVolume = 0.8f;       // +0x1CE0
+	SettingsAndSafetyData.bShowHUDBrackets = true; // dword +0x1CEC = 1
+	SettingsAndSafetyData.PersonalBubbleSize = (EA2PersonalBubbleSize)1; // byte +0x1CF0
+	PersonalBubbleConfigs[0].OuterRadius = 1.0f;   // +0x1CF8.. (overwritten at the end of the ctor)
+	PersonalBubbleConfigs[0].InnerRadius = 0.25f;
+	PersonalBubbleConfigs[1].OuterRadius = 1.0f;
+	PersonalBubbleConfigs[1].InnerRadius = 0.25f;
+	PersonalBubbleConfigs[2].OuterRadius = 1.0f;
+	PersonalBubbleConfigs[2].InnerRadius = 0.25f;
+	RuntimePersonalBubbleSize = (EA2PersonalBubbleSize)1; // word +0x1D10 = 0x0100
+	SpeedLinesProperties.AccumulatedVelocity = 0.f;                          // +0x1D50
+	SpeedLinesProperties.AccumulatedVelocityLossInterpolationSpeed = 225.0f; // +0x1D54
+	SpeedLinesProperties.AccumulatedVelocityMaximum = 400.0f;                // +0x1D58
+	SpeedLinesProperties.CircleLocationRadius = 50.0f;                       // +0x1D5C
+	SpeedLinesProperties.FastLinesSpawnPeriod = 0.1f;                        // +0x1D60
+	SpeedLinesProperties.LifeSpanRange = FVector2D((double)0.3f, (double)0.4f); // +0x1D98
+	SpeedLinesProperties.LinesSpawnPeriod = 0.2f;                            // +0x1DA8
+	SpeedLinesProperties.MinimumVelocityForSpeedLines = 600.0f;              // +0x1DAC
+	SpeedLinesProperties.ScaleRange = FVector2D(6.0, 12.0);                  // +0x1DB0
+	SpeedLinesProperties.Scale = FVector2D((double)6.4f, (double)0.09f);     // +0x1DC0
+	SpeedLinesProperties.TargetDistance = 100.0f;                            // +0x1DF0
+	SpeedLinesProperties.VelocityForLines = 950.0f;                          // +0x1DF8
+	// byte +0x3A &= ~2: PrimaryActorTick.bCanEverTick = false (CL 31419 pawns tick from UVRPawnTickPool, see BeginPlay)
+	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;                    // byte +0x67 |= 8
+	NetUpdateFrequency = 45.0f;            // +0x180
+	NetCullDistanceSquared = 10000000000.0f; // +0x178
+	SetReplicatingMovement(false);         // 0x143510ad0
+	bOnlyRelevantToOwner = false;          // byte +0x64 &= ~4
+
+	LeftUITouchingBufferMaxDistanceIn = 4.0f;  // +0x6B8
+	RightUITouchingBufferMaxDistanceIn = 4.0f; // +0x718
+	TouchUIBufferCancelDistance = 20.0f;       // +0x774
+	defaultRotationMode = (ERotationMode)9;    // word +0x9F8 = 0x0909
+	rotationMode = (ERotationMode)9;
+	SmoothQuatTurnSpeed = 5.0f;
+	ReorientTurnSpeedDampener = 0.001f;
+	manualReorientScale = 0.35f;
+	smoothReorientationSpeed = 300.0f;
+	HandReorientationParams.ReorientationScale = 0.3f; // +0xA0C
+	HandReorientationParams.LerpIn = 5.0f;
+	HandReorientationParams.LerpOut = 0.0f;
+	HandReorientationParams.LerpOutRangeDegrees = 10.0f;
+	HandReorientationParams.MinHorizontalSwimHandSpeed = 0.5f;
+	HandReorientationParams.LingerTime = 0.05f;
+	HandReorientationParams.bRequireSurfaceContact = false;
+	bCanGrabOtherPawns = true;          // +0xF38
+	QueuedRotationMode = (ERotationMode)9; // dword +0x16F8 = 0x01090000
+	PlayerIndex = 1;
+	PreferredHand = (EPlayerHand)1;     // +0x1A98
+	RightHandItemHomeSlot = (EA2ItemSlot)12; // +0x1AF2
+	Health = 100.0f;                    // +0x1B1C
+	MaximumHealth = 100.0f;             // +0x1B20
+	bHeartCoreProxyVisible = true;      // +0x1BB0
+
+	// UA2Config values (CL 31419 ctor 0x14559ee10: 57 stores, pointers into the value block (UA2Config::GetConfigValues = 0x1452ffb20 +0x130)
+	// or value copies; key order as in shipping).
+	CfgPushOffAlwaysAdds = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::pushOffAlwaysAdds);
+	CfgPushOffMomentumProjects = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::pushOffMomentumProjects);
+	CfgHeadBounceRestitution = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::headBounceRestitution);
+	CfgHeadBounceFriction = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::headBounceFriction);
+	CfgInitialPushOffMaxSpeedDelta = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::initialPushOffMaxSpeedDelta);
+	CfgEnableBoost = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBoost);
+	bEnableBrake = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBrake);
+	CfgShouldClampSpeedOnGrabbed = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::shouldClampSpeedOnGrabbed);
+	CfgClampSpeedOnGrabbed = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::clampSpeedOnGrabbed);
+	CfgBigBoosterOnHand = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::bigBoosterOnHand);
+	CfgDiscInteractionDebug = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::discInteractionDebug);
+	CfgClientPredictedHits = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::clientPredictedHits);
+	CfgEnableStaticGrabbing = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableStaticGrabbing);
+	CfgEnableEdgeOnlyStaticGrabbing = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableEdgeOnlyStaticGrabbing);
+	CfgEnablePunch = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enablePunch);
+	CfgEnableHandPropBounce = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableHandPropBounce);
+	CfgMagnetBallUsesGrip = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::magnetBallUsesGrip);
+	CfgCanHold = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canHold);
+	CfgEnableMagnetBall = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableMagnetBall);
+	CfgMagnetBallStrength = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::magnetBallStrength);
+	CfgEnableBallControlHandling = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBallControlHandling);
+	CfgEnableBallPaddleHandling = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBallPaddleHandling);
+	CfgEnableBallPhysicsHandling = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBallPhysicsHandling);
+	CfgEnableBallDragAfterHit = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBallDragAfterHit);
+	CfgEnableBallDragAlwaysOn = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBallDragAlwaysOn);
+	CfgEnableBallDragSpinBounces = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableBallDragSpinBounces);
+	CfgCanMagnetHandStopAnySurface = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canMagnetHandStopAnySurface);
+	CfgCanTackleInitiator = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::canTackleInitiator);
+	CfgEnableLaserPointers = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableLaserPointers);
+	CfgPushOffMomentumGainCooldown = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::pushOffMomentumGainCooldown);
+	CfgPushOffMomentumBounce = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::pushOffMomentumBounce);
+	CfgTransferMomentumOnGrab = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::transferMomentumOnGrab);
+	CfgTransferMomentumStrength = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::transferMomentumStrength);
+	CfgStunOnTackle = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::stunOnTackle);
+	CfgStunSelfOnTackle = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::stunSelfOnTackle);
+	CfgTackleEnemyTeamOnly = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleEnemyTeamOnly);
+	CfgLeechAlsoTackles = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::leechAlsoTackles);
+	CfgTackleMinSpeed = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleMinSpeed);
+	CfgTackleBehindLeechAngle = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleBehindLeechAngle);
+	CfgTackleMinLeechSpeed = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleMinLeechSpeed);
+	CfgTackleMinDropSpeed = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleMinDropSpeed);
+	CfgMinVelForSlide = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::minVelForSlide);
+	CfgHandsNoSlideImpactAngle = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::handsNoSlideImpactAngle);
+	CfgSlidingNormalForceMin = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::slidingNormalForceMin);
+	CfgSlidingNormalForceMax = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::slidingNormalForceMax);
+	CfgSlidingFrictionStrength = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::slidingFrictionStrength);
+	CfgUseRollbackPlayer = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enablePlayerRollback);
+	CfgTackleDisableGrabTime = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableGrabTime);
+	CfgTackleDisableBallCollisionMinTime = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableBallCollisionMinTime);
+	CfgTackleDisableBallCollisionMaxTime = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableBallCollisionMaxTime);
+	CfgTackleDisableBallCollisionMinSpeedThreshold = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableBallCollisionMinSpeedThreshold);
+	CfgTackleDisableBallCollisionMaxSpeedThreshold = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableBallCollisionMaxSpeedThreshold);
+	CfgTackleDisableBallCollisionTimeThreshold = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableBallCollisionTimeThreshold);
+	CfgTackleDisableBallCollisionTacklerMinSpeedThreshold = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleDisableBallCollisionTacklerMinSpeedThreshold);
+	CfgTackleAnchorTackleSpeed = A2ConfigValuePtr<const float>(UA2Config::GetConfigValues(this), A2ConfigKeys::tackleAnchorTackleSpeed);
+	bEnableThrusters = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::enableThrusters);
+	CfgSpeedLines = A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::speedLines);
+
+	// Components. Byte +0x91 |= 0x80 on most of them = bNeverNeedsRenderUpdate (UE_A2 UActorComponent bitfield order).
+	rootCollision = CreateDefaultSubobject<USphereComponent>(TEXT("SphereComp"));
+	rootCollision->bNeverNeedsRenderUpdate = true;
+	rootCollision->InitSphereRadius(10.0f); // +0x550
+	rootCollision->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName, true); // vtable +0x738, global 0x149b1ac90
+	rootCollision->CanCharacterStepUpOn = ECB_No; // +0x293
+	rootCollision->SetShouldUpdatePhysicsVolume(true); // 0x1437dfdb0
+	rootCollision->SetCanEverAffectNavigation(false);  // 0x143717ce0
+	RootComponent = rootCollision;
+
+	// byte +0x195 |= 0x20 = bUseAttachParentBound (SceneComponent bits shifted by the fork's AxHiddenBits)
+	headLocal = CreateDefaultSubobject<USceneComponent>(TEXT("Head"));
+	headLocal->bUseAttachParentBound = true;
+	headLocal->bNeverNeedsRenderUpdate = true;
+	headLocal->SetupAttachment(rootCollision); // 0x1437e2330
+	LeftHandLocal = CreateDefaultSubobject<USceneComponent>(TEXT("LeftHand"));
+	LeftHandLocal->bUseAttachParentBound = true;
+	LeftHandLocal->bNeverNeedsRenderUpdate = true;
+	LeftHandLocal->SetupAttachment(rootCollision);
+	RightHandLocal = CreateDefaultSubobject<USceneComponent>(TEXT("RightHand"));
+	RightHandLocal->bUseAttachParentBound = true;
+	RightHandLocal->bNeverNeedsRenderUpdate = true;
+	RightHandLocal->SetupAttachment(rootCollision);
+
+	// Hand spheres: radius .rdata 0x1496fa7a0 (3.65f); SetGenerateOverlapEvents(false) 0x143796f90; byte +0x26A |= 0x40 = bReturnMaterialOnMove.
+	// CL 31419 binds the hand overlap delegates in BeginPlay, not here.
+	rightHandCollision = CreateDefaultSubobject<USphereComponent>(TEXT("RightHandCollision"));
+	rightHandCollision->InitSphereRadius(3.65f);
+	rightHandCollision->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName, true);
+	rightHandCollision->SetGenerateOverlapEvents(false);
+	rightHandCollision->CanCharacterStepUpOn = ECB_No;
+	rightHandCollision->bNeverNeedsRenderUpdate = true;
+	rightHandCollision->SetShouldUpdatePhysicsVolume(true);
+	rightHandCollision->SetCanEverAffectNavigation(false);
+	rightHandCollision->bReturnMaterialOnMove = true;
+	leftHandCollision = CreateDefaultSubobject<USphereComponent>(TEXT("LeftHandCollision"));
+	leftHandCollision->InitSphereRadius(3.65f);
+	leftHandCollision->SetCollisionProfileName(UCollisionProfile::Pawn_ProfileName, true);
+	leftHandCollision->SetGenerateOverlapEvents(false);
+	leftHandCollision->bReturnMaterialOnMove = true;
+	leftHandCollision->bNeverNeedsRenderUpdate = true;
+	leftHandCollision->CanCharacterStepUpOn = ECB_No;
+	leftHandCollision->SetShouldUpdatePhysicsVolume(true);
+	leftHandCollision->SetCanEverAffectNavigation(false);
+
+	// UI spheres (radius 2.6 / hover 5.0), "OverlapOnlyUI", SetGenerateOverlapEvents(false), attached to the root, SetAutoActivate(false)
+	// (vtable +0x2E0).
+	RightUICollision = CreateDefaultSubobject<USphereComponent>(TEXT("Right UI Collision"));
+	RightUICollision->InitSphereRadius(2.6f);
+	RightUICollision->SetCollisionProfileName(FName(TEXT("OverlapOnlyUI")), true);
+	RightUICollision->SetGenerateOverlapEvents(false);
+	RightUICollision->SetupAttachment(rootCollision);
+	RightUICollision->SetAutoActivate(false);
+	RightUICollision->bNeverNeedsRenderUpdate = true;
+	LeftUICollision = CreateDefaultSubobject<USphereComponent>(TEXT("Left UI Collision"));
+	LeftUICollision->InitSphereRadius(2.6f);
+	LeftUICollision->SetCollisionProfileName(FName(TEXT("OverlapOnlyUI")), true);
+	LeftUICollision->SetGenerateOverlapEvents(false);
+	LeftUICollision->SetupAttachment(rootCollision);
+	LeftUICollision->SetAutoActivate(false);
+	LeftUICollision->bNeverNeedsRenderUpdate = true;
+	RightUIHoverCollision = CreateDefaultSubobject<USphereComponent>(TEXT("Right UI Hover Collision"));
+	RightUIHoverCollision->InitSphereRadius(5.0f);
+	RightUIHoverCollision->SetCollisionProfileName(FName(TEXT("OverlapOnlyUI")), true);
+	RightUIHoverCollision->SetGenerateOverlapEvents(false);
+	RightUIHoverCollision->SetupAttachment(rootCollision);
+	RightUIHoverCollision->SetAutoActivate(false);
+	RightUIHoverCollision->bNeverNeedsRenderUpdate = true;
+	LeftUIHoverCollision = CreateDefaultSubobject<USphereComponent>(TEXT("Left UI Hover Collision"));
+	LeftUIHoverCollision->InitSphereRadius(5.0f);
+	LeftUIHoverCollision->SetCollisionProfileName(FName(TEXT("OverlapOnlyUI")), true);
+	LeftUIHoverCollision->SetGenerateOverlapEvents(false);
+	LeftUIHoverCollision->SetupAttachment(rootCollision);
+	LeftUIHoverCollision->SetAutoActivate(false);
+	LeftUIHoverCollision->bNeverNeedsRenderUpdate = true;
+
+	WidgetInteractionComponentL = CreateDefaultSubobject<UWidgetInteractionComponent>(TEXT("LeftWidgetInteractionComponent"));
+	WidgetInteractionComponentL->SetupAttachment(LeftUICollision);
+	WidgetInteractionComponentL->bShowDebug = false; // byte +0x270
+	WidgetInteractionComponentL->SetAutoActivate(false);
+	WidgetInteractionComponentL->bNeverNeedsRenderUpdate = true;
+	WidgetInteractionComponentR = CreateDefaultSubobject<UWidgetInteractionComponent>(TEXT("RightWidgetInteractionComponent"));
+	WidgetInteractionComponentR->SetupAttachment(RightUICollision);
+	WidgetInteractionComponentR->bShowDebug = false;
+	WidgetInteractionComponentR->SetAutoActivate(false);
+	WidgetInteractionComponentR->bNeverNeedsRenderUpdate = true;
+
+	// Regrab boxes (CreateDefaultSubobject<UBoxComponent> 0x145599a80) and their grabbables (0x145599b20; byte +0x271 = bIsClimbable).
+	// SetBoxExtent 0x143750ec0 with .rdata 0x148689260 (14, 33, 14) / 0x148689250 (9, 27, 9).
+	regrabHeadCollision2 = CreateDefaultSubobject<UBoxComponent>(TEXT("RegrabHeadCollision2"));
+	regrabHeadCollision2->SetupAttachment(rootCollision);
+	regrabHeadCollision2->SetGenerateOverlapEvents(false);
+	regrabGrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("RegrabGrabbableComponent"));
+	regrabGrabbableComponent->SetupAttachment(regrabHeadCollision2);
+	regrabGrabbableComponent->bIsClimbable = true;
+	regrabGrabbableComponent->bNeverNeedsRenderUpdate = true;
+	regrabHeadCollision2->bNeverNeedsRenderUpdate = true;
+	regrabBodyCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("RegrabBodyCollision"));
+	regrabBodyCollision->SetupAttachment(rootCollision);
+	regrabBodyCollision->SetGenerateOverlapEvents(false);
+	regrabBodyCollision->SetBoxExtent(FVector(14.0, 33.0, 14.0), true);
+	regrabBodyGrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("RegrabBodyGrabbableComponent"));
+	regrabBodyGrabbableComponent->SetupAttachment(regrabBodyCollision);
+	regrabBodyGrabbableComponent->bIsClimbable = true;
+	regrabBodyCollision->bNeverNeedsRenderUpdate = true;
+	regrabBodyGrabbableComponent->bNeverNeedsRenderUpdate = true;
+	regrabShoulderCollision = CreateDefaultSubobject<UBoxComponent>(TEXT("RegrabShoulderCollision"));
+	regrabShoulderCollision->SetupAttachment(rootCollision);
+	regrabShoulderCollision->SetGenerateOverlapEvents(false);
+	regrabShoulderCollision->SetBoxExtent(FVector(9.0, 27.0, 9.0), true);
+	regrabShoulderGrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("RegrabShoulderGrabbableComponent"));
+	regrabShoulderGrabbableComponent->SetupAttachment(regrabShoulderCollision);
+	regrabShoulderGrabbableComponent->bIsClimbable = true;
+	regrabShoulderGrabbableComponent->bNeverNeedsRenderUpdate = true;
+	regrabShoulderCollision->bNeverNeedsRenderUpdate = true;
+
+	LeftGrabber = CreateDefaultSubobject<UGrabComponent>(TEXT("LeftGrabber"));
+	LeftGrabber->bNeverNeedsRenderUpdate = true;
+	RightGrabber = CreateDefaultSubobject<UGrabComponent>(TEXT("RightGrabber"));
+	RightGrabber->bNeverNeedsRenderUpdate = true;
+	HapticsPlayer = CreateDefaultSubobject<UA2HapticsComponent>(TEXT("HapticsPlayer")); // +0x6A8
+	HapticsPlayer->bNeverNeedsRenderUpdate = true;
+	VelocitySampler720.Init(10); // 0x145570f80 x8 (+0x7B8, +0x7F8, +0x8B8, +0x838, +0x938, +0x8F8, +0x878, +0x978)
+	VelocitySampler760.Init(10);
+	for (int32 Hand = 0; Hand < 2; ++Hand)
+	{
+		HandWorldVelocitySamplers[Hand].Init(10);
+		HandRelativeVelocitySamplers[Hand].Init(10);
+		HandPalmVelocitySamplers[Hand].Init(10);
+	}
+
+	heartBallSpawner = CreateDefaultSubobject<UBallSpawnerComponent>(TEXT("HeartBallSpawner"));
+	heartBallSpawner->bNeverNeedsRenderUpdate = true;
+	heartBallSpawner->SetupAttachment(rootCollision);
+	HeartCoreComponent = CreateDefaultSubobject<UA2HeartCoreComponent>(TEXT("HeartCore"));
+	HeartCoreComponent->bNeverNeedsRenderUpdate = true;
+	HeartCoreComponent->SetupAttachment(rootCollision);
+	HeartCoreSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("HeartCoreSound"));
+	HeartCoreSoundComponent->SetupAttachment(HeartCoreComponent);
+	HeartCoreComponent->SoundComponent = HeartCoreSoundComponent; // +0x528
+	// 0x1434e7670 = AActor::AddOwnedComponent (OwnedComponents +0x228), called explicitly for the pledge cores
+	LeftToolPledgeCoreComponent = CreateDefaultSubobject<UA2PledgeCoreComponent>(TEXT("LeftToolPledgeCore"));
+	LeftToolPledgeCoreComponent->bNeverNeedsRenderUpdate = true;
+	AddOwnedComponent(LeftToolPledgeCoreComponent);
+	RightToolPledgeCoreComponent = CreateDefaultSubobject<UA2PledgeCoreComponent>(TEXT("RightToolPledgeCore"));
+	RightToolPledgeCoreComponent->bNeverNeedsRenderUpdate = true;
+	AddOwnedComponent(RightToolPledgeCoreComponent);
+	GravityComponent = CreateDefaultSubobject<UA2GravityComponent>(TEXT("Gravity"));
+	TeamComponent = CreateDefaultSubobject<UA2PlayerTeamComponent>(TEXT("Team"));
+	TeamComponent->bNeverNeedsRenderUpdate = true;
+	netVarsBridge = CreateDefaultSubobject<UNetVarsBridge>(TEXT("NetVarsBridge"));
+	netEventsBridge = CreateDefaultSubobject<UNetEventsBridge>(TEXT("Net Events Bridge"));
+	BoostComponent = CreateDefaultSubobject<UBasicBoostComponent>(TEXT("BoostComponent"));
+	entity = CreateDefaultSubobject<UA2PlayerEntity>(TEXT("Entity"));
+	OutOfBoundsComponent = CreateDefaultSubobject<UA2OutOfBoundsComponent>(TEXT("OutOfBoundsComponent"));
+	WidgetInteractionComponent = CreateDefaultSubobject<UWidgetInteractionComponent>(TEXT("WidgetInteractionComponent"));
+	WidgetInteractionComponent->SetupAttachment(rootCollision);
+	WidgetInteractionComponent->bShowDebug = false;
+	WidgetInteractionComponent->SetAutoActivate(false);
+	WidgetInteractionComponent->bNeverNeedsRenderUpdate = true;
+	InteractionCursorRoot = CreateDefaultSubobject<USceneComponent>(TEXT("Interaction Cursor"));
+	InteractionCursorRoot->SetupAttachment(WidgetInteractionComponent);
+	InteractionCursorRoot->bNeverNeedsRenderUpdate = true;
+	NetInputComponent = CreateDefaultSubobject<UA2PawnNetInputComponent>(TEXT("PawnNetInputComponent")); // +0x1668
+	CTFParticipant = CreateDefaultSubobject<UA2CTFParticipantComponent>(TEXT("CTFParticipant")); // +0x1AA0
+	CTFParticipant->bNeverNeedsRenderUpdate = true;
+	// 0x145585ba0 = FSafeMoveUtil::Init(MOVECOMP_NoFlags, component)
+	safeMoveUtil.Init(MOVECOMP_NoFlags, rootCollision);
+	leftHandMoveUtil.Init(MOVECOMP_NoFlags, leftHandCollision);
+	rightHandMoveUtil.Init(MOVECOMP_NoFlags, rightHandCollision);
+
+	LODComponent = CreateDefaultSubobject<UA2LODComponent>(TEXT("LODComponent"));
+	LODComponent->bManualLOD = true; // byte +0xA8 = 1
+	LeftHandRechargeSoundAK = CreateDefaultSubobject<UA2SoundComponent>(TEXT("LeftHandRechargeSoundAK"));
+	LeftHandRechargeSoundAK->SetupAttachment(LeftHandLocal);
+	LeftHandRechargeSoundAK->bAutoActivate = false; // byte +0x92 &= ~4
+	RightHandRechargeSoundAK = CreateDefaultSubobject<UA2SoundComponent>(TEXT("RightHandRechargeSoundAK"));
+	RightHandRechargeSoundAK->SetupAttachment(RightHandLocal);
+	RightHandRechargeSoundAK->bAutoActivate = false;
+	PlayerQuestComponent = CreateDefaultSubobject<UA2PlayerQuestComponent>(TEXT("PlayerQuestComponent"));
+
+	// ItemSlots: 24 empty slots (CL 22284: 20)
+	for (int32 Index = 0; Index < 24; ++Index)
+	{
+		ItemSlots.Slots.Add(NAME_None);
+	}
+
+	RollbackPlayerComponent = CreateDefaultSubobject<UA2RollbackPlayer>(TEXT("RollbackPlayer")); // +0x7B0
+	ToolSpawnerComponent = CreateDefaultSubobject<UA2ToolSpawnerComponent>(TEXT("ToolSpawner"));
+	ToolSpawnerComponent->SetupAttachment(RootComponent);
+	ToolSpawnerComponent->bNeverNeedsRenderUpdate = true;
+	PreventQuestCheatingComponent = CreateDefaultSubobject<UA2PreventQuestCheatingComponent>(TEXT("PreventQuestCheating"));
+	PreventQuestCheatingComponent->bNeverNeedsRenderUpdate = true;
+	PlayerModerationComponent = CreateDefaultSubobject<UA2PlayerModerationComponent>(TEXT("Moderation"));
+	PlayerModerationComponent->bNeverNeedsRenderUpdate = true;
+	MothershipTransactionComponent = CreateDefaultSubobject<UAxMothershipTransactionComponent>(TEXT("MothershipTransactions"));
+	MothershipTransactionComponent->bNeverNeedsRenderUpdate = true;
+
+	PersonalBubbleConfigs[0].OuterRadius = 50.0f;  // +0x1CF8
+	PersonalBubbleConfigs[0].InnerRadius = 25.0f;
+	PersonalBubbleConfigs[1].OuterRadius = 125.0f;
+	PersonalBubbleConfigs[1].InnerRadius = 75.0f;
+	PersonalBubbleConfigs[2].OuterRadius = 200.0f;
+	PersonalBubbleConfigs[2].InnerRadius = 150.0f;
 }
 TMap<int32, AVRPawn*> AVRPawn::LocalPawnByWorld;
 TMap<int32, TMap<int32, AVRPawn*>> AVRPawn::PlayersByWorld;
@@ -931,17 +1270,309 @@ void AVRPawn::BindLuauClasses(ULuauVM* luauVM, UWorld* world)
 // Engine virtual overrides
 // ---------------------------------------------------------------------------------------------
 
-// vtable slot 114 (0x1454dde50[22284], size 0x17ab)
+// vtable slot 114, CL 31419 0x1455a75d0 (size 0x1b73)
 void AVRPawn::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay(); // shipping sub_143C83CE0(this) = APawn::BeginPlay (APawn vtable slot 114, verified)
+	if (UVRPawnTickPool* TickPool = GetWorld()->GetSubsystem<UVRPawnTickPool>()) // 0x14559bfc0
+	{
+		TickPool->AddActor(this); // 0x14469dd60
+	}
+
+	if (!bSkipNetVarsSubscriptions) // +0xFA8
+	{
+		if (GetLocalRole() == ROLE_Authority)
+		{
+			if (UServerProgression* ServerProgression = GetWorld()->GetSubsystem<UServerProgression>())
+			{
+				ServerProgression->PawnMapping.Add(this, PlayerQuestComponent); // +0x300
+			}
+			else
+			{
+				UE_LOG(LogA2Progression, Error, TEXT("AVRPawn::BeginPlay unable to get server progression to add itself to the pawn mapping.")); // 0x148685808
+			}
+		}
+		if (IsLocallyControlled())
+		{
+			if (UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>()) // 0x144702b00
+			{
+				ClientProgression->SetPlayerQuestComponent(PlayerQuestComponent); // 0x144712c30
+				// 0x14470a060: the completed-quest set; rewards of every completed quest are granted again on the client.
+				for (const FGuid& QuestID : ClientProgression->QuestInstance.CompletedQuests)
+				{
+					const FAAQuestEntry* Entry = ClientProgression->QuestEntries.Find(QuestID); // 0x1447027c0
+					if (Entry->Reward.IsSet()) // shipping reads through the null entry pointer unchecked
+					{
+						for (const FItemReward& Reward : Entry->Reward.GetValue().QuestRewards)
+						{
+							AddItemToInventoryByGameplayTag(Reward.Type, Reward.Tag);
+						}
+					}
+				}
+				// Delegate instance vtable 0x148688d68, body 0x145599940: a weak lambda on this pawn capturing the progression and the pawn.
+				TWeakObjectPtr<UClientProgression> WeakProgression(ClientProgression);
+				TWeakObjectPtr<AVRPawn> WeakThis(this);
+				ClientProgression->QuestInstance.OnGrantQuestRewards.BindWeakLambda(this, [WeakProgression, WeakThis](const FGuid& QuestID)
+				{
+					if (WeakProgression.IsValid() && WeakThis.IsValid())
+					{
+						const FAAQuestEntry* Entry = WeakProgression->FindQuestEntry(QuestID); // ISharedProgression 0x14470a9b0
+						if (Entry != nullptr && Entry->Reward.IsSet())
+						{
+							for (const FItemReward& Reward : Entry->Reward.GetValue().QuestRewards)
+							{
+								WeakThis->AddItemToInventoryByGameplayTag(Reward.Type, Reward.Tag);
+							}
+						}
+					}
+				});
+				ClientProgression->OnQuestProgressionUpdated.AddUniqueDynamic(this, &AVRPawn::OneTimeSetQuestDataInitialized); // +0x300, 0x145522d80
+			}
+			else
+			{
+				UE_LOG(LogA2Progression, Error, TEXT("AVRPawn::BeginPlay unable to get ClientProgression, can't set player quest component.")); // 0x148685918
+			}
+		}
+	}
+
+	if (IsLocallyControlled())
+	{
+		PushOffSpeedCurve = NewObject<UCurveFloat>(GetTransientPackage());
+		PushOffSpeedCurve->FloatCurve.AddKey(0.f, 500.f);
+		if (UA2VisualEffectsSubsystem* VisualEffects = GetWorld()->GetSubsystem<UA2VisualEffectsSubsystem>()) // 0x1453d7930
+		{
+			VisualEffects->LocalVRPawn = this; // +0xC8
+		}
+		OnGripAction.AddDynamic(this, &AVRPawn::ReceiveGripAction); // +0x16D0
+	}
+
+	entity->SetPawn(this); // 0x1454d6900 (entity passed unchecked)
+	Super::BeginPlay(); // 0x143c74e80 = APawn::BeginPlay
+
+	ReceiveControllerChangedDelegate.AddDynamic(this, &AVRPawn::OnControllerChanged);
+	if (Controller != nullptr)
+	{
+		OnControllerChanged(this, nullptr, Controller);
+	}
+	LeftGrabber->Pawn = this;
+	LeftGrabber->HandScene = LeftHandLocal;
+	RightGrabber->Pawn = this;
+	RightGrabber->HandScene = RightHandLocal;
+	rotationMode = defaultRotationMode;
+	NetInputComponent->Init(this); // 0x1454f9a80
+
+	if (*CfgUseRollbackPlayer) // +0xF28 (enablePlayerRollback)
+	{
+		RollbackPlayerComponent->Init(this, NetInputComponent); // 0x145531820
+		RollbackPlayerComponent->Config->clampPushOffBaseSpeedCurve = clampPushOffBaseSpeedCurve;
+		RollbackPlayerComponent->Config->clampPushOffGainedSpeedCurve = clampPushOffGainedSpeedCurve;
+		leftHandCollision->DestroyComponent(false); // vtable +0x458
+		leftHandCollision = RollbackPlayerComponent->LeftHandCollision;
+		rightHandCollision->DestroyComponent(false);
+		rightHandCollision = RollbackPlayerComponent->RightHandCollision;
+	}
+
+	if (!bSkipNetVarsSubscriptions)
+	{
+		// CL 31419 subscribes through the NetConfig block of UAAConfig (0x1452ffb20; key config.player, list +0x148, 0x145305b20) with the
+		// delegate name "VRPawn::PlayerConfigNetVarsChanged", running the callback once first; the handle lands in PlayerConfigSubscription
+		// (+0xCD0). The UA2Config shim has no live subscriptions (CODE_DEVIATIONS D-31419-CONFIG): only the initial run happens here.
+		PlayerConfigNetVarsChanged();
+	}
+	// 0x1446b9b90: a FindLeaf("Test") on the NetVars root whose result is only released at the end of BeginPlay (no other use)
+	const TOptional<FNetVarRef> TestRef = UNetVarsManager::Get(GetWorld())->netVarSystem->GetRootRef().FindLeaf(FName(TEXT("Test")), false);
+
+	if (!IsLocallyControlled())
+	{
+		UNetVarsManager::Get(GetWorld()); // 0x1446e0de0, result discarded
+		netEventsBridge->myManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
+		UWorld* World = GetWorld();
+		if (World != nullptr && World->GetNetMode() == NM_Client)
+		{
+			rootCollision->SetActive(false, false); // vtable +0x2D0
+			rootCollision->SetGenerateOverlapEvents(false);
+			rootCollision->BodyInstance.SetInstanceNotifyRBCollision(false); // 0x143c9df30
+			rootCollision->BodyInstance.SetPhysicsDisabled(true); // 0x143c9e540
+			// Shipping then clears bit 0x08 at +0x196 = USceneComponent::bWantsOnUpdateTransform (protected in UE 5.4, not writable here).
+			rootCollision->SetShouldUpdatePhysicsVolume(false); // 0x1437dfdb0
+		}
+		HeartCoreComponent->DestroyComponent(false);
+		LeftToolPledgeCoreComponent->DestroyComponent(false);
+		RightToolPledgeCoreComponent->DestroyComponent(false);
+		leftHandCollision->SetActive(false, false);
+		rightHandCollision->SetActive(false, false);
+		leftHandCollision->SetGenerateOverlapEvents(false);
+		rightHandCollision->SetGenerateOverlapEvents(false);
+		LeftUICollision->DestroyComponent(false);
+		RightUICollision->DestroyComponent(false);
+		LeftUIHoverCollision->DestroyComponent(false);
+		RightUIHoverCollision->DestroyComponent(false);
+		BoostComponent->SetActive(false, false);
+		BoostComponent->SetComponentTickEnabled(false); // vtable +0x3D8
+		InteractionCursorRoot->DestroyComponent(false);
+		WidgetInteractionComponent->DestroyComponent(false);
+		WidgetInteractionComponentL->DestroyComponent(false);
+		WidgetInteractionComponentR->DestroyComponent(false);
+		LeftHandRechargeSoundAK->DestroyComponent(false);
+		RightHandRechargeSoundAK->DestroyComponent(false);
+		headLocal->DestroyComponent(false);
+		LeftHandLocal->DestroyComponent(false);
+		RightHandLocal->DestroyComponent(false);
+		if (GetLocalRole() != ROLE_Authority && OutOfBoundsComponent != nullptr)
+		{
+			OutOfBoundsComponent->DestroyComponent(false);
+		}
+	}
+	else
+	{
+		if (UA2PlatformMessagesSubsystem* PlatformMessages = GetWorld()->GetGameInstance()->GetSubsystem<UA2PlatformMessagesSubsystem>())
+		{
+			PlatformMessages->StartMessagePump(); // vtable +0x2D0
+		}
+		if (!bSkipNetVarsSubscriptions)
+		{
+			// 0x1453da620 (config.spawnPointSettings, name "VRPawn::HandleSpawnPointOverride"): subscribe, run once; handle in +0xCF0.
+			SpawnPointSubscription = [this]()
+			{
+				FNetVarRef SpawnPointRef = FNetVarRef::FindOrAddObject(UNetVarsManager::Get(GetWorld())->netVarSystem->GetRootRef(),
+					FName(TEXT("config")), FName(TEXT("spawnPointSettings")));
+				FNetVarSubscriptionHandle Handle = SpawnPointRef.Holder->SubscriptionManager->Subscribe(SpawnPointRef, this, &AVRPawn::HandleSpawnPointOverride);
+				HandleSpawnPointOverride();
+				return Handle;
+			}();
+		}
+		DestroyRegrabComponents(); // 0x1455ae7a0
+		headLocal->SetVisibility(false, true); // 0x1437e13f0
+
+		UNetVarsManager::Get(GetWorld()); // 0x1446e0de0, result discarded
+		netEventsBridge->myManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
+		netEventsBridge->myManager->AdoptLocalBridge(netEventsBridge); // 0x1446d1f60
+		// bridge +0xB0 = byte +0x4C4 of the game instance's FWorldContext: an engine-fork field this engine does not have
+		// (CODE_DEVIATIONS D-31419-BRIDGE-CONTEXT); 0 here.
+		netEventsBridge->LocalWorldContextByte = 0;
+
+		Server_RequestWorldTime(GetWorld()->TimeSeconds); // 0x1453a5e10
+		if (WorldTimeRequestInterval > 0.f) // +0xB60
+		{
+			FTimerHandle WorldTimeRequestTimer; // shipping keeps the handle in a local
+			GetWorld()->GetTimerManager().SetTimer(WorldTimeRequestTimer, FTimerDelegate::CreateUObject(this, &AVRPawn::RequestWorldTime),
+				WorldTimeRequestInterval, true, -1.0f); // 0x1455c23e0
+		}
+
+		WidgetInteractionComponent->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform); // vtable +0x4C8, 0x149653b10
+		WidgetInteractionComponentL->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		LeftUIHoverCollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		LeftUICollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		WidgetInteractionComponentR->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		RightUIHoverCollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+		RightUICollision->DetachFromComponent(FDetachmentTransformRules::KeepWorldTransform);
+
+		if (GetLocalRole() == ROLE_Authority)
+		{
+			Server_SetPlatformPlayerName(FString(TEXT("Offline Player"))); // RPC caller 0x1453a62e0
+		}
+
+		RightUICollision->OnComponentBeginOverlap.AddDynamic(this, &AVRPawn::OnRightUIBeginOverlap);
+		RightUICollision->OnComponentEndOverlap.AddDynamic(this, &AVRPawn::OnRightUIEndOverlap);
+		LeftUICollision->OnComponentBeginOverlap.AddDynamic(this, &AVRPawn::OnLeftUIBeginOverlap);
+		LeftUICollision->OnComponentEndOverlap.AddDynamic(this, &AVRPawn::OnLeftUIEndOverlap);
+		LeftUIHoverCollision->OnComponentBeginOverlap.AddDynamic(this, &AVRPawn::OnLeftUIHoverBeginOverlap);
+		RightUIHoverCollision->OnComponentBeginOverlap.AddDynamic(this, &AVRPawn::OnRightUIHoverBeginOverlap);
+
+		if (*CfgSpeedLines) // +0x1D48
+		{
+			if (UA2VisualEffectsSubsystem* VisualEffects = GetWorld()->GetSubsystem<UA2VisualEffectsSubsystem>())
+			{
+				VisualEffects->AddSpeedLiningComponent(this, SpeedLinesProperties); // 0x145562500
+			}
+		}
+	}
+
+	if (GetNetMode() != NM_ListenServer) // 0x1434fdb90
+	{
+		if (AAxPlayerState* AxPlayerState = Cast<AAxPlayerState>(GetPlayerState()))
+		{
+			// 0x1455997c0: weak lambda on this pawn; the handle is kept in a local
+			AxPlayerState->OnDecoratedPlayerNameChanged.AddWeakLambda(this, [this](const FString& Name) { ApplyPlayerName(Name); }); // +0x370
+			ApplyPlayerName(AxPlayerState->GetDecoratedPlayerName()); // 0x14556ca30
+		}
+		else
+		{
+			UE_LOG(LogA2, Error, TEXT("AVRPawn::BeginPlay - LocalPlayerState is null")); // 0x1486859f0
+		}
+	}
+
+	PlayersByWorld.FindOrAdd(GetWorldInstanceKey(GetWorld())).Add(PlayerIndex, this);
+
+	if (IsLocallyControlled())
+	{
+		if (UOfflineBallSimSubsystem* OfflineBallSim = GetWorld()->GetSubsystem<UOfflineBallSimSubsystem>()) // 0x1454615a0
+		{
+			OfflineBallSim->SetLocalPlayer(this); // 0x1455466c0
+		}
+	}
+	if (GetLocalRole() == ROLE_Authority && !bSkipNetVarsSubscriptions)
+	{
+		if (vrController != nullptr && vrController->VivoxParticipantId.Len() > 0)
+		{
+			SetVivoxParticipantID(vrController->VivoxParticipantId); // inlined in shipping (assign + push-model dirty, rep index 23)
+		}
+	}
+	if (VivoxParticipantID.Len() > 0)
+	{
+		StartTryMuteForOtherPawnsLoop(); // 0x1455cad60
+	}
+
+	SetActorTickEnabled(IsLocallyControlled()); // vtable +0x480
+
+	if (IsLocallyControlled())
+	{
+		UGameInstance* StoreGameInstance = GetWorld()->GetGameInstance(); // 0x1454c0a60: the world's game-instance UA2StoreSubsystem
+		if (UA2StoreSubsystem* Store = StoreGameInstance ? StoreGameInstance->GetSubsystem<UA2StoreSubsystem>() : nullptr)
+		{
+			// NOTE (blocked on UA2StoreSubsystem, another owner): shipping AddUObject(this, 0x1455c14a0) (0x145209f20) on the store's native
+			//   multicast at +0x68 (one bool: inventory load succeeded), which that header does not declare yet. The handle is kept in a local.
+		}
+		if (UA2StoreSubsystem* Store = StoreGameInstance ? StoreGameInstance->GetSubsystem<UA2StoreSubsystem>() : nullptr)
+		{
+			Store->StartLoadingPlayerInventory(); // 0x1454d7e90
+		}
+		if (LocalUnequipItemFromAllSlots(FName(TEXT("WieldableIntegrityToolA")))) // 0x1455b7fe0, qword_149D7CE10
+		{
+			entity->SetEquippedItems(ItemSlots.Slots); // 0x1454d4fd0
+		}
+		GrantItemBundle(FName(TEXT("BundleDefaultInventory")), false, false);
+		GrantItemBundle(FName(TEXT("BundleDefaultEquippedItems")), true, true);
+	}
+	if (GetLocalRole() == ROLE_Authority)
+	{
+		OnTakeAnyDamage.AddDynamic(this, &AVRPawn::TakeAnyDamageOnServer);
+	}
+	// (TestRef's destructor releases the "Test" lookup here, 0x1446f1700)
+}
+
+// CL 31419 0x1455ae7a0 (name INFERRED; caller BeginPlay, local pawn): the regrab grabbables and their boxes.
+void AVRPawn::DestroyRegrabComponents()
+{
+	regrabGrabbableComponent->DestroyComponent(false);           // +0x19C0
+	regrabHeadCollision2->DestroyComponent(false);               // +0x19B8
+	regrabBodyGrabbableComponent->DestroyComponent(false);       // +0x19D0
+	regrabBodyCollision->DestroyComponent(false);                // +0x19C8
+	regrabShoulderGrabbableComponent->DestroyComponent(false);   // +0x19E0
+	regrabShoulderCollision->DestroyComponent(false);            // +0x19D8
 }
 // shipping 0x1455018D0[22284] (looping timer target)
 void AVRPawn::RequestWorldTime()
 {
 	Server_RequestWorldTime(GetWorld()->TimeSeconds);
+}
+// shipping 0x1455a4660 (callers: UA2RollbackPlayer::ApplyStateToPawn 0x145524460, both hands)
+void AVRPawn::SetHandHapticsByValue(uint8 Hand, float Frequency, float Amplitude)
+{
+	const TSharedPtr<FActiveHapticFeedbackEffect> ActiveEffect = Hand != 0 ? vrController->ActiveHapticEffect_Right : vrController->ActiveHapticEffect_Left; // +0x470 / +0x460
+	if (!ActiveEffect.IsValid() && !(Hand != 0 ? bSuppressRightHandHaptics : bSuppressLeftHandHaptics))
+	{
+		vrController->SetHapticsByValue(Frequency, Amplitude, (EControllerHand)Hand); // 0x143d272b0
+	}
 }
 // shipping 0x145501900[22284]
 void AVRPawn::ResetHandCollisions()
@@ -949,26 +1580,583 @@ void AVRPawn::ResetHandCollisions()
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-// vtable slot 115 (0x1454e7b00[22284])
+// vtable slot 115, CL 31419 0x1455af9c0
 void AVRPawn::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::EndPlay(EndPlayReason);
+	OnBeforeDestroy.Broadcast(this); // +0xF48
+	UWorld* PoolWorld = GetWorld();
+	if (IsLocallyControlled() || (PoolWorld != nullptr && PoolWorld->GetNetMode() == NM_ListenServer))
+	{
+		if (UVRPawnTickPool* TickPool = GetWorld()->GetSubsystem<UVRPawnTickPool>()) // 0x14559bfc0
+		{
+			TickPool->RemoveActor(this); // 0x14469de60
+		}
+	}
+	if (GetWorld() != nullptr)
+	{
+		GetWorld()->GetSubsystem<ULevelEditorMinimalSubsystem>()->UnregisterPawn(this); // 0x145309440 -> 0x1453090b0
+		if (TryMuteForOtherPawnsTimer.IsValid()) // +0x1E10
+		{
+			FTimerManager& TimerManager = GetWorldTimerManager(); // 0x1434fc030
+			if (TimerManager.TimerExists(TryMuteForOtherPawnsTimer)) // 0x143fada60
+			{
+				TimerManager.ClearTimer(TryMuteForOtherPawnsTimer); // 0x143fb8fa0
+			}
+			TryMuteForOtherPawnsTimer.Invalidate();
+		}
+	}
+	if (vrController != nullptr) // +0x1708
+	{
+		if (UOfflineBallSimSubsystem* OfflineBallSim = GetWorld()->GetSubsystem<UOfflineBallSimSubsystem>()) // 0x1454615a0
+		{
+			OfflineBallSim->ClearLocalPlayer(this); // 0x1455550b0
+		}
+		if (LocalInstance == this) // qword_149D7A850
+		{
+			LocalInstance = nullptr;
+		}
+		if (GetLocalInstanceWithWorld(GetWorld()) == this) // 0x1455b2040
+		{
+			LocalPawnByWorld.Remove(GetWorldInstanceKey(GetWorld())); // 0x141207300
+		}
+	}
+	const int32 WorldKey = GetWorldInstanceKey(GetWorld());
+	if (TMap<int32, AVRPawn*>* Players = PlayersByWorld.Find(WorldKey))
+	{
+		if (Players->Contains(PlayerIndex)) // +0x16FB
+		{
+			Players->Remove(PlayerIndex);
+			if (Players->Num() == 0)
+			{
+				PlayersByWorld.Remove(WorldKey); // 0x142c88270
+			}
+		}
+	}
+
+	ReceiveControllerChangedDelegate.RemoveDynamic(this, &AVRPawn::OnControllerChanged);
+
+	UWorld* World = GetWorld();
+	const bool bIsClient = World != nullptr && World->GetNetMode() == NM_Client;
+	if (!bIsClient && EndPlayReason == EEndPlayReason::Destroyed)
+	{
+		if (PersonalBallSpawner != nullptr && IsValid(PersonalBallSpawner))
+		{
+			PersonalBallSpawner->KillPersonalBall(PlayerIndex); // 0x1453fdba0
+			PersonalBallSpawner = nullptr;
+		}
+		if (HeartBall != nullptr && IsValid(HeartBall)) // +0x1B98
+		{
+			HeartBall->Destroy(); // 0x1434eda20
+			HeartBall = nullptr;
+		}
+		TeamComponent->GetTicketManagerAndClearTeam(true, true); // +0x1A28
+	}
+	if (EndPlayReason != EEndPlayReason::Quit && !bSkipNetVarsSubscriptions)
+	{
+		// config.player: the UAAConfig subscription list entry (+0xCD0 config, +0xCD8 index) is released in shipping (0x1452fecc0); the
+		// UA2Config shim registers none (CODE_DEVIATIONS D-31419-CONFIG).
+		if (IsLocallyControlled())
+		{
+			A2UnsubscribeNetVar(this, SpawnPointSubscription); // registry 0x1446f83f0, copy of +0xCF0
+		}
+	}
+	if (*CfgSpeedLines && IsLocallyControlled() && GetWorld() != nullptr) // +0x1D48
+	{
+		if (UA2VisualEffectsSubsystem* VisualEffects = GetWorld()->GetSubsystem<UA2VisualEffectsSubsystem>()) // 0x1453d7930
+		{
+			VisualEffects->RemoveSpeedLiningComponent(this); // 0x14557c490
+		}
+	}
+	Super::EndPlay(EndPlayReason); // 0x143c7c0f0
 }
-// vtable slot 158 (0x14550b710[22284])
+// shipping log category byte at 0x149d7c218 (initializer near 0x140f18866)
+DEFINE_LOG_CATEGORY_STATIC(LogA2Persistence, Log, All);
+// persistence keys (static FStrings qword_149C5D238 / qword_149C5D248)
+static const FString SettingsAndSafetyPersistenceKey(TEXT("safety_and_settings"));
+static const FString InventoryPersistenceKey(TEXT("player_inventory"));
+static const FString CosmeticPersistenceKey(TEXT("player_cosmetics")); // qword_149D7CE00 (static init 0x140f1bb50)
+static const FString ServerSettingsPersistenceKey(TEXT("server_safety_and_settings")); // qword_149D7CE30 (static init 0x140f1bbb0)
+static bool IsLocalPlayerPawn(const APawn* Pawn); // 0x145443080, defined below
+// vtable slot 158, 0x1455ccea0 (CL 22284: 0x14550b710[22284])
 void AVRPawn::Tick(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Tick(DeltaSeconds);
+	UpdatePersonalBubbleFade(DeltaSeconds); // 0x1455ce570
+	if (!IsLocalPlayerPawn(this))
+	{
+		return;
+	}
+	Super::Tick(DeltaSeconds); // 0x143511db0
+	if (BallSimManager == nullptr) // +0x1658
+	{
+		BallSimManager = Cast<ABallSimManager>(UGameplayStatics::GetActorOfClass(GetWorld(), ABallSimManager::StaticClass())); // 0x143909e20
+	}
+	if (RollbackManager == nullptr) // +0x1660
+	{
+		RollbackManager = Cast<AA2RollbackManager>(UGameplayStatics::GetActorOfClass(GetWorld(), AA2RollbackManager::StaticClass()));
+	}
+	if (IsLocallyControlled()) // vtable +0x7D8
+	{
+		UA2TransitionSubsystem* Transition = GEngine->GetEngineSubsystem<UA2TransitionSubsystem>(); // 0x145425520
+		if ((Transition->FadeColorScale != 0.f || bTickRollbackWhileFadedOut) && *CfgUseRollbackPlayer) // 0x145443300, +0xFA8, +0xF28
+		{
+			TickLocalRollback(DeltaSeconds); // 0x1455cb550
+		}
+		HeadLocation = headLocal->GetComponentLocation(); // +0x1960 -> +0xB90
+		if (BoostComponent != nullptr) // +0x1948
+		{
+			BoostComponent->TickBoost(DeltaSeconds); // vtable slot 149
+		}
+		UpdateNetMetrics(DeltaSeconds); // 0x1455ce2d0
+	}
+	if (GetLocalRole() == ROLE_Authority || IsLocallyControlled())
+	{
+		NetInputComponent->TickInput(DeltaSeconds); // +0x1668, 0x1454fc040
+	}
+	if (IsLocalPlayerPawn(this) && bInventoryPersistenceEnabled) // +0x193B
+	{
+		if (bQuestDataInitialized) // +0x193C
+		{
+			if (!bInventoryLoaded) // +0x1939
+			{
+				if (!bInventoryLoadRequested) // +0x1938
+				{
+					UA2PersistenceSubsystem* Persistence = GetGameInstance()->GetSubsystem<UA2PersistenceSubsystem>(); // 0x1454e2090
+					if (Persistence != nullptr)
+					{
+						bInventoryLoadRequested = true;
+						InventoryLoadSucceededHandle = Persistence->OnLoadSucceeded.AddUObject(this, &AVRPawn::ClientPersistenceSubsystemOnLoadInventory); // +0x1920, 0x1455aa680
+						InventoryLoadFailedHandle = Persistence->OnLoadFailed.AddUObject(this, &AVRPawn::ClientPersistenceSubsystemOnLoadInventoryFailed); // +0x1928, 0x1455aa800
+						Persistence->LoadData(0, InventoryPersistenceKey); // 0x1454c6cc0, key 0x149d7ce40
+					}
+					else
+					{
+						UE_LOG(LogA2Persistence, Error, TEXT("AVRPawn::ClientReadInventoryPersistentData: unable to get subsystem.")); // record 0x148686968
+					}
+				}
+				return;
+			}
+		}
+		else if (!bInventoryLoaded)
+		{
+			return;
+		}
+		if (bItemSlotsDirty) // +0x193A
+		{
+			WriteInventoryPersistentData(); // 0x1455ab0a0
+			bItemSlotsDirty = false;
+		}
+	}
 }
-// vtable slot 160 (0x1454efe50[22284])
+// 0x1455bea40. Touch-only sphere overlap on the hand's own object channel, ignoring this pawn.
+void AVRPawn::UpdateHandOverlaps(USphereComponent* Hand, float Radius)
+{
+	FCollisionQueryParams Params; // inline ctor: bTraceIntoSubComponents / bReplaceHitWithSubComponents set
+	Params.AddIgnoredActor(this); // 0x1436f73b0
+	Params.bIgnoreBlocks = true;
+	TArray<FOverlapResult> Overlaps;
+	GetWorld()->OverlapMultiByChannel(Overlaps, Hand->GetComponentLocation(), FQuat::Identity, Hand->GetCollisionObjectType(), // 0x1437108b0, vtable +0x5A0
+		FCollisionShape::MakeSphere(Radius), Params, FCollisionResponseParams::DefaultResponseParam);
+	for (const FOverlapResult& Overlap : Overlaps)
+	{
+		UPrimitiveComponent* Primitive = Overlap.GetComponent(); // 0x1413a2580
+		AActor* Owner = Primitive != nullptr ? Primitive->GetOwner() : nullptr;
+		if (Owner == nullptr)
+		{
+			continue;
+		}
+		if (!ActiveHandOverlaps.Contains(Hand))
+		{
+			ActiveHandOverlaps.FindOrAdd(Hand);       // 0x145599c10, +0x17A8
+			PreviousFrameHandOverlaps.FindOrAdd(Hand); // +0x1758
+		}
+		ActiveHandOverlaps.Find(Hand)->Actors.AddUnique(Owner);
+		ActiveHandOverlaps.Find(Hand)->Primitives.AddUnique(Primitive);
+	}
+}
+
+// 0x1455bd340. Per hand of the last frame: end events for what is no longer touched, begin events for what is new (delegate first, then the
+// actor notify), then this frame's sets become the last frame's and are emptied.
+void AVRPawn::DispatchHandOverlapEvents()
+{
+	TArray<TObjectPtr<USphereComponent>> Hands;
+	PreviousFrameHandOverlaps.GetKeys(Hands); // 0x14559ba90
+	for (USphereComponent* Hand : Hands)
+	{
+		FPawnHandOverlaps& Previous = *PreviousFrameHandOverlaps.Find(Hand); // 0x14559a810
+		for (AActor* Actor : Previous.Actors)
+		{
+			if (IsValid(Actor) && !ActiveHandOverlaps.Find(Hand)->Actors.Contains(Actor))
+			{
+				Actor->OnActorEndOverlap.Broadcast(Actor, this); // 0x143497930
+				Actor->NotifyActorEndOverlap(this);               // vtable +0x3A8
+			}
+		}
+		for (UPrimitiveComponent* Primitive : Previous.Primitives)
+		{
+			if (IsValid(Primitive) && !ActiveHandOverlaps.Find(Hand)->Primitives.Contains(Primitive))
+			{
+				Primitive->OnComponentEndOverlap.Broadcast(Primitive, this, Hand, 0); // 0x1434976b0
+			}
+		}
+		for (AActor* Actor : ActiveHandOverlaps.Find(Hand)->Actors)
+		{
+			if (IsValid(Actor) && !PreviousFrameHandOverlaps.Find(Hand)->Actors.Contains(Actor))
+			{
+				Actor->OnActorBeginOverlap.Broadcast(Actor, this); // 0x143497930
+				Actor->NotifyActorBeginOverlap(this);               // vtable +0x3A0
+			}
+		}
+		for (UPrimitiveComponent* Primitive : ActiveHandOverlaps.Find(Hand)->Primitives)
+		{
+			if (IsValid(Primitive) && !PreviousFrameHandOverlaps.Find(Hand)->Primitives.Contains(Primitive))
+			{
+				Primitive->OnComponentBeginOverlap.Broadcast(Primitive, this, Hand, 0, false, FHitResult()); // 0x143497580
+			}
+		}
+		PreviousFrameHandOverlaps.Find(Hand)->Actors = ActiveHandOverlaps.Find(Hand)->Actors;
+		PreviousFrameHandOverlaps.Find(Hand)->Primitives = ActiveHandOverlaps.Find(Hand)->Primitives;
+		ActiveHandOverlaps.Find(Hand)->Actors.Empty();     // 0x140fc5c50
+		ActiveHandOverlaps.Find(Hand)->Primitives.Empty();
+	}
+}
+
+// 0x1455ce570 (name INFERRED): fades this local pawn's view of nearby players by their personal bubbles (MassEntity cosmetics
+// fragment +0xF0, renderer bounds, the PersonalBubbleConfigs radii) and pushes the alpha to the visual-effects subsystem.
+void AVRPawn::UpdatePersonalBubbleFade(float DeltaSeconds)
+{
+	// TODO(ida31419 stub): needs the entity/renderer fragment API (0x1454c0b00, 0x1453c6af0, 0x145420dc0); cosmetic only.
+	// CODE_DEVIATIONS D-31419-STUBS.
+}
+// 0x1455c6320
+void AVRPawn::SetHUDMicMutedIconVisible(bool bVisible)
+{
+	if (GetRenderer() != nullptr && GetRenderer()->HUDCanvas != nullptr) // 0x1455b3510, renderer +0x4A8
+	{
+		GetRenderer()->HUDCanvas->SetMicMutedIconVisible(bVisible); // 0x145484740
+	}
+}
+// 0x1455ce2d0 (name INFERRED): on NM_Client, every 1350 frames reports frame rate and connection stats with Server_SendNetMetrics.
+void AVRPawn::UpdateNetMetrics(float DeltaSeconds)
+{
+	// TODO(ida31419 stub): needs the CL 31419 UNetConnection stat offsets (+0x4B4/+0x4B8/+0x4F8/+0x510/+0x518); telemetry only.
+	// CODE_DEVIATIONS D-31419-STUBS.
+}
+namespace AVRPawnMovementCalls
+{
+	static void UpdateTouchUIBuffer(AVRPawn* Pawn, bool bRight); // defined with the movement helpers below
+}
+// 0x1455cb550 (name INFERRED): one local client-side rollback step for the locally controlled pawn: build this frame's input from
+// ControllerState, simulate UA2RollbackPlayer once, move the pawn to the result and refresh the derived state.
+void AVRPawn::TickLocalRollback(float DeltaSeconds)
+{
+	// 0x1455cb565: climbing another player refreshes that player's entity transforms first
+	{
+		const FRollbackPlayerState& ClimbState = RollbackPlayerComponent->State; // +0x7B0
+		UGrabbableComponent* Climbed = nullptr;
+		if (ClimbState.LeftGrabber.IsHoldingClimbable()) // 0x14552f150
+		{
+			Climbed = ClimbState.LeftGrabber.CurrentGrabbable;
+		}
+		else if (ClimbState.RightGrabber.IsHoldingClimbable())
+		{
+			Climbed = ClimbState.RightGrabber.CurrentGrabbable;
+		}
+		if (Climbed != nullptr)
+		{
+			if (AVRPawn* ClimbedPawn = Cast<AVRPawn>(Climbed->GetOwner())) // +0x98
+			{
+				UA2PlayerEntity* ClimbedEntity = ClimbedPawn->FindComponentByClass<UA2PlayerEntity>(); // 0x14551dca0
+				if (IsValid(ClimbedEntity))
+				{
+					FMassEntityView TransformsView;
+					FA2PlayerTransformsFragment* Transforms = ClimbedEntity->TryGetEntityView(TransformsView) ? TransformsView.GetFragmentDataPtr<FA2PlayerTransformsFragment>() : nullptr; // 0x1454c0b00
+					FMassEntityView RepDataView;
+					const FA2PlayerReplicatedDataFragment* RepData = ClimbedEntity->TryGetEntityView(RepDataView) ? RepDataView.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>() : nullptr; // 0x1454bfea0
+					if (Transforms != nullptr && RepData != nullptr)
+					{
+						UA2PlayerEntity::UpdateRemoteTransforms(*Transforms, DeltaSeconds, GetWorld()->TimeSeconds, *RepData); // 0x1454b41e0
+						ClimbedEntity->ApplyRemotePawnTransform(GetWorld()->TimeSeconds, *Transforms, *RepData);    // 0x1454b3880
+					}
+				}
+			}
+		}
+	}
+
+	FRollbackPlayerInputs Input; // inline ctor: Timestamp -1, identity HMDRotation
+	Input.Timestamp = -1.0;
+	Input.HMDDelta = ControllerHeadDelta; // +0x618
+	Input.HMDRotation = ControllerState.HeadRotation.Quaternion(); // 0x1410a9780
+	Input.LeftHand.Position = ControllerState.LeftHandLocation;
+	Input.LeftHand.Rotation.CompressedValue = ABallSimManager::CompressQuat(ControllerState.LeftHandRotation.Quaternion()); // 0x145327f80
+	Input.RightHand.Position = ControllerState.RightHandLocation;
+	Input.RightHand.Rotation.CompressedValue = ABallSimManager::CompressQuat(ControllerState.RightHandRotation.Quaternion());
+	Input.LeftHand.Thruster = ControllerState.LeftThrusterValue;
+	Input.LeftHand.bGrab = ControllerState.bLeftGrip;
+	Input.LeftHand.bBrake = ControllerState.bLeftBrakeInput;
+	Input.RightHand.Thruster = ControllerState.RightThrusterValue;
+	Input.RightHand.bGrab = ControllerState.bRightGrip;
+	Input.RightHand.bBrake = ControllerState.bRightBrakeInput;
+	Input.TurnX = ControllerState.TurnAxis.X;
+	Input.bIsMKBInput = false;
+	vrController->GetThrowVelocity(0.002f, true, false, Input.LeftHand.RawUnpredictLinVel, Input.LeftHand.RawUnpredictAngVel); // +0x1708, 0x1455d3e10
+	vrController->GetThrowVelocity(0.002f, false, false, Input.RightHand.RawUnpredictLinVel, Input.RightHand.RawUnpredictAngVel);
+	FVector UnusedAngularAcceleration;
+	vrController->GetHandAcceleration(true, Input.LeftHand.RawUnpredictLinAccel, UnusedAngularAcceleration); // 0x1455d3ad0
+	vrController->GetHandAcceleration(false, Input.RightHand.RawUnpredictLinAccel, UnusedAngularAcceleration);
+	Input.Quantize(); // 0x14550ed10
+
+	if (bQueuedToEnableHandCollision) // +0x16F9
+	{
+		leftHandCollision->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics); // +0x1980, vtable +0x730
+		rightHandCollision->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics); // +0x1978
+		bQueuedToEnableHandCollision = false;
+	}
+
+	FRollbackSimulation Sim;
+	Sim.SimIndex = -1;
+	Sim.bSyncCommandFrameWithManager = true;
+	Sim.bFastPathForNonLocalPlayers = true;
+	RollbackPlayerComponent->Simulate(Sim, (double)DeltaSeconds, GetWorld()->TimeSeconds, Input); // +0x7B0, vtable slot 149
+	PawnVelocity = RollbackPlayerComponent->State.Velocity; // +0xBD0 <- player +0x500
+	RollbackPlayerComponent->ApplyStateToPawn(RollbackPlayerComponent->State, RollbackPlayerComponent->State, 1.0f); // 0x145524460
+
+	// 0x1455cb7e9: the transforms fragment takes the pawn transform (scale = PlayerScale) and the local hand / head transforms,
+	// then feeds LocalFreqData
+	{
+		FMassEntityView View;
+		if (FA2PlayerTransformsFragment* Transforms = entity->TryGetEntityView(View) ? View.GetFragmentDataPtr<FA2PlayerTransformsFragment>() : nullptr) // +0x1A30
+		{
+			FTransform PawnTransform = GetActorTransform();
+			PawnTransform.SetScale3D(FVector((double)ControllerState.PlayerScale)); // +0x368
+			const FRotator HMDRotation = headLocal->GetRelativeRotation(); // +0x1960
+			const FTransform RightHandTransform = RightHandLocal->GetRelativeTransform(); // +0x1970, 0x1437cd1e0
+			const FTransform LeftHandTransform = LeftHandLocal->GetRelativeTransform();   // +0x1968
+			UA2PlayerEntity::SetLocalTransforms(*Transforms, PawnTransform, LeftHandTransform, RightHandTransform, HMDRotation); // 0x1454d67e0
+			UA2PlayerEntity::WriteTransformsToFrequentData(*Transforms, LocalFreqData); // 0x1454b5230, +0xDD8
+		}
+	}
+	// the simulation's one-shot outputs
+	{
+		FRollbackPlayerState& OutState = RollbackPlayerComponent->State;
+		if (OutState.bHeadImpact) // player +0xF40
+		{
+			const FVector HeadImpactVelocity = OutState.HeadImpactVelocity;
+			OutState.bHeadImpact = false;
+			OnHeadImpact(HeadImpactVelocity); // 0x1453a5700
+			if (GetRenderer() != nullptr) // 0x1455b3510
+			{
+				GetRenderer()->OnHeadImpact(PawnVelocity); // 0x145387a80, +0xBD0
+			}
+		}
+		if (OutState.bOnPlayerTackled) // player +0xF60
+		{
+			OutState.bOnPlayerTackled = false;
+			OnPlayerTackled(OutState.OnPlayerTackled); // 0x1453a5750
+		}
+		if (OutState.bOutputConveyorStateChanged && GetRenderer() != nullptr) // player +0xFB8
+		{
+			OutState.bOutputConveyorStateChanged = false;
+			GetRenderer()->LeftGrabConveyorChanged(false, OutState.bOutputConveyorIsGrindRail);  // 0x1453878d0
+			GetRenderer()->RightGrabConveyorChanged(false, OutState.bOutputConveyorIsGrindRail); // 0x145387b20
+			if (OutState.bOutputIsOnConveyor)
+			{
+				if (OutState.CurrentClimber != 0) // player +0xDE4
+				{
+					GetRenderer()->RightGrabConveyorChanged(true, OutState.bOutputConveyorIsGrindRail);
+				}
+				else
+				{
+					GetRenderer()->LeftGrabConveyorChanged(true, OutState.bOutputConveyorIsGrindRail);
+				}
+			}
+		}
+	}
+
+	PostHandCollisionUpdate(DeltaSeconds); // 0x1455b0cd0
+	bInMovementUpdate = true; // +0x16B8
+	UpdateHandTransforms();           // 0x1455c4db0
+	PostMovementUpdate(DeltaSeconds); // 0x1455cebd0
+	ClampHandsToTouchUIPlanes();      // 0x1455c5ba0
+	AVRPawnMovementCalls::UpdateTouchUIBuffer(this, false); // 0x1455b4080 (left, then right)
+	AVRPawnMovementCalls::UpdateTouchUIBuffer(this, true);
+	bInMovementUpdate = false;
+
+	// 0x1455cbae2: LocalFreqData / LocalClimbData from the rollback state, then pushed into the entity (and to the server)
+	{
+		const FRollbackPlayerState& Sim = RollbackPlayerComponent->State;
+		const URollbackPlayerConfig* SimConfig = RollbackPlayerComponent->Config.Get(); // player +0xFE8
+		const double ServerTime = GetWorld()->TimeSeconds + ServerTimeOffset; // World +0x6C0, +0xB68
+		LocalFreqData.timestamp.seconds = (int32)ServerTime;
+		LocalFreqData.timestamp.fractional = (uint16)(int32)((ServerTime - (double)(int32)ServerTime) * 10000.0);
+		LocalFreqData.bCanHoldBall = *CfgCanHold; // +0xAE0
+		LocalFreqData.baseVelocity = Sim.Velocity;
+		LocalFreqData.leftColliding = Sim.HandContacts[0].bColliding;
+		LocalFreqData.rightColliding = Sim.HandContacts[1].bColliding;
+		LocalFreqData.leftSliding = Sim.HandContacts[0].bSliding;
+		LocalFreqData.rightSliding = Sim.HandContacts[1].bSliding;
+		LocalFreqData.leftSlidePaddling = Sim.HandContacts[0].bSlidePaddling;
+		LocalFreqData.rightSlidePaddling = Sim.HandContacts[1].bSlidePaddling;
+		LocalFreqData.leftSlideBrake = Sim.HandContacts[0].bSliding && Sim.HandContacts[0].SlidingFrictionStrength > 5000.0f;
+		LocalFreqData.rightSlideBrake = Sim.HandContacts[1].bSliding && Sim.HandContacts[1].SlidingFrictionStrength > 5000.0f;
+		auto CanThrustNow = [this, SimConfig]() // inline: UBasicBoostComponent +0x148 set, +0xC8 / +0x298, CanThrust 0x145565320
+		{
+			return SimConfig->bEnableThrusters
+				&& BoostComponent->ThrusterDisablingComponents.Num() == 0
+				&& ((!BoostComponent->bBoostEconomyEnabled && !BoostComponent->bForceZoneBoostEconomy) || BoostComponent->CanThrust());
+		};
+		LocalFreqData.leftThrusterActive = Input.LeftHand.Thruster > 0.0f && CanThrustNow();
+		LocalFreqData.rightThrusterActive = Input.RightHand.Thruster > 0.0f && CanThrustNow();
+		if (!*SimConfig->CfgGrabIncreasesFriction) // +0xE8
+		{
+			LocalFreqData.leftSlideBrake = false;
+			LocalFreqData.rightSlideBrake = false;
+		}
+		LocalFreqData.isBraking = *SimConfig->CfgEnableBrake && (Input.LeftHand.bBrake || Input.RightHand.bBrake); // +0x88
+		if (Sim.BigChinContact.Hit.bBlockingHit || Sim.BigChinContact.Hit.bStartPenetrating) // player +0x5E5
+		{
+			const FVector GravityDir = GravityComponent->GetGravityDir(); // +0x1A20, 0x1453c6ed0
+			const int32 Quantized = (int32)(((Sim.BigChinContact.Hit.Location - (FVector)LocalFreqData.root.position) | GravityDir) * 512.0 + 0.5);
+			const uint64 Half = (uint64)(uint32)Quantized >> 1;
+			LocalFreqData.headToFloorDistance = (uint16)(Half < 0xFFFF ? Half : 0xFFFF);
+		}
+		else
+		{
+			LocalFreqData.headToFloorDistance = 0xFFFF;
+		}
+		LocalFreqData.CurrentBigChinDistance = (uint8)(int32)Sim.CurrentBigChinDistance; // +0x58C
+		LocalFreqData.lowerBodyColliding = Sim.BigChinContact.Colliding;             // +0x580
+
+		LocalClimbData.leftClimbing = Sim.LeftGrabber.IsHoldingClimbable();   // 0x14552f150
+		LocalClimbData.rightClimbing = Sim.RightGrabber.IsHoldingClimbable();
+		UGrabbableComponent* ClimbGrabbable = Sim.CurrentClimber >= 0 ? (Sim.CurrentClimber == 1 ? Sim.RightGrabber : Sim.LeftGrabber).CurrentGrabbable.Get() : nullptr; // 0x14552d6d0
+		AActor* ClimbActor = ClimbGrabbable != nullptr ? ClimbGrabbable->GetOwner() : nullptr;
+		LocalClimbData.climbingActor = ClimbActor != nullptr && ClimbActor->GetIsReplicated() ? ClimbActor : nullptr; // +0x67 bit 3
+		if (LocalClimbData.climbingActor != nullptr)
+		{
+			LocalClimbData.localClimbOffset = LocalClimbData.climbingActor->GetActorTransform().InverseTransformPosition(
+				Sim.GetHandTransform(Sim.CurrentClimber, true).GetTranslation()); // 0x14552e0e0
+		}
+		auto GetReplicatedHeldActor = [](const FRollbackPlayerGrabberState& Grabber) -> AActor*
+		{
+			AActor* HeldOwner = Grabber.CurrentGrabbable != nullptr ? Grabber.CurrentGrabbable->GetOwner() : nullptr;
+			return HeldOwner != nullptr && HeldOwner->GetIsReplicated() ? HeldOwner : nullptr;
+		};
+		leftGrabbedActor = GetReplicatedHeldActor(Sim.LeftGrabber);   // +0xEA0
+		rightGrabbedActor = GetReplicatedHeldActor(Sim.RightGrabber); // +0xEA8
+
+		// hand poses: 0x30 holding (0xB0 for a mass attractor), 0x10 touching a surface without grip, else 0xB0; low bits from the buttons
+		auto MakeHandPose = [](uint8 Base, bool bGrip, bool bTrigger, bool bBit2, bool bThruster, bool bThumbsUp, bool bPoint) -> uint8
+		{
+			uint8 Pose = Base | ((!bThumbsUp || bBit2 || bThruster) ? 1 : 0) | (bTrigger ? 2 : 0);
+			Pose |= (!bTrigger && bPoint) ? 4 : 0;
+			return Pose | (bGrip ? 8 : 0);
+		};
+		auto PoseBase = [](AActor* HeldActor, bool bColliding, bool bGrip) -> uint8
+		{
+			if (HeldActor == nullptr || !IsValid(HeldActor))
+			{
+				return (!bColliding || bGrip) ? 0xB0 : 0x10;
+			}
+			return HeldActor->FindComponentByClass<UA2MassAttractorComponent>() != nullptr ? 0xB0 : 0x30; // vtable +0x6F0
+		};
+		LocalFreqData.leftHandPose = MakeHandPose(PoseBase(leftGrabbedActor, Sim.HandContacts[0].bColliding, ControllerState.bLeftGrip),
+			ControllerState.bLeftGrip, ControllerState.bLeftTrigger, ControllerState.bLeftBrake, ControllerState.bLeftThruster, ControllerState.bLeftThumbsUp, ControllerState.bLeftPoint);
+		LocalFreqData.rightHandPose = MakeHandPose(PoseBase(rightGrabbedActor, Sim.HandContacts[1].bColliding, ControllerState.bRightGrip),
+			ControllerState.bRightGrip, ControllerState.bRightTrigger, ControllerState.bRightBigBooster, ControllerState.bRightThruster, ControllerState.bRightThumbsUp, ControllerState.bRightPoint);
+		LocalFreqData.tackleGeneration = LastTackleGeneration; // +0x1848
+		// TODO(vivox 0x149d6ab50): CommsData is the mic level of the voice subsystem global (+0x50, clamped -50..0 dB to 0..255); no voice
+		// subsystem instance exists in this build (as in CL 22284). CODE_DEVIATIONS D-31419-STUBS.
+		LocalFreqData.PlayerIndex = PlayerIndex; // +0x16FB
+		entity->SetLocalData(LocalFreqData, LocalClimbData); // 0x1454d5050, +0x1A30
+	}
+
+	const FRollbackPlayerState& State = RollbackPlayerComponent->State;
+	HandWorldVelocitySamplers[0].AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, State.GetHandTransform(0, true).GetLocation()); // +0x8B8, 0x14552e0e0, 0x145595060
+	HandWorldVelocitySamplers[1].AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, State.GetHandTransform(1, true).GetLocation()); // +0x8F8
+	HandRelativeVelocitySamplers[0].AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, State.GetHandTransform(0, false).GetLocation()); // +0x838
+	HandRelativeVelocitySamplers[1].AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, State.GetHandTransform(1, false).GetLocation()); // +0x878
+	if (!RollbackPlayerComponent->Byte0A8) // player +0xA8
+	{
+		VelocitySampler720.AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, rootCollision->GetComponentLocation()); // +0x7B8, +0x1958
+		const FVector HeadSamplePosition = VelocitySampler760.LastPosition + GetActorQuat().RotateVector(ControllerHeadDelta); // 0x141065c40
+		VelocitySampler760.AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, HeadSamplePosition); // +0x7F8
+	}
+
+	// 0x1455cc6f0: renderer hand state from the rollback outputs
+	if (APlayerRenderer* Renderer = GetRenderer()) // 0x1455b3510
+	{
+		const FRollbackPlayerState& Out = RollbackPlayerComponent->State;
+		for (int32 Hand = 0; Hand < 2; ++Hand)
+		{
+			Renderer->SetHandContact(Hand == 0, Out.OutputHandTranslation[Hand], Out.OutputHandNormal[Hand]); // 0x1454d59d0, player +0xEE0 / +0xF10
+		}
+		Renderer->SetHandPoseInputs(ControllerState.LeftGripValue, ControllerState.LeftTriggerValue, ControllerState.RightGripValue,
+			ControllerState.RightTriggerValue); // 0x1454d5a40
+		Renderer->SetHandsHolding(Out.LeftGrabber.CurrentGrabbable != nullptr, Out.RightGrabber.CurrentGrabbable != nullptr); // 0x1454d5b50
+		Renderer->SetHandsCarving(Out.HandContacts[0].bCarving, Out.HandContacts[1].bCarving, Out.HandContacts[0].CarvingTurnForce,
+			Out.HandContacts[1].CarvingTurnForce); // 0x1454d5890
+	}
+	// 0x1455cca1b: hand-sphere overlaps (radius scaled by the smallest absolute world scale axis)
+	auto HandOverlapRadius = [](const USphereComponent* Hand)
+	{
+		const FVector Scale = Hand->GetComponentTransform().GetScale3D().GetAbs(); // +0x220 / +0x230
+		return (float)FMath::Min3(Scale.X, Scale.Y, Scale.Z) * Hand->GetUnscaledSphereRadius(); // +0x550
+	};
+	if (leftHandCollision != nullptr) // +0x1980
+	{
+		UpdateHandOverlaps(leftHandCollision, HandOverlapRadius(leftHandCollision)); // 0x1455bea40
+	}
+	if (rightHandCollision != nullptr) // +0x1978
+	{
+		UpdateHandOverlaps(rightHandCollision, HandOverlapRadius(rightHandCollision));
+	}
+	DispatchHandOverlapEvents(); // 0x1455bd340
+	if (ControllerState.bLeftGrip != PreviousControllerState.bLeftGrip) // +0x430 / +0x588 bit 4
+	{
+		OnGripAction.Broadcast(this, RollbackPlayerComponent->LeftGrabberRef, ControllerState.bLeftGrip); // +0x16D0, 0x1453a5480; player +0xFF0
+	}
+	if (ControllerState.bRightGrip != PreviousControllerState.bRightGrip) // +0x460 / +0x5B8 bit 4
+	{
+		OnGripAction.Broadcast(this, RollbackPlayerComponent->RightGrabberRef, ControllerState.bRightGrip); // player +0xFF8
+	}
+	UpdateTriggerActions(ControllerState); // 0x1455be760
+	SnapHandsToConstrainedGrabs();         // 0x1455c5250
+	if (lastMomentumTransferPlayer != nullptr && FVector::Dist(GetActorLocation(), lastMomentumTransferPlayer->GetActorLocation()) > (double)100.0f) // +0xC68, 0x1496f9458
+	{
+		lastMomentumTransferPlayer = nullptr;
+	}
+
+	PreviousControllerState = ControllerState; // +0x4C0 <- +0x368
+}
+// vtable slot 160, CL 31419 0x1455b6090
 bool AVRPawn::IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	const AVRPlayerController* ViewerController = Cast<AVRPlayerController>(RealViewer);
+	if (ViewerController == nullptr)
+	{
+		return Super::IsNetRelevantFor(RealViewer, ViewTarget, SrcLocation); // 0x1434fef50
+	}
+	APawn* ViewerPawn = ViewerController->GetPawn(); // +0x2E0
+	if (const AVRPawn* ViewerVRPawn = Cast<AVRPawn>(ViewerPawn))
+	{
+		if (ViewerVRPawn->IsLocallyControlled()) // vtable +0x7D8
+		{
+			return true;
+		}
+		if (ViewerVRPawn->TeamComponent->GameModeSlot == TeamComponent->GameModeSlot) // +0x1A28 -> +0x138, neither null-checked
+		{
+			return true;
+		}
+	}
+	else if (ViewerPawn == nullptr)
+	{
+		return Super::IsNetRelevantFor(RealViewer, ViewTarget, SrcLocation);
+	}
+	if (ViewerPawn->IsA<ASpectatorCameraManagerPawn>() || ViewerPawn->IsA<A2LoadingPlayer>())
+	{
+		return true;
+	}
+	return Super::IsNetRelevantFor(RealViewer, ViewTarget, SrcLocation);
 }
 // vtable slot 186 (0x14550b5f0[22284])
 void AVRPawn::TeleportSucceeded(bool bIsATest)
@@ -1103,7 +2291,7 @@ void AVRPawn::SetControllerState(const FVRControllerState& State, const FVector&
 		ControllerHeadDelta = HeadDelta;
 		if (HeadlessClientController != nullptr)
 		{
-			ControllerState = HeadlessClientController->ControllerState; // 0x14549ffa0[22284]: 0x110-byte copy from +0x58 (scripted input wins)
+			ControllerState = HeadlessClientController->ControllerState; // 0x1455a4940: 0x158-byte copy from +0x70 (scripted input wins)
 		}
 	}
 }
@@ -1170,30 +2358,85 @@ namespace AVRPawnMovementCalls
 	static float HandMoveLinearSpeed = MomentumTransferRange * 3.0f;         // 0x149C5D1D4[22284] (init 0x140f0b840[22284])
 	static float HandMoveTangentSpeed = MomentumTransferRange * 3.0f;        // 0x149C5D230[22284] (init 0x140f0b860[22284])
 
-	// shipping 0x1454EF940[22284] (AVRPawn file-local): is the widget (or its parent) an SButton. Takes the pinned pointer by value.
+	// 0x1455b4f40 (AVRPawn file-local): is the widget or any of its ancestors an SButton / A2SButton (GetType 0x141502eb0, parent +0x1E8).
+	// Takes the pinned pointer by value.
 	static bool IsSButtonWidget(TSharedPtr<SWidget> Widget)
 	{
-		if (Widget.IsValid())
+		while (Widget.IsValid())
 		{
-			if (Widget->GetType() == FName(TEXT("SButton")))
+			if (Widget->GetType() == FName(TEXT("SButton")) || Widget->GetType() == FName(TEXT("A2SButton")))
 			{
 				return true;
 			}
-			bool bParentIsButton = false;
-			if (Widget->IsParentValid())
-			{
-				bParentIsButton = Widget->GetParentWidget()->GetType() == FName(TEXT("SButton"));
-			}
-			return bParentIsButton;
+			Widget = Widget->GetParentWidget();
 		}
 		return false;
 	}
 
-	// Touch-UI buffer release check; shipping inlines this twice in 0x145507980[22284] (left at +0x628.., right at +0x688..).
+	// Touch-UI buffer release check; shipping 0x1455b4080 runs it for the left hand (+0x6B0..) then the right (+0x710..).
 static void UpdateTouchUIBuffer(AVRPawn* Pawn, bool bRight)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	bool& bBufferEnabled = bRight ? Pawn->RightUITouchingBufferEnabled : Pawn->LeftUITouchingBufferEnabled;
+	if (!bBufferEnabled)
+	{
+		return;
+	}
+	USphereComponent* UICollision = bRight ? Pawn->RightUICollision : Pawn->LeftUICollision; // +0x1988 / +0x1990
+	UWidgetInteractionComponent* Interaction = bRight ? Pawn->WidgetInteractionComponentR : Pawn->WidgetInteractionComponentL; // +0x19B0 / +0x19A8
+	const FVector& PlaneNormal = bRight ? Pawn->RightUITouchingPlaneNormal : Pawn->LeftUITouchingPlaneNormal;
+	const FVector& PlanePoint = bRight ? Pawn->RightUITouchingPlanePoint : Pawn->LeftUITouchingPlanePoint;
+	const float MaxDistanceOut = bRight ? Pawn->RightUITouchingBufferMaxDistanceOut : Pawn->LeftUITouchingBufferMaxDistanceOut;
+	const float MaxDistanceIn = bRight ? Pawn->RightUITouchingBufferMaxDistanceIn : Pawn->LeftUITouchingBufferMaxDistanceIn;
+	const bool bClickOnRelease = bRight ? Pawn->RightUITouchingBufferClickOnRelease : Pawn->LeftUITouchingBufferClickOnRelease; // +0x711 / +0x6B1
+	const EPlayerHand Hand = bRight ? PlayerRightHand : PlayerLeftHand;
+
+	// keep the interaction pointer on the touch plane, half a collision radius in front of it
+	const FVector CollisionLocation = UICollision->GetComponentLocation();
+	const double PlaneDot = (CollisionLocation - PlanePoint) | PlaneNormal;
+	const float PlaneDistance = (float)PlaneDot;
+	const float HalfRadius = UICollision->GetScaledSphereRadius() * 0.5f;
+	Interaction->SetWorldLocation(CollisionLocation - PlaneNormal * PlaneDot + PlaneNormal * HalfRadius); // 0x1437e1670
+
+	const float ScaledRadius = UICollision->GetScaledSphereRadius();
+	if (PlaneDistance - ScaledRadius > MaxDistanceOut || ScaledRadius + PlaneDistance < -MaxDistanceIn)
+	{
+		bBufferEnabled = false;
+		if (bClickOnRelease)
+		{
+			FWeakWidgetPath& WidgetPath = bRight ? Pawn->RightTouchWidgetPath : Pawn->LeftTouchWidgetPath; // +0x750 / +0x6F0
+			bool bOverButton = false;
+			if (FVector::Dist(PlanePoint, Interaction->GetComponentLocation()) < Pawn->TouchUIBufferCancelDistance && WidgetPath.Widgets.Num() > 0) // +0x774
+			{
+				TWeakPtr<SWidget> LastWidget = WidgetPath.Widgets.Last();
+				bOverButton = IsSButtonWidget(LastWidget.Pin());
+			}
+			if (bOverButton)
+			{
+				const float SnapDistance = UICollision->GetScaledSphereRadius() * 0.5f;
+				Interaction->SetWorldLocation(PlaneNormal * SnapDistance + PlanePoint);
+				Interaction->TickComponent(0.01f, LEVELTICK_All, nullptr); // vtable +0x3C8, constant 0x1473fedbc
+			}
+			// 0x145579390 = UA2HapticsComponent::Play on HapticsPlayer (+0x6A8); 0x1452a8360 = PostEventAtLocation, the location bytes are
+			// passed as the orientation too.
+			UAkAudioEvent* Sound;
+			if (bRight ? Pawn->bWasRInteractorOnWidget : Pawn->bWasLInteractorOnWidget) // +0x9B9
+			{
+				Pawn->HapticsPlayer->Play(Hand, Pawn->TouchUIHapticOnClick); // +0x7A0
+				Sound = Pawn->TouchUISoundOnClick;                           // +0x788
+			}
+			else
+			{
+				Pawn->HapticsPlayer->Play(Hand, Pawn->TouchUIHapticOnRelease); // +0x798
+				Sound = Pawn->TouchUISoundOnRelease;                           // +0x780
+			}
+			const FVector SoundLocation = UICollision->GetComponentLocation();
+			UAkGameplayStatics::PostEventAtLocation(Sound, SoundLocation, FRotator(SoundLocation.X, SoundLocation.Y, SoundLocation.Z), Pawn);
+			Interaction->ReleasePointerKey(FKey(FName(TEXT("LeftMouseButton")))); // vtable +0x5F8
+		}
+		(bRight ? Pawn->bWasRInteractorOnWidget : Pawn->bWasLInteractorOnWidget) = false;
+		FTimerHandle& DoubleClickTimer = bRight ? Pawn->TouchUIDoubleClickDelayTimerR : Pawn->TouchUIDoubleClickDelayTimerL; // +0x9C8 / +0x9C0
+		Pawn->GetWorldTimerManager().SetTimer(DoubleClickTimer, FTimerDelegate(), 0.05f, false, -1.0f); // 0x143fb9430, 0x1474c81b8
+	}
 }
 }
 // shipping 0x145507980[22284]
@@ -1449,10 +2692,80 @@ namespace AVRPawnMovementCalls
 
 // shipping 0x14550AE20[22284]. Outputs are cleared first. Velocities are each pawn's replicated FrequentData.baseVelocity (+0xB8) read through
 // its entity (+0x928) views; the climb chain follows FrequentData.climbingActor (+0xE8) up to 99 links.
-void AVRPawn::ResolveClimbOnPlayer(AVRPawn* Other, bool& bSeparate, FVector& SeparationVector, bool& bTackle, bool& bTackleOther, FVector& TackleImpulse, bool& bForceRelease) const
+// CL 31419 0x1455ca3d0: MyVelocity is the caller's (rollback state); a leech (same heading as a faster player) tackles only with leechAlsoTackles.
+void AVRPawn::ResolveClimbOnPlayer(const FVector& MyVelocity, AVRPawn* Other, bool& bSeparate, FVector& SeparationVector, bool& bTackle, bool& bTackleInitiator,
+	FVector& TackleMomentum, bool& bForceRelease, bool& bLeeching) const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	bSeparate = false;
+	SeparationVector = FVector::ZeroVector;
+	bTackle = false;
+	bTackleInitiator = false;
+	bForceRelease = false;
+	if (!entity->HasValidMassHandle() || !Other->entity->HasValidMassHandle()) // +0x1A30, 0x14547bf70
+	{
+		return;
+	}
+	const int8 MyTeam = TeamComponent->GetPawnTeamIndex();           // +0x1A28, 0x1453c74d0
+	const int8 OtherTeam = Other->TeamComponent->GetPawnTeamIndex();
+	const bool bCanTackleTeam = !*CfgTackleEnemyTeamOnly || MyTeam != OtherTeam;
+	auto GetReplicatedFragment = [](const UA2PlayerEntity* Entity) -> const FA2PlayerReplicatedDataFragment* // 0x1454bfea0
+	{
+		FMassEntityView View;
+		return Entity->TryGetEntityView(View) ? View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>() : nullptr; // 0x145479450, 0x144b06b00
+	};
+	if (GetReplicatedFragment(entity) == nullptr)
+	{
+		return;
+	}
+	const FA2PlayerReplicatedDataFragment* OtherFragment = GetReplicatedFragment(Other->entity);
+	if (OtherFragment == nullptr)
+	{
+		return;
+	}
+	const FVector OtherVelocity = OtherFragment->FrequentData.baseVelocity; // +0x70
+	const bool bOtherLeftClimbing = OtherFragment->ClimbingData.leftClimbing;   // +0xA0
+	const bool bOtherRightClimbing = OtherFragment->ClimbingData.rightClimbing; // +0xA1
+
+	// the climb chain loops back to this pawn: separate along the root-to-root direction
+	const AVRPawn* Link = Other;
+	for (int32 Count = 0;;)
+	{
+		const FA2PlayerReplicatedDataFragment* LinkFragment = GetReplicatedFragment(Link->entity);
+		if (LinkFragment == nullptr)
+		{
+			break;
+		}
+		Link = Cast<AVRPawn>(LinkFragment->ClimbingData.climbingActor); // +0xA8
+		if (Link == this)
+		{
+			const FVector MyRoot = RootComponent ? RootComponent->GetComponentLocation() : FVector::ZeroVector;
+			const FVector OtherRoot = Other->RootComponent ? Other->RootComponent->GetComponentLocation() : FVector::ZeroVector;
+			SeparationVector = (MyRoot - OtherRoot).GetSafeNormal();
+			bSeparate = true;
+			return;
+		}
+		if (Link == nullptr || ++Count >= 99)
+		{
+			break;
+		}
+	}
+
+	const float AnchorSpeed = (float)((bOtherLeftClimbing ? 1 : 0) + (bOtherRightClimbing ? 1 : 0)) * *CfgTackleAnchorTackleSpeed;
+	const double RelativeSpeed = (OtherVelocity - MyVelocity).Size();
+	const double HeadingDot = MyVelocity.GetSafeNormal() | OtherVelocity.GetSafeNormal();
+	bLeeching = FMath::Cos(*CfgTackleBehindLeechAngle * 0.017453292f) < HeadingDot && OtherVelocity.Size() > (double)*CfgTackleMinLeechSpeed;
+	const bool bFastEnough = RelativeSpeed >= (double)(AnchorSpeed + *CfgTackleMinSpeed) && (!bLeeching || *CfgLeechAlsoTackles);
+	const bool bAlreadyTransferred = lastMomentumTransferPlayer != nullptr && lastMomentumTransferPlayer == Other; // +0xC68
+	if (MyTeam >= 0 && OtherTeam >= 0 && bFastEnough && bCanTackleTeam && !bAlreadyTransferred)
+	{
+		TackleMomentum = ((OtherVelocity + MyVelocity) * 0.5 - OtherVelocity) * (double)*CfgTransferMomentumStrength;
+		bForceRelease = RelativeSpeed >= (double)(AnchorSpeed + *CfgTackleMinDropSpeed);
+		bTackle = true;
+		if (*CfgCanTackleInitiator)
+		{
+			bTackleInitiator = OtherVelocity.Size() > MyVelocity.Size();
+		}
+	}
 }
 // shipping 0x1454E7290[22284]. Other is passed but not read. 0x1495C6E10[22284] = 0.25f; PendingImpulse +0xE08, PushOffMomentum +0xE20.
 void AVRPawn::ApplyClimbSeparation(AVRPawn* Other, const FVector& SeparationVector)
@@ -2223,158 +3536,7 @@ void AVRPawn::UpdateHandContactState(int32 Hand)
 	}
 }
 // FSafeMoveUtil slide helpers used only by SweepHandCollision 0x1454F18F0[22284] (shipping members of the move util; kept file-local here).
-namespace AVRPawnSlide
-{
-	/** 0x1495DFA84[22284] (1.5): palm-stop probe depth along the contact normal at the end of the sliding path. */
-	static float PalmStopProbeDistance = 1.5f;
-
-	static FHitResult ClearedHit() // 0x143348260[22284] (FHitResult reset: Time 1, FaceIndex / ElementIndex -1)
-	{
-		return FHitResult(1.0f);
-	}
-
-	static FVector FacingImpactNormal(const FHitResult& Hit)
-	{
-		const FVector Normal = Hit.ImpactNormal;
-		return (Normal | Hit.Normal) < 0.0 ? Normal * -1.0 : Normal;
-	}
-
-	/** 0x145567a50 (UMovementComponent::ComputeSlideVector without the hit): (Delta - N * (Delta|N)) * Time. */
-	static FVector ComputeSlideVector(const FVector& Delta, float Time, const FVector& Normal)
-	{
-		return (Delta - Normal * (Normal | Delta)) * (double)Time;
-	}
-
-	/** 0x145567b10 (UMovementComponent::TwoWallAdjust form; OldNormal = a5, HitNormal = a6). */
-	static FVector TwoWallAdjust(const FVector& InDelta, float Time, const FVector& OldNormal, const FVector& HitNormal)
-	{
-		FVector Delta = InDelta;
-		const double Dot = OldNormal | HitNormal;
-		if (Dot > 0.0)
-		{
-			Delta = (Delta - HitNormal * (Delta | HitNormal)) * (double)Time;
-			if ((Delta | InDelta) > 0.0)
-			{
-				if (FMath::Abs(Dot - 1.0) < 1e-4)
-				{
-					Delta += HitNormal * 0.01f;
-				}
-			}
-			else
-			{
-				Delta = FVector::ZeroVector;
-			}
-			return Delta;
-		}
-		FVector Crease = HitNormal ^ OldNormal;
-		const double CreaseSizeSquared = Crease.SizeSquared();
-		if (CreaseSizeSquared != 1.0)
-		{
-			Crease = CreaseSizeSquared >= 1e-8 ? Crease * (1.0 / FMath::Sqrt(CreaseSizeSquared)) : FVector::ZeroVector;
-		}
-		Delta = Crease * ((Crease | Delta) * (double)Time);
-		if ((Delta | InDelta) < 0.0)
-		{
-			Delta = -Delta;
-		}
-		return Delta;
-	}
-
-	static void MarkNoHit(FHitResult& Hit)
-	{
-		Hit.bBlockingHit = false; // +0xAD bit 0
-		Hit.Time = 1.0f;          // qword +0x04 = 0x3F800000: Time 1, Distance 0
-		Hit.Distance = 0.0f;
-	}
-
-	/** 0x1455861a0 (SlideAlongSurface form): slide along Normal, swept with the component's current rotation. */
-	static FVector SlideAlongSurface(FSafeMoveUtil& MoveUtil, const FVector& Delta, float Time, const FVector& Normal, FHitResult& Hit)
-	{
-		const FVector Slide = ComputeSlideVector(Delta, Time, Normal);
-		if ((Slide | Delta) <= 0.0)
-		{
-			MarkNoHit(Hit);
-		}
-		else
-		{
-			MoveUtil.SafeMoveUpdatedComponent(Slide, MoveUtil.UpdatedPrimitive->GetComponentQuat(), true, Hit, ETeleportType::None);
-		}
-		return Slide;
-	}
-
-	/** 0x145586280: slide in the plane of NormalA adjusted against NormalB (the second wall), swept. */
-	static FVector TwoWallSlide(FSafeMoveUtil& MoveUtil, const FVector& Delta, float Time, const FVector& NormalA, const FVector& NormalB, FHitResult& Hit)
-	{
-		const FQuat Rotation = MoveUtil.UpdatedPrimitive->GetComponentQuat();
-		const FVector Projected = Delta - NormalA * (NormalA | Delta);
-		const FVector Slide = TwoWallAdjust(Projected, Time, NormalA, NormalB);
-		if ((FMath::Abs(Slide.X) <= 0.001 && FMath::Abs(Slide.Y) <= 0.001 && FMath::Abs(Slide.Z) <= 0.001) || (Slide | Delta) <= 0.0)
-		{
-			MarkNoHit(Hit);
-		}
-		else
-		{
-			MoveUtil.SafeMoveUpdatedComponent(Slide, Rotation, true, Hit, ETeleportType::None);
-		}
-		return Slide;
-	}
-
-	/** 0x14558f5d0: step out along Normal by Distance, apply Move, step back in. Keeps the result (and returns the inward hit) only when
-	 *  nothing started penetrating, Move was unobstructed and the hand ended up less than Distance out; otherwise teleports back. */
-	static bool PushOutAndMove(FSafeMoveUtil& MoveUtil, float Distance, const FVector& Move, const FVector& Normal, FHitResult& OutHit)
-	{
-		UPrimitiveComponent* Component = MoveUtil.UpdatedPrimitive;
-		const FVector StartLocation = Component->GetComponentLocation();
-		const FQuat Rotation = Component->GetComponentQuat();
-		FHitResult OutwardHit(1.0f);
-		MoveUtil.SafeMoveUpdatedComponent(Normal * (double)Distance, Rotation, true, OutwardHit, ETeleportType::None);
-		bool bKeep = false;
-		FHitResult InwardHit(1.0f);
-		if (!OutwardHit.bStartPenetrating)
-		{
-			FHitResult MoveHit(1.0f);
-			MoveUtil.SafeMoveUpdatedComponent(Move, Rotation, true, MoveHit, ETeleportType::None);
-			if (!MoveHit.bStartPenetrating && MoveHit.Time >= 1.0f)
-			{
-				MoveUtil.SafeMoveUpdatedComponent(-(Normal * (double)Distance), Rotation, true, InwardHit, ETeleportType::None);
-				const float Out = (float)((Component->GetComponentLocation() - StartLocation) | Normal);
-				bKeep = Out < Distance;
-			}
-		}
-		if (!bKeep)
-		{
-			Component->SetWorldLocation(StartLocation, false, nullptr, ETeleportType::None); // 0x1437e1670
-			return false;
-		}
-		OutHit = InwardHit;
-		return true;
-	}
-
-	/** 0x14558fe20: component multi-sweep Start -> End ("MoveComponent" query, ignoring touches); OutHit takes the earliest blocking hit
-	 *  that is earlier than its current Time. Returns the sweep's result. */
-	static bool PalmStopSweep(FSafeMoveUtil& MoveUtil, const FVector& Start, const FVector& End, const FQuat& Rotation, FHitResult& OutHit)
-	{
-		UPrimitiveComponent* Component = MoveUtil.UpdatedPrimitive;
-		FComponentQueryParams Params(SCENE_QUERY_STAT(MoveComponent), Component->GetOwner());
-		FCollisionResponseParams ResponseParams;
-		Component->InitSweepCollisionParams(Params, ResponseParams); // vtable +0x850
-		Params.bIgnoreTouches = true;
-		Params.bReturnPhysicalMaterial = Component->bReturnMaterialOnMove;
-		TArray<FHitResult> Hits;
-		const bool bResult = Component->GetWorld()->ComponentSweepMulti(Hits, Component, Start, End, Rotation, Params);
-		if (bResult)
-		{
-			for (const FHitResult& Candidate : Hits)
-			{
-				if (Candidate.bBlockingHit && OutHit.Time > Candidate.Time)
-				{
-					OutHit = Candidate;
-				}
-			}
-		}
-		return bResult;
-	}
-}
+#include "A2SlideMoveHelpers.h" // AVRPawnSlide (shared with A2RollbackMovement.cpp)
 
 // shipping 0x1454F18F0[22284] (name inferred; 2 call sites in 0x1454F7FC0[22284]). Hex-Rays: scratchpad\pawn9\d1.c:209 / pawn10\sweep.c.
 void AVRPawn::SweepHandCollision(int32 Hand, float DeltaSeconds, const FTransform& Target, FHitResult& OutHit, FHitResult& OutSecondaryHit)
@@ -3335,14 +4497,13 @@ void AVRPawn::PostHandCollisionUpdate(float DeltaSeconds)
 	HandPalmVelocitySamplers[1].AddSample(DeltaSeconds, (float)GetWorld()->TimeSeconds, RightPalm); // +0x8E0 (tail call)
 }
 
-// shipping 0x145503B30[22284]
+// 0x1455c4db0 (CL 22284 0x145503B30): CL 31419 always uses the palm offsets (0x1496fa7a8 / 0x1496fa7c0) and reaches the fragment through
+// TryGetEntityView.
 void AVRPawn::UpdateHandTransforms()
 {
 	using namespace AVRPawnMovementCalls;
-	// *CfgEnablePalmCollisionOffset (+0xB70) is read once; the global byte 0x149C5D260[22284] is tested per offset pair.
-	const bool bPalmConfig = *CfgEnablePalmCollisionOffset;
-	const FVector LeftOffset = (bPalmConfig || bForcePalmCollisionOffset) ? LeftPalmCollisionOffset : LeftHandCollisionOffset;     // 0x1495DFAE8[22284] / 0x1495DFAD0[22284]
-	const FVector RightOffset = (bPalmConfig || bForcePalmCollisionOffset) ? RightPalmCollisionOffset : RightHandCollisionOffset; // 0x1495DFB00[22284] / 0x1495DFAB8[22284]
+	const FVector LeftOffset = LeftPalmCollisionOffset;
+	const FVector RightOffset = RightPalmCollisionOffset;
 	// Hand scene transform = hand collision ComponentToWorld with the offset rotated (inlined FQuat::RotateVector, no scale) and subtracted.
 	FTransform LeftTransform = leftHandCollision->GetComponentTransform(); // +0x600
 	LeftTransform.SetTranslation(LeftTransform.GetTranslation() - LeftTransform.GetRotation().RotateVector(LeftOffset));
@@ -3350,11 +4511,130 @@ void AVRPawn::UpdateHandTransforms()
 	RightTransform.SetTranslation(RightTransform.GetTranslation() - RightTransform.GetRotation().RotateVector(RightOffset));
 	LeftHandLocal->SetWorldLocationAndRotation(LeftTransform.GetTranslation(), LeftTransform.GetRotation());    // 0x1437e1a80 (+0x5E8)
 	RightHandLocal->SetWorldLocationAndRotation(RightTransform.GetTranslation(), RightTransform.GetRotation()); // 0x1437e1a80 (+0x5F0)
-	if (entity->HasValidMassHandle()) // +0x928, no null check
+	FMassEntityView View;
+	if (entity->TryGetEntityView(View)) // +0x1A30, 0x145479450
 	{
-		FA2PlayerTransformsFragment& Transforms = entity->GetEntityView().GetFragmentData<FA2PlayerTransformsFragment>(); // GetFragmentPtrChecked
-		UA2PlayerEntity::SetHandWorldTransform(Transforms, true, LeftTransform);   // 0x145440700[22284]
-		UA2PlayerEntity::SetHandWorldTransform(Transforms, false, RightTransform); // 0x1454412A0[22284]
+		if (FA2PlayerTransformsFragment* Transforms = View.GetFragmentDataPtr<FA2PlayerTransformsFragment>())
+		{
+			UA2PlayerEntity::SetHandWorldTransform(*Transforms, true, LeftTransform);   // 0x1454d5550
+			UA2PlayerEntity::SetHandWorldTransform(*Transforms, false, RightTransform); // 0x1454d5f80
+		}
+	}
+}
+
+// 0x1455be760
+void AVRPawn::UpdateTriggerActions(const FVRControllerState& State)
+{
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		const bool bRight = Index == 1;
+		const bool bTrigger = bRight ? State.bRightTrigger : State.bLeftTrigger; // +0x118 / +0xE8 bit 1
+		if (bTrigger == (bRight ? PreviousControllerState.bRightTrigger : PreviousControllerState.bLeftTrigger))
+		{
+			continue;
+		}
+		UGrabComponent* Grabber = bRight ? RightGrabber : LeftGrabber; // +0x19F0 / +0x19E8
+		const EControllerHand Hand = bRight ? EControllerHand::Right : EControllerHand::Left;
+		OnTriggerAction.Broadcast(this, Grabber, bTrigger, Hand); // +0x16E0, 0x14534c010
+		URollbackGrabberRef* GrabberRef = bRight ? RollbackPlayerComponent->RightGrabberRef : RollbackPlayerComponent->LeftGrabberRef; // player +0xFF8 / +0xFF0
+		if (GrabberRef != nullptr && GrabberRef->GrabberState->CurrentGrabbable != nullptr) // +0x38 -> +0x08
+		{
+			AActor* HeldOwner = GrabberRef->GrabberState->CurrentGrabbable->GetOwner();
+			if (HeldOwner != nullptr && HeldOwner->IsA<AA2ToolBase>())
+			{
+				Server_ToolTriggerAction(static_cast<AA2ToolBase*>(HeldOwner), this, Grabber, bTrigger, Hand); // 0x1453a6470
+			}
+			if (UA2MassAttractorComponent* Attractor = HeldOwner->FindComponentByClass<UA2MassAttractorComponent>()) // 0x14559ba40, no owner check
+			{
+				// 0x145492520
+				Attractor->bTriggered = bTrigger;
+				if (bTrigger && Attractor->EffectMode != EEffectMode::Mine)
+				{
+					Attractor->ApplyEffect();
+				}
+			}
+		}
+		if (AA2WieldableToolBase* Wieldable = bRight ? RightHandWieldableBehavior : LeftHandWieldableBehavior) // +0x1A90 / +0x1A88
+		{
+			Wieldable->TriggerAction(this, Grabber, bTrigger, Hand);
+		}
+	}
+}
+
+// 0x1455c5250
+void AVRPawn::SnapHandsToConstrainedGrabs()
+{
+	FMassEntityView View;
+	if (!entity->TryGetEntityView(View)) // +0x1A30, 0x145479450
+	{
+		return;
+	}
+	FA2PlayerTransformsFragment* Transforms = View.GetFragmentDataPtr<FA2PlayerTransformsFragment>();
+	if (Transforms == nullptr)
+	{
+		return;
+	}
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		USceneComponent* HandScene = (Index == 0 ? LeftGrabber : RightGrabber)->HandScene; // +0x19E8 / +0x19F0 -> +0xD0
+		URollbackGrabberRef* GrabberRef = Index == 0 ? RollbackPlayerComponent->LeftGrabberRef : RollbackPlayerComponent->RightGrabberRef;
+		FVector& Offset = ConstrainedGrabHandOffsets[Index]; // +0x638 + 0x18 * Index
+		const FRollbackPlayerGrabberState* GrabberState = GrabberRef->GrabberState; // shipping reads it unchecked on both paths
+		if (GrabberState->CurrentGrabbable != nullptr
+			&& GrabberState->CurrentGrabbable->ConstrainedMovement != EGrabbableConstrainedMovement::Free) // 0x1455334f0 / 0x14556c880
+		{
+			// grab point = GrabToHandTransform (+0x10) in the held actor's root space (identity without a root)
+			const USceneComponent* HeldRoot = GrabberState->CurrentGrabbable->GetOwner()->GetRootComponent(); // owner +0x98, root +0x1B0
+			const FTransform HandWorld = GrabberState->GrabToHandTransform * (HeldRoot != nullptr ? HeldRoot->GetComponentTransform() : FTransform::Identity);
+			Offset = HandWorld.GetTranslation() - HandScene->GetComponentLocation();
+			HandScene->SetWorldLocation(HandWorld.GetTranslation()); // 0x1437e1670
+		}
+		else
+		{
+			if (GrabberState->CurrentGrabbable != nullptr || Offset.SizeSquared() <= 0.0000000099999999)
+			{
+				Offset = FVector::ZeroVector;
+				continue;
+			}
+			Offset = FMath::VInterpTo(Offset, FVector::ZeroVector, GetWorld()->DeltaTimeSeconds, 20.f); // 0x1410b4700, World +0x6E4
+			HandScene->SetWorldLocation(HandScene->GetComponentLocation() + Offset);
+		}
+		UA2PlayerEntity::SetHandWorldTransform(*Transforms, Index == 0, HandScene->GetComponentTransform()); // 0x1454d5550 / 0x1454d5f80
+	}
+}
+
+// 0x1455c5ba0 (name INFERRED)
+void AVRPawn::ClampHandsToTouchUIPlanes()
+{
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		const bool bRight = Index == 1;
+		if (!(bRight ? RightUITouchingBufferEnabled : LeftUITouchingBufferEnabled)) // +0x710 / +0x6B0
+		{
+			continue;
+		}
+		USphereComponent* HandCollision = bRight ? rightHandCollision : leftHandCollision; // +0x1978 / +0x1980
+		USphereComponent* UICollision = bRight ? RightUICollision : LeftUICollision;     // +0x1988 / +0x1990
+		const FVector& PlaneNormal = bRight ? RightUITouchingPlaneNormal : LeftUITouchingPlaneNormal;
+		const FVector& PlanePoint = bRight ? RightUITouchingPlanePoint : LeftUITouchingPlanePoint;
+		const FVector& PalmOffset = bRight ? AVRPawnMovementCalls::RightPalmCollisionOffset : AVRPawnMovementCalls::LeftPalmCollisionOffset; // 0x1496fa7c0 / 0x1496fa7a8
+		const float HalfRadius = UICollision->GetScaledSphereRadius() * 0.5f;
+		FTransform HandTransform = HandCollision->GetComponentTransform();
+		HandTransform.SetTranslation(HandTransform.GetTranslation() - HandTransform.GetRotation().RotateVector(PalmOffset));
+		const double PlaneDistance = (UICollision->GetComponentLocation() - PlanePoint) | PlaneNormal;
+		if (PlaneDistance < HalfRadius)
+		{
+			HandTransform.SetTranslation(HandTransform.GetTranslation() + PlaneNormal * (double)(float)(HalfRadius - PlaneDistance));
+		}
+		(bRight ? RightHandLocal : LeftHandLocal)->SetWorldLocationAndRotation(HandTransform.GetTranslation(), HandTransform.GetRotation()); // 0x1437e1a80
+		FMassEntityView View;
+		if (entity->TryGetEntityView(View)) // +0x1A30, 0x145479450
+		{
+			if (FA2PlayerTransformsFragment* Transforms = View.GetFragmentDataPtr<FA2PlayerTransformsFragment>())
+			{
+				UA2PlayerEntity::SetHandWorldTransform(*Transforms, !bRight, HandTransform); // 0x1454d5550 / 0x1454d5f80
+			}
+		}
 	}
 }
 
@@ -3387,6 +4667,10 @@ void AVRPawn::PostMovementUpdate(float DeltaSeconds)
 		WidgetInteractionComponent->SetRelativeLocationAndRotation(NewLocation, NewRotation);
 	}
 
+	if (!IsTouchUIEnabled()) // CL 31419: WidgetInteractionActiveCounter (+0x9BC) > 0
+	{
+		return;
+	}
 	UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>();
 	APlayerRenderer* Renderer = GetRenderer(); // 0x1455b3510
 	if (AnimationSubsystem == nullptr || Renderer == nullptr)
@@ -3433,10 +4717,51 @@ bool AVRPawn::CanUseProgressionButtons() const
 }
 
 // shipping 0x1455b9e40 (name from its log record 0x148575DF8[22284]): local-player setup once this pawn is possessed by the local VR controller.
+// CL 31419 (offline disassembly of 0x1455b9e40): the display name now goes to Server_SetPlatformPlayerName, the Mothership branch also reads
+// the cosmetics / settings records and asks the server for the server-only settings, a client reports its device, and the loading screen is
+// no longer lifted here.
 void AVRPawn::OnProperLocalBegin()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	UA2AuthSubsystem* Auth = GetGameInstance()->GetSubsystem<UA2AuthSubsystem>(); // 0x1434f8f10
+	if (Auth == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("AVRPawn::OnProperLocalBegin: Unable to get auth subsystem.")); // record 0x148685eb0, category 0x149d7c130
+	}
+	else
+	{
+		DisplayNameChangedHandle = Auth->OnDisplayNameChanged.AddUObject(this, &AVRPawn::Server_SetPlatformPlayerName); // Auth +0xA8, 0x141f92b70 -> +0x16B0
+		Server_SetPlatformPlayerName(Auth->A2GetDisplayName()); // 0x14520e440, caller 0x1453a62e0
+		if (Auth->A2IsMothershipLoggedIn()) // 0x144988160
+		{
+			// TODO(ida31419 stub): 0x1455c0f20 (UA2FriendsSubsystem setup), the inlined ClientReadCosmeticPersistentData (+0x1AF0 guard,
+			// load handlers 0x1455aa440 / 0x1455aa590, LoadData(0, "player_cosmetics")) and the settings-and-safety read 0x1455bef50 with
+			// callback 0x1455aa960. Mothership-only. CODE_DEVIATIONS D-31419-STUBS.
+			if (UA2StoreSubsystem* Store = UA2StoreSubsystem::GetSubsystem(GetWorld())) // 0x1454c0a60
+			{
+				Store->StartLoadingPlayerInventory(); // 0x1454d7e90
+			}
+			Server_ReadServerOnlySettingsAndSafetyPersistentData(Cast<AVRPlayerController>(GetController())); // +0x2D8, caller 0x1453a5d90
+		}
+	}
+
+	if (UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>()) // 0x144702b00
+	{
+		ClientProgression->SetPlayerQuestComponent(PlayerQuestComponent); // 0x144712c30, +0x1A68
+	}
+	Server_SetHeartCoreProxyVisibility(true); // caller 0x1453a6170
+	if (GetNetMode() == NM_Client) // 0x1434fdb90
+	{
+		Server_SendDeviceMetrics(FPlatformMisc::GetOSVersion(), FPlatformMisc::GetDeviceMakeAndModel()); // 0x141167d50 / 0x140ff2db0 (INFERRED), caller 0x1453a5e60
+	}
+	// GEngine->XRSystem (+0xE40): vtable +0x130 = GetHMDDevice, +0xC8 = ResetOrientationAndPosition(0)
+	if (GEngine != nullptr && GEngine->XRSystem.IsValid() && GEngine->XRSystem->GetHMDDevice() != nullptr)
+	{
+		GEngine->XRSystem->ResetOrientationAndPosition();
+	}
+	if (GetNetMode() != NM_Standalone)
+	{
+		vrController->LoginToStationDashboardFromClient(); // +0x1708, 0x1455d1d00 (not null-checked)
+	}
 }
 
 // 0x145504380[22284] (moved here from AA2KioskActor.cpp, where it was a file-local copy): with touch UI (+0x952) each hand's widget interaction
@@ -3512,8 +4837,9 @@ void AVRPawn::Client_DoSeparation_Implementation(AVRPawn* separatingFrom, const 
 // native thunk 0x1453a7bc0 -> vtable slot 308 (sub_1454E2EF0)
 void AVRPawn::Client_DoTackle_Implementation(const FA2TackleEvent& TackleEvent, int8 TackleGeneration)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x1455ab920
+	DoTackle(TackleEvent); // 0x1455ae9e0
+	LastTackleGeneration = TackleGeneration; // +0x1848
 }
 
 void AVRPawn::Client_EmitStatEvent_Implementation(const FString& String, int32 I)
@@ -3597,8 +4923,11 @@ void AVRPawn::Client_OnClimbActorResponse_Implementation(AActor* grabbedActor, b
 // native thunk 0x1453a8290 -> vtable slot 307 (sub_1454E3030)
 void AVRPawn::Client_OnClimbedByOther_Implementation(AActor* actor)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x1455aba80
+	if (actor != nullptr && *CfgShouldClampSpeedOnGrabbed) // +0xA60
+	{
+		ClampPawnSpeed(*CfgClampSpeedOnGrabbed); // tail jmp 0x1455a9c60, +0xA68
+	}
 }
 
 // shipping 0x1455a9c60 (mc helper #34, pedis). |PawnVelocity (+0xDF0) + PendingImpulse (+0xE08)| (sqrt of the squared sum) compared with
@@ -3672,8 +5001,11 @@ void AVRPawn::Client_OnHeartBallReset_Implementation(bool bShouldPlaySound)
 // native thunk 0x1453a83b0 -> vtable slot 320 (sub_1454E35B0)
 void AVRPawn::Client_SendServerSimResults_Implementation(const FBallSimState& State)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// 0x1455abac0: CL 31419 only hands the state to the local sim (SetPendingServerState inlined; 0x1453340f0 = FBallSimState copy)
+	if (BallSimManager != nullptr && BallSimManager->LocalSimIndex >= 0) // +0x1658, manager +0x440
+	{
+		BallSimManager->SetPendingServerState(BallSimManager->LocalSimIndex, State);
+	}
 }
 
 // native thunk 0x145308770
@@ -3915,11 +5247,12 @@ void AVRPawn::ApplyCosmeticMaterialData()
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-// shipping sub_1454F0650 (BeginPlay, local pawn: "BundleDefaultInventory" without equip, then "BundleDefaultEquippedItems" with equip).
-// Every catalog/metadata lookup is an inlined UDataTable::FindRow / FDataTableRowHandle::GetRow with an empty context string.
-void AVRPawn::GrantItemBundle(FName BundleId, bool bEquip)
+// CL 31419 0x1455b6e20 (BeginPlay, local pawn: "BundleDefaultInventory" (false, false), then "BundleDefaultEquippedItems" (true, true)).
+// Every catalog/metadata lookup is an inlined UDataTable::FindRow / FDataTableRowHandle::GetRow with an empty context string; the missing-row
+// branches log at verbosity 3 on byte_149B1FA90 (format strings off_14867A988 / off_14867A9A8 / off_1480DB438 / off_148688BA8..C48, not carried).
+void AVRPawn::GrantItemBundle(FName BundleId, bool bEquip, bool bDefaultSet)
 {
-	UDataTable* CatalogTable = GetPawnItemCatalogTable(GetWorld());
+	UDataTable* CatalogTable = GetPawnItemCatalogTable(GetWorld()); // 0x14543fdf0
 	if (CatalogTable == nullptr)
 	{
 		return;
@@ -3929,7 +5262,7 @@ void AVRPawn::GrantItemBundle(FName BundleId, bool bEquip)
 	{
 		return;
 	}
-	const FA2OnlineBundleMetadata* Bundle = BundleItem->ItemMetadataHandle.TableRowHandle.GetRow<FA2OnlineBundleMetadata>(TEXT(""));
+	const FA2OnlineBundleMetadata* Bundle = BundleItem->ItemMetadataHandle.TableRowHandle.GetRow<FA2OnlineBundleMetadata>(TEXT("")); // 0x1454e1680
 	if (Bundle == nullptr)
 	{
 		return;
@@ -3942,77 +5275,71 @@ void AVRPawn::GrantItemBundle(FName BundleId, bool bEquip)
 		{
 			continue;
 		}
-		const FA2ItemState* State = ItemCatalog.Catalog.Find(ItemId); // sub_1454EA300
+		FA2ItemState* State = ItemCatalog.Catalog.Find(ItemId); // 0x1455b1820 (unchecked)
+		State->bDefaultSet = bDefaultSet; // +0x1C
 		const FDataTableRowHandle& ItemHandle = CatalogItem->ItemMetadataHandle.TableRowHandle;
-		const FA2ItemMetadataBase* ItemMetadata = ItemHandle.GetRow<FA2ItemMetadataBase>(TEXT(""));
+		const FA2ItemMetadataBase* ItemMetadata = ItemHandle.GetRow<FA2ItemMetadataBase>(TEXT("")); // 0x1446b3440
 		if (ItemMetadata == nullptr)
 		{
 			continue;
 		}
 		bool bHasSlot = false;
 		EA2ItemSlot Slot = EA2ItemSlot::Chassis;
-		switch (ItemMetadata->ItemType)
+		switch (ItemMetadata->ItemType) // +0x20
 		{
 		case EA2ItemType::ColorPreset:
-			if (ItemHandle.GetRow<FA2ItemColorPresetMetadata>(TEXT("")) != nullptr && bEquip)
-			{
-				Slot = EA2ItemSlot::ColorPreset;
-				bHasSlot = true;
-			}
+			bHasSlot = ItemHandle.GetRow<FA2ItemColorPresetMetadata>(TEXT("")) != nullptr && bEquip;
+			Slot = EA2ItemSlot::ColorPreset;
 			break;
 		case EA2ItemType::ChassisType:
-			if (ItemHandle.GetRow<FA2ItemChassisMetadata>(TEXT("")) != nullptr && bEquip)
-			{
-				Slot = EA2ItemSlot::Chassis;
-				bHasSlot = true;
-			}
+			bHasSlot = ItemHandle.GetRow<FA2ItemChassisMetadata>(TEXT("")) != nullptr && bEquip;
+			Slot = EA2ItemSlot::Chassis;
 			break;
 		case EA2ItemType::ChassisPattern:
-			if (ItemHandle.GetRow<FA2ItemChassisPatternMetadata>(TEXT("")) != nullptr && bEquip)
-			{
-				Slot = EA2ItemSlot::ChassisPattern;
-				bHasSlot = true;
-			}
+			bHasSlot = ItemHandle.GetRow<FA2ItemChassisPatternMetadata>(TEXT("")) != nullptr && bEquip;
+			Slot = EA2ItemSlot::ChassisPattern;
 			break;
 		case EA2ItemType::ChassisEyes:
-			if (ItemHandle.GetRow<FA2ItemChassisEyesMetadata>(TEXT("")) != nullptr && bEquip)
-			{
-				Slot = EA2ItemSlot::ChassisEyes;
-				bHasSlot = true;
-			}
+			bHasSlot = ItemHandle.GetRow<FA2ItemChassisEyesMetadata>(TEXT("")) != nullptr && bEquip;
+			Slot = EA2ItemSlot::ChassisEyes;
 			break;
 		case EA2ItemType::Wearable:
-			if (ItemHandle.GetRow<FA2ItemWearableMetadata>(TEXT("")) != nullptr)
+			if (const FA2ItemWearableMetadata* Wearable = ItemHandle.GetRow<FA2ItemWearableMetadata>(TEXT("")))
 			{
-				// sub_145430BF0 == State->SupportedSlots.Contains(Slot); first supported of Head, Face, BackRight
-				if (State->SupportedSlots.Contains(EA2ItemSlot::Head))
+				if (bEquip)
 				{
-					Slot = EA2ItemSlot::Head;
-					bHasSlot = bEquip;
-				}
-				else if (State->SupportedSlots.Contains(EA2ItemSlot::Face))
-				{
-					Slot = EA2ItemSlot::Face;
-					bHasSlot = bEquip;
-				}
-				else if (State->SupportedSlots.Contains(EA2ItemSlot::BackRight))
-				{
-					Slot = EA2ItemSlot::BackRight;
-					bHasSlot = bEquip;
+					if (Wearable->DefaultEquippedSlot != EA2ItemSlot::Count) // +0xD0
+					{
+						Slot = Wearable->DefaultEquippedSlot;
+						bHasSlot = true;
+					}
+					else
+					{
+						// 0x1446b3c00 == State->SupportedSlots.Contains(Slot); first supported in this order
+						static const EA2ItemSlot WearableSlotOrder[] = { EA2ItemSlot::Head, EA2ItemSlot::Face, EA2ItemSlot::BackRight, EA2ItemSlot::BackLeft,
+							EA2ItemSlot::RightHand, EA2ItemSlot::LeftHand, EA2ItemSlot::RightShoulder, EA2ItemSlot::LeftShoulder, EA2ItemSlot::RightForearm,
+							EA2ItemSlot::LeftForearm, EA2ItemSlot::RightForearmTool, EA2ItemSlot::LeftForearmTool };
+						for (EA2ItemSlot Candidate : WearableSlotOrder)
+						{
+							if (State->SupportedSlots.Contains(Candidate))
+							{
+								Slot = Candidate;
+								bHasSlot = true;
+								break;
+							}
+						}
+					}
 				}
 			}
 			break;
 		case EA2ItemType::Badge:
-			if (ItemHandle.GetRow<FA2ItemBadgeMetadata>(TEXT("")) != nullptr && bEquip)
-			{
-				Slot = EA2ItemSlot::Badge;
-				bHasSlot = true;
-			}
+			bHasSlot = ItemHandle.GetRow<FA2ItemBadgeMetadata>(TEXT("")) != nullptr && bEquip;
+			Slot = EA2ItemSlot::Badge;
 			break;
 		default:
 			break;
 		}
-		if (bHasSlot && LocalEquipItemByIdInternal(ItemId, Slot))
+		if (bHasSlot && LocalEquipItemById(ItemId, Slot)) // 0x1455b7690
 		{
 			// 0x1454d4fd0 = UA2PlayerEntity::SetEquippedItems (local fragment write + Server_SetEquippedItems)
 			entity->SetEquippedItems(ItemSlots.Slots);
@@ -4145,10 +5472,29 @@ void AVRPawn::DisableGrabbingFor(float time)
 
 // native thunk 0x1453a8a40
 // impl 0x1454e7350[22284]
+// 0x1455ae9e0
 void AVRPawn::DoTackle(const FA2TackleEvent& TackleEvent)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (*CfgStunOnTackle && TackleEvent.MomentumTransferImpulse.Size() > 0.0 && TackleEvent.bForceRelease && !TackleEvent.bLeeching) // +0xC80
+	{
+		RollbackPlayerComponent->GrabbingMovement.ReleaseAllGrabs(RollbackPlayerComponent->State, RollbackPlayerComponent->Config,
+			*CfgTackleDisableGrabTime); // 0x14552a550, player +0x10C0 / +0xB0 / +0xFE8, +0x17F8
+	}
+	// MakeHandsSlipperyFor inlined
+	const float SlipperyTime = *CfgTackleDisableGrabTime * 0.5f; // 0x1473fedc0
+	HandsSlipperyTimer = FMath::Max(HandsSlipperyTimer, SlipperyTime); // +0x1840
+	if (*CfgUseRollbackPlayer) // +0xF28
+	{
+		RollbackPlayerComponent->State.SlipperyHandsTimer = FMath::Max(SlipperyTime, RollbackPlayerComponent->State.SlipperyHandsTimer); // player +0xC4C
+	}
+	const FVector NewVelocity = PawnVelocity + TackleEvent.MomentumTransferImpulse; // +0xBD0
+	if (*CfgUseRollbackPlayer)
+	{
+		RollbackPlayerComponent->State.SetVelocity(NewVelocity, true); // 0x14554eb90
+	}
+	PawnVelocity = NewVelocity;
+	PushOffMomentum = NewVelocity; // +0xC00
+	OnPlayerTackled(TackleEvent); // tail jmp 0x1453a5750
 }
 
 // native thunk 0x1453a8b10
@@ -4823,7 +6169,7 @@ void AVRPawn::MakeHandsSlipperyFor(float time)
 	HandsSlipperyTimer = FMath::Max(time, HandsSlipperyTimer); // +0x1840
 	if (CfgUseRollbackPlayer != nullptr && *CfgUseRollbackPlayer) // +0xF28
 	{
-		RollbackPlayerComponent->HandsSlipperyTimer = FMath::Max(time, RollbackPlayerComponent->HandsSlipperyTimer); // +0x7B0 -> +0xC4C
+		RollbackPlayerComponent->State.SlipperyHandsTimer = FMath::Max(time, RollbackPlayerComponent->State.SlipperyHandsTimer); // +0x7B0 -> +0xC4C (State +0xB9C)
 	}
 }
 
@@ -5189,8 +6535,14 @@ void AVRPawn::OnRep_VivoxParticipantID()
 // (fragment StaticStruct 0x145325100 inferred to be FA2PlayerReplicatedDataFragment: the only fragment with FReplicatedFrequentData at +0)
 bool AVRPawn::IsTackleGenerationCurrent() const
 {
-	// pedis 0x1454efc20[22284] (pawn #8): entity->GetEntityView() 0x145425a80[22284], GetFragmentData 0x144b06c00; no handle or null checks.
-	return LastTackleGeneration <= entity->GetEntityView().GetFragmentData<FA2PlayerReplicatedDataFragment>().FrequentData.tackleGeneration; // +0x1C87 <= +0xE3
+	// 0x1455b5ed0: false without an entity view or fragment.
+	FMassEntityView View;
+	if (!entity->TryGetEntityView(View)) // +0x1A30, 0x145479450
+	{
+		return false;
+	}
+	const FA2PlayerReplicatedDataFragment* Fragment = View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>();
+	return Fragment != nullptr && LastTackleGeneration <= Fragment->FrequentData.tackleGeneration; // +0x1848 <= fragment +0x9A
 }
 static bool IsLocalPlayerPawn(const APawn* Pawn);
 // ---------------------------------------------------------------------------------------------
@@ -5214,13 +6566,7 @@ void AVRPawn::OnRightUIHoverBeginOverlap(UPrimitiveComponent* OverlappedComp, AA
 	TouchUIHoverBeginOverlap(this, true, OtherComp);
 }
 
-// shipping log category byte at 0x149d7c218 (initializer near 0x140f18866)
-DEFINE_LOG_CATEGORY_STATIC(LogA2Persistence, Log, All);
-// persistence keys (static FStrings qword_149C5D238 / qword_149C5D248)
-static const FString SettingsAndSafetyPersistenceKey(TEXT("safety_and_settings"));
-static const FString InventoryPersistenceKey(TEXT("player_inventory"));
-static const FString CosmeticPersistenceKey(TEXT("player_cosmetics")); // qword_149D7CE00 (static init 0x140f1bb50)
-static const FString ServerSettingsPersistenceKey(TEXT("server_safety_and_settings")); // qword_149D7CE30 (static init 0x140f1bbb0)
+// (LogA2Persistence and the persistence keys are defined before AVRPawn::Tick.)
 // ---------------------------------------------------------------------------------------------
 // Persistent data writes (throttled through timers)
 // ---------------------------------------------------------------------------------------------
@@ -5961,10 +7307,62 @@ static bool ReadModuleStateGameRunning(const UModuleState* State)
 	return static_cast<const FNetworkedBool*>(Node)->Value;
 }
 // native thunk 0x1453ace70 -> vtable slot 331 (sub_145502360)
+// 0x1455c2a60. CL 31419 changes: the timestamp check is skipped while the pawn is in a CTF game, the debug event carries the player state's
+// name, and the debug config bool is dereferenced unchecked.
 void AVRPawn::Server_AttemptTakeOwnership_Implementation(AActor* actor, AActor* previousOwner, double lastSeenTimestamp, bool isHolding, bool isLeftHandHeld, double timestamp)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (actor == nullptr)
+	{
+		return;
+	}
+	UGrabbableComponent* Grabbable = actor->FindComponentByClass<UGrabbableComponent>(); // vtable +0x6F0
+	UA2PhysicsSync* Sync = actor->FindComponentByClass<UA2PhysicsSync>();
+	if (Grabbable == nullptr || Sync == nullptr)
+	{
+		return;
+	}
+	const double SyncTimestamp = Sync->PhysicsSyncRepData.timestamp; // +0x148
+	const bool bSyncHeld = Sync->PhysicsSyncRepData.isHolding;       // +0x14E
+	AActor* CurrentOwner = Sync->PhysicsSyncRepData.owningActor;      // +0xD0
+	auto SendDebugEvent = [&](const TCHAR* Reason)
+	{
+		if (!*CfgDiscInteractionDebug) // +0xA98
+		{
+			return;
+		}
+		const FString PlayerName = IsValid(GetPlayerState()) ? GetPlayerState()->GetPlayerName() : FString(); // +0x2C0, 0x143d69880
+		Multicast_DiscInteractionEvent(Grabbable->GetComponentLocation(), PlayerName, SyncTimestamp, lastSeenTimestamp, FString(Reason)); // 0x1453a5560
+	};
+
+	bool bSuccess = false;
+	if (CurrentOwner == this)
+	{
+		UE_LOG(LogTemp, Display, TEXT("approved ownership for disc because you already own it"));
+		SendDebugEvent(TEXT("Y: already own"));
+		bSuccess = true;
+	}
+	else if (CurrentOwner != previousOwner)
+	{
+		UE_LOG(LogTemp, Display, TEXT("Denied ownership for disc because of not matching the previous owner"));
+		SendDebugEvent(TEXT("N: diff owner"));
+	}
+	else if (lastSeenTimestamp < Sync->LastOwnershipTimestamp && CTFParticipant->CTFGame == nullptr) // +0x170; +0x1AA0 -> +0xB0
+	{
+		UE_LOG(LogTemp, Display, TEXT("Denied ownership for disc because of outdated timestamp"));
+		SendDebugEvent(TEXT("N: outdated ts"));
+	}
+	else if (bSyncHeld && GetWorld()->TimeSeconds - Sync->OwnershipChangeWorldTime < 0.5) // World +0x6C0, +0x178
+	{
+		UE_LOG(LogTemp, Display, TEXT("Denied ownership because of steal immunity"));
+		SendDebugEvent(TEXT("N: steal immunity"));
+	}
+	else
+	{
+		UE_LOG(LogTemp, Display, TEXT("approved ownership for disc"));
+		Sync->SetOwnershipData(this, isHolding, isLeftHandHeld, timestamp); // 0x145484cd0
+		bSuccess = true;
+	}
+	Client_TakeOwnership_Response(actor, bSuccess, isLeftHandHeld); // 0x1453a4d10
 }
 
 // native thunk 0x1453ad070 -> vtable slot 316 (sub_145502070)
@@ -6014,10 +7412,49 @@ void AVRPawn::Server_ForceDeathFromClient_Implementation()
 }
 
 // native thunk 0x1453ad1b0 -> vtable slot 333 (sub_1455027F0)
+// 0x1455c2ea0. CL 31419: the debug event carries the player state's name; the debug config bool is dereferenced unchecked.
 void AVRPawn::Server_HitProp_Implementation(AActor* actor, AActor* previousOwner, double lastSeenTimestamp, double timestamp, const FVector& position, const FVector& force)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (actor == nullptr)
+	{
+		return;
+	}
+	UA2PhysicsSync* Sync = actor->FindComponentByClass<UA2PhysicsSync>();
+	if (Sync == nullptr || Sync->bAllowAuthorityOverride) // +0xC4
+	{
+		return;
+	}
+	const double SyncTimestamp = Sync->PhysicsSyncRepData.timestamp;
+	AActor* CurrentOwner = Sync->PhysicsSyncRepData.owningActor; // +0xD0
+	if (CurrentOwner == this)
+	{
+		if (force.SizeSquared() > 40000.0)
+		{
+			Sync->RecordOwnershipTimestamp(); // 0x14546ad10
+		}
+		return;
+	}
+	const TCHAR* Reason = nullptr;
+	if (CurrentOwner != previousOwner)
+	{
+		Reason = TEXT("diff owner");
+	}
+	else if (lastSeenTimestamp < Sync->LastOwnershipTimestamp) // +0x170
+	{
+		Reason = TEXT("outdated ts");
+	}
+	else
+	{
+		Client_HitProp_Response(actor, true);                  // 0x1453a4980
+		Sync->SetOwnershipData(this, false, false, timestamp); // 0x145484cd0
+		return;
+	}
+	if (*CfgDiscInteractionDebug) // +0xA98
+	{
+		const FString PlayerName = IsValid(GetPlayerState()) ? GetPlayerState()->GetPlayerName() : FString(); // +0x2C0, 0x143d69880
+		Multicast_DiscInteractionEvent(actor->GetActorLocation(), PlayerName, SyncTimestamp, lastSeenTimestamp, FString(Reason)); // 0x1453a5560
+	}
+	Client_HitProp_Response(actor, false);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -6093,10 +7530,96 @@ void AVRPawn::Server_NotifyPlayerLeftArena_Implementation(const FString& NewSlot
 // ---------------------------------------------------------------------------------------------
 
 // native thunk 0x1453ad6b0 -> vtable slot 312 (sub_145502B40)
+// 0x1455c31c0. CL 31419: the server re-resolves the climb with the client's velocity, tackles carry an FA2TackleEvent (momentum taken from the
+// client's prediction, point of contact = the grabbing hand), and a hard tackle can switch off the tacklee's ball collision for a while.
 void AVRPawn::Server_OnClimbActor_Implementation(const FVector& GrabberPlayerVelocity, AActor* grabbedActor, bool success, bool predictedSeparation, bool predictedTackle, bool predictedTackleInitiator, bool predictedForceRelease, const FVector& PredictedTackleMomentum)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (grabbedActor == nullptr || grabbedActor == this)
+	{
+		return;
+	}
+	int8 TackleGeneration = 0;
+	bool bAppliedTackleToGrabbed = false;
+	if (AVRPawn* Other = Cast<AVRPawn>(grabbedActor))
+	{
+		bool bSeparate = false;
+		FVector SeparationVector = FVector::ZeroVector;
+		bool bTackle = false;
+		bool bTackleInitiator = false;
+		FVector TackleMomentum = FVector::ZeroVector;
+		bool bForceRelease = false;
+		bool bLeeching = false;
+		ResolveClimbOnPlayer(GrabberPlayerVelocity, Other, bSeparate, SeparationVector, bTackle, bTackleInitiator, TackleMomentum, bForceRelease, bLeeching); // 0x1455ca3d0
+		if (bSeparate)
+		{
+			if (!predictedSeparation)
+			{
+				Client_DoSeparation(Other, SeparationVector); // 0x1453a4700
+			}
+			Other->Client_DoSeparation(this, -SeparationVector);
+		}
+		const FTransform HandTransform = leftGrabbedActor == grabbedActor ? GetFragmentLeftHandTransWorld() : GetFragmentRightHandTransWorld(); // +0xEA0, 0x1455b1db0 / 0x1455b3570
+		auto MakeTackleEvent = [&](const FVector& Momentum, bool bFailedTackle)
+		{
+			FA2TackleEvent Event;
+			Event.Tackler = this;
+			Event.Tacklee = grabbedActor;
+			Event.TacklersSpeed = (float)GrabberPlayerVelocity.Size();
+			Event.TackleesSpeed = (float)Other->PawnVelocity.Size(); // +0xBD0
+			Event.MomentumTransferImpulse = Momentum;
+			Event.PointOfContact = HandTransform.GetTranslation();
+			Event.bForceRelease = bForceRelease;
+			Event.bFailedTackle = bFailedTackle;
+			Event.bLeeching = bLeeching;
+			return Event;
+		};
+		if (bTackle)
+		{
+			if (bTackleInitiator && !(predictedTackle && predictedTackleInitiator) && IsTackleGenerationCurrent()) // 0x1455b5ed0
+			{
+				++LastTackleGeneration; // +0x1848
+				Client_DoTackle(MakeTackleEvent(-PredictedTackleMomentum, true), LastTackleGeneration); // 0x1453a4760
+			}
+			if (predictedTackle && Other->IsTackleGenerationCurrent())
+			{
+				++Other->LastTackleGeneration;
+				const FA2TackleEvent Event = MakeTackleEvent(PredictedTackleMomentum, false);
+				if (Other->BallSimManager != nullptr && !bLeeching // +0x1658
+					&& Event.TacklersSpeed >= *Other->CfgTackleDisableBallCollisionTacklerMinSpeedThreshold * 100.0f) // +0x1828, 0x1473fc14c
+				{
+					const float MomentumSpeed = (float)(PredictedTackleMomentum.Size() * 0.01); // 0x147412fb0
+					const float MinSpeed = *Other->CfgTackleDisableBallCollisionMinSpeedThreshold; // +0x1810
+					if (MomentumSpeed >= MinSpeed)
+					{
+						const float MaxSpeed = *Other->CfgTackleDisableBallCollisionMaxSpeedThreshold; // +0x1818
+						const float MinTime = *Other->CfgTackleDisableBallCollisionMinTime;        // +0x1800
+						const float MaxTime = *Other->CfgTackleDisableBallCollisionMaxTime;        // +0x1808
+						const float Range = MaxSpeed - MinSpeed;
+						float Alpha;
+						if (FMath::Abs(Range) > 0.00000001f) // 0x1473fc090
+						{
+							Alpha = (MomentumSpeed - MinSpeed) / Range;
+						}
+						else
+						{
+							Alpha = MomentumSpeed >= MaxSpeed ? 1.0f : 0.0f;
+						}
+						Alpha = FMath::Max(FMath::Min(Alpha, 1.0f), 0.0f);
+						Other->BallSimManager->DisablePlayerBallCollision(Other->PlayerIndex, Alpha * (MaxTime - MinTime) + MinTime,
+							*Other->CfgTackleDisableBallCollisionTimeThreshold); // 0x1454f37e0, +0x16FB, +0x1820
+					}
+				}
+				Other->Client_DoTackle(Event, Other->LastTackleGeneration);
+			}
+			if (predictedTackle)
+			{
+				TackleGeneration = Other->LastTackleGeneration; // +0x1848
+				bAppliedTackleToGrabbed = true;
+			}
+		}
+		Other->Client_OnClimbedByOther(this); // 0x1453a4a30
+	}
+	Client_OnClimbActorResponse(grabbedActor, predictedTackle, bAppliedTackleToGrabbed, TackleGeneration); // 0x1453a49d0
 }
 
 // native thunk 0x14349d990

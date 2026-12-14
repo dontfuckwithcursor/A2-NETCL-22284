@@ -19,7 +19,9 @@ class A2_API UBasicBoostComponent : public UActorComponent
 public:
 	UBasicBoostComponent(); // shipping 0x14555f5b0
 	virtual void BeginPlay() override; // slot 118, 0x145564b30
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x1454cde70[22284]
+	/** CL 31419 new virtual, slot 149 (0x145571cf0): the CL 22284 TickComponent body (0x1454cde70[22284]); the TickComponent override is
+	 *  gone (slot 121 is the UActorComponent one) and AVRPawn::Tick (0x1455ccea0) calls this for the local player instead. */
+	virtual void TickBoost(float DeltaSeconds);
 
 	// Non-reflected members (shipping offsets); initial values from the ctor 0x14555f5b0.
 	float Energy = 0.f;               // shipping +0xA8 (economy energy)

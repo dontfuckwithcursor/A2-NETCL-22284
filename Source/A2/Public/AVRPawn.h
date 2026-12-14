@@ -375,6 +375,10 @@ public:
 	TObjectPtr<AVRPlayerController> vrController; // 0x1708
 	UPROPERTY(ReplicatedUsing=OnRep_CurrentRollbackSimulationOutline)
 	FRollbackSimulationOutline CurrentRollbackSimulationOutline; // 0x1710
+	uint8 Pad1738[0x18] = {}; // +0x1738 non-reflected, not decoded
+	bool bSuppressLeftHandHaptics = false;  // +0x1750 non-reflected (name INFERRED): SetHandHapticsByValue skips the left hand while set
+	bool bSuppressRightHandHaptics = false; // +0x1751 non-reflected (name INFERRED)
+	bool Bool1752 = false; // +0x1752 non-reflected (name unknown): FA2RollbackPaddleMovement::Simulate keeps both push-off timers running while set
 	UPROPERTY()
 	TMap<TObjectPtr<USphereComponent>, FPawnHandOverlaps> PreviousFrameHandOverlaps; // 0x1758
 	UPROPERTY()
@@ -1035,6 +1039,34 @@ private:
 	void WriteSettingsAndSafetyPersistentData();
 	/** shipping sub_1455018D0: Server_RequestWorldTime(GetWorld()->TimeSeconds) (looping timer target set up in BeginPlay). */
 	void RequestWorldTime();
+	/** shipping 0x1455a4660 (name INFERRED): vrController->SetHapticsByValue for Hand (0 left) unless a haptic effect is playing on that
+	 *  hand (APlayerController::ActiveHapticEffect_Left/Right) or the hand's suppress flag (+0x1750/+0x1751) is set. */
+public:
+	void SetHandHapticsByValue(uint8 Hand, float Frequency, float Amplitude);
+	/** shipping 0x1455c6320 (name INFERRED): renderer HUD canvas (+0x4A8) mic-muted icon. */
+	void SetHUDMicMutedIconVisible(bool bVisible);
+private:
+	/** shipping 0x1455ce570 (name INFERRED): fades other players' pawns by distance / personal bubble (non-local pawns only). */
+	void UpdatePersonalBubbleFade(float DeltaSeconds);
+	/** shipping 0x1455ce2d0 (name INFERRED): client net-metrics sampling, Server_SendNetMetrics every 1350 frames. */
+	void UpdateNetMetrics(float DeltaSeconds);
+	/** shipping 0x1455cb550 (name INFERRED): local player's rollback step: controller state -> FRollbackPlayerInputs, UA2RollbackPlayer::Simulate,
+	 *  pawn placement and the replicated / presentation state derived from it. */
+	void TickLocalRollback(float DeltaSeconds);
+	/** 0x1455bea40 (name INFERRED): sphere overlap (touches only) at Hand, Radius; records the overlapped actors / primitives in ActiveHandOverlaps. */
+	void UpdateHandOverlaps(USphereComponent* Hand, float Radius);
+	/** 0x1455bd340 (name INFERRED): end / begin overlap events between the hand overlaps of the last frame and this one, then rolls the frame. */
+	void DispatchHandOverlapEvents();
+	/** 0x1455c5ba0 (name INFERRED): while a hand's touch-UI buffer is on, keeps that hand's palm at least half a UI-collision radius in front of
+	 *  the touched plane (hand scene component and the transforms fragment). */
+	void ClampHandsToTouchUIPlanes();
+	/** 0x1455be760 (name INFERRED): trigger press / release: OnTriggerAction, the held tool's server trigger, a held mass attractor and the
+	 *  wielded tool behaviour. */
+	void UpdateTriggerActions(const FVRControllerState& State);
+	/** 0x1455c5250 (name INFERRED): a hand holding a constrained grabbable is moved onto its grab point; once released the offset decays. */
+	void SnapHandsToConstrainedGrabs();
+	FVector ConstrainedGrabHandOffsets[2] = { FVector::ZeroVector, FVector::ZeroVector }; // shipping +0x638 / +0x650 (non-reflected)
+	bool bTickRollbackWhileFadedOut = false; // shipping +0xFA8 non-reflected (name INFERRED; writer not identified): Tick runs the local rollback step even while the transition fade is black
 	/** shipping sub_145501900: local pawn only; moves both hand collisions to the head and resets the per-hand movement state. */
 	void ResetHandCollisions();
 	/** shipping sub_14543C900: drop a rejected local ownership claim on a physics prop (force release, LocalOwnerPingOverride = -1, OnRep_Data). */
@@ -1042,7 +1074,8 @@ private:
 	/** shipping sub_1454DD5C0: copy the UA2GameInstance::CosmeticMaterialMetadataTable row named CosmeticData.PreferredTeamColor.TeamName into CosmeticData.MaterialMetadata. */
 	void ApplyCosmeticMaterialData();
 	/** shipping sub_1454F0650: add every catalog item of an online bundle to the inventory; with bEquip, also equip it in its default slot. */
-	void GrantItemBundle(FName BundleId, bool bEquip);
+	void GrantItemBundle(FName BundleId, bool bEquip, bool bDefaultSet); // CL 31419 0x1455b6e20
+	void DestroyRegrabComponents(); // CL 31419 0x1455ae7a0 (name INFERRED)
 
 	// ---- local movement update (shipping 0x145507980[22284]) and its AVRPawn callees ----
 	/** shipping 0x145507980[22284]: called from Tick (locally controlled) with copies of ControllerState and ControllerHeadDelta. HeadDelta is not read. */
@@ -1119,9 +1152,10 @@ public:
 	bool BeginClimb(UGrabbableComponent* Grabbable, UGrabComponent* Grabber);
 	/** shipping 0x1454E7470[22284]: ends the climb held by Grabber; unless a new grab follows, converts the hand fling into pawn velocity. */
 	void EndClimb(UGrabComponent* Grabber, bool bStartingNewGrab);
-	/** shipping 0x14550AE20[22284]: climbing onto Other -> separate (climb chain loops back to this pawn) or tackle (relative speed). */
-	void ResolveClimbOnPlayer(AVRPawn* Other, bool& bSeparate, FVector& SeparationVector, bool& bTackle, bool& bTackleOther, FVector& TackleImpulse,
-		bool& bForceRelease) const;
+	/** 0x1455ca3d0 (0x14550AE20[22284]): climbing onto Other at MyVelocity -> separate (climb chain loops back to this pawn) or tackle (relative
+	 *  speed); bLeeching = riding behind a faster player. */
+	void ResolveClimbOnPlayer(const FVector& MyVelocity, AVRPawn* Other, bool& bSeparate, FVector& SeparationVector, bool& bTackle, bool& bTackleInitiator,
+		FVector& TackleMomentum, bool& bForceRelease, bool& bLeeching) const;
 	/** shipping 0x1454E7290[22284]: DisableGrabbingFor(0.25) and SeparationVector * 50 added to PendingImpulse and PushOffMomentum. */
 	void ApplyClimbSeparation(AVRPawn* Other, const FVector& SeparationVector);
 	/** shipping 0x145504020[22284] (callers UA2HeartCoreComponent 0x145576da0 / 0x1454ba620[22284]): local bHeartCoreProxyVisible (+0x1E68) + renderer proxy
@@ -1387,6 +1421,18 @@ public:
 	const float* CfgSlidingNormalForceMax = nullptr; // shipping +0x11F8 (UA2Config "slidingNormalForceMax")
 	const float* CfgSlidingFrictionStrength = nullptr; // shipping +0x1200 (UA2Config "slidingFrictionStrength")
 	const float* CfgTackleDisableGrabTime = nullptr; // shipping +0x1C68 (UA2Config "tackleDisableGrabTime")
+	// CL 31419 config pointers (ctor 0x14559ee10)
+	const bool* CfgShouldClampSpeedOnGrabbed = nullptr; // shipping +0xA60 (UA2Config "shouldClampSpeedOnGrabbed")
+	const float* CfgClampSpeedOnGrabbed = nullptr; // shipping +0xA68 (UA2Config "clampSpeedOnGrabbed")
+	const bool* CfgLeechAlsoTackles = nullptr; // shipping +0xC98 (UA2Config "leechAlsoTackles")
+	const float* CfgTackleBehindLeechAngle = nullptr; // shipping +0xCA8 (UA2Config "tackleBehindLeechAngle")
+	const float* CfgTackleMinLeechSpeed = nullptr; // shipping +0xCB0 (UA2Config "tackleMinLeechSpeed")
+	const float* CfgTackleDisableBallCollisionMinTime = nullptr; // shipping +0x1800
+	const float* CfgTackleDisableBallCollisionMaxTime = nullptr; // shipping +0x1808
+	const float* CfgTackleDisableBallCollisionMinSpeedThreshold = nullptr; // shipping +0x1810
+	const float* CfgTackleDisableBallCollisionMaxSpeedThreshold = nullptr; // shipping +0x1818
+	const float* CfgTackleDisableBallCollisionTimeThreshold = nullptr; // shipping +0x1820
+	const float* CfgTackleDisableBallCollisionTacklerMinSpeedThreshold = nullptr; // shipping +0x1828
 	const float* CfgTackleAnchorTackleSpeed = nullptr; // shipping +0x1C70 (UA2Config "tackleAnchorTackleSpeed")
 
 	FOnPawnArenaSlotEvent OnPlayerEnteredArenaNative; // shipping +0x1250

@@ -36,6 +36,10 @@ public:
 
 	/** shipping 0x14547ad70[22284]: rebuilds the offline simulation from LocalPlayer and every prop that is not already in a networked sim. */
 	void RefreshOfflineSimulation();
+	/** CL 31419 0x1455466c0 (name INFERRED; caller AVRPawn::BeginPlay for the local pawn): LocalPlayer = Pawn, then bPropsDirty. */
+	void SetLocalPlayer(AVRPawn* Pawn);
+	/** CL 31419 0x1455550b0 (name INFERRED; caller AVRPawn::EndPlay): when LocalPlayer is Pawn, clear it and set bPropsDirty. */
+	void ClearLocalPlayer(AVRPawn* Pawn);
 	/** CL 31419 0x1455466e0: Props.Add, then bPropsDirty. */
 	void AddProp(UPropMovementComponent* Prop);
 	/** CL 31419 0x145555100: Props.Remove (every matching weak pointer), then bPropsDirty. */

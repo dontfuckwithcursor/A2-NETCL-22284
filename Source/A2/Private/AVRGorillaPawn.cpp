@@ -492,7 +492,7 @@ void AVRGorillaPawn::UpdateMovement(const FVRControllerState& State, const FVect
 
 	// Thrusters / brake / big booster use the unclamped DeltaSeconds, gravity the clamped step.
 	ApplyThrusters(State.LeftThrusterValue, State.RightThrusterValue, DeltaSeconds); // +0xC4 / +0xD4
-	if (State.bBrake) // +0xE0 bit 1
+	if (State.bLeftBrakeInput) // TODO(31419 layout): CL 22284 +0xE0 bit 1 (shared bBrake), mapped to the left brake
 	{
 		Velocity = FMath::VInterpTo(Velocity, FVector::ZeroVector, DeltaSeconds, brakeStrength); // UKismetMathLibrary::VInterpTo body
 	}

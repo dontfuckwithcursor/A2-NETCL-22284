@@ -65,3 +65,20 @@ void UOfflineBallSimSubsystem::RemoveProp(UPropMovementComponent* Prop)
 	Props.Remove(Prop);
 	bPropsDirty = true;
 }
+
+// CL 31419 0x1455466c0
+void UOfflineBallSimSubsystem::SetLocalPlayer(AVRPawn* Pawn)
+{
+	LocalPlayer = Pawn;
+	bPropsDirty = true;
+}
+
+// CL 31419 0x1455550b0
+void UOfflineBallSimSubsystem::ClearLocalPlayer(AVRPawn* Pawn)
+{
+	if (LocalPlayer == Pawn) // 0x141e259d0
+	{
+		LocalPlayer = nullptr;
+		bPropsDirty = true;
+	}
+}

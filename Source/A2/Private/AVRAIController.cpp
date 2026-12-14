@@ -63,14 +63,14 @@ void AVRAIController::SendControllerState(const FVector& Direction)
 	{
 		ControllerState.LeftThrusterValue = 1.f;  // +0x9A4
 		ControllerState.RightThrusterValue = 1.f; // +0x9B4
-		ControllerState.bBrake = false;           // +0x9C0 bit1
+		ControllerState.bLeftBrakeInput = false; // TODO(31419 layout): CL 22284 +0x9C0 bit1 (shared bBrake), mapped to the left brake
 	}
 	else
 	{
 		ControllerState.LeftThrusterValue = 0.f;
 		ControllerState.RightThrusterValue = 0.f;
 		bPatrolMoving = false;
-		ControllerState.bBrake = true;
+		ControllerState.bLeftBrakeInput = true;
 		if (APawn* MyPawn = GetPawn())
 		{
 			MyPawn->AddActorLocalRotation(FRotator(180.0, 0.0, 180.0)); // 0x143553e20[22284]

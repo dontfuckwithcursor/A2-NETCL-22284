@@ -8,6 +8,7 @@
 #include "UGrabbableComponentCache.generated.h"
 
 class AGrabbableActor;
+class UGrabbableComponent;
 
 
 // shipping size 0x40
@@ -23,4 +24,9 @@ public:
 
 	// Non-reflected members (shipping offsets)
 	TArray<AGrabbableActor*> GrabPool; // shipping +0x30
+
+	/** 0x14557dda0 (name INFERRED): detaches Grabbable's AGrabbableActor and puts it back in GrabPool. */
+	void ReturnToPool(UGrabbableComponent* Grabbable);
+	/** 0x14557cee0 (name INFERRED): last pooled actor's grabbable (bIsClimbable cleared), or null when the pool is empty. */
+	UGrabbableComponent* PopFromPool();
 };

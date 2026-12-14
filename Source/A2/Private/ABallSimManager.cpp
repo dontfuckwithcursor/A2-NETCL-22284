@@ -323,6 +323,13 @@ void ABallSimManager::Tick(float DeltaSeconds)
 }
 
 // native thunk 0x14531db40 (body is empty in shipping)
+// 0x1454f37e0
+void ABallSimManager::DisablePlayerBallCollision(uint8 PlayerIndex, float Duration, float TimeThreshold)
+{
+	// TODO(ida31419 stub): walks the simulations (+0x448) and switches the player's ball collision off for Duration; body not
+	// reconstructed yet. CODE_DEVIATIONS D-31419-STUBS.
+}
+
 void ABallSimManager::OnRep_Stats()
 {
 }

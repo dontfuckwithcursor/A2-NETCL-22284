@@ -14,4 +14,5 @@ class A2_API UVRPawnTickPool : public UAxActorTickPool
 	GENERATED_BODY()
 
 public:
+	virtual UClass* GetActorClass() const override; // 0x1453a2c30 (thunk to AVRPawn::StaticClass)
 };

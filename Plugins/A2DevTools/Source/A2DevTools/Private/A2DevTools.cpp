@@ -24,6 +24,8 @@ static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In
 
 // Tooling: "-A2DumpReflection=<path>" dumps the native reflection as soon as every module has loaded (before UEngine::Init,
 // so no content, world or subsystem is needed) and exits. Same output as the A2ReflectionDump commandlet.
+void A2DumpOffsets(const FString& Path); // A2OffsetDump.cpp (generated)
+
 class FA2DevToolsModule : public FDefaultModuleImpl
 {
 public:
@@ -37,6 +39,11 @@ public:
 				GetMutableDefault<UA2ReflectionDumpCommandlet>()->Main(FString(TEXT("out=")) + Out);
 				FPlatformMisc::RequestExit(true);
 			});
+		}
+		if (FParse::Value(FCommandLine::Get(), TEXT("A2DumpOffsets="), Out))
+		{
+			A2DumpOffsets(Out);
+			FPlatformMisc::RequestExit(true);
 		}
 	}
 };

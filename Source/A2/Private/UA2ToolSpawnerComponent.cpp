@@ -56,34 +56,52 @@ UA2ToolSpawnerComponent::UA2ToolSpawnerComponent()
 	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ToolToSpawn = nullptr;
 	bPendingReset = false;
 }
-// slot 62, shipping 0x1454aefa0[22284]
+// slot 62, shipping 0x14556e8f0 (push-based Tool only; the 22284 SpawnedTool entry is gone)
 void UA2ToolSpawnerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	FDoRepLifetimeParams Params;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(UA2ToolSpawnerComponent, Tool, Params);
 }
 
-// slot 88, shipping 0x14549d1a0[22284]
+// slot 88, shipping 0x145561520
 void UA2ToolSpawnerComponent::Activate(bool bReset)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::Activate(bReset);
+	if (GetOwner()->GetLocalRole() == ROLE_Authority) // +0x98 -> +0x160
+	{
+		if (IsValid(Tool))
+		{
+			ResetTool(); // vtable +0xA28
+		}
+		else
+		{
+			SpawnTool(); // 0x14558ed10
+		}
+	}
 }
-// slot 89, shipping 0x1454a6a90[22284]
+// slot 89, shipping 0x145568dd0
 void UA2ToolSpawnerComponent::Deactivate()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::Deactivate();
+	if (IsValid(Tool))
+	{
+		Tool->Destroy(); // 0x1434eda20 (false, true)
+		Tool = nullptr;
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, Tool, this);
+	}
 }
-// slot 119, shipping 0x1454aa1e0[22284]
+// slot 119, shipping 0x14556ada0
 void UA2ToolSpawnerComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::EndPlay(EndPlayReason);
+	if (IsValid(Tool))
+	{
+		Tool->Destroy();
+		Tool = nullptr;
+		MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, Tool, this);
+	}
 }
 // slot 121, shipping 0x1454cde50[22284]
 void UA2ToolSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
@@ -91,11 +109,34 @@ void UA2ToolSpawnerComponent::TickComponent(float DeltaTime, ELevelTick TickType
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	CheckToolLeftSpawner();
 }
-// shipping 0x1454a3730[22284]
+// shipping 0x145590e80 (tail-called from TickComponent 0x145591570)
 void UA2ToolSpawnerComponent::CheckToolLeftSpawner()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	AVRPawn* Pawn = Cast<AVRPawn>(GetOwner());
+	if (Pawn == nullptr || !IsValid(Tool) || !Pawn->IsLocallyControlled()) // vtable +0x7D8
+	{
+		return;
+	}
+	if (Tool->GrabbableComponent->bIsGrabbed || bPendingReset) // tool +0x2B0 -> +0x272; +0x558
+	{
+		return;
+	}
+	if (IsPointInside(Tool->GetActorLocation())) // vtable +0xA20
+	{
+		return;
+	}
+	// The tool has left the spawner volume while not held: a free hand gripping inside the spawner resets it (left first; the right
+	// hand is only tested when the left one does not reset).
+	if (const AVRPlayerController* Controller = Cast<AVRPlayerController>(Pawn->GetController())) // +0x2D8
+	{
+		if ((!Pawn->LeftGrabber->IsHolding() && Controller->ControllerState.bLeftGrip
+				&& IsPointInside(Pawn->GetFragmentLeftHandTransWorld().GetLocation())) // 0x1455b5fb0, 0x1455b1db0
+			|| (!Pawn->RightGrabber->IsHolding() && Controller->ControllerState.bRightGrip
+				&& IsPointInside(Pawn->GetFragmentRightHandTransWorld().GetLocation()))) // 0x1455b3570
+		{
+			ResetTool(); // vtable +0xA28
+		}
+	}
 }
 // slot 325, shipping 0x145571c10
 bool UA2ToolSpawnerComponent::IsPointInside(const FVector& Point) const
@@ -103,17 +144,45 @@ bool UA2ToolSpawnerComponent::IsPointInside(const FVector& Point) const
 	const float Radius = GetScaledSphereRadius();
 	return FVector::DistSquared(GetComponentLocation(), Point) < static_cast<double>(Radius * Radius);
 }
-// slot 326, shipping 0x1454c0ea0[22284]
+// slot 325, shipping 0x14557d7d0
 void UA2ToolSpawnerComponent::ResetTool()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetOwner()->GetLocalRole() != ROLE_Authority)
+	{
+		bPendingReset = true; // +0x558
+		Server_ResetTool(); // 0x14534c370
+		return;
+	}
+	if (IsValid(Tool))
+	{
+		Tool->AttachToPawn(); // vtable +0x728
+		Client_ResetTool(); // 0x14534bdc0
+	}
 }
-// shipping 0x1454ca690[22284]
+// shipping 0x14558ed10. CL 31419 no longer destroys a previous tool, logs or defers the attach: the spawn result goes straight into Tool.
 void UA2ToolSpawnerComponent::SpawnTool()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (ToolClass == nullptr || !ToolClass->IsChildOf(AA2ToolBase::StaticClass()))
+	{
+		return;
+	}
+
+	FActorSpawnParameters SpawnParams; // 0x144016810
+	SpawnParams.Owner = GetOwner();
+	SpawnParams.Instigator = Cast<APawn>(GetOwner());
+	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn; // +0x30 = 1
+	SpawnParams.ObjectFlags |= RF_Transient; // +0x34 |= 0x40
+	const FVector Location = GetComponentLocation();
+	const FRotator Rotation = GetComponentRotation();
+
+	Tool = Cast<AA2ToolBase>(GetWorld()->SpawnActor(ToolClass.Get(), &Location, &Rotation, SpawnParams)); // 0x143aabd40 (unchecked)
+	Tool->SetReplicateMovement(true); // vtable +0x360
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2ToolSpawnerComponent, Tool, this);
+	if (Tool != nullptr)
+	{
+		// Same holding-pawn handoff as OnRep_Tool (0x145577e50), inlined here without its IsValid check.
+		OnRep_Tool();
+	}
 }
 // native thunk 0x14534cd60
 void UA2ToolSpawnerComponent::Client_ResetTool_Implementation()

@@ -124,6 +124,7 @@
 #include "Engine/LocalPlayer.h"
 #include "TimerManager.h"
 #include "APlayerRenderer.h"
+#include "ABallSimManager.h"
 #include "UA2GameInstance.h"
 #include "UA2AnimationSubsystem.h"
 #include "UA2AnimationSubsystemDataAsset.h"
@@ -144,11 +145,11 @@
 #include "Windows/WindowsHWrapper.h"
 #endif
 
-// static_assert(sizeof(FVRControllerState) == 0x158, "FVRControllerState must match the shipping size");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
+static_assert(sizeof(FVRControllerState) == 0x158, "FVRControllerState must match the shipping size");
 static_assert(sizeof(FVRUnpredictedHistoryPoint) == 0x70, "unpredicted-history element must match the shipping size");
-// static_assert(offsetof(FVRControllerState, LeftHandLocation) == 0xA8 && offsetof(FVRControllerState, RightHandRotation) == 0xA8, "FVRControllerState layout");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
-// static_assert(offsetof(FVRControllerState, LeftThrusterValue) == 0x10C && offsetof(FVRControllerState, RightGripValue) == 0xDC, "FVRControllerState layout");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
-// static_assert(offsetof(FVRControllerState, TurnAxis) == 0x12C && offsetof(FVRControllerState, TurnLeftHandAxis) == 0xEC, "FVRControllerState layout");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
+static_assert(offsetof(FVRControllerState, LeftHandLocation) == 0x68 && offsetof(FVRControllerState, RightHandRotation) == 0xB0, "FVRControllerState layout");
+static_assert(offsetof(FVRControllerState, LeftThrusterValue) == 0xF4 && offsetof(FVRControllerState, RightGripValue) == 0xFC, "FVRControllerState layout");
+static_assert(offsetof(FVRControllerState, TurnAxis) == 0x12C && offsetof(FVRControllerState, TurnLeftHandAxis) == 0x134, "FVRControllerState layout");
 // ThrowDampenTime is shipping +0x880, vrRoot +0x888 (relative check: the base end differs between engine builds).
 // static_assert(STRUCT_OFFSET(AVRPlayerController, vrRoot) - STRUCT_OFFSET(AVRPlayerController, ThrowDampenTime) == 0x8, "AVRPlayerController::ThrowDampenTime must sit 8 bytes before vrRoot (+0x880)");  // TODO(31419 layout): fails against the CL 31419 layout; re-derive from the 31419 binary and re-enable
 bool AVRPlayerController::bDevInputsEnabled = false;
@@ -884,6 +885,17 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 	ControllerState.LeftHandRotation = leftMotionController->GetRelativeRotation();
 	ControllerState.RightHandRotation = rightMotionController->GetRelativeRotation();
 
+	// CL 31419: hands further than 115 cm from the head are pulled back onto that sphere (115^2 = 13225).
+	for (FVector* HandLocation : { &ControllerState.LeftHandLocation, &ControllerState.RightHandLocation })
+	{
+		const FVector HeadToHand = *HandLocation - ControllerState.HeadLocation;
+		const double DistSquared = HeadToHand.SizeSquared();
+		if (DistSquared > 13225.0)
+		{
+			*HandLocation = ControllerState.HeadLocation + HeadToHand * (1.0 / FMath::Sqrt(DistSquared)) * 115.0;
+		}
+	}
+
 	if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
 	{
 		// Keep the HMD centred on the pawn: move the tracking root against the head movement since the last frame.
@@ -892,7 +904,9 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 
 		ControllerState.LeftHandLocation -= ControllerState.HeadLocation;
 		ControllerState.RightHandLocation -= ControllerState.HeadLocation;
+		ControllerState.PlayerScale = PlayerScale; // +0x970
 
+		BufferLocalRollbackInput(HeadDelta); // 0x1455d2710
 		VRPawn->SetControllerState(ControllerState, HeadDelta); // 0x1455a4940
 
 		if (AVRGorillaPawn* GorillaPawn = Cast<AVRGorillaPawn>(GetPawn()))
@@ -910,6 +924,57 @@ void AVRPlayerController::Tick(float DeltaSeconds)
 		{
 			break;
 		}
+	}
+}
+// 0x1455d2710
+void AVRPlayerController::BufferLocalRollbackInput(const FVector& HeadDelta)
+{
+	FRollbackPlayerInputs Inputs; // 0x145390ee0
+	UGameplayStatics::GetActorOfClass(GetWorld(), ABallSimManager::StaticClass()); // 0x143909e20, result unused in shipping
+	Inputs.Timestamp = GetWorld()->TimeSeconds; // World +0x6C0
+	Inputs.HMDDelta = HeadDelta;
+	Inputs.HMDRotation = ControllerState.HeadRotation.Quaternion(); // 0x1410a9780
+	Inputs.HMDRotationCompressed.CompressedValue = ABallSimManager::CompressQuat(Inputs.HMDRotation); // 0x145327f80
+	Inputs.LeftHand.Position = ControllerState.LeftHandLocation;
+	Inputs.LeftHand.Rotation.CompressedValue = ABallSimManager::CompressQuat(ControllerState.LeftHandRotation.Quaternion());
+	Inputs.RightHand.Position = ControllerState.RightHandLocation;
+	Inputs.RightHand.Rotation.CompressedValue = ABallSimManager::CompressQuat(ControllerState.RightHandRotation.Quaternion());
+	Inputs.LeftHand.Thruster = ControllerState.LeftThrusterValue;
+	Inputs.LeftHand.bGrab = ControllerState.bLeftGrip;
+	Inputs.LeftHand.bBrake = ControllerState.bLeftBrakeInput;
+	Inputs.RightHand.Thruster = ControllerState.RightThrusterValue;
+	Inputs.RightHand.bGrab = ControllerState.bRightGrip;
+	Inputs.RightHand.bBrake = ControllerState.bRightBrakeInput;
+	Inputs.TurnX = ControllerState.TurnAxis.X;
+	Inputs.bIsMKBInput = false;
+	GetThrowVelocity(0.002f, true, false, Inputs.LeftHand.RawUnpredictLinVel, Inputs.LeftHand.RawUnpredictAngVel); // 0x1455d3e10
+	GetThrowVelocity(0.002f, false, false, Inputs.RightHand.RawUnpredictLinVel, Inputs.RightHand.RawUnpredictAngVel);
+	FVector UnusedAngularAcceleration;
+	GetHandAcceleration(true, Inputs.LeftHand.RawUnpredictLinAccel, UnusedAngularAcceleration); // 0x1455d3ad0
+	GetHandAcceleration(false, Inputs.RightHand.RawUnpredictLinAccel, UnusedAngularAcceleration);
+
+	FQuat BodyRotation = FQuat::Identity; // 0x1495cc4e0
+	AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn());
+	if (VRPawn != nullptr && VRPawn->GetRenderer() != nullptr) // 0x1455b3510
+	{
+		UA2AnimationSubsystem* AnimationSubsystem = GetWorld()->GetSubsystem<UA2AnimationSubsystem>(); // 0x145461320 (not null-checked)
+		FMatrix SocketMatrix;
+		AnimationSubsystem->GetSocketMatrix(VRPawn->GetRenderer()->AnimationInstanceId, FName(TEXT("ChestColliderSocket")), 1, SocketMatrix); // 0x1453c7950
+		SocketMatrix.RemoveScaling(0.00000001f); // 0x1410abe00
+		Inputs.BodyPos = SocketMatrix.GetOrigin();
+		BodyRotation = SocketMatrix.ToQuat(); // 0x1410b26e0
+	}
+	else
+	{
+		Inputs.BodyPos = FVector::ZeroVector;
+	}
+	Inputs.BodyRot.CompressedValue = ABallSimManager::CompressQuat(BodyRotation);
+	Inputs.Quantize(); // 0x14550ed10
+
+	LocalRollbackInputBuffer.Add(Inputs);
+	if (LocalRollbackInputBuffer.Num() >= 4)
+	{
+		LocalRollbackInputBuffer.RemoveAt(0); // memmove + shrink 0x1455d5d30
 	}
 }
 // 0x1455d4bd0
@@ -1431,42 +1496,134 @@ void AVRPlayerController::EnableSpectatorMode()
 	}
 }
 // binary vtable slot 455 (0x145512290[22284]): APlayerController::SetupInputComponent
+// CL 31419: 0x1455d6a80
 void AVRPlayerController::SetupInputComponent()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::SetupInputComponent();
-}
-// ---- EnhancedInput handlers (hand bitfields in ControllerState: left +0xC0, right +0xD0, shared +0xE0) ----
+	Super::SetupInputComponent(); // 0x143d28cd0
 
-void AVRPlayerController::OnLeftThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = true; }     // 0x1455117A0[22284]
-void AVRPlayerController::OnLeftThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = false; }  // 0x145511990[22284]
-void AVRPlayerController::OnRightThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = true; }    // 0x145511CE0[22284]
-void AVRPlayerController::OnRightThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = false; } // 0x145511ED0[22284]
-void AVRPlayerController::OnLeftPointStarted(const FInputActionValue& Value) { ControllerState.bLeftPoint = true; }           // 0x145511790[22284]
-void AVRPlayerController::OnLeftPointCompleted(const FInputActionValue& Value) { ControllerState.bLeftPoint = false; }        // 0x145511980[22284]
-void AVRPlayerController::OnRightPointStarted(const FInputActionValue& Value) { ControllerState.bRightPoint = true; }         // 0x145511CD0[22284]
-void AVRPlayerController::OnRightPointCompleted(const FInputActionValue& Value) { ControllerState.bRightPoint = false; }      // 0x145511EC0[22284]
-void AVRPlayerController::OnATouchStarted(const FInputActionValue& Value) { ControllerState.bRightATouch = true; }            // 0x14550E770[22284]
-void AVRPlayerController::OnATouchCompleted(const FInputActionValue& Value) { ControllerState.bRightATouch = false; }         // 0x14550E780[22284]
-void AVRPlayerController::OnBTouchStarted(const FInputActionValue& Value) { ControllerState.bRightBTouch = true; }            // 0x14550E830[22284]
-void AVRPlayerController::OnBTouchCompleted(const FInputActionValue& Value) { ControllerState.bRightBTouch = false; }         // 0x14550E840[22284]
-void AVRPlayerController::OnXTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = true; }             // 0x145515130[22284]
-void AVRPlayerController::OnXTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = false; }          // 0x145515140[22284]
-void AVRPlayerController::OnYTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = true; }             // 0x145515150[22284]
-void AVRPlayerController::OnYTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = false; }          // 0x145515160[22284]
-// 0x145511810[22284]
+	const bool bIsVRPreview = GEngine->IsStereoscopic3D(nullptr); // 0x143fb9ce0
+	const bool bAllowMKBControls = !bIsVRPreview;
+	// log record 0x14868a698 (Display)
+	UE_LOG(LogTemp, Display, TEXT("Running SetupInputComponent, isVRPreview: %i, allow MKB controls: %i"), bIsVRPreview, bAllowMKBControls);
+	if (bAllowMKBControls)
+	{
+		SetShowMouseCursor(false); // 0x143d284b0
+		SetInputMode(FInputModeGameOnly().SetConsumeCaptureMouseDown(false)); // vtable 0x147b13448, slot +0xD40
+		UGameplayStatics::SetViewportMouseCaptureMode(GetWorld(), EMouseCaptureMode::CapturePermanently_IncludingInitialMouseDown); // 0x143922c10
+	}
+	else
+	{
+		SetShowMouseCursor(true);
+	}
+
+	UEnhancedInputLocalPlayerSubsystem* InputSubsystem = nullptr;
+	if (ULocalPlayer* LocalPlayer = GetLocalPlayer()) // 0x143d157a0
+	{
+		InputSubsystem = LocalPlayer->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>(); // 0x144836b20
+	}
+	InputSubsystem->ClearAllMappings(); // no null check in shipping
+	// Shipping adds +0xBD0 (InputMappingWindowsNoVR) only. Deviation D-31419-VR-INPUT-CONTEXT: the BP value is the
+	// mouse/keyboard-only context, so under VR Preview the full context (+0xBC0, OculusTouch bindings) is added instead.
+	InputSubsystem->AddMappingContext(bIsVRPreview && InputMappingAllInputs ? InputMappingAllInputs.Get() : InputMappingWindowsNoVR.Get(), 0);
+
+	UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(InputComponent);
+
+	EnhancedInput->BindAction(inputToggleImgui, ETriggerEvent::Triggered, GetWorld()->GetSubsystem<UImGuiManager>(), &UImGuiManager::ToggleImGui); // 0x14460c690 / 0x1446238e0
+	EnhancedInput->BindAction(InputEnableSpectator, ETriggerEvent::Triggered, this, &AVRPlayerController::EnableSpectatorMode); // 0x1455d3090
+	EnhancedInput->BindAction(inputSaveInstantReplay, ETriggerEvent::Triggered, GetWorld()->GetSubsystem<UInstantReplaySubsystem>(), &UInstantReplaySubsystem::SaveInstantReplay); // 0x14550f530
+
+	EnhancedInput->BindAction(inputLeftThumbsUp, ETriggerEvent::Started, this, &AVRPlayerController::OnLeftThumbsUpStarted);
+	EnhancedInput->BindAction(inputLeftThumbsUp, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftThumbsUpCompleted);
+	EnhancedInput->BindAction(InputLeftThumbstickPress, ETriggerEvent::Triggered, this, &AVRPlayerController::OnLeftThumbstickPressTriggered);
+	EnhancedInput->BindAction(InputLeftThumbstick, ETriggerEvent::Triggered, this, &AVRPlayerController::OnLeftThumbstick);
+	EnhancedInput->BindAction(InputLeftThumbstick, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftThumbstick);
+	EnhancedInput->BindAction(inputRightThumbsUp, ETriggerEvent::Started, this, &AVRPlayerController::OnRightThumbsUpStarted);
+	EnhancedInput->BindAction(inputRightThumbsUp, ETriggerEvent::Completed, this, &AVRPlayerController::OnRightThumbsUpCompleted);
+	EnhancedInput->BindAction(InputRightThumbstickPress, ETriggerEvent::Triggered, this, &AVRPlayerController::OnRightThumbstickPressTriggered);
+	EnhancedInput->BindAction(InputRightThumbstick, ETriggerEvent::Triggered, this, &AVRPlayerController::OnRightThumbstick);
+	EnhancedInput->BindAction(InputRightThumbstick, ETriggerEvent::Completed, this, &AVRPlayerController::OnRightThumbstick);
+	EnhancedInput->BindAction(inputLeftPoint, ETriggerEvent::Started, this, &AVRPlayerController::OnLeftPointStarted);
+	EnhancedInput->BindAction(inputLeftPoint, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftPointCompleted);
+	EnhancedInput->BindAction(inputRightPoint, ETriggerEvent::Started, this, &AVRPlayerController::OnRightPointStarted);
+	EnhancedInput->BindAction(inputRightPoint, ETriggerEvent::Completed, this, &AVRPlayerController::OnRightPointCompleted);
+
+	EnhancedInput->BindAction(inputATouch, ETriggerEvent::Started, this, &AVRPlayerController::OnATouchStarted);
+	EnhancedInput->BindAction(inputATouch, ETriggerEvent::Completed, this, &AVRPlayerController::OnATouchCompleted);
+	EnhancedInput->BindAction(inputBTouch, ETriggerEvent::Started, this, &AVRPlayerController::OnBTouchStarted);
+	EnhancedInput->BindAction(inputBTouch, ETriggerEvent::Completed, this, &AVRPlayerController::OnBTouchCompleted);
+	EnhancedInput->BindAction(inputXTouch, ETriggerEvent::Started, this, &AVRPlayerController::OnXTouchStarted);
+	EnhancedInput->BindAction(inputXTouch, ETriggerEvent::Completed, this, &AVRPlayerController::OnXTouchCompleted);
+	EnhancedInput->BindAction(inputYTouch, ETriggerEvent::Started, this, &AVRPlayerController::OnYTouchStarted);
+	EnhancedInput->BindAction(inputYTouch, ETriggerEvent::Completed, this, &AVRPlayerController::OnYTouchCompleted);
+
+	EnhancedInput->BindAction(inputLeftThruster, ETriggerEvent::Started, this, &AVRPlayerController::OnLeftThrusterStarted);
+	EnhancedInput->BindAction(inputLeftThruster, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftThrusterCompleted);
+	EnhancedInput->BindAction(inputRightThruster, ETriggerEvent::Started, this, &AVRPlayerController::OnRightThrusterStarted);
+	EnhancedInput->BindAction(inputRightThruster, ETriggerEvent::Completed, this, &AVRPlayerController::OnRightThrusterCompleted);
+	EnhancedInput->BindAction(inputBigBooster, ETriggerEvent::Started, this, &AVRPlayerController::OnBigBoosterStarted);
+	EnhancedInput->BindAction(inputBigBooster, ETriggerEvent::Completed, this, &AVRPlayerController::OnBigBoosterCompleted);
+	EnhancedInput->BindAction(inputLeftBrake, ETriggerEvent::Triggered, this, &AVRPlayerController::OnLeftBrakeTriggered);
+	EnhancedInput->BindAction(inputRightBrake, ETriggerEvent::Triggered, this, &AVRPlayerController::OnRightBrakeTriggered);
+
+	EnhancedInput->BindAction(inputLeftTrig, ETriggerEvent::Triggered, this, &AVRPlayerController::OnLeftTriggerTriggered);
+	EnhancedInput->BindAction(inputLeftTrig, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftTriggerCompleted);
+	EnhancedInput->BindAction(inputRightTrig, ETriggerEvent::Triggered, this, &AVRPlayerController::OnRightTriggerTriggered);
+	EnhancedInput->BindAction(inputRightTrig, ETriggerEvent::Completed, this, &AVRPlayerController::OnRightTriggerCompleted);
+	EnhancedInput->BindAction(inputLeftGrip, ETriggerEvent::Triggered, this, &AVRPlayerController::OnLeftGripTriggered);
+	EnhancedInput->BindAction(inputLeftGrip, ETriggerEvent::Completed, this, &AVRPlayerController::OnLeftGripCompleted);
+	EnhancedInput->BindAction(inputRightGrip, ETriggerEvent::Triggered, this, &AVRPlayerController::OnRightGripTriggered);
+	EnhancedInput->BindAction(inputRightGrip, ETriggerEvent::Completed, this, &AVRPlayerController::OnRightGripCompleted);
+
+	EnhancedInput->BindAction(inputTurn, ETriggerEvent::Triggered, this, &AVRPlayerController::OnTurnTriggered);
+	EnhancedInput->BindAction(inputTurn, ETriggerEvent::Completed, this, &AVRPlayerController::OnTurnCompleted);
+	EnhancedInput->BindAction(inputTurnLeftHand, ETriggerEvent::Triggered, this, &AVRPlayerController::OnTurnLeftHandTriggered);
+	EnhancedInput->BindAction(inputTurnLeftHand, ETriggerEvent::Completed, this, &AVRPlayerController::OnTurnLeftHandCompleted);
+
+	if (onlineCommunicationsComponent != nullptr) // +0xBB0
+	{
+		EnhancedInput->BindAction(inputGodVoice, ETriggerEvent::Triggered, onlineCommunicationsComponent.Get(), &UA2OnlineCommunicationsComponent::OnGodVoiceInput); // 0x1454c0d40
+		EnhancedInput->BindAction(inputPushToTalk, ETriggerEvent::Triggered, onlineCommunicationsComponent.Get(), &UA2OnlineCommunicationsComponent::OnPushToTalkInput); // 0x1454cc350
+	}
+}
+// ---- EnhancedInput handlers (CL 31419; ControllerState at +0x9F0: left hand +0xC8.., right hand +0xF8.., see FVRControllerState) ----
+
+void AVRPlayerController::OnLeftThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = true; }     // 0x1455d4e00
+void AVRPlayerController::OnLeftThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bLeftThumbsUp = false; }  // 0x1455d5050
+void AVRPlayerController::OnRightThumbsUpStarted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = true; }    // 0x1455d5e40
+void AVRPlayerController::OnRightThumbsUpCompleted(const FInputActionValue& Value) { ControllerState.bRightThumbsUp = false; } // 0x1455d6090
+void AVRPlayerController::OnLeftPointStarted(const FInputActionValue& Value) { ControllerState.bLeftPoint = true; }           // 0x1455d4df0
+void AVRPlayerController::OnLeftPointCompleted(const FInputActionValue& Value) { ControllerState.bLeftPoint = false; }        // 0x1455d5040
+void AVRPlayerController::OnRightPointStarted(const FInputActionValue& Value) { ControllerState.bRightPoint = true; }         // 0x1455d5e30
+void AVRPlayerController::OnRightPointCompleted(const FInputActionValue& Value) { ControllerState.bRightPoint = false; }      // 0x1455d6080
+void AVRPlayerController::OnATouchStarted(const FInputActionValue& Value) { ControllerState.bRightATouch = true; }            // 0x1455d1b30
+void AVRPlayerController::OnATouchCompleted(const FInputActionValue& Value) { ControllerState.bRightATouch = false; }         // 0x1455d1b40
+void AVRPlayerController::OnBTouchStarted(const FInputActionValue& Value) { ControllerState.bRightBTouch = true; }            // 0x1455d1d40
+void AVRPlayerController::OnBTouchCompleted(const FInputActionValue& Value) { ControllerState.bRightBTouch = false; }         // 0x1455d1d50
+void AVRPlayerController::OnXTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = true; }             // 0x1455da2d0
+void AVRPlayerController::OnXTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftXTouch = false; }          // 0x1455da2e0
+void AVRPlayerController::OnYTouchStarted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = true; }             // 0x1455da2f0
+void AVRPlayerController::OnYTouchCompleted(const FInputActionValue& Value) { ControllerState.bLeftYTouch = false; }          // 0x1455da300
+// 0x1455d4f90 / 0x1455d5fd0: bool value (SizeSquared against the shipping tolerance constant)
+void AVRPlayerController::OnLeftThumbstickPressTriggered(const FInputActionValue& Value) { ControllerState.bLeftThumbstickPress = Value.Get<bool>(); }
+void AVRPlayerController::OnRightThumbstickPressTriggered(const FInputActionValue& Value) { ControllerState.bRightThumbstickPress = Value.Get<bool>(); }
+// 0x1455d4f80 / 0x1455d5fc0: bound to Triggered and Completed; copies the value's X/Y
+void AVRPlayerController::OnLeftThumbstick(const FInputActionValue& Value) { ControllerState.LeftThumbstick = Value.Get<FVector2D>(); }
+void AVRPlayerController::OnRightThumbstick(const FInputActionValue& Value) { ControllerState.RightThumbstick = Value.Get<FVector2D>(); }
+// 0x1455d4e70
 void AVRPlayerController::OnLeftThrusterStarted(const FInputActionValue& Value)
 {
 	ControllerState.bLeftThruster = true;
 	ControllerState.LeftThrusterValue = 1.0f;
 	if (!bThrustersOn)
 	{
-		bThrustersOn = true;
-		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), true);
+		if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
+		{
+			bThrustersOn = true;
+			OnThrustersStateChanged.Broadcast(VRPawn, true); // 0x1434451d0
+		}
 	}
 }
-// 0x145511890[22284]
+// 0x1455d4ef0
 void AVRPlayerController::OnLeftThrusterCompleted(const FInputActionValue& Value)
 {
 	ControllerState.bLeftThruster = false;
@@ -1477,18 +1634,21 @@ void AVRPlayerController::OnLeftThrusterCompleted(const FInputActionValue& Value
 		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), false);
 	}
 }
-// 0x145511D50[22284]
+// 0x1455d5eb0
 void AVRPlayerController::OnRightThrusterStarted(const FInputActionValue& Value)
 {
 	ControllerState.bRightThruster = true;
 	ControllerState.RightThrusterValue = 1.0f;
 	if (!bThrustersOn)
 	{
-		bThrustersOn = true;
-		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), true);
+		if (AVRPawn* VRPawn = Cast<AVRPawn>(GetPawn()))
+		{
+			bThrustersOn = true;
+			OnThrustersStateChanged.Broadcast(VRPawn, true);
+		}
 	}
 }
-// 0x145511DD0[22284]
+// 0x1455d5f30
 void AVRPlayerController::OnRightThrusterCompleted(const FInputActionValue& Value)
 {
 	ControllerState.bRightThruster = false;
@@ -1499,7 +1659,7 @@ void AVRPlayerController::OnRightThrusterCompleted(const FInputActionValue& Valu
 		OnThrustersStateChanged.Broadcast(Cast<AVRPawn>(GetPawn()), false);
 	}
 }
-// 0x14550F0F0[22284] / 0x14550F100[22284]
+// 0x1455d24f0 / 0x1455d2500
 void AVRPlayerController::OnBigBoosterStarted(const FInputActionValue& Value)
 {
 	ControllerState.bBigBooster = true;
@@ -1510,21 +1670,23 @@ void AVRPlayerController::OnBigBoosterCompleted(const FInputActionValue& Value)
 	ControllerState.bBigBooster = false;
 	ControllerState.bRightBigBooster = false;
 }
-// 0x14550F110[22284] / 0x14550F120[22284]
-void AVRPlayerController::OnBrakeStarted(const FInputActionValue& Value)
+// 0x1455d4d90 / 0x1455d5dd0: Triggered only (no Completed binding)
+void AVRPlayerController::OnLeftBrakeTriggered(const FInputActionValue& Value)
 {
-	ControllerState.bBrake = true;
-	ControllerState.bLeftBrake = true;
+	const bool bPressed = Value.Get<bool>();
+	ControllerState.bLeftBrakeInput = bPressed;
+	ControllerState.bLeftBrake = bPressed;
 }
-void AVRPlayerController::OnBrakeCompleted(const FInputActionValue& Value)
+void AVRPlayerController::OnRightBrakeTriggered(const FInputActionValue& Value)
 {
-	ControllerState.bBrake = false;
-	ControllerState.bLeftBrake = false;
+	const bool bPressed = Value.Get<bool>();
+	ControllerState.bRightBrakeInput = bPressed;
+	ControllerState.bRightBigBooster = bPressed;
 }
-// 0x145511920[22284] / 0x145511960[22284]
+// 0x1455d4fe0 / 0x1455d5020
 void AVRPlayerController::OnLeftTriggerTriggered(const FInputActionValue& Value)
 {
-	ControllerState.bLeftTrigger = Value.Get<float>() > 0.5f;
+	ControllerState.bLeftTrigger = Value.Get<float>() > 0.5f; // 0x1473fedc0
 	ControllerState.LeftTriggerValue = Value.Get<float>();
 }
 void AVRPlayerController::OnLeftTriggerCompleted(const FInputActionValue& Value)
@@ -1532,7 +1694,7 @@ void AVRPlayerController::OnLeftTriggerCompleted(const FInputActionValue& Value)
 	ControllerState.bLeftTrigger = false;
 	ControllerState.LeftTriggerValue = 0.f;
 }
-// 0x145511E60[22284] / 0x145511EA0[22284]
+// 0x1455d6020 / 0x1455d6060
 void AVRPlayerController::OnRightTriggerTriggered(const FInputActionValue& Value)
 {
 	ControllerState.bRightTrigger = Value.Get<float>() > 0.5f;
@@ -1543,7 +1705,7 @@ void AVRPlayerController::OnRightTriggerCompleted(const FInputActionValue& Value
 	ControllerState.bRightTrigger = false;
 	ControllerState.RightTriggerValue = 0.f;
 }
-// 0x1455117B0[22284] / 0x1455117F0[22284]
+// 0x1455d4e10 / 0x1455d4e50
 void AVRPlayerController::OnLeftGripTriggered(const FInputActionValue& Value)
 {
 	ControllerState.bLeftGrip = Value.Get<float>() > 0.5f;
@@ -1554,7 +1716,7 @@ void AVRPlayerController::OnLeftGripCompleted(const FInputActionValue& Value)
 	ControllerState.bLeftGrip = false;
 	ControllerState.LeftGripValue = 0.f;
 }
-// 0x145511CF0[22284] / 0x145511D30[22284]
+// 0x1455d5e50 / 0x1455d5e90
 void AVRPlayerController::OnRightGripTriggered(const FInputActionValue& Value)
 {
 	ControllerState.bRightGrip = Value.Get<float>() > 0.5f;
@@ -1565,7 +1727,7 @@ void AVRPlayerController::OnRightGripCompleted(const FInputActionValue& Value)
 	ControllerState.bRightGrip = false;
 	ControllerState.RightGripValue = 0.f;
 }
-// 0x145514AB0[22284] / 0x145514B20[22284]
+// 0x1455d9bf0 / 0x1455d9c60
 void AVRPlayerController::OnTurnTriggered(const FInputActionValue& Value)
 {
 	ControllerState.TurnAxis = FVector2f(Value.Get<FVector2D>());
@@ -1574,7 +1736,7 @@ void AVRPlayerController::OnTurnCompleted(const FInputActionValue& Value)
 {
 	ControllerState.TurnAxis = FVector2f::ZeroVector;
 }
-// 0x145514AE0[22284] / 0x145514B10[22284]
+// 0x1455d9c20 / 0x1455d9c50
 void AVRPlayerController::OnTurnLeftHandTriggered(const FInputActionValue& Value)
 {
 	ControllerState.TurnLeftHandAxis = FVector2f(Value.Get<FVector2D>());

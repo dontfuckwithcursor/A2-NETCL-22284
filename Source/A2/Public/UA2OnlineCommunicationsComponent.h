@@ -45,6 +45,12 @@ public:
 	IConsoleObject* PositionalSettingsCommand = nullptr; // shipping +0x198: the "a2.ChangeVoipPositionalSettings" command registered in BeginPlay
 	                                                    // for the local player controller, unregistered in EndPlay. Name INFERRED.
 
+	/** CL 31419 0x1454c0d40 (name INFERRED): inputGodVoice (Triggered). Pressed: global voice for players with the GlobalVoip
+	 *  dashboard permission, or with the IsDevMode feature flag; released: back to the normal channel. */
+	void OnGodVoiceInput(const FInputActionValue& Value);
+	/** CL 31419 0x1454cc350 (name INFERRED): inputPushToTalk (Triggered). In the PushToTalk / PushToMute mic modes the input mutes or
+	 *  unmutes the microphone and the HUD icon. */
+	void OnPushToTalkInput(const FInputActionValue& Value);
 	/** shipping 0x1454438a0[22284]: push-to-talk pressed; bound by AVRPlayerController::SetupInputComponent to inputPTT (Triggered). */
 	void StartPushToTalk(const FInputActionValue& Value);
 	/** shipping 0x1454221b0[22284]: push-to-talk released; bound to inputPTT (Completed). */

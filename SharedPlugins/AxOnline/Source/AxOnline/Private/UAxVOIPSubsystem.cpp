@@ -12,3 +12,13 @@ void UAxVOIPSubsystem::MuteOutput(const bool bMute)
 {
 }
 
+
+// 0x1452176f0. The Vivox SDK is a stand-in (CODE_DEVIATIONS D-31419-STANDIN-PLUGINS): there is no session to switch.
+void UAxVOIPSubsystem::StartGlobalVoice()
+{
+}
+
+// 0x145217840 (see StartGlobalVoice)
+void UAxVOIPSubsystem::StopGlobalVoice()
+{
+}

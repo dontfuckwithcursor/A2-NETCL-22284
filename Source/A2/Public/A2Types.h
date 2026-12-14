@@ -38,6 +38,15 @@ class UA2LODComponent;
 class UA2PhysicsSync;
 class UA2PlayerEntity;
 class UA2RollbackPlayer;
+class URollbackPlayerConfig;
+struct FRollbackPlayerState;
+struct FRollbackPlayerInputs;
+struct FSafeMoveUtil;
+struct FHandContactPoint;
+struct FHandReorientationParams;
+struct FRollbackHandReorientState;
+class USphereComponent;
+class UPhysicalMaterial;
 class UA2RollbackProp;
 class UActorComponent;
 class UDataTableEntry;
@@ -1654,6 +1663,15 @@ struct A2_API FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	// CL 31419: polymorphic (vptr at +0x00). UA2RollbackPlayer::Init (0x145531820) calls slot 1 on each module, the simulate step
+	// (UA2RollbackPlayer vtable slot 149, 0x145550d10) calls slot 2. Slot 1 of the base is 0x141039010 (stores Player only).
+	virtual ~FA2RollbackMovementBase() {}
+	virtual void Init(UA2RollbackPlayer* InPlayer, FRollbackPlayerState& State) { Player = InPlayer; }
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) {}
+	/** 0x14552ddd0 (10 callers, name INFERRED): State.GetHandTransform with its translation moved by the per-hand collision offset
+	 *  (0x1496fa1e0 left / 0x1496fa1f8 right) rotated into the hand. */
+	FTransform GetHandCollisionTransform(const FRollbackPlayerState& State, int32 Hand, bool bWorldSpace) const;
+
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<UA2RollbackPlayer> Player; // 0x0008
 };
@@ -1664,6 +1682,16 @@ struct A2_API FA2RollbackBigChinMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 2, 0x14554fc60 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** 0x1455271e0 (name INFERRED): big-chin sweep, sets State.BigChinContact. */
+	void SweepBigChin(FRollbackPlayerState& State, const URollbackPlayerConfig* Config);
+	/** 0x1455306b0 (name INFERRED): response to a big-chin hit. */
+	void ResolveBigChinHit(float DT, FRollbackPlayerState& State, const URollbackPlayerConfig* Config);
+	/** 0x14552ec10 (name INFERRED): nearest standable static-mesh hit within 2 * bigChinDistance. */
+	FHitResult FindBigChinFloorHit(const TArray<FHitResult>& Hits, const URollbackPlayerConfig* Config) const;
+	/** 0x145526ce0 (name INFERRED): -Velocity.GetSafeNormal() * min(|Velocity|, clamp(NormalForce, *CfgSlidingNormalForceMin, *CfgSlidingNormalForceMax) * Strength * DT). */
+	FVector ComputeSlidingFriction(float DT, const FVector& Velocity, float NormalForce, float FrictionStrength, const URollbackPlayerConfig* Config) const;
 };
 
 // size 0x10
@@ -1672,6 +1700,17 @@ struct A2_API FA2RollbackClimbingMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 2, 0x14554fce0 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** 0x1455281b0 (name INFERRED): distance of the hand sphere (Hand != 0: right) from Grabbable's origin in Grabbable's space;
+	 *  100 when Grabbable is null or unattached. */
+	float GetHandDistanceInGrabbable(int32 Hand, const UGrabbableComponent* Grabbable) const;
+	/** 0x145524e00 (name INFERRED): starts climbing Grabbable with Hand (player climbs resolve separation / tackle); false = no climb. */
+	bool BeginClimb(FRollbackPlayerState& State, int32 Hand, const URollbackPlayerConfig* Config, UGrabbableComponent* Grabbable);
+	/** 0x14552b2a0 (name INFERRED): ends the climb on Hand. */
+	void EndClimb(FRollbackPlayerState& State, int32 Hand, const URollbackPlayerConfig* Config, bool bForced);
+	/** 0x14553ed90 (name INFERRED): climbing step while State.bIsClimbing. */
+	void UpdateClimbing(const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config, float DT);
 };
 
 // size 0x28
@@ -1680,6 +1719,40 @@ struct A2_API FA2RollbackGrabbingMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 2, 0x14554ff20 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** 0x145554e00 (15 callers, name INFERRED): releases Hand's grab (Grabber is State.LeftGrabber / RightGrabber). */
+	bool ReleaseGrab(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber, const URollbackPlayerConfig* Config, bool bForced);
+	/** 0x14552a710 (name INFERRED): releases a non-climbable grabbable (props). */
+	void ReleaseProp(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber, UGrabbableComponent* Grabbable, bool bForced);
+	/** 0x145545c80 (name INFERRED): per-hand grab candidate upkeep. */
+	void UpdateGrabber(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber, bool bEnableStaticGrabbing);
+	/** 0x14553be30 (name INFERRED): best grabbable for Hand, or null. */
+	UGrabbableComponent* FindGrabbable(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber);
+	/** 0x145554510 (name INFERRED): starts a grab of Grabbable with Hand; true when Hand now holds something. */
+	bool BeginGrab(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber, const URollbackPlayerConfig* Config, UGrabbableComponent* Grabbable);
+	/** 0x145545000 (name INFERRED): moves / checks what Hand holds. */
+	void UpdateHeld(FRollbackPlayerState& State, int32 Hand, const URollbackPlayerConfig* Config);
+	/** 0x14552dc70 (name INFERRED): Primitive's (non-pooled) grabbable child, or the grabbable a UGrabbableReference child points at. */
+	UGrabbableComponent* GetGrabbableForPrimitive(UPrimitiveComponent* Primitive) const;
+	/** 0x14553c350 (name INFERRED): a potential grab that overrides normal selection (bAllowOverrideGrab discs). */
+	UGrabbableComponent* FindOverrideGrabbable(FRollbackPlayerGrabberState& Grabber, bool bForce);
+	/** 0x145528440 (name INFERRED): Hand's transform relative to Grabbable, unit scale. */
+	FTransform ComputeGrabOffset(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber, UGrabbableComponent* Grabbable) const;
+	/** 0x14553c510 (name INFERRED): prop grab offset, stops the prop's movement. */
+	void BeginHoldProp(FRollbackPlayerState& State, int32 Hand, FRollbackPlayerGrabberState& Grabber, UGrabbableComponent* Grabbable);
+	/** 0x14554f200 (name INFERRED): releases Hand when its prop's grip point is too far from the hand. */
+	bool CheckHeldGripBreak(FRollbackPlayerState& State, int32 Hand, const URollbackPlayerConfig* Config, AActor* HeldActor, const FTransform& HandTransform);
+	/** 0x14552a550 (name INFERRED): drops both grabs and disables grabbing for DisableGrabTime. */
+	void ReleaseAllGrabs(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, float DisableGrabTime);
+
+	// Non-reflected tuning, UA2RollbackPlayer ctor 0x145338790 (+0x10D0..+0x10E4 of the owner).
+	float Float10 = 1900.0f; // +0x10
+	float Float14 = 1500.0f; // +0x14
+	float Float18 = 450.0f;  // +0x18
+	float Float1C = 500.0f;  // +0x1C
+	float Float20 = 1000.0f; // +0x20
+	float Float24 = 8.5f;    // +0x24
 };
 
 // size 0x10
@@ -1688,6 +1761,13 @@ struct A2_API FA2RollbackGravityMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 2, 0x145550310 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** 0x145548710 (name INFERRED): gravity reorientation by State.RotationMode. */
+	void UpdateReorientation(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, float DT);
+	/** 0x1455559d0 (name INFERRED): MANUAL_HAND_PUSH swing of one hand around Axis; updates its linger state. */
+	FVector ComputeHandReorientationPush(const FHandReorientationParams& Params, FRollbackHandReorientState& HandState, const FVector& HandLocation,
+		bool bHandContact, const FHandContactPoint& Contact, const FTransform& ActorTransform, const FVector& Axis, float DT) const;
 };
 
 // size 0x10
@@ -1696,6 +1776,52 @@ struct A2_API FA2RollbackPaddleMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 1, 0x145531810: Player = InPlayer, then ResetHandContacts (0x14554b000). */
+	virtual void Init(UA2RollbackPlayer* InPlayer, FRollbackPlayerState& State) override;
+	/** 0x14554b000: hand spheres and LeftHand/RightHandCollisionPos to State.Position; HandContacts[] reset. */
+	void ResetHandContacts(FRollbackPlayerState& State);
+	/** vtable slot 2, 0x145550670 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** 0x14553f760 (name INFERRED): hand contacts, sliding and push-off; moves the root by MoveDelta (State.PendingHeadMoveDelta) plus
+	 *  the hand corrections. The CL 31419 form of the 22284 AVRPawn::UpdateHandCollisions. */
+	void UpdatePaddling(float DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config, const FVector& MoveDelta);
+	/** 0x145556270 (name INFERRED): State.PaddlingSettings for both hands from Config, the grips and gravity. */
+	void BuildPaddlingSettings(const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config);
+	/** 0x145555da0 (name INFERRED): slippery / bouncy surfaces and the slide / paddle / carve flags of Hand's contact. */
+	void UpdateHandContactState(const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config, int32 Hand);
+	/** 0x145537890 (2 callers, name INFERRED): sweeps the hand sphere to Target, sliding along the contact. */
+	void SweepHandCollision(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, USphereComponent* HandCollision, FSafeMoveUtil& MoveUtil,
+		int32 Hand, float DT, const FTransform& Target, FHitResult& OutHit, FHitResult& OutSecondaryHit);
+	/** 0x145530ae0 (2 callers, name INFERRED): stores the sweep hits in Hand's contact and decides whether a new contact slides. */
+	void UpdateHandContact(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, int32 Hand, FHitResult Hit, FHitResult SecondaryHit);
+	/** 0x14554cd00 (7 callers, name INFERRED): Hit with ImpactNormal replaced by a 100-unit WorldStatic line trace from HandCollision. */
+	FHitResult RetraceHandImpactNormal(USphereComponent* HandCollision, int32 Hand, const FHitResult& Hit) const;
+	/** 0x1455301b0 (3 callers, name INFERRED): the hand moves along (not into) the surface with Normal. */
+	bool IsHandMovingAlongSurface(const FRollbackPlayerInputs& Input, const FRollbackPlayerState& State, int32 Hand, const FVector& Normal) const;
+	/** 0x14552f1c0 (name INFERRED): the hand is carving (sweeping sideways against the slide). */
+	bool IsHandCarving(const FRollbackPlayerInputs& Input, const FRollbackPlayerState& State, int32 Hand, const FVector& Normal) const;
+	/** 0x145526e30 (name INFERRED) */
+	bool IsHandSlideAllowed(const FRollbackPlayerState& State, const URollbackPlayerConfig* Config, int32 Hand) const;
+	/** 0x14552e010 (name INFERRED): degrees between the contact normal and up (-State.GravityDir). */
+	float GetHandContactSurfaceAngle(const FRollbackPlayerState& State, int32 Hand) const;
+	/** 0x14552e650 (12 callers, name INFERRED) */
+	static UPhysicalMaterial* GetHitPhysicalMaterial(const FHitResult& Hit);
+	/** 0x145527c40 (5 callers, name INFERRED): push-off velocity for a hand velocity delta (curves, momentum, held props). */
+	FVector ComputePushOffVelocity(const FRollbackPlayerState& State, const URollbackPlayerConfig* Config, const FVector& Delta) const;
+	/** 0x1455372a0 (name INFERRED): magnet-hand pull toward a nearby static mesh; OutScale is the strength (0.1..1). */
+	bool TrySideHandAssist(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, const FTransform& HandTransform, float DT, float& OutScale);
+	/** 0x145531010 (name INFERRED): pulls a hand that stays far behind its target back to the root. */
+	void UpdateStuckHandRecovery(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, int32 Hand, const FTransform& Target, FHitResult& Hit);
+	/** 0x145546280 (2 callers, name INFERRED) */
+	void DecayPushOffMomentum(const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config, float DT, const FVector& Move);
+	/** 0x145523210 (name INFERRED): both hands on facing surfaces raise the hands' friction for a limited time. */
+	void UpdateFrictionClimb(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, float DT);
+	/** 0x145523510 (name INFERRED): FrictionStrength scaled by how the hand moved since it touched down. */
+	float ComputeSurfaceFrictionStrength(const FRollbackPlayerInputs& Input, const FRollbackPlayerState& State, const URollbackPlayerConfig* Config,
+		float FrictionStrength, int32 Hand) const;
+	/** 0x145544880 (name INFERRED): State.ControllerHapticsOutput[Hand] from the contact. */
+	void UpdateHandContactHaptics(const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config, int32 Hand,
+		float CorrectionSpeed, float HandSpeed);
 };
 
 // size 0x10
@@ -1704,6 +1830,10 @@ struct A2_API FA2RollbackThrusterMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 2, 0x1455508c0 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** 0x1455454f0 (name INFERRED): small / big thrusters. */
+	void UpdateThrusters(float LeftThrust, float RightThrust, float DT, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config);
 };
 
 // size 0x10
@@ -1712,6 +1842,8 @@ struct A2_API FA2RollbackTurnMovement : public FA2RollbackMovementBase
 {
 	GENERATED_BODY()
 
+	/** vtable slot 2, 0x145550a10 */
+	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
 };
 
 // size 0xC8
@@ -1724,6 +1856,16 @@ struct A2_API FA2RollbackVelocityTracker
 	int32 CurrentIndex = 0; // 0x0000
 	UPROPERTY()
 	FVector Deltas[8]; // 0x0008
+
+	/** 0x1454f99a0 (4 callers): CurrentIndex = 0, every delta zero. */
+	void Reset();
+	/** 0x145519010: advances CurrentIndex (wrapping at 8) and stores Delta there. */
+	void AddDelta(const FVector& Delta);
+	/** 0x1454f6310: sum of the Count newest deltas (walking back from CurrentIndex; the walk wraps to 7 when the index reaches 0,
+	 *  so slot 0 is only read first) times 89.99280057595392 / Count (one simulation step is 0.011112 s). */
+	FVector GetAverageVelocity(int32 Count) const;
+	/** 0x1454f8900: the newest delta times 89.99280057595392. */
+	FVector GetLatestVelocity() const;
 };
 
 // size 0x28
@@ -3481,12 +3623,23 @@ struct A2_API FGolfPlayer
 	TArray<uint32> Scores; // 0x0008
 };
 
+/** MANUAL_HAND_PUSH per-hand state (0x20; the 22284 FA2PawnHandReorientState). */
+struct FRollbackHandReorientState
+{
+	float LingerTimer = 0.f;                            // +0x00
+	FVector PreviousHandDirection = FVector::ZeroVector; // +0x08
+};
+
 // size 0x48
 USTRUCT(BlueprintType)
 struct A2_API FGravityReorientationState
 {
 	GENERATED_BODY()
 
+	// CL 31419: no reflected members (0x48 bytes at FRollbackPlayerState +0x5B0); layout from FA2RollbackGravityMovement::UpdateReorientation
+	// (0x145548710) and ComputeHandReorientationPush (0x1455559d0).
+	FRollbackHandReorientState HandStates[2]; // +0x00 / +0x20
+	double HandReorientRate = 0.0;            // +0x40 (MANUAL_HAND_PUSH step / DT)
 };
 
 // size 0x278
@@ -3495,6 +3648,30 @@ struct A2_API FHandContactPoint
 {
 	GENERATED_BODY()
 
+	// CL 31419: no reflected members; layout from the readers/writers (reset by FA2RollbackPaddleMovement::ResetHandContacts
+	// 0x14554b000). Successor of the 22284 AVRPawn FA2PawnHandContactState (0x280 bytes). Unnamed spans stay padding until decoded.
+	FHitResult Hit;                          // +0x000
+	FHitResult PreviousHit;                  // +0x0F8
+	bool bColliding = false;                 // +0x1F0
+	bool bSliding = false;                   // +0x1F1
+	bool bSlidePaddling = false;             // +0x1F2
+	bool bCarving = false;                   // +0x1F3
+	float CarvingTurnForce = 0.f;            // +0x1F4
+	double CarvingStartTime = 0.0;           // +0x1F8
+	double CarveOverTurnTime = 0.0;          // +0x200 (time the carve has been turning faster than allowed; 0x14553f760)
+	double CarveOverTurnAngle = 0.0;         // +0x208 (degrees turned while over the limit; braking starts past 0.0823 s or 20 deg)
+	FVector GrabResetVector = FVector::ZeroVector; // +0x210 (hand location when a magnet hand touched down; 22284 +0x208)
+	bool bGrabResetPending = false;          // +0x228 (22284 +0x220)
+	uint8 Pad229[0x3] = {};                  // +0x229
+	float SideAssistScale = 0.f;             // +0x22C (out of the magnet-hand side assist 0x1455372a0, zeroed each step)
+	float SlideTime = 0.f;                   // +0x230 (slide stops once FPaddlingSettings::MaxSlideTime (> 0) is reached, 0x145555da0)
+	uint8 Pad234[0x4] = {};                  // +0x234
+	FVector HandSweepVelocity = FVector::ZeroVector; // +0x238 ((hand target - collision location) / dt; 22284 +0x228)
+	float ContactTime = 0.f;                 // +0x250 (22284 +0x240)
+	uint8 Pad254[0x4] = {};                  // +0x254
+	FVector LastFreeHandLocation = FVector::ZeroVector; // +0x258 (22284 +0x248)
+	float SlidingFrictionStrength = 0.f;     // +0x270 (22284 Float278)
+	float HapticCorrectionSpeed = 0.f;       // +0x274 (22284 +0x27C)
 };
 
 // size 0x20
@@ -3925,6 +4102,8 @@ struct A2_API FMkbParameters
 {
 	GENERATED_BODY()
 
+	// CL 31419: no reflected members (0x18 bytes, 4-aligned: FRollbackPlayerInputs places it at +0x194); not decoded yet.
+	float Pad[6] = {};
 };
 
 // size 0xC
@@ -3957,6 +4136,28 @@ struct A2_API FPaddlingSettings
 {
 	GENERATED_BODY()
 
+	// CL 31419: no reflected members. Successor of the 22284 AVRPawn FA2PawnHandSurfaceState (0x24 bytes); rebuilt every paddle step
+	// by FA2RollbackPaddleMovement::BuildPaddlingSettings (0x145556270).
+	bool bEasyPaddleSpeedGain = false;       // +0x00 (*CfgEnableEasyPaddleSpeedGain)
+	float NoSlideImpactAngle = 0.f;          // +0x04 (*CfgHandsNoSlideImpactAngle, 42 with grab friction)
+	float FrictionStrength = 0.f;            // +0x08 (*CfgSlidingFrictionStrength, GrabFrictionStrength with grab friction)
+	bool Byte0C = false;                     // +0x0C
+	bool Byte0D = false;                     // +0x0D
+	bool Byte0E = false;                     // +0x0E (blocks the paddle-release push-off)
+	float MinVelForSlide = 0.f;              // +0x10 (*CfgMinVelForSlide)
+	bool bGrabFriction = false;              // +0x14
+	bool bMagnetHand = false;                // +0x15 (grip held, grabber empty, *CfgEnableMagnetHands)
+	float Float18 = 0.5f;                    // +0x18 (< 1 enables the paddle-release push-off)
+	float Float1C = 1.0f;                    // +0x1C
+	bool bPalmCollision = true;              // +0x20
+	bool Byte21 = true;                      // +0x21 (carving allowed)
+	bool bZeroG = false;                     // +0x22
+	float GrabResetNormalSpeed = 0.f;        // +0x24 (zero-g: Config Float1C8, else 140)
+	float GrabResetFastNormalSpeed = 0.f;    // +0x28 (zero-g: Config Float1CC, else 0)
+	float GrabResetMinSpeed = 0.f;           // +0x2C (zero-g: Config Float1D0, else 190)
+	float GrabResetDistance = 0.f;           // +0x30 (zero-g: Config Float1D4, else 20)
+	float MaxSlideTime = 0.f;                // +0x34 (zero-g 0.2, else -1 = no limit)
+	bool bZeroGSlideLimit = false;           // +0x38
 };
 
 // size 0x14
@@ -4576,6 +4777,12 @@ struct A2_API FRollbackPlayerGrabberState
 	float timeQueuedToGrabPhysics = 0.f; // 0x0080
 	UPROPERTY(Instanced)
 	TObjectPtr<UA2PhysicsSync> queuedToGrabPhysics; // 0x0088
+
+	/** 0x14552f150 (name INFERRED): CurrentGrabbable && CurrentGrabbable->bIsClimbable. */
+	bool IsHoldingClimbable() const;
+	/** 0x145533520 (name INFERRED): the grabbable's owner moves a prop (UPropMovementComponent::UpdatedComponent, else the owner's
+	 *  root primitive) whose collision object type is ECC_GameTraceChannel2 ("PropObject"). */
+	bool IsHoldingProp() const;
 };
 
 // size 0x40
@@ -4654,6 +4861,10 @@ struct A2_API FRollbackPlayerInputs
 	FVector_NetQuantize BodyPos; // 0x01B0
 	UPROPERTY()
 	FA2CompressedQuat BodyRot; // 0x01C8
+
+	/** shipping 0x14550ed10: replaces an identity HMDRotation with the decompressed HMDRotationCompressed and rounds the
+	 *  body position (to 1) and the hand positions and velocities (to 1/128) the way the network sees them. */
+	void Quantize();
 };
 
 // size 0x10
@@ -4754,6 +4965,11 @@ struct A2_API FRollbackPlayerState
 	float TimeSinceGotFullPushOffSpeed = 0.f; // 0x0BC0
 	UPROPERTY()
 	float timeSinceFloating = 0.f; // 0x0BC4
+	// +0xBC8..+0xBF8 non-reflected; the State ctor 0x145339bd0 sizes each to two (one per hand). Stuck-hand recovery
+	// (FA2RollbackPaddleMovement::UpdateStuckHandRecovery 0x145531010); 22284 AVRPawn +0x598 / +0x5B0 / +0x5C0.
+	TArray<int32> HandPushSampleCounts = { 0, 0 };                                       // +0xBC8
+	TArray<TArray<FVector>> HandPushSamples = { TArray<FVector>(), TArray<FVector>() };   // +0xBD8 (0x145338680)
+	TArray<FVector> HandPushSampleSums = { FVector::ZeroVector, FVector::ZeroVector };    // +0xBE8
 	UPROPERTY()
 	float FrictionClimbSlipTimer = 0.f; // 0x0BF8
 	UPROPERTY()
@@ -4818,6 +5034,15 @@ struct A2_API FRollbackPlayerState
 	bool bOutputConveyorIsGrindRail = false; // 0x0F09
 	UPROPERTY()
 	bool bOutputIsOnConveyor = false; // 0x0F0A
+
+	/** 0x14552e0e0 (31 callers, name INFERRED): the hand's transform (Hand 0 = left, 1 = right), in pawn space or, with bWorldSpace,
+	 *  composed with Rotation / Position; scale is always one. */
+	FTransform GetHandTransform(int32 Hand, bool bWorldSpace) const;
+	/** 0x14554eb90 (8 callers, name INFERRED): Velocity = NewVelocity, clamped to SpeedLimit unless it is negative or bIgnoreLimit;
+	 *  bIgnoreLimit also sets currentPushOffMomentum. */
+	void SetVelocity(const FVector& NewVelocity, bool bIgnoreLimit);
+	/** 0x145522e90 (name INFERRED): QueuedImpulse += Impulse, and currentPushOffMomentum with bAddToMomentum. */
+	void AddImpulse(const FVector& Impulse, bool bAddToMomentum);
 };
 
 // size 0x98
@@ -5539,58 +5764,64 @@ struct A2_API FVRControllerState
 {
 	GENERATED_BODY()
 
-	// Non-reflected members (the reflected struct has no properties). Filled every frame by AVRPlayerController::Tick
-	// (0x145514370[22284], at AVRPlayerController+0xB08) and by its EnhancedInput handlers; consumed by AVRPawn (0x1455a4940,
-	// copy at pawn+0x358), AVRGorillaPawn (0x1454dba80[22284], by value), APlayerRenderer (+0x5E0) and the controller's listeners.
+	// Non-reflected members (the reflected struct has no properties; size 0x158). CL 31419 layout, decoded from the
+	// EnhancedInput handlers bound in AVRPlayerController::SetupInputComponent (0x1455d6a80), the controller Tick
+	// (0x1455d92b0, copy at AVRPlayerController+0x9F0), the pending-input builder 0x1455d2710 and AVRPawn's
+	// local rollback tick (0x1455cb550, pawn copy at +0x368, previous at +0x4C0; set by 0x1455a4940).
 	FVRControllerState()
-		: bLeftGrip(false), bLeftTrigger(false), bLeftBrake(false), bLeftThruster(false)
-		, bLeftXTouch(false), bLeftYTouch(false), bLeftThumbsUp(false), bLeftPoint(false)
-		, bRightGrip(false), bRightTrigger(false), bRightBigBooster(false), bRightThruster(false)
-		, bRightATouch(false), bRightBTouch(false), bRightThumbsUp(false), bRightPoint(false)
+		: bLeftBrake(false), bLeftXTouch(false), bLeftThruster(false), bLeftYTouch(false), bLeftGrip(false)
+		, bLeftBrakeInput(false), bLeftThumbsUp(false), bLeftThumbstickPress(false), bLeftTrigger(false), bLeftPoint(false)
+		, bRightBigBooster(false), bRightATouch(false), bRightThruster(false), bRightBTouch(false), bRightGrip(false)
+		, bRightBrakeInput(false), bRightThumbsUp(false), bRightThumbstickPress(false), bRightTrigger(false), bRightPoint(false)
+		, bBigBooster(false)
 	{
-		// shipping AVRPlayerController ctor zeroes only +0xC0..+0xDF of the embedded state.
 	}
 
-	FVector HeadLocation;            // +0x00 vrCamera relative location
-	FRotator HeadRotation;           // +0x18 vrCamera relative rotation
-	uint8 UnknownGap30[0x30];        // +0x30 never read/written: scanned AVRPlayerController (0x145500000[22284]..0x145530000[22284]), AVRPawn (0x1454d0000[22284]..), AVRGorillaPawn and APlayerRenderer code; only copied with the struct
-	FVector LeftHandLocation;        // +0x60 leftMotionController relative location (made head-relative in Tick when the pawn is an AVRPawn)
-	FRotator LeftHandRotation;       // +0x78
-	FVector RightHandLocation;       // +0x90 rightMotionController relative location (head-relative, see above)
-	FRotator RightHandRotation;      // +0xA8
+	float PlayerScale = 0.f;         // +0x00 copied from AVRPlayerController::PlayerScale (+0x970) in Tick
+	FVector HeadLocation;            // +0x08 vrCamera relative location
+	FRotator HeadRotation;           // +0x20 vrCamera relative rotation
+	uint8 UnknownGap38[0x30];        // +0x38 not touched by the controller Tick, handlers, 0x1455d2710 or 0x1455cb550; only copied with the struct
+	FVector LeftHandLocation;        // +0x68 leftMotionController relative location (made head-relative in Tick when the pawn is an AVRPawn)
+	FRotator LeftHandRotation;       // +0x80
+	FVector RightHandLocation;       // +0x98 rightMotionController relative location (head-relative, see above)
+	FRotator RightHandRotation;      // +0xB0
 
-	// +0xC0 left-hand buttons
-	uint8 bLeftGrip : 1;             // bit0: grip axis > 0.5
-	uint8 bLeftTrigger : 1;          // bit1: trigger axis > 0.5
-	uint8 bLeftBrake : 1;            // bit2: inputBrake held
-	uint8 bLeftThruster : 1;         // bit3: inputLeftThruster held
-	uint8 bLeftXTouch : 1;           // bit4: X button touched
-	uint8 bLeftYTouch : 1;           // bit5: Y button touched
-	uint8 bLeftThumbsUp : 1;         // bit6
-	uint8 bLeftPoint : 1;            // bit7
-	float LeftThrusterValue = 0.f;   // +0xC4 1.0 while the left thruster is held
-	float LeftTriggerValue = 0.f;    // +0xC8
+	// +0xC8 left hand
+	uint8 bLeftBrake : 1;            // bit0: inputLeftBrake (0x1455d4d90)
+	uint8 bLeftXTouch : 1;           // bit1: inputXTouch (0x1455da2d0 / 0x1455da2e0)
+	uint8 bLeftThruster : 1;         // bit2: inputLeftThruster (0x1455d4e70 / 0x1455d4ef0)
+	uint8 bLeftYTouch : 1;           // bit3: inputYTouch (0x1455da2f0 / 0x1455da300)
+	uint8 bLeftGrip : 1;             // bit4: inputLeftGrip value > 0 (0x1455d4e10 / 0x1455d4e50)
 	float LeftGripValue = 0.f;       // +0xCC
+	uint8 bLeftBrakeInput : 1;       // +0xD0 bit0: inputLeftBrake (same handler as bLeftBrake)
+	uint8 bLeftThumbsUp : 1;         // +0xD0 bit1: inputLeftThumbsUp (0x1455d4e00 / 0x1455d5050)
+	FVector2D LeftThumbstick = FVector2D::ZeroVector; // +0xD8 InputLeftThumbstick (0x1455d4f80)
+	uint8 bLeftThumbstickPress : 1;  // +0xE8 bit0: InputLeftThumbstickPress (0x1455d4f90)
+	uint8 bLeftTrigger : 1;          // +0xE8 bit1: inputLeftTrig value > 0 (0x1455d4fe0 / 0x1455d5020)
+	float LeftTriggerValue = 0.f;    // +0xEC
+	uint8 bLeftPoint : 1;            // +0xF0 bit0: inputLeftPoint (0x1455d4df0 / 0x1455d5040)
+	float LeftThrusterValue = 0.f;   // +0xF4 1.0 while the left thruster is held
 
-	// +0xD0 right-hand buttons
-	uint8 bRightGrip : 1;            // bit0: grip axis > 0.5
-	uint8 bRightTrigger : 1;         // bit1: trigger axis > 0.5
-	uint8 bRightBigBooster : 1;      // bit2: inputBigBooster held
-	uint8 bRightThruster : 1;        // bit3: inputRightThruster held
-	uint8 bRightATouch : 1;          // bit4: A button touched
-	uint8 bRightBTouch : 1;          // bit5: B button touched
-	uint8 bRightThumbsUp : 1;        // bit6
-	uint8 bRightPoint : 1;           // bit7
-	float RightThrusterValue = 0.f;  // +0xD4 1.0 while the right thruster is held
-	float RightTriggerValue = 0.f;   // +0xD8
-	float RightGripValue = 0.f;      // +0xDC
+	// +0xF8 right hand
+	uint8 bRightBigBooster : 1;      // bit0: inputBigBooster (0x1455d24f0 / 0x1455d2500) and inputRightBrake (0x1455d5dd0)
+	uint8 bRightATouch : 1;          // bit1: inputATouch (0x1455d1b30 / 0x1455d1b40)
+	uint8 bRightThruster : 1;        // bit2: inputRightThruster (0x1455d5eb0 / 0x1455d5f30)
+	uint8 bRightBTouch : 1;          // bit3: inputBTouch (0x1455d1d40 / 0x1455d1d50)
+	uint8 bRightGrip : 1;            // bit4: inputRightGrip value > 0 (0x1455d5e50 / 0x1455d5e90)
+	float RightGripValue = 0.f;      // +0xFC
+	uint8 bRightBrakeInput : 1;      // +0x100 bit0: inputRightBrake
+	uint8 bRightThumbsUp : 1;        // +0x100 bit1: inputRightThumbsUp (0x1455d5e40 / 0x1455d6090)
+	FVector2D RightThumbstick = FVector2D::ZeroVector; // +0x108 InputRightThumbstick (0x1455d5fc0)
+	uint8 bRightThumbstickPress : 1; // +0x118 bit0: InputRightThumbstickPress (0x1455d5fd0)
+	uint8 bRightTrigger : 1;         // +0x118 bit1: inputRightTrig value > 0 (0x1455d6020 / 0x1455d6060)
+	float RightTriggerValue = 0.f;   // +0x11C
+	uint8 bRightPoint : 1;           // +0x120 bit0: inputRightPoint (0x1455d5e30 / 0x1455d6080)
+	float RightThrusterValue = 0.f;  // +0x124 1.0 while the right thruster is held
 
-	// +0xE0 (not initialised by the shipping ctor)
-	uint8 bBigBooster : 1;           // bit0
-	uint8 bBrake : 1;                // bit1
-	FVector2f TurnAxis;              // +0xE4 inputTurn 2D value
-	FVector2f TurnLeftHandAxis;      // +0xEC inputTurnLeftHand 2D value
-	uint8 UnknownTailF4[0x1C];       // +0xF4 never read/written (same scan as +0x30); only copied with the struct
+	uint8 bBigBooster : 1;           // +0x128 bit0: inputBigBooster
+	FVector2f TurnAxis = FVector2f::ZeroVector;         // +0x12C inputTurn (0x1455d9bf0 / 0x1455d9c60)
+	FVector2f TurnLeftHandAxis = FVector2f::ZeroVector; // +0x134 inputTurnLeftHand (0x1455d9c20 / 0x1455d9c50)
+	uint8 UnknownTail13C[0x1C];      // +0x13C only copied with the struct
 };
 
 // Element of the non-reflected TSet that ATeamDisplay (+0x320) and AWhitelistDisplay (+0x310) embed (same layout as SandboxEngine's

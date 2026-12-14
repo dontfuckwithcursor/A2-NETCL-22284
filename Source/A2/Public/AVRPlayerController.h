@@ -241,6 +241,9 @@ public:
 	 *  ((newest - previous) velocities / dt); ZeroVector for both when dt <= 1e-8 or either timestamp <= 0.
 	 *  Callers: AVRPawn IsHandPaddling, IsHandMovingAlongSurface. */
 	void GetHandAcceleration(bool bLeftHand, FVector& OutLinearAcceleration, FVector& OutAngularAcceleration);
+	/** shipping 0x1455d2710 (name INFERRED): builds this frame's FRollbackPlayerInputs from ControllerState and appends it to
+	 *  LocalRollbackInputBuffer (+0x890), which keeps the newest 3. Called from Tick before AVRPawn::SetControllerState. */
+	void BufferLocalRollbackInput(const FVector& HeadDelta);
 
 protected:
 	/** 0x145510F50[22284]: bound to UA2AuthSubsystem::OnEOSLoginFlowComplete */
@@ -278,42 +281,46 @@ protected:
 	void EnableSpectatorMode();
 
 	// EnhancedInput handlers bound in SetupInputComponent (FEnhancedInputActionHandlerValueSignature).
-	void OnLeftThumbsUpStarted(const FInputActionValue& Value);     // 0x1455117A0[22284]
-	void OnLeftThumbsUpCompleted(const FInputActionValue& Value);   // 0x145511990[22284]
-	void OnRightThumbsUpStarted(const FInputActionValue& Value);    // 0x145511CE0[22284]
-	void OnRightThumbsUpCompleted(const FInputActionValue& Value);  // 0x145511ED0[22284]
-	void OnLeftPointStarted(const FInputActionValue& Value);        // 0x145511790[22284]
-	void OnLeftPointCompleted(const FInputActionValue& Value);      // 0x145511980[22284]
-	void OnRightPointStarted(const FInputActionValue& Value);       // 0x145511CD0[22284]
-	void OnRightPointCompleted(const FInputActionValue& Value);     // 0x145511EC0[22284]
-	void OnATouchStarted(const FInputActionValue& Value);           // 0x14550E770[22284]
-	void OnATouchCompleted(const FInputActionValue& Value);         // 0x14550E780[22284]
-	void OnBTouchStarted(const FInputActionValue& Value);           // 0x14550E830[22284]
-	void OnBTouchCompleted(const FInputActionValue& Value);         // 0x14550E840[22284]
-	void OnXTouchStarted(const FInputActionValue& Value);           // 0x145515130[22284]
-	void OnXTouchCompleted(const FInputActionValue& Value);         // 0x145515140[22284]
-	void OnYTouchStarted(const FInputActionValue& Value);           // 0x145515150[22284]
-	void OnYTouchCompleted(const FInputActionValue& Value);         // 0x145515160[22284]
-	void OnLeftThrusterStarted(const FInputActionValue& Value);     // 0x145511810[22284]
-	void OnLeftThrusterCompleted(const FInputActionValue& Value);   // 0x145511890[22284]
-	void OnRightThrusterStarted(const FInputActionValue& Value);    // 0x145511D50[22284]
-	void OnRightThrusterCompleted(const FInputActionValue& Value);  // 0x145511DD0[22284]
-	void OnBigBoosterStarted(const FInputActionValue& Value);       // 0x14550F0F0[22284]
-	void OnBigBoosterCompleted(const FInputActionValue& Value);     // 0x14550F100[22284]
-	void OnBrakeStarted(const FInputActionValue& Value);            // 0x14550F110[22284]
-	void OnBrakeCompleted(const FInputActionValue& Value);          // 0x14550F120[22284]
-	void OnLeftTriggerTriggered(const FInputActionValue& Value);    // 0x145511920[22284]
-	void OnLeftTriggerCompleted(const FInputActionValue& Value);    // 0x145511960[22284]
-	void OnRightTriggerTriggered(const FInputActionValue& Value);   // 0x145511E60[22284]
-	void OnRightTriggerCompleted(const FInputActionValue& Value);   // 0x145511EA0[22284]
-	void OnLeftGripTriggered(const FInputActionValue& Value);       // 0x1455117B0[22284]
-	void OnLeftGripCompleted(const FInputActionValue& Value);       // 0x1455117F0[22284]
-	void OnRightGripTriggered(const FInputActionValue& Value);      // 0x145511CF0[22284]
-	void OnRightGripCompleted(const FInputActionValue& Value);      // 0x145511D30[22284]
-	void OnTurnTriggered(const FInputActionValue& Value);           // 0x145514AB0[22284]
-	void OnTurnCompleted(const FInputActionValue& Value);           // 0x145514B20[22284]
-	void OnTurnLeftHandTriggered(const FInputActionValue& Value);   // 0x145514AE0[22284]
-	void OnTurnLeftHandCompleted(const FInputActionValue& Value);   // 0x145514B10[22284]
+	void OnLeftThumbsUpStarted(const FInputActionValue& Value);
+	void OnLeftThumbsUpCompleted(const FInputActionValue& Value);
+	void OnRightThumbsUpStarted(const FInputActionValue& Value);
+	void OnRightThumbsUpCompleted(const FInputActionValue& Value);
+	void OnLeftPointStarted(const FInputActionValue& Value);
+	void OnLeftPointCompleted(const FInputActionValue& Value);
+	void OnRightPointStarted(const FInputActionValue& Value);
+	void OnRightPointCompleted(const FInputActionValue& Value);
+	void OnATouchStarted(const FInputActionValue& Value);
+	void OnATouchCompleted(const FInputActionValue& Value);
+	void OnBTouchStarted(const FInputActionValue& Value);
+	void OnBTouchCompleted(const FInputActionValue& Value);
+	void OnXTouchStarted(const FInputActionValue& Value);
+	void OnXTouchCompleted(const FInputActionValue& Value);
+	void OnYTouchStarted(const FInputActionValue& Value);
+	void OnYTouchCompleted(const FInputActionValue& Value);
+	void OnLeftThumbstickPressTriggered(const FInputActionValue& Value);
+	void OnRightThumbstickPressTriggered(const FInputActionValue& Value);
+	void OnLeftThumbstick(const FInputActionValue& Value);
+	void OnRightThumbstick(const FInputActionValue& Value);
+	void OnLeftThrusterStarted(const FInputActionValue& Value);
+	void OnLeftThrusterCompleted(const FInputActionValue& Value);
+	void OnRightThrusterStarted(const FInputActionValue& Value);
+	void OnRightThrusterCompleted(const FInputActionValue& Value);
+	void OnBigBoosterStarted(const FInputActionValue& Value);
+	void OnBigBoosterCompleted(const FInputActionValue& Value);
+	void OnLeftBrakeTriggered(const FInputActionValue& Value);
+	void OnRightBrakeTriggered(const FInputActionValue& Value);
+	void OnLeftTriggerTriggered(const FInputActionValue& Value);
+	void OnLeftTriggerCompleted(const FInputActionValue& Value);
+	void OnRightTriggerTriggered(const FInputActionValue& Value);
+	void OnRightTriggerCompleted(const FInputActionValue& Value);
+	void OnLeftGripTriggered(const FInputActionValue& Value);
+	void OnLeftGripCompleted(const FInputActionValue& Value);
+	void OnRightGripTriggered(const FInputActionValue& Value);
+	void OnRightGripCompleted(const FInputActionValue& Value);
+	void OnTurnTriggered(const FInputActionValue& Value);
+	void OnTurnCompleted(const FInputActionValue& Value);
+	void OnTurnLeftHandTriggered(const FInputActionValue& Value);
+	void OnTurnLeftHandCompleted(const FInputActionValue& Value);
 
 public:
 

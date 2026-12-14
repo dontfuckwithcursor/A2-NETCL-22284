@@ -34,7 +34,10 @@ public:
 	UPROPERTY()
 	TObjectPtr<UNetEventsManager> myManager; // 0x00A8
 
-	// shipping +0xB0. Gates InvokeEventOnClient(_Param). Cleared in the ctor; the writer that sets it is not identified yet.
+	// shipping +0xB0 (CL 31419, non-reflected; name INFERRED): written by AVRPawn::BeginPlay 0x1455a75d0 for the local pawn's bridge from a
+	// byte of the owning FWorldContext (+0x4C4, an engine-fork field). Use not identified.
+	int32 LocalWorldContextByte = 0;
+	// shipping +0xB4 (+0xB0 in CL 22284). Gates InvokeEventOnClient(_Param). Set by UNetEventsManager::AdoptLocalBridge 0x1446d1f60.
 	bool bClientEventsEnabled = false;
 
 	// shipping +0xC0 (Head) / +0xC8 (Tail): TQueue (Spsc) of outgoing packets, filled by TriggerEventOnServer_Param_API.

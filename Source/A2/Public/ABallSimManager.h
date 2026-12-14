@@ -8,6 +8,12 @@
 #include "UImGuiDebuggable.h"
 #include "ABallSimManager.generated.h"
 
+namespace A2BallSim
+{
+	/** shipping 0x145370bd0 (51 callers): FA2CompressedQuat -> FQuat (defined in ABallSimManagerSimulate.cpp). */
+	FQuat DecompressQuat(uint32 Packed);
+}
+
 class UBallSimReplayManager;
 class ADiscEntity;
 class AVRPawn;
@@ -148,4 +154,7 @@ protected:
 
 	UFUNCTION()
 	void OnRep_Stats(); // thunk 0x14531db40
+public:
+	/** 0x1454f37e0 (non-reflected, name INFERRED): after a hard tackle, the player's ball collision is switched off for Duration. */
+	void DisablePlayerBallCollision(uint8 PlayerIndex, float Duration, float TimeThreshold);
 };

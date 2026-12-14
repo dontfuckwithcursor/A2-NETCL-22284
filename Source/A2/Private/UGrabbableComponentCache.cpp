@@ -41,3 +41,27 @@ bool UGrabbableComponentCache::DoesSupportWorldType(const EWorldType::Type World
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
 }
+
+// 0x14557dda0
+void UGrabbableComponentCache::ReturnToPool(UGrabbableComponent* Grabbable)
+{
+	AGrabbableActor* GrabbableActor = Cast<AGrabbableActor>(Grabbable->GetOwner()); // +0x98
+	GrabbableActor->DetachFromActor(FDetachmentTransformRules::KeepWorldTransform); // 0x1434ee4e0, 0x149653b10
+	GrabPool.Add(GrabbableActor); // +0x30
+}
+
+// 0x14557cee0
+UGrabbableComponent* UGrabbableComponentCache::PopFromPool()
+{
+	if (GrabPool.Num() == 0) // +0x38
+	{
+		return nullptr;
+	}
+	AGrabbableActor* GrabbableActor = GrabPool.Pop(); // 0x140fc5bc0 (shrink)
+	UGrabbableComponent* Grabbable = GrabbableActor->grabbableComp; // +0x2A0
+	if (Grabbable != nullptr)
+	{
+		Grabbable->bIsClimbable = false; // +0x271
+	}
+	return Grabbable;
+}

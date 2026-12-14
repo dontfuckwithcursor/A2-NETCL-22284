@@ -1,5 +1,8 @@
 #include "URollbackGrabberRef.h"
 
+#include "UA2RollbackPlayer.h"
+#include "URollbackPlayerConfig.h"
+
 // native thunk 0x14533c170
 UGrabbableComponent* URollbackGrabberRef::GetCurrentGrabbable() const
 {
@@ -17,7 +20,9 @@ bool URollbackGrabberRef::IsGrabbing()
 // 0x14552c920
 void URollbackGrabberRef::ForceRelease(bool bForced)
 {
-	// TODO(ida31419 stub): FA2RollbackGrabbingMovement release 0x145554e00 (Player->GrabbingMovement +0x10C0, &Player->State +0xB0, Hand,
-	// Player +0xCC0 (left / other) or +0xD50 (right), Player->Config +0xFE8, bForced) is not reconstructed yet.
+	// FA2RollbackGrabbingMovement::ReleaseGrab 0x145554e00 on the owning player's state; Hand 1 uses RightGrabber (+0xD50), any other the left (+0xCC0).
+	const int32 HandIndex = (int32)Hand.GetValue(); // +0x28
+	FRollbackPlayerGrabberState& Grabber = HandIndex == 1 ? Player->State.RightGrabber : Player->State.LeftGrabber;
+	Player->GrabbingMovement.ReleaseGrab(Player->State, HandIndex, Grabber, Player->Config, bForced); // +0x10C0, +0xB0, +0xFE8
 }
 

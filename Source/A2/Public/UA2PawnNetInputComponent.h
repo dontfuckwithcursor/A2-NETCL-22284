@@ -21,6 +21,9 @@ public:
 	TObjectPtr<ABallSimManager> BallSimManager; // 0x00A8
 	UPROPERTY(Transient)
 	TObjectPtr<AA2RollbackManager> RollbackManager; // 0x00B0
+
+	// shipping +0xE8 (non-reflected, 4-byte elements; reserved to 100 by Init 0x1454f9a80). Type and name INFERRED; other users not identified.
+	TArray<int32> InputFrameBuffer;
 	UPROPERTY(Transient)
 	FBallSimPlayerInputs LocalCurrentInputs; // 0x0128
 	UPROPERTY(Transient)
@@ -31,6 +34,13 @@ public:
 	TArray<FRollbackPlayerInputs> NewInputBuffer; // 0x02B0
 	UPROPERTY(Transient)
 	TObjectPtr<AVRPawn> Pawn; // 0x02C0
+
+	/** CL 31419 0x1454f9a80 (name INFERRED; caller AVRPawn::BeginPlay): Pawn = InPawn; the +0xE8 buffer reserves 100 entries. */
+	void Init(AVRPawn* InPawn);
+	/** CL 31419 0x1454fc040 (name INFERRED; caller AVRPawn::Tick on the authority or the owning client): reports rollback timing
+	 *  and missed-input bitmasks to the client, generates one FBallSimPlayerInputs per elapsed 1/90 s ball-sim step for the local
+	 *  pawn, sends them with Server_SubmitInputs and trims the received input buffers. */
+	void TickInput(float DeltaSeconds);
 	UPROPERTY(ReplicatedUsing=OnRep_LatestInput)
 	FBallSimPlayerInputs LatestInput; // 0x02C8
 	UPROPERTY()

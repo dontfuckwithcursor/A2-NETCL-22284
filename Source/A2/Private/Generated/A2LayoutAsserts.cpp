@@ -102,16 +102,25 @@ static_assert(STRUCT_OFFSET(FInstantReplayPlayback, StartDelay) == 0x0, "FInstan
 static_assert(STRUCT_OFFSET(FInstantReplayPlayback, EndDelay) == 0x4, "FInstantReplayPlayback::EndDelay +0x4 (A2Types.h:2431)");
 static_assert(STRUCT_OFFSET(FInstantReplayPlayback, StartTime) == 0x8, "FInstantReplayPlayback::StartTime +0x8 (A2Types.h:2432)");
 static_assert(STRUCT_OFFSET(FInstantReplayPlayback, EndTime) == 0x10, "FInstantReplayPlayback::EndTime +0x10 (A2Types.h:2433)");
-static_assert(STRUCT_OFFSET(FVRControllerState, HeadLocation) == 0x48, "FVRControllerState::HeadLocation +0x48 (A2Types.h:3604)");
-static_assert(STRUCT_OFFSET(FVRControllerState, HeadRotation) == 0x60, "FVRControllerState::HeadRotation +0x60 (A2Types.h:3605)");
-static_assert(STRUCT_OFFSET(FVRControllerState, UnknownGap30) == 0x78, "FVRControllerState::UnknownGap30 +0x78 (A2Types.h:3606)");
-static_assert(STRUCT_OFFSET(FVRControllerState, LeftHandRotation) == 0xC0, "FVRControllerState::LeftHandRotation +0xC0 (A2Types.h:3608)");
-static_assert(STRUCT_OFFSET(FVRControllerState, RightHandLocation) == 0xD8, "FVRControllerState::RightHandLocation +0xD8 (A2Types.h:3609)");
-static_assert(STRUCT_OFFSET(FVRControllerState, LeftTriggerValue) == 0x110, "FVRControllerState::LeftTriggerValue +0x110 (A2Types.h:3622)");
-static_assert(STRUCT_OFFSET(FVRControllerState, LeftGripValue) == 0x114, "FVRControllerState::LeftGripValue +0x114 (A2Types.h:3623)");
-static_assert(STRUCT_OFFSET(FVRControllerState, RightThrusterValue) == 0x11C, "FVRControllerState::RightThrusterValue +0x11C (A2Types.h:3634)");
-static_assert(STRUCT_OFFSET(FVRControllerState, RightTriggerValue) == 0x120, "FVRControllerState::RightTriggerValue +0x120 (A2Types.h:3635)");
-static_assert(STRUCT_OFFSET(FVRControllerState, UnknownTailF4) == 0x13C, "FVRControllerState::UnknownTailF4 +0x13C (A2Types.h:3643)");
+static_assert(STRUCT_OFFSET(FVRControllerState, PlayerScale) == 0x0, "FVRControllerState::PlayerScale +0x0 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, HeadLocation) == 0x8, "FVRControllerState::HeadLocation +0x8 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, HeadRotation) == 0x20, "FVRControllerState::HeadRotation +0x20 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, UnknownGap38) == 0x38, "FVRControllerState::UnknownGap38 +0x38 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, LeftHandLocation) == 0x68, "FVRControllerState::LeftHandLocation +0x68 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, LeftHandRotation) == 0x80, "FVRControllerState::LeftHandRotation +0x80 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, RightHandLocation) == 0x98, "FVRControllerState::RightHandLocation +0x98 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, RightHandRotation) == 0xB0, "FVRControllerState::RightHandRotation +0xB0 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, LeftGripValue) == 0xCC, "FVRControllerState::LeftGripValue +0xCC (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, LeftThumbstick) == 0xD8, "FVRControllerState::LeftThumbstick +0xD8 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, LeftTriggerValue) == 0xEC, "FVRControllerState::LeftTriggerValue +0xEC (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, LeftThrusterValue) == 0xF4, "FVRControllerState::LeftThrusterValue +0xF4 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, RightGripValue) == 0xFC, "FVRControllerState::RightGripValue +0xFC (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, RightThumbstick) == 0x108, "FVRControllerState::RightThumbstick +0x108 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, RightTriggerValue) == 0x11C, "FVRControllerState::RightTriggerValue +0x11C (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, RightThrusterValue) == 0x124, "FVRControllerState::RightThrusterValue +0x124 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, TurnAxis) == 0x12C, "FVRControllerState::TurnAxis +0x12C (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, TurnLeftHandAxis) == 0x134, "FVRControllerState::TurnLeftHandAxis +0x134 (A2Types.h)");
+static_assert(STRUCT_OFFSET(FVRControllerState, UnknownTail13C) == 0x13C, "FVRControllerState::UnknownTail13C +0x13C (A2Types.h)");
 // A2/Public/AAxGameState.h
 static_assert(STRUCT_OFFSET(AAxGameState::FAxTickFunction, Target) == 0x28, "AAxGameState::FAxTickFunction::Target +0x28 (AAxGameState.h:98)");
 // A2/Public/AVRPawn.h

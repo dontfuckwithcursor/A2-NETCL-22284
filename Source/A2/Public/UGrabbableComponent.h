@@ -100,6 +100,14 @@ public:
 	bool bDisableGrabbing = false; // 0x0650
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
 	bool bDisableLocalGrabbing = false; // 0x0651
+	float GrabDisabledUntilTime = 0.f; // shipping +0x654 non-reflected (name INFERRED), compared with the world time by 0x145533490
+
+	/** 0x145533490 (name INFERRED) */
+	bool IsGrabDisabled() const;
+	/** 0x14556a630 (name INFERRED): OnEndClimb.Broadcast(InGrabber). */
+	void BroadcastEndClimb(UGrabComponent* InGrabber);
+	/** 0x14557bc10 (name INFERRED): if InGrabber holds this: OnReleased.Broadcast, Grabber = null, bIsGrabbed = false. */
+	void ClearGrabber(UGrabComponent* InGrabber);
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	UGrabbableComponent();
@@ -131,4 +139,6 @@ public:
 	void SetLocalGrabbingDisabled(bool bDisabled);
 	UFUNCTION()
 	bool ShouldEndClimb(const FVector& Pos) const; // thunk 0x14537bb70
+	/** 0x145586440 (non-reflected, name INFERRED): world transform a held prop takes for HandTransform under ConstrainedMovement. */
+	FTransform ComputeHeldTransform(AActor* HeldActor, UPrimitiveComponent* Primitive, const FTransform& HandTransform, const FTransform& GrabToHandTransform) const;
 };

@@ -109,9 +109,9 @@ public:
 	/** shipping 0x145427ef0[22284] (UA2ReplaySystem::TickRecording player fill; name inferred): fills OutPlayer from the Mass fragments. */
 	void FillReplayPlayer(FReplayPlayer& OutPlayer) const;
 
-	/** shipping 0x145440350[22284] (name inferred): writes Data into the entity's FA2PlayerReplicatedDataFragment::FrequentData and, when the
-	 *  owner has a net connection, sends Server_SetFrequentData on even GFrameNumber frames. */
-	void SetLocalFrequentData(const FReplicatedFrequentData& Data);
+	/** CL 31419 0x1454d5050 (0x145440350[22284], name inferred): writes the entity's FA2PlayerReplicatedDataFragment FrequentData / ClimbingData
+	 *  and, when the owner has a net connection, sends Server_SetFrequentData (and Server_SetClimbingData when the climbing data changed). */
+	void SetLocalData(const FReplicatedFrequentData& Data, const FReplicatedClimbingData& ClimbingData);
 
 	// Client-side prediction wrappers (names inferred; A2PlayerEntity.cpp range): write the value into the local cosmetics fragment, then send
 	// the matching Server RPC through its UHT caller. Called by AVRPawn's cosmetics code.

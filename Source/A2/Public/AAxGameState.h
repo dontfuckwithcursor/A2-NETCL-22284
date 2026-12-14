@@ -122,6 +122,9 @@ public:
 	/** Non-reflected state (offsets from the shipping binary). bWorldReadyPending (+0x2F0) and NetVarRegistration* (+0x3D0..) are declared above. */
 	FAxTickFunction AxTickFunction; // shipping +0x3F0 (ctor 0x1453d5fb6[22284]; Target +0x418)
 
+	/** CL 31419 0x14545a160 (name INFERRED): the pre-physics frame tick run by AxTickFunction. */
+	void TickPrePhysics(float DeltaTime, ETickingGroup TickGroup);
+
 	UFUNCTION()
 	void EmitOnWorldReadyEvent(); // thunk 0x14531d550
 	UFUNCTION(BlueprintPure, Category="A2")

@@ -49,3 +49,18 @@ void UA2PawnNetInputComponent::Server_SubmitInputs_Implementation(const TArray<F
 	// TODO: reconstruct from IDA
 }
 
+// CL 31419 0x1454f9a80
+void UA2PawnNetInputComponent::Init(AVRPawn* InPawn)
+{
+	Pawn = InPawn; // +0x2C0
+	InputFrameBuffer.Reserve(100); // +0xE8 (shipping grows only when Max < 100)
+}
+
+// CL 31419 0x1454fc040
+void UA2PawnNetInputComponent::TickInput(float DeltaSeconds)
+{
+	// TODO(ida31419 stub): reads CL 31419 ABallSimManager members (+0x2F0 command frame, +0x2F8 accumulator, +0x3D2, +0x440) that the
+	// header does not model yet; helpers 0x1454f5650 (EnsureManagers), 0x1454f57e0, 0x1454eaa60, 0x14550adf0, 0x1454fcf60 are decoded
+	// in A2_31419/work/dec/ni1.c. Ball-sim input submission only; local movement runs through AVRPawn::TickLocalRollback.
+	// CODE_DEVIATIONS D-31419-STUBS.
+}

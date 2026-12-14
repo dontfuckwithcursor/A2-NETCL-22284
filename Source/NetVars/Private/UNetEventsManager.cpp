@@ -177,3 +177,18 @@ void UNetEventsManager::RemoveObjectListeners(UObject* Object)
 		ObjectListeners.Remove(Object); // 0x144673f00[22284]
 	}
 }
+
+// 0x1446d1f60
+void UNetEventsManager::AdoptLocalBridge(UNetEventsBridge* Bridge)
+{
+	if (bHasAuthority)
+	{
+		return;
+	}
+	if (myBridge)
+	{
+		myBridge->bClientEventsEnabled = false;
+	}
+	myBridge = Bridge;
+	Bridge->bClientEventsEnabled = true;
+}

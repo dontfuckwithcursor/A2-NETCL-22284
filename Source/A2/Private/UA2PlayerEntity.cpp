@@ -125,6 +125,7 @@
 #include "Engine/World.h"
 #include "APlayerRenderer.h"
 #include "UA2EntityRenderer.h"
+#include "ABallSimManager.h"
 
 // ctor 0x1454a8580 (UA2Entity ctor inlined)
 UA2PlayerEntity::UA2PlayerEntity()
@@ -338,12 +339,34 @@ ADiscEntity* UA2PlayerEntity::FindDiscInGrabChain(UA2PlayerEntity* entity)
 // GetOwner() = direct OwnerPrivate (+0x98) read, vtable +0x540 = AActor::GetNetConnection (slot 168).
 // 0x1495ccb34 = GFrameNumber (only ++ at 0x1428f11ef; -- at 0x1432a1d09[22284] before GetRendererModule().BeginRenderingViewFamily = UMG Viewport.cpp).
 // 0x1452eead0[22284] = UHT caller of Server_SetFrequentData (FReplicatedFrequentData param copy + ProcessEvent +0x268).
-void UA2PlayerEntity::SetLocalFrequentData(const FReplicatedFrequentData& Data)
+// CL 31419 0x1454d5050: no GFrameNumber gate any more; the fragment is only written when the view and fragment exist.
+void UA2PlayerEntity::SetLocalData(const FReplicatedFrequentData& Data, const FReplicatedClimbingData& ClimbingData)
 {
-	GetEntityView().GetFragmentData<FA2PlayerReplicatedDataFragment>().FrequentData = Data;
-	if (GetOwner()->GetNetConnection() && (GFrameNumber & 1) == 0)
+	FMassEntityView View;
+	if (!TryGetEntityView(View)) // 0x145479450
 	{
-		Server_SetFrequentData(Data);
+		return;
+	}
+	FA2PlayerReplicatedDataFragment* Fragment = View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>(); // 0x144b06b00
+	if (Fragment == nullptr)
+	{
+		return;
+	}
+	const bool bClimbingUnchanged = Fragment->ClimbingData.leftClimbing == ClimbingData.leftClimbing   // +0xA0
+		&& Fragment->ClimbingData.rightClimbing == ClimbingData.rightClimbing                           // +0xA1
+		&& Fragment->ClimbingData.climbingActor == ClimbingData.climbingActor                           // +0xA8
+		&& ClimbingData.localClimbOffset.X == Fragment->ClimbingData.localClimbOffset.X                  // +0xB0
+		&& ClimbingData.localClimbOffset.Y == Fragment->ClimbingData.localClimbOffset.Y
+		&& ClimbingData.localClimbOffset.Z == Fragment->ClimbingData.localClimbOffset.Z;
+	Fragment->FrequentData = Data;
+	Fragment->ClimbingData = ClimbingData;
+	if (GetOwner()->GetNetConnection()) // +0x98, vtable +0x540
+	{
+		Server_SetFrequentData(Data); // 0x145328990
+		if (!bClimbingUnchanged)
+		{
+			Server_SetClimbingData(ClimbingData); // 0x145328770
+		}
 	}
 }
 // shipping 0x1454401e0[22284]. GetCosmeticsFragment 0x145424af0[22284]; +0xD0 = CurrentTeamColor (16 + 8 + 4 byte copy), +0x08 = TeamIndex; then the
@@ -748,10 +771,16 @@ void UA2PlayerEntity::SetLocalTransforms(FA2PlayerTransformsFragment& Transforms
 	UpdateWorldTransforms(Transforms);
 }
 // shipping 0x14541c040[22284] (0x12e bytes). Rotations go through FQuat::Rotator 0x1430fd8d0[22284]; positions are the transforms' translations.
+// CL 31419 0x1454b5230: rotations are compressed (0x145327f80) after a FQuat::Rotator (0x1410ad8b0) / FRotator::Quaternion (0x1410a9780) round trip.
 void UA2PlayerEntity::WriteTransformsToFrequentData(const FA2PlayerTransformsFragment& Transforms, FReplicatedFrequentData& Data)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	Data.root.position = Transforms.CurrentPawnTrans.GetTranslation(); // +0x08 <- +0x30
+	Data.root.rotation.CompressedValue = ABallSimManager::CompressQuat(Transforms.CurrentPawnTrans.GetRotation().Rotator().Quaternion()); // +0x20
+	Data.hmdRotation.CompressedValue = ABallSimManager::CompressQuat(Transforms.CurrentHMDRotation.Quaternion()); // +0x28 <- +0x190
+	Data.leftHand.position = Transforms.CurrentLeftHandTrans.GetTranslation(); // +0x30 <- +0xF0
+	Data.leftHand.rotation.CompressedValue = ABallSimManager::CompressQuat(Transforms.CurrentLeftHandTrans.GetRotation().Rotator().Quaternion()); // +0x48
+	Data.rightHand.position = Transforms.CurrentRightHandTrans.GetTranslation(); // +0x50 <- +0x150
+	Data.rightHand.rotation.CompressedValue = ABallSimManager::CompressQuat(Transforms.CurrentRightHandTrans.GetRotation().Rotator().Quaternion()); // +0x68
 }
 // shipping 0x145440700[22284] (left) / 0x1454412a0[22284] (right), IDA-verified store set: the full world transform (+0x200..+0x25F / +0x260..+0x2BF),
 // then only rotation (+0xC0 / +0x120) and translation (+0xE0 / +0x140) of the relative transform; its scale is not written. Rotation =
@@ -787,11 +816,18 @@ void UA2PlayerEntity::SetLocalVelocityClamp(float Amount, float Duration)
 }
 // shipping 0x145427d90[22284]: two inlined entity views (FA2PlayerTransformsFragment 0x145325140, FA2PlayerReplicatedDataFragment 0x145325100),
 // then GetReplicatedVelocity 0x1454bf6e0.
+// CL 31419 0x1454bf830: zero when either fragment is missing.
 FVector UA2PlayerEntity::GetCurrentReplicatedVelocity() const
 {
-	const FA2PlayerTransformsFragment& Transforms = GetEntityView().GetFragmentData<FA2PlayerTransformsFragment>();
-	const FA2PlayerReplicatedDataFragment& RepData = GetEntityView().GetFragmentData<FA2PlayerReplicatedDataFragment>();
-	return GetReplicatedVelocity(Transforms, RepData);
+	FMassEntityView TransformsView;
+	const FA2PlayerTransformsFragment* Transforms = TryGetEntityView(TransformsView) ? TransformsView.GetFragmentDataPtr<FA2PlayerTransformsFragment>() : nullptr; // 0x145479450
+	FMassEntityView RepDataView;
+	const FA2PlayerReplicatedDataFragment* RepData = TryGetEntityView(RepDataView) ? RepDataView.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>() : nullptr;
+	if (Transforms != nullptr && RepData != nullptr)
+	{
+		return GetReplicatedVelocity(*Transforms, *RepData); // 0x1454bf6e0
+	}
+	return FVector::ZeroVector;
 }
 // shipping 0x14541b460[22284] (mc helper #34): IsClimbDriven 0x1454c5d20 inlined.
 void UA2PlayerEntity::UpdateRemoteTransforms(FA2PlayerTransformsFragment& Transforms, float DeltaTime, double TimeSeconds, const FA2PlayerReplicatedDataFragment& RepData)
