@@ -161,4 +161,6 @@ public:
 	void SetGameDataBool(FName Field, bool Value);
 	void SetGameDataNumber(FName Field, float Value);
 	void SetGameDataString(FName Field, const FString& Value);
+	// CL 31419: the byte-array form (FindLeaf 0x14473aa40 -> NetVarSetBytes 0x144799a10), as UGolfScoreManagerComponent inlines it.
+	void SetGameDataBytes(FName Field, const TArray<uint8>& Value);
 };

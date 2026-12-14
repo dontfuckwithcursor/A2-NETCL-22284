@@ -22,8 +22,13 @@ float ALuauPointLight::GetAttenuationRadius()
 // native thunk 0x1453848b0
 FVector ALuauPointLight::GetColor()
 {
-	// TODO: reconstruct from IDA
-	return FVector();
+	// inline in the thunk: GetLightColor (0x143784290) widened to doubles; without the component shipping leaves the result unwritten.
+	if (PointLightComponent == nullptr)
+	{
+		return FVector();
+	}
+	const FLinearColor Color = PointLightComponent->GetLightColor();
+	return FVector(Color.R, Color.G, Color.B);
 }
 
 // native thunk 0x145384930
@@ -42,24 +47,33 @@ FVector ALuauPointLight::GetPosition()
 // native thunk 0x1453853e0
 void ALuauPointLight::SetAttenuationRadius(float Value)
 {
-	// TODO: reconstruct from IDA
+	if (PointLightComponent != nullptr) // inline in the thunk
+	{
+		PointLightComponent->SetAttenuationRadius(Value); // 0x143795da0
+	}
 }
 
 // native thunk 0x145385470
 void ALuauPointLight::SetColor(const FVector& Value)
 {
-	// TODO: reconstruct from IDA
+	if (PointLightComponent != nullptr) // inline in the thunk
+	{
+		PointLightComponent->SetLightColor(FLinearColor(Value), true); // 0x14108b0a0, 0x143797820
+	}
 }
 
 // native thunk 0x145385530
 void ALuauPointLight::SetIntensity(float Value)
 {
-	// TODO: reconstruct from IDA
+	if (PointLightComponent != nullptr) // inline in the thunk
+	{
+		PointLightComponent->SetIntensity(Value); // 0x143797290
+	}
 }
 
 // native thunk 0x145385890
 void ALuauPointLight::SetPosition(const FVector& Value)
 {
-	// TODO: reconstruct from IDA
+	SetActorLocation(Value, false, nullptr, ETeleportType::None); // inline in the thunk: 0x14350cb10
 }
 

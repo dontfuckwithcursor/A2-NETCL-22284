@@ -38,6 +38,9 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	static bool IsSpectating(); // thunk 0x14539b9f0
+	// non-reflected static byte 0x149d7c619: set by the switch-to-spectator function 0x14552bab0 (SpectatorManager.cpp:47 log), cleared
+	// by 0x14554c8a0. Neither is reconstructed yet, so it stays false. Name INFERRED.
+	static bool bIsSpectating;
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetHideSpectators(bool bNewHideSpectators); // thunk 0x14539cad0
 };

@@ -188,9 +188,12 @@ void AScoreboard::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds); // 0x14557f760[22284]
 }
 // native thunk 0x145392ac0
+// TODO(ida31419 stub): impl 0x1453f8cf0. Slot->ModuleState (+0x318)->LuaAPI (+0x90)->GetTeamColorsArray (0x1447615f0); team 0 / 1
+// Primary as FLinearColor (channels / 255, A = 255.0f) into FSlateColor for two non-reflected widget setters (0x1455820a0 home,
+// 0x14557fd40 away; not reconstructed), and, while no stored image URL is set (+0x2B0 / +0x2C0 empty), the logo index
+// (SetHome/AwayTeamImageByLogoIndex 0x145582870 / 0x145580520).
 void AScoreboard::FetchAndSetTeamColorsFromModuleState(const AModuleSlot* Slot) const
 {
-	// TODO: reconstruct from IDA
 }
 
 // native thunk 0x145392b50, impl 0x1453f9d30

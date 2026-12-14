@@ -1,9 +1,10 @@
 #include "UGenericPoolingManager.h"
 
 // native thunk 0x145376440
+// TODO(ida31419 stub): impl 0x14557cf30 takes the object from the class's FA2ObjectPool, whose native members are not reconstructed
+// (see PutTrainingBallBackInPool).
 TScriptInterface<IA2PoolingInterface> UGenericPoolingManager::RequestObjectAtLocation(TSubclassOf<AActor> BlueprintClass, const FVector& Location, const FRotator& Rotation)
 {
-	// TODO: reconstruct from IDA
 	return TScriptInterface<IA2PoolingInterface>();
 }
 

@@ -130,6 +130,7 @@
 #include "UObject/Package.h"
 #include "ModuleStateConfigVariable.h"
 #include "AModuleSlot.h"
+#include "Serialization/MemoryReader.h"
 
 // Shared body of GetGamemode{Bool,Float,String}Variable (impls 0x14475e530 / 0x14475e6e0 / 0x14475e890, same shape):
 // Leaf = VariablesRef (+0xA0).FindLeaf(VariableName) (0x1446b9ff0); when it exists and its linked node (pool select of Leaf.Id) has the
@@ -178,11 +179,22 @@ UStringNetVar* UModuleState::GetGamemodeStringVariable(FName VariableName, bool&
 	return MakeGamemodeVariable<UStringNetVar>(this, VariableName, GNetVarTypeId_String, FoundVariable); // 0x14968def2
 }
 
+// The LINKED node of a ref (pool select of Id +0x20, store data +0x28), as GetIsGameRunning reads it; no pending replacement.
+static FNetworkedVariable* ModuleStateLinkedNode(const FNetVarRef& Ref)
+{
+	const TArray<FNetVarRecord*>& Records = Ref.Id.Local.PoolSelect != 0 ? Ref.Id.StoreData->Records1 : Ref.Id.StoreData->Records0;
+	return Records.GetData()[Ref.Id.Local.Index]->Node;
+}
+
 // native thunk 0x1447242d0
+// impl 0x14475eb70: as GetIsGameRunning, on FanfareRef (+0x650; holder +0x688).
 bool UModuleState::GetIsFanfareActive()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	if (FanfareRef.Holder == nullptr)
+	{
+		return false;
+	}
+	return static_cast<const FNetworkedBool*>(ModuleStateLinkedNode(FanfareRef))->Value;
 }
 
 // native thunk 0x144724300
@@ -274,9 +286,39 @@ int32 UModuleState::GetScore(int32 Team)
 }
 
 // native thunk 0x1447245a0
+// impl 0x144761480: nothing while TeamColorsArrayRef (+0x698) has no holder (+0x6D0); otherwise its bytes are read into TeamColors (+0x6E0,
+// emptied first) with an FMemoryReader and TeamColors is copied out.
 void UModuleState::GetTeamColorsArray(TArray<FTeamColor>& ReturnedColors)
 {
-	// TODO: reconstruct from IDA
+	if (TeamColorsArrayRef.Holder == nullptr)
+	{
+		return;
+	}
+	FMemoryReader Reader(static_cast<const FNetworkedBytes*>(ModuleStateLinkedNode(TeamColorsArrayRef))->Value);
+	TeamColors.Empty();
+	Reader << TeamColors; // 0x14473e460
+	ReturnedColors = TeamColors;
+}
+
+FArchive& operator<<(FArchive& Ar, FTeamColor& Color) // 0x14474b730
+{
+	Ar << Color.Primary.DWColor();
+	Ar << Color.Secondary.DWColor();
+	Ar << Color.TeamLogoIndex;
+	for (FName* Name : { &Color.TeamName, &Color.TeamRowId })
+	{
+		FString Text;
+		if (Ar.IsSaving())
+		{
+			Text = Name->ToString(); // 0x14115cf10
+		}
+		Ar << Text; // 0x140fcf180
+		if (!Ar.IsSaving())
+		{
+			*Name = FName(Text.Len(), *Text); // 0x141149ae0 (Num - 1, Data, FNAME_Add)
+		}
+	}
+	return Ar;
 }
 
 // native thunk 0x144724710
@@ -667,6 +709,26 @@ void UModuleState::InitNetVars(FNetVarRef Root)
 			[this](const bool& bRunning) { HandleGameRunningChanged(bRunning); });
 	}
 
+	// CL 31419 0x14476b340: "TeamColorsArray" (leaf lookup 0x14473aa40) then "IsFanfareActive" (0x1446b9ff0). Unlike IsGameRunning each is
+	// assigned (0x1446f1700 / 0x1446cca10) and subscribed only when the lookup is set. The handler first runs with the node's value, then a
+	// value subscription runs it on every change ("ModuleState.TeamColors" 0x14473bfb0 / "ModuleState::IsFanfareActive" 0x144742630).
+	FNetVarRef TeamColorsArrayLeaf = ModuleStateLeaf(RootRef, TEXT("TeamColorsArray"));
+	if (TeamColorsArrayLeaf.Holder != nullptr)
+	{
+		TeamColorsArrayRef = MoveTemp(TeamColorsArrayLeaf);
+		HandleTeamColorsArrayChanged(static_cast<const FNetworkedBytes*>(ModuleStateLinkedNode(TeamColorsArrayRef))->Value);
+		TeamColorsArrayRef.Holder->SubscriptionManager->SubscribeValue<FNetworkedBytes, TArray<uint8>>(TeamColorsArrayRef, this, GNetVarTypeId_Type6,
+			[this](const TArray<uint8>& Bytes) { HandleTeamColorsArrayChanged(Bytes); });
+	}
+	FNetVarRef FanfareLeaf = ModuleStateLeaf(RootRef, TEXT("IsFanfareActive"));
+	if (FanfareLeaf.Holder != nullptr)
+	{
+		FanfareRef = MoveTemp(FanfareLeaf);
+		UpdateFanfare.Broadcast(static_cast<const FNetworkedBool*>(ModuleStateLinkedNode(FanfareRef))->Value); // 0x144723390 on +0x758
+		FanfareRef.Holder->SubscriptionManager->SubscribeValue<FNetworkedBool, bool>(FanfareRef, this, GNetVarTypeId_Bool,
+			[this](const bool& bActive) { UpdateFanfare.Broadcast(bActive); });
+	}
+
 	// The gamemode event listeners on the same UNetEventsManager, for FString::Printf(L"GamemodeEvent_%s_<Kind>", *SlotID.ToString())
 	// (the payloads UModuleStateLuaAPI::BroadcastEvent* send: the event name, then the value). Server-only listeners first
 	// (0x1446B7E80[22284] / 0x1446B80C0[22284] / 0x1446B8300[22284] / 0x1446B8540[22284] -> TypedServerListeners), then the ones run everywhere (0x1446B6200[22284] /
@@ -699,19 +761,35 @@ void UModuleState::RebuildConfig()
 	UNetVarsManager::Get(GetWorld())->netVarSystem->CommitRef(FNetVarRef(ConfigRef)); // GetWorld vslot 49, 0x1446e0de0, manager +0x58
 }
 
-// 0x1446C4470[22284]
+// CL 31419 0x14474c1f0. Empty bytes are ignored. TeamColors is emptied and read back (FMemoryReader, 0x14473e460), then the native
+// OnTeamColorsChanged (+0x780) and the slot's OnTeamColorsChangedModuleSlotEvent (0x144723600: a copy of the array, ProcessEvent; Slot
+// +0x210 not null-checked) get it.
+void UModuleState::HandleTeamColorsArrayChanged(const TArray<uint8>& Bytes)
+{
+	if (Bytes.Num() == 0)
+	{
+		return;
+	}
+	FMemoryReader Reader(Bytes);
+	TeamColors.Empty();
+	Reader << TeamColors;
+	OnTeamColorsChanged.Broadcast(TeamColors);
+	Slot->OnTeamColorsChangedModuleSlotEvent(TeamColors);
+}
+
+// 0x1446C4470[22284] (CL 31419 0x14474c180)
 void UModuleState::HandleGameRunningChanged(bool bRunning)
 {
 	if (bRunning)
 	{
 		OnGameStarted.Broadcast();       // +0x680 (0x14322ca20)
-		OnGameStartedNative.Broadcast(); // +0x650 (0x140feb5b0)
+		OnGameStartedNative.Broadcast(); // +0x6F0 (0x140feb5b0)
 		bGameStarted = true;             // +0x600
 	}
 	else if (bGameStarted)
 	{
 		OnGameStopped.Broadcast();       // +0x690
-		OnGameStoppedNative.Broadcast(); // +0x668
+		OnGameStoppedNative.Broadcast(); // +0x708
 	}
 }
 

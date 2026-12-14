@@ -101,18 +101,24 @@ public:
 	bool bGameStarted = false;  // shipping +0x600 (set by the IsGameRunning handler 0x1446C4470[22284] on a true value; gates the stop broadcasts)
 	uint8 Pad_0601[0x7] = {};
 	FNetVarRef GameRunningRef;  // shipping +0x608 (bool node; StartGame/StopGame 0x14477e340/0x14477e3c0, GetIsGameRunning 0x14475ebc0)
-	// shipping +0x650 / +0x668 (non-reflected): native multicasts broadcast by the IsGameRunning handler 0x1446C4470[22284] right after the
-	// dynamic OnGameStarted / OnGameStopped (0x140feb5b0). Names INFERRED.
-	FSimpleMulticastDelegate OnGameStartedNative;  // +0x650
-	FSimpleMulticastDelegate OnGameStoppedNative;  // +0x668
+	// CL 31419: two more RootRef leaves bound by InitNetVars 0x14476b340 after "IsGameRunning", each only when found. Names from the leaves.
+	FNetVarRef FanfareRef;          // shipping +0x650 ("IsFanfareActive", bool: UpdateFanfare runs on it; GetIsFanfareActive 0x14475eb70)
+	FNetVarRef TeamColorsArrayRef;  // shipping +0x698 ("TeamColorsArray", bytes = serialized TArray<FTeamColor>; ATicketManager::SetTeamColors)
 	UPROPERTY()
-	TArray<FTeamColor> TeamColors; // 0x06E0
+	TArray<FTeamColor> TeamColors; // 0x06E0 (CL 31419: the deserialize target of 0x14474c1f0 / 0x144761480)
+	// non-reflected: native multicasts broadcast by the IsGameRunning handler (CL 31419 0x14474c180; 0x1446C4470[22284], where they sat at
+	// +0x650 / +0x668) right after the dynamic OnGameStarted / OnGameStopped (0x140feb5b0). Names INFERRED.
+	FSimpleMulticastDelegate OnGameStartedNative;  // +0x6F0
+	FSimpleMulticastDelegate OnGameStoppedNative;  // +0x708
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FOnGamemodeStarted OnGameStarted; // 0x0720
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FOnGameStopped OnGameStopped; // 0x0730
+	// CL 31419 non-reflected: broadcast by UModuleStateLuaAPI::PostResults 0x144772fd0 right after it stores the string (+0x7A0). Names INFERRED.
+	FSimpleMulticastDelegate OnResultsPosted; // +0x740
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FOnFanfareUpdate UpdateFanfare; // 0x0758
+	FString PostedResults; // +0x7A0 (CL 31419, see OnResultsPosted)
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	UBoolNetVar* GetGamemodeBoolVariable(FName VariableName, bool& FoundVariable); // thunk 0x144724030
@@ -185,6 +191,8 @@ public:
 	void RebuildConfig();
 	// 0x1446C4470[22284]: the IsGameRunning value handler (subscribed in InitNetVars).
 	void HandleGameRunningChanged(bool bRunning);
+	// CL 31419 0x14474c1f0 (lambda [this]): the "TeamColorsArray" value handler. Name INFERRED.
+	void HandleTeamColorsArrayChanged(const TArray<uint8>& Bytes);
 	// The gamemode event handlers (InitNetVars listeners): the event's subscribers (Server*/Multicast*EventSubscribers) run with the value.
 	void HandleServerVoidEvent(FName EventName);                          // 0x1446ED490[22284]
 	void HandleServerNumberEvent(FName EventName, float Value);           // 0x1446ED210[22284]
@@ -214,7 +222,7 @@ public:
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnTicketManagerSpawned, ATicketManager* /*Manager*/);
 	DECLARE_MULTICAST_DELEGATE(FOnTicketManagerRemoved);
 	FOnTeamSizesUpdated OnTeamSizesUpdated;                                                  // shipping +0x6A0
-	FOnTeamColorsChanged OnTeamColorsChanged;                                                // shipping +0x6B8 (broadcast by ATicketManager OnRep_TeamColors)
+	FOnTeamColorsChanged OnTeamColorsChanged;                                                // shipping +0x6B8[22284] (ATicketManager OnRep_TeamColors); CL 31419 +0x780, broadcast by HandleTeamColorsArrayChanged 0x14474c1f0
 	bool bModuleEmpty = false;                                                               // shipping +0x6D0 (RefreshTeamSizes: set when LastPlayerLeft is sent, cleared on InitialPlayerEntered)
 	uint8 Pad_06D1[0x7] = {};
 	// (mc helper #59) non-reflected: the net event listeners InitNetVars 0x1446E89B0[22284] adds (UNetEventsManager::AddListener<FString>,

@@ -117,10 +117,12 @@ void USpectatorManager::TakeOwnership(APlayerController* PlayerController)
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 // native thunk 0x14539b9f0
+bool USpectatorManager::bIsSpectating = false;
+
+// inline in the thunk
 bool USpectatorManager::IsSpectating()
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return bIsSpectating;
 }
 
 // native thunk 0x14539cad0

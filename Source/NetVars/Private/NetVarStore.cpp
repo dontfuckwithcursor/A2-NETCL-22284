@@ -1448,6 +1448,10 @@ void FNetVarStoreData::ReplacePendingNode(FNetVarNodePtr NewNode, uint16 Pending
 // 0x1446bdc30 (bin0 helper #13, pedis scratchpad\bin0h13\set.asm)
 void NetVarSetBool(const FNetVarRef& Ref, const bool& Value)
 {
+	if (Ref.Holder->bValueWritesBlocked) // CL 31419: Holder +0x3A, tested first (no null check)
+	{
+		return;
+	}
 	FNetworkedVariable* Node = NetVarRecordOf(Ref.Id)->Node;
 	if (Node->Type != 2) // literal 2 (= GNetVarTypeId_Bool)
 	{
@@ -1478,6 +1482,10 @@ void NetVarSetBool(const FNetVarRef& Ref, const bool& Value)
 // 0x1446bd840 (mc helper #1, pedis scratchpad\mc1\f_0x144643f30.txt)
 void NetVarSetNumber(const FNetVarRef& Ref, const float& Value)
 {
+	if (Ref.Holder->bValueWritesBlocked) // CL 31419: Holder +0x3A, tested first (no null check)
+	{
+		return;
+	}
 	FNetworkedVariable* Node = NetVarRecordOf(Ref.Id)->Node;
 	if (Node->Type != 3) // literal 3 (= GNetVarTypeId_Number)
 	{
@@ -1508,6 +1516,10 @@ void NetVarSetNumber(const FNetVarRef& Ref, const float& Value)
 // 0x1446bd9e0 (mc helper #1, pedis scratchpad\mc1\f_0x144644120.txt)
 void NetVarSetString(const FNetVarRef& Ref, const FString& Value)
 {
+	if (Ref.Holder->bValueWritesBlocked) // CL 31419: Holder +0x3A, tested first (no null check)
+	{
+		return;
+	}
 	FNetworkedVariable* Node = NetVarRecordOf(Ref.Id)->Node;
 	if (Node->Type != 4) // literal 4 (= GNetVarTypeId_String)
 	{
@@ -1538,9 +1550,47 @@ void NetVarSetString(const FNetVarRef& Ref, const FString& Value)
 	Data->QueueReplacement(Index, PendingIndex.Value);               // 0x1446cbe60
 }
 
+// 0x144799a10 (CL 31419; 10 callers, e.g. ATicketManager::SetTeamColors 0x1447d5c5e on ModuleState "TeamColorsArray"): byte-array setter.
+// No type check. A pending replacement gets the observer report (0x1446e3f70) and the bytes copied in (ResizeForCopy 0x140fdc3b0 + memcpy,
+// then move-assign 0x141cf07f0); otherwise, when the bytes differ (Num, then memcmp), a new FNetworkedBytes (0x14473d750: Malloc 0x50, the
+// linked node's name, no allocation tracker) is queued as the pending replacement. Name INFERRED.
+void NetVarSetBytes(const FNetVarRef& Ref, const TArray<uint8>& Value)
+{
+	if (Ref.Holder->bValueWritesBlocked) // CL 31419: Holder +0x3A, tested first (no null check)
+	{
+		return;
+	}
+	FNetVarStoreData* Data = Ref.Id.StoreData;
+	const uint16 Index = Ref.Id.Local.Index;
+	if (Data->HasPendingReplacement(Index)) // 0x1446e3c30
+	{
+		const uint16 PendingIndex = Data->PendingReplacements.FindChecked(Index); // 0x1446e17e0
+		if (Data->Observer) // 0x1446e3f70
+		{
+			Data->Observer->OnPendingValueSet(Index, Data->Records0.GetData()[PendingIndex]->Node, PendingIndex); // 0x1446cca20
+		}
+		TArray<uint8> Copy = Value;
+		static_cast<FNetworkedBytes*>(Ref.Id.Store->Data.Records0.GetData()[PendingIndex]->Node)->Value = MoveTemp(Copy);
+		return;
+	}
+	FNetworkedVariable* Node = NetVarRecordOf(Ref.Id)->Node;
+	const TArray<uint8>& Current = static_cast<FNetworkedBytes*>(Node)->Value;
+	if (Current.Num() == Value.Num() && (Current.Num() == 0 || FMemory::Memcmp(Current.GetData(), Value.GetData(), Current.Num()) == 0))
+	{
+		return;
+	}
+	FNetVarNodePtr NewNode(new FNetworkedBytes(Node->Name, Value)); // 0x14473d750
+	const FNetVarIndex PendingIndex = Data->AddPendingNode(NewNode); // 0x1446ee760
+	Data->QueueReplacement(Index, PendingIndex.Value);               // 0x1446cbe60
+}
+
 // 0x1446bddd0 (mc helper #56, decomp scratchpad\mc56\a1.c:899). Unlike the other setters there is no type check.
 void NetVarSetVector(const FNetVarRef& Ref, const FVector& Value)
 {
+	if (Ref.Holder->bValueWritesBlocked) // CL 31419: Holder +0x3A, tested first (no null check)
+	{
+		return;
+	}
 	FNetVarStoreData* Data = Ref.Id.StoreData;
 	const uint16 Index = Ref.Id.Local.Index;
 	if (Data->HasPendingReplacement(Index)) // 0x1446e3c30

@@ -34,7 +34,7 @@ public:
 	UFUNCTION(NetMulticast, Reliable, BlueprintCallable, Category="A2")
 	void Multicast_TriggerAction(AVRPawn* OwnerPawn, UGrabComponent* InGrabber, bool ActionState, EControllerHand Hand); // thunk 0x14534d290
 	UFUNCTION()
-	void OnGrabbed(UGrabComponent* GrabComponent); // thunk 0x145353390
+	virtual void OnGrabbed(UGrabComponent* GrabComponent); // thunk 0x145353390 -> vtable slot 228 (0x145573d20)
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void OnGrabbed_BP(UGrabComponent* GrabComponent);
 	UFUNCTION()
@@ -42,7 +42,7 @@ public:
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void OnReleased_BP(UGrabComponent* GrabComponent);
 	UFUNCTION()
-	void OnThrown(UGrabComponent* GrabComponent, const FVector& ThrowVelocity, const FVector& ThrowAngularVelocity); // thunk 0x145353d60
+	virtual void OnThrown(UGrabComponent* GrabComponent, const FVector& ThrowVelocity, const FVector& ThrowAngularVelocity); // thunk 0x145353d60 -> vtable slot 230 (0x1455785b0)
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void SetHoldingPawn(AVRPawn* NewPawn); // thunk 0x145353f50
 	UFUNCTION(BlueprintCallable, Category="A2")

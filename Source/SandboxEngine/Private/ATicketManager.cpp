@@ -109,6 +109,7 @@
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
 #include "Net/Core/PushModel/PushModel.h"
+#include "Serialization/MemoryWriter.h"
 
 // shipping global 0x1496906b0 (TMap<int32, TArray<ATicketManager*>>; destroyed by the atexit stub 0x1472b1200[22284])
 TMap<int32, TArray<ATicketManager*>> ATicketManager::TicketManagersByWorld;
@@ -861,14 +862,10 @@ void ATicketManager::OnRep_ModuleSlot()
 // native thunk 0x144735630
 void ATicketManager::OnRep_TeamColors()
 {
-	// impl 0x1447d0740
+	// impl 0x1447d0740. CL 31419: no ModuleState broadcast any more (the colors reach it through "TeamColorsArray").
 	if (ModuleSlot != nullptr && !bHasInitialized && bHasBegunPlay)
 	{
-		InitializeFromModuleSlot(); // 0x1447c7530 called directly (no ModuleState check)
-	}
-	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr)
-	{
-		ModuleSlot->ModuleState->OnTeamColorsChanged.Broadcast(TeamColors);
+		InitializeFromModuleSlot(); // 0x1447c7530 (tail jump)
 	}
 }
 
@@ -996,7 +993,18 @@ void ATicketManager::SetTeamColors(const FTeamColor& HomeTeam, const FTeamColor&
 		CompareAndAdjustTeamColors(HomeTeam, AdjustedAway);
 		TeamColors.Add(AdjustedAway);
 	}
-	OnRep_TeamColors(); // 0x1447d0740
+	// CL 31419: the colors are serialized (FMemoryWriter, 0x14473e460) into the ModuleState "TeamColorsArray" net var when it is bound
+	// (ModuleSlot +0x340 -> ModuleState +0x318 not null-checked; holder +0x6D0), then the property is marked dirty and OnRep_TeamColors'
+	// body runs inline.
+	TArray<uint8> Bytes;
+	FMemoryWriter Writer(Bytes);
+	Writer << TeamColors;
+	if (ModuleSlot->ModuleState->TeamColorsArrayRef.Holder != nullptr)
+	{
+		NetVarSetBytes(ModuleSlot->ModuleState->TeamColorsArrayRef, Bytes); // 0x144799a10
+	}
+	MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, TeamColors, this); // 0x141e31d10, rep index 13
+	OnRep_TeamColors(); // inlined
 }
 
 // native thunk 0x144735bb0

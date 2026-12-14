@@ -39,9 +39,9 @@ public:
 	bool bProxyHidden = false; // 0x02D0
 
 	UFUNCTION(BlueprintPure, Category="A2")
-	bool GetProxyActorActuallyHiddenInGame() const; // thunk 0x145329920
+	virtual bool GetProxyActorActuallyHiddenInGame() const; // thunk 0x145329920 (calls vslot 228, 0x1453c7590)
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SetProxyActorActuallyHiddenInGame(bool bNewHidden); // thunk 0x142f40b10
+	virtual void SetProxyActorActuallyHiddenInGame(bool bNewHidden); // thunk 0x142f40b10 (calls vslot 227, 0x1453cdd20)
 	UFUNCTION()
 	void TickingBoxEndOverlapped(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x14532a900
 	UFUNCTION()

@@ -933,6 +933,11 @@ struct SANDBOXENGINE_API FTeamColor
 	}
 };
 
+// CL 31419 0x14474b730: Primary, Secondary, TeamLogoIndex as dwords, then TeamName and TeamRowId as FStrings (ToString when saving,
+// FName(Len, Chars) when loading). The TArray<FTeamColor> form (0x14473e460) is the stock TArray operator<<. Used for the ModuleState
+// "TeamColorsArray" bytes (ATicketManager::SetTeamColors 0x1447d5720 writes, UModuleState 0x14474c1f0 / 0x144761480 read).
+SANDBOXENGINE_API FArchive& operator<<(FArchive& Ar, FTeamColor& Color);
+
 // size 0x18
 USTRUCT(BlueprintType)
 struct SANDBOXENGINE_API FVariableHelper

@@ -39,4 +39,8 @@ public:
 	// NOTE: name inferred (from that store; no reader of +0x38 / +0x39 found, the members are complete as data).
 	uint8 bIsServer = 0;                              // +0x38
 	uint8 Unknown39 = 0;                              // +0x39 (the high byte of the ctor's word store)
+	// CL 31419: byte +0x3A, zeroed by the ctor 0x1446c59d0 (0x1446c5a3b) after the +0x38 word. Every value setter (NetVarSetBool 0x1446bdc30,
+	// Number 0x1446bd840, String 0x1446bd9e0, Vector 0x1446bddd0, Bytes 0x144799a10) returns at once while it is non-zero. No store of a non-zero
+	// value found in the NetVars range. Name INFERRED.
+	uint8 bValueWritesBlocked = 0;                    // +0x3A
 };

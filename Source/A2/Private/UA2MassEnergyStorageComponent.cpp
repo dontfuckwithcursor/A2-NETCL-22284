@@ -1,5 +1,6 @@
 #include "UA2MassEnergyStorageComponent.h"
 #include "Net/UnrealNetwork.h"
+#include "Components/TextRenderComponent.h"
 
 void UA2MassEnergyStorageComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -22,19 +23,21 @@ int32 UA2MassEnergyStorageComponent::GetMaxEnergy()
 // native thunk 0x145494130
 FText UA2MassEnergyStorageComponent::GetText()
 {
-	// TODO: reconstruct from IDA
-	return FText();
+	return FText::FromString(FString::Printf(TEXT("%d%%"), Energy * 100 / MaxEnergy)); // unsigned divide, inline in the thunk
 }
 
 // native thunk 0x145494340
 void UA2MassEnergyStorageComponent::OnRep_Energy()
 {
-	// TODO: reconstruct from IDA
+	if (TextRender != nullptr) // inline in the thunk
+	{
+		TextRender->SetText(FText::FromString(FString::Printf(TEXT("%d%%"), Energy * 100 / MaxEnergy))); // 0x14381d5f0
+	}
 }
 
 // native thunk 0x145494470
 void UA2MassEnergyStorageComponent::SetEnergy(int32 energyOverride)
 {
-	// TODO: reconstruct from IDA
+	Energy = energyOverride; // inline in the thunk; no push-model dirty mark
 }
 

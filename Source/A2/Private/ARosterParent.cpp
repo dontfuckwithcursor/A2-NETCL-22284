@@ -63,15 +63,31 @@ void ARosterParent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 // native thunk 0x145392c60
+// impl 0x1455729c0
 void ARosterParent::OnBackPageButtonClicked()
 {
-	// TODO: reconstruct from IDA
+	if (CurrentPage > 0)
+	{
+		--CurrentPage;
+		RefreshRosterPage();
+	}
 }
 
 // native thunk 0x145392ca0
+// impl 0x145573140
 void ARosterParent::OnForwardPageButtonClicked()
 {
-	// TODO: reconstruct from IDA
+	if (CurrentPage < PageCount)
+	{
+		++CurrentPage;
+		RefreshRosterPage();
+	}
+}
+
+// TODO(ida31419 stub): 0x145595450 (PageCount = -((int)(1 - 2 * Num / WindowSize) >> 1), CurrentPage reset to 0 when >= PageCount, then
+// two URosterUI calls 0x145583d90 / 0x145583150 with the page's [start, end) and per-row widget updates) is not reconstructed.
+void ARosterParent::RefreshRosterPage()
+{
 }
 
 // native thunk 0x145392cc0, impl 0x145574fa0
@@ -110,9 +126,9 @@ void ARosterParent::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Ot
 }
 
 // native thunk 0x1453944b0
+// TODO(ida31419 stub): impl 0x1455967e0 (0x990 bytes; gathers the players in Bounds into RosterEntries and refreshes) is not reconstructed.
 void ARosterParent::UpdateRoster()
 {
-	// TODO: reconstruct from IDA (impl 0x1455967e0)
 }
 
 // 0x145585840

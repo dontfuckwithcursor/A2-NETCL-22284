@@ -85,16 +85,22 @@ bool AA2PlayerProxy::IsValidLocalPlayerBody(AActor* OtherActor, UPrimitiveCompon
 	return Pawn && Pawn->IsLocallyControlled() && OtherComp == Pawn->rootCollision;
 }
 // native thunk 0x145329920
+// vslot 228, 0x1453c7590
 bool AA2PlayerProxy::GetProxyActorActuallyHiddenInGame() const
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	return bProxyHidden; // +0x2D0
 }
 
 // native thunk 0x142f40b10
+// vslot 227, 0x1453cdd20: the proxy and its renderer (when valid) are hidden together (AActor vslot 108 SetActorHiddenInGame).
 void AA2PlayerProxy::SetProxyActorActuallyHiddenInGame(bool bNewHidden)
 {
-	// TODO: reconstruct from IDA
+	bProxyHidden = bNewHidden;
+	SetActorHiddenInGame(bNewHidden);
+	if (IsValid(PlayerRenderer))
+	{
+		PlayerRenderer->SetActorHiddenInGame(bProxyHidden);
+	}
 }
 
 // native thunk 0x14532a900, impl 0x1453d1740

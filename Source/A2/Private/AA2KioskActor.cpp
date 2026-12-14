@@ -98,8 +98,9 @@ void AA2KioskActor::OnPlayerCanInteractEndOverlap(UPrimitiveComponent* Overlappe
 }
 
 // native thunk 0x14349d700
+// the thunk tail-calls vtable slot 228
 void AA2KioskActor::ShowWidget()
 {
-	// TODO: reconstruct from IDA
+	OnPlayerStartedInteracting();
 }
 

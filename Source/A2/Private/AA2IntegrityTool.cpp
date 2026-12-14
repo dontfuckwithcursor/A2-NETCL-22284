@@ -43,10 +43,18 @@ bool AA2IntegrityTool::DeletePhoto(const FString& CompleteFilePath)
 }
 
 // native thunk 0x145322890
+// inline in the thunk: the first pair whose name matches (8-byte FName compare) sets OutCategory; untouched when none does.
 bool AA2IntegrityTool::FindReportCategoryByName(const TArray<FNameReportCategoryPair>& Pairs, const FName& FindName, EReportCategory& OutCategory)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	for (const FNameReportCategoryPair& Pair : Pairs)
+	{
+		if (Pair.Name == FindName)
+		{
+			OutCategory = Pair.Category;
+			return true;
+		}
+	}
+	return false;
 }
 
 // native thunk 0x145322b30
@@ -64,17 +72,29 @@ TArray<FIntegrityCapturedActor> AA2IntegrityTool::GetProjectedFrustumActors()
 }
 
 // native thunk 0x145322ee0
+// inline in the thunk: reserved to Pairs.Num(), then each Category (+0x08) in order.
 TArray<EReportCategory> AA2IntegrityTool::GetReportCategoryArray(const TArray<FNameReportCategoryPair>& Pairs)
 {
-	// TODO: reconstruct from IDA
-	return TArray<EReportCategory>();
+	TArray<EReportCategory> Categories;
+	Categories.Reserve(Pairs.Num());
+	for (const FNameReportCategoryPair& Pair : Pairs)
+	{
+		Categories.Add(Pair.Category);
+	}
+	return Categories;
 }
 
 // native thunk 0x145323060
+// inline in the thunk: reserved to Pairs.Num(), then each Name in order.
 TArray<FName> AA2IntegrityTool::GetReportNameArray(const TArray<FNameReportCategoryPair>& Pairs)
 {
-	// TODO: reconstruct from IDA
-	return TArray<FName>();
+	TArray<FName> Names;
+	Names.Reserve(Pairs.Num());
+	for (const FNameReportCategoryPair& Pair : Pairs)
+	{
+		Names.Add(Pair.Name);
+	}
+	return Names;
 }
 
 // native thunk 0x145324010

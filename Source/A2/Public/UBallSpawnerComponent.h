@@ -106,7 +106,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void AddSmoothOffsetFromClient(ADiscEntity* LocalDisc, const FVector& Offset); // thunk 0x14535cff0
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void AddSmoothOffsetOverTime(const FVector& Offset, float Seconds); // thunk 0x14535d0d0
+	virtual void AddSmoothOffsetOverTime(const FVector& Offset, float Seconds); // thunk 0x14535d0d0 (vslot 217, 0x1453e77f0)
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void AddSmoothSpinOverTime(float SpinSpeed, float Seconds); // thunk 0x14535d1b0
 	UFUNCTION(BlueprintCallable, Category="A2")
@@ -154,7 +154,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="A2")
 	virtual void SmoothResetBall(); // thunk 0x14535e400
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void SmoothResetBallOverTime(float Seconds); // thunk 0x14535e420
+	virtual void SmoothResetBallOverTime(float Seconds); // thunk 0x14535e420 (vslot 216, 0x145418630)
 	UFUNCTION(BlueprintCallable, Category="A2")
 	virtual void SpawnBall(bool CanSpawnMany, const FVector& OverrideSpawnLocation); // thunk 0x14535e560
 	UFUNCTION(BlueprintCallable, Category="A2")

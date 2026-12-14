@@ -76,7 +76,7 @@ void AModuleSlot::BeginPlay()
 	CallWhenModuleStateReady([this](UModuleState* State)
 	{
 		// instance vtable 0x14804F7D0[22284], Execute 0x1446d2a90[22284] -> UHT event caller 0x14469E000[22284]
-		TeamColorsChangedHandle = State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& Colors) // State +0x6B8
+		TeamColorsChangedHandle = State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& Colors) // State +0x6B8[22284] (CL 31419 +0x780, lambda body 0x14474c930)
 		{
 			OnTeamColorsChangedModuleSlotEvent(Colors);
 		});

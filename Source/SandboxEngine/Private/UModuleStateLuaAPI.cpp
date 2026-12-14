@@ -174,10 +174,15 @@ FString UModuleStateLuaAPI::GetStringConfigVariable(const FString& EventName)
 }
 
 // native thunk 0x14472bb30
+// impl 0x1447615f0: UModuleState::GetTeamColorsArray (0x144761480) inlined on the weak ModuleState (+0x2AC).
 TArray<FTeamColor> UModuleStateLuaAPI::GetTeamColorsArray()
 {
-	// TODO: reconstruct from IDA
-	return TArray<FTeamColor>();
+	TArray<FTeamColor> Result;
+	if (TargetGamemode != nullptr && TargetGamemode->ModuleState.IsValid())
+	{
+		TargetGamemode->ModuleState.Get()->GetTeamColorsArray(Result);
+	}
+	return Result;
 }
 
 // native thunk 0x14472bce0
@@ -188,9 +193,14 @@ FString UModuleStateLuaAPI::LUA_GenerateDeclaration()
 }
 
 // native thunk 0x14472bd60
+// impl 0x144772fd0
 void UModuleStateLuaAPI::PostResults(const FString& String)
 {
-	// TODO: reconstruct from IDA
+	if (TargetGamemode != nullptr && TargetGamemode->ModuleState.IsValid())
+	{
+		TargetGamemode->ModuleState.Get()->PostedResults = String;      // +0x7A0 (0x140fcf060)
+		TargetGamemode->ModuleState.Get()->OnResultsPosted.Broadcast(); // +0x740 (0x140feb5b0)
+	}
 }
 
 // native thunk 0x14472bf30
@@ -216,9 +226,13 @@ void UModuleStateLuaAPI::SetBoolVariable(const FString& EventName, bool Value)
 }
 
 // native thunk 0x14472c060
+// impl 0x14477bb00 (no holder check before the setter)
 void UModuleStateLuaAPI::SetFanfareActive(bool bNewIsActive)
 {
-	// TODO: reconstruct from IDA
+	if (TargetGamemode != nullptr && TargetGamemode->ModuleState.IsValid())
+	{
+		NetVarSetBool(TargetGamemode->ModuleState.Get()->FanfareRef, bNewIsActive); // 0x1446bdc30 on +0x650
+	}
 }
 
 // native thunk 0x14472c230
@@ -288,9 +302,28 @@ void UModuleStateLuaAPI::SetStringVariable(const FString& EventName, const FStri
 }
 
 // native thunk 0x14472c7f0
+// impl 0x14477cdd0: ConfigRef (+0xE8) . "TicketManagerSettings" . "MaxTeamSizes" (0x1446b9ff0 each, stop when unset), read through a
+// temporary number map view (0x14471f050 + 0x1446c8270, GetValues 0x14475fd80), the team's entry set, written back (0x14477d470).
+// Shipping writes through the probe result without a found test (a missing key writes through null); FindChecked stops there too.
 void UModuleStateLuaAPI::SetTeamMaxSize(const FString& TeamNum, const int32 MaxSize)
 {
-	// TODO: reconstruct from IDA
+	if (TargetGamemode != nullptr && TargetGamemode->ModuleState.IsValid())
+	{
+		UModuleState* State = TargetGamemode->ModuleState.Get();
+		TOptional<FNetVarRef> Settings = State->ConfigRef.FindLeaf(FName(TEXT("TicketManagerSettings")));
+		if (Settings.IsSet())
+		{
+			TOptional<FNetVarRef> MaxTeamSizes = Settings.GetValue().FindLeaf(FName(TEXT("MaxTeamSizes")));
+			if (MaxTeamSizes.IsSet())
+			{
+				TNetVarMapView<float> View;
+				View.Ref = MoveTemp(MaxTeamSizes.GetValue());
+				TMap<FName, float> Values = View.GetValues();
+				Values.FindChecked(FName(TeamNum)) = (float)MaxSize;
+				View.SetValues(Values);
+			}
+		}
+	}
 }
 
 // native thunk 0x14472c8d0

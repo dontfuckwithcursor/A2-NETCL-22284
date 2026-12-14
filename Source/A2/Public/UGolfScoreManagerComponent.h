@@ -8,6 +8,16 @@
 
 class UGolfScoreboardComponent;
 
+// CL 31419 non-reflected element of UGolfScoreManagerComponent +0x460 (stride 0x18). Written by OnNewPlayer 0x145406d00 (+0 left
+// uninitialised), serialized by 0x1453e5b70 for the "playerScores" game-data bytes. Names INFERRED.
+struct FGolfPlayerScores
+{
+	uint8 CurrentHole;         // +0x00 (OnPlayerStartHole 0x1454079c0 stores the low byte)
+	int32 PlayerID = 0;        // +0x04
+	TArray<int32> HoleScores;  // +0x08 (index HoleNumber - 1)
+};
+A2_API FArchive& operator<<(FArchive& Ar, FGolfPlayerScores& Entry);
+
 // shipping size 0x480
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UGolfScoreManagerComponent : public ULuauBehavior
@@ -17,6 +27,7 @@ class A2_API UGolfScoreManagerComponent : public ULuauBehavior
 public:
 	UPROPERTY()
 	TArray<TObjectPtr<UGolfScoreboardComponent>> ScoreboardComponents; // 0x0450
+	TArray<FGolfPlayerScores> PlayerScores; // +0x460 (CL 31419, non-reflected)
 
 	UFUNCTION()
 	void MakeSurePlayerExists(int32 PlayerID, const FString& PlayerName); // thunk 0x14537a5b0
@@ -34,4 +45,7 @@ public:
 	void SetParValues(const TArray<int32>& ParValues); // thunk 0x14537ba80
 	// slot 192, 0x1453fac70 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
 	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
+
+	// 0x145421c30 (every mutator ends with it): PlayerScores serialized (FMemoryWriter, 0x1453d9230) into game data "playerScores". Name INFERRED.
+	void PushPlayerScores();
 };

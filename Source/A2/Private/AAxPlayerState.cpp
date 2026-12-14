@@ -51,10 +51,19 @@ void AAxPlayerState::DoSetPlayerNameDecoration(const FString& InNameDecoration, 
 }
 
 // native thunk 0x14532e9a0
+// impl 0x14556ca30: GetPlayerName (0x143d69880), then NameDecoration[0] and [1] appended when present (0x140fd13c0).
 FString AAxPlayerState::GetDecoratedPlayerName() const
 {
-	// TODO: reconstruct from IDA
-	return FString();
+	FString Name = GetPlayerName();
+	if (NameDecoration.Num() > 0)
+	{
+		Name += NameDecoration[0];
+	}
+	if (NameDecoration.Num() > 1)
+	{
+		Name += NameDecoration[1];
+	}
+	return Name;
 }
 
 // native thunk 0x14532ea20
@@ -140,9 +149,11 @@ void AAxPlayerState::OnRep_NameDecoration()
 }
 
 // native thunk 0x14532f6b0
+// TODO(ida31419 stub): impl = vslot 254 0x14557ee10. Needs AVRPlayerController (permission 0x2D, global) and UAxAuthSubsystem checks,
+// the anonymous-name generator 0x14556bd90 (seeded) and the controller refresh 0x1455d60a0, none reconstructed yet. Server RPC behind the
+// station dashboard permission; not reached in offline PIE.
 void AAxPlayerState::Server_SetAnonymousMode_Implementation(const bool bSetAnonymousModeEnabled, const int32 RandomSeed)
 {
-	// TODO: reconstruct from IDA
 }
 
 // native thunk 0x14532f780

@@ -241,9 +241,19 @@ void UBallSpawnerComponent::AddSmoothOffsetFromClient(ADiscEntity* LocalDisc, co
 }
 
 // native thunk 0x14535d0d0
+// vslot 217, 0x1453e77f0
 void UBallSpawnerComponent::AddSmoothOffsetOverTime(const FVector& Offset, float Seconds)
 {
-	// TODO: reconstruct from IDA
+	if (SpawnedBalls.Num() != 0 && SpawnedBalls[0])
+	{
+		const FVector StartPosition = Disc->GetActorLocation(); // +0x580, no null check
+		SmoothOffsetLength = Seconds;                           // +0x590
+		bSmoothlyOffsetting = true;                             // +0x58C
+		SmoothOffsetStartPosition = StartPosition;              // +0x5B0
+		SmoothOffsetStartTime = (int32)GetWorld()->TimeSeconds; // +0x650
+		SmoothOffsetDestination = Disc->GetActorLocation() + Offset; // +0x598
+		SetComponentTickEnabled(true);                          // vslot +0x3D8
+	}
 }
 
 // native thunk 0x14535d1b0
@@ -664,9 +674,19 @@ void UBallSpawnerComponent::SmoothResetBall()
 }
 
 // native thunk 0x14535e420
+// vslot 216, 0x145418630: the start rotation goes to +0x630 (the field reflection names SmoothSpinStartRotation).
 void UBallSpawnerComponent::SmoothResetBallOverTime(float Seconds)
 {
-	// TODO: reconstruct from IDA
+	if (SpawnedBalls.Num() != 0 && SpawnedBalls[0])
+	{
+		SmoothResetStartPosition = Disc->GetActorLocation();                  // +0x618
+		SmoothSpinStartRotation = Disc->GetActorRotation().Quaternion();      // +0x630 (0x1410ad8b0, 0x1410a9780)
+		SmoothResetLength = Seconds;                                          // +0x594
+		bSmoothlyResetting = true;                                            // +0x58B
+		SmoothResetStartTime = (int32)GetWorld()->TimeSeconds;                // +0x610
+		PreResetPosition = Disc->GetActorLocation();                          // +0x550
+		SetComponentTickEnabled(true);
+	}
 }
 
 // native thunk 0x14535e560 (virtual slot 210, 0x145414380)

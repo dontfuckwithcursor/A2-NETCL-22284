@@ -486,6 +486,8 @@ NETVARS_API void NetVarSetString(const FNetVarRef& Ref, const FString& Value);
 // gets the observer report (call site 0x144644659[22284] -> 0x1446cca20) and an in-place write; otherwise, when any of the three doubles differs, a
 // new FNetworkedVector3 (Malloc 0x50, tracker 0x1446c1cb0) is queued as the pending replacement. Name INFERRED.
 NETVARS_API void NetVarSetVector(const FNetVarRef& Ref, const FVector& Value);
+// CL 31419 0x144799a10: byte-array (FNetworkedBytes) setter, same shape as NetVarSetString without the type check.
+NETVARS_API void NetVarSetBytes(const FNetVarRef& Ref, const TArray<uint8>& Value);
 // (mc helper #1) 0x1446ba440 / 0x14473ae70 / 0x14473af60: value getters. The pending replacement's node wins over the linked node (as in the
 // setters); no type check, no null checks (PendingReplacements lookup unchecked, as in NetVarSetBool).
 NETVARS_API bool NetVarGetBool(const FNetVarRef& Ref);

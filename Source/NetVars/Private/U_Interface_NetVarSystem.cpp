@@ -18,6 +18,7 @@ static_assert(sizeof(UObject) == 0x28, "shipping UObject size 0x28 (reflection.j
 static_assert(STRUCT_OFFSET(U_Interface_NetVarSystem, RefTracker) == 0x28, "shipping +0x28");
 static_assert(STRUCT_OFFSET(U_Interface_NetVarSystem, SubscriptionManager) == 0x30, "shipping +0x30");
 static_assert(STRUCT_OFFSET(U_Interface_NetVarSystem, bIsServer) == 0x38, "shipping +0x38 (byte store 0x144668773[22284])");
+static_assert(STRUCT_OFFSET(U_Interface_NetVarSystem, bValueWritesBlocked) == 0x3A, "CL 31419 +0x3A (ctor 0x1446c5a3b)");
 static_assert(sizeof(U_Interface_NetVarSystem) == 0x40, "shipping size 0x40 (reflection.json)");
 #endif
 

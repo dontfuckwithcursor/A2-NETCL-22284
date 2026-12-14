@@ -407,6 +407,19 @@ void ULuauBehavior::SetGameDataNumber(FName Field, float Value)
 	}
 }
 
+void ULuauBehavior::SetGameDataBytes(FName Field, const TArray<uint8>& Value)
+{
+	if (GameDataRef.Holder == nullptr)
+	{
+		return;
+	}
+	const TOptional<FNetVarRef> Leaf = GameDataRef.FindLeaf(Field, false);
+	if (Leaf.IsSet())
+	{
+		NetVarSetBytes(Leaf.GetValue(), Value); // 0x144799a10
+	}
+}
+
 void ULuauBehavior::SetGameDataString(FName Field, const FString& Value)
 {
 	if (GameDataRef.Holder == nullptr)
