@@ -13,3 +13,16 @@ void AA2RollbackManager::BeginPlay()
 	bRunsLocalSimulation = World && (World->GetNetMode() == NM_Client || World->GetNetMode() == NM_Standalone); // +0x2A2
 }
 
+
+// CL 31419 0x1454ead60
+void AA2RollbackManager::AddTimeOffset(double Offset)
+{
+	TimeAccumulator += Offset; // +0x2B0
+	if (FMath::Abs(Offset) > 0.2)
+	{
+		const double Total = (double)Frame * 0.011112 + TimeAccumulator;
+		Frame = (int32)(Total * 89.99280057595392 + Total * 89.99280057595392 - 0.5) >> 1; // +0x2B8
+		TimeAccumulator = Total - (double)Frame * 0.011112;
+		UE_LOG(LogTemp, Warning, TEXT("AddTimeOffset skipped command frames to catchup! IsServer: %i"), bRollbackActive); // record 0x148675df8 (+0x2A1)
+	}
+}

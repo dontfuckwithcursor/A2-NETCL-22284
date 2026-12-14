@@ -299,6 +299,9 @@ public:
 	float LastHandHitSoundTime = 0.f; // shipping +0x3F0 (PlayHandHitSound 0x14540c630: at most one RTPC update per 0.5 s)
 	/** shipping 0x14540c630: hand-hit sound from the ball sim contact solver (RTPC_Ball_Hand_Hit_Volume, then playerHandHitAkAudioEvent). */
 	void PlayHandHitSound(float Volume);
+	bool bBallSpeedRTPCAtRest = false; // shipping +0x3B8 (UpdateBallSpeedRTPC sends the zero speed once)
+	/** CL 31419 0x1454207c0 (name INFERRED; ball sim, clients): RTPC_Ball_Speed = the movement speed, or 0 once (at rest or not simulating). */
+	void UpdateBallSpeedRTPC();
 	float GrabOverride4F8 = -1.f;  // shipping +0x4F8 -> AVRPawn +0xBF8 setter (0x1455c6830)
 	float GrabOverride4FC = 100.f; // shipping +0x4FC -> AVRPawn +0x9EC setter (0x1455c4bf0)
 	float GrabOverride500 = 100.f; // shipping +0x500 -> AVRPawn +0xD78 setter (0x1455c6570)

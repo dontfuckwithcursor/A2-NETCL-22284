@@ -22,8 +22,21 @@ public:
 	UPROPERTY(Transient)
 	TObjectPtr<AA2RollbackManager> RollbackManager; // 0x00B0
 
-	// shipping +0xE8 (non-reflected, 4-byte elements; reserved to 100 by Init 0x1454f9a80). Type and name INFERRED; other users not identified.
-	TArray<int32> InputFrameBuffer;
+	// Non-reflected members (CL 31419 ctor 0x1454e5fa0; names INFERRED from their use)
+	uint8 MissedInputsReported = 0;          // shipping +0xB8 (Client_ReportMissedInputs: number of missed inputs)
+	uint8 MissedInputsInBufferReported = 0;  // shipping +0xB9
+	int32 MissedInputsReportFrame = 0;       // shipping +0xBC (cleared to -1 180 frames later)
+	double TargetRemainingTime = 0.022;      // shipping +0xC0 (Client_ReportRollbackAvgWorstRemainingTime target)
+	double MaxPendingInputs = 3.0;           // shipping +0xC8 (PendingInputs keeps at most this many)
+	int32 MinRemainingTimeSamples = 10;      // shipping +0xD0
+	float RemainingTimeWarmup = 0.2f;        // shipping +0xD4 (samples are only taken once the report timer passed it)
+	float RemainingTimeReportInterval = 1.5f;// shipping +0xD8
+	double InputHistorySeconds = 0.5;        // shipping +0xE0 (inputs older than this many seconds of frames are dropped)
+	TArray<float> WorstRemainingTimes;       // shipping +0xE8 (reserved to 100 by Init 0x1454f9a80)
+	float RemainingTimeReportTimer = 0.f;    // shipping +0xF8
+	int32 MissedInputsReportCounter = 0;     // shipping +0xFC (report every 64 ticks)
+	bool bManagersFound = false;             // shipping +0x100 (EnsureManagers)
+	TArray<FBallSimPlayerInputs> PendingInputs; // shipping +0x108 (the newest local inputs, sent with Server_SubmitInputs)
 	UPROPERTY(Transient)
 	FBallSimPlayerInputs LocalCurrentInputs; // 0x0128
 	UPROPERTY(Transient)
@@ -41,6 +54,19 @@ public:
 	 *  and missed-input bitmasks to the client, generates one FBallSimPlayerInputs per elapsed 1/90 s ball-sim step for the local
 	 *  pawn, sends them with Server_SubmitInputs and trims the received input buffers. */
 	void TickInput(float DeltaSeconds);
+	/** CL 31419 0x1454f5650 (name INFERRED): finds the ABallSimManager (+0xA8) and AA2RollbackManager (+0xB0) once both exist. */
+	bool EnsureManagers();
+	/** CL 31419 0x1454f7d50: the input for Frame, or (bOutMissing) the newest earlier one extrapolated to it; the server keeps the extrapolation. */
+	FBallSimPlayerInputs GetInputForFrame(int32 Frame, bool& bOutMissing, bool bServer);
+	/** CL 31419 0x1454eaa60: quantizes Input and inserts it in frame order (an existing frame is only replaced with bOverwrite);
+	 *  bOutReplacedReal is set when that frame already held a real (not missed) input. */
+	bool AddInput(FBallSimPlayerInputs& Input, bool bOverwrite, bool& bOutReplacedReal);
+	/** CL 31419 0x1454f57e0: samples the pawn's head, hands, chest and velocities into Input for Frame. */
+	void GenerateInput(FBallSimPlayerInputs& Input, int32 Frame);
+	/** CL 31419 0x14550adf0: drops inputs at least InputHistorySeconds of frames older than Frame. */
+	void TrimInputBuffer(int32 Frame);
+	/** CL 31419 0x1454fcf60: the same for NewInputBuffer (rollback manager frames). */
+	void TrimNewInputBuffer(int32 Frame);
 	UPROPERTY(ReplicatedUsing=OnRep_LatestInput)
 	FBallSimPlayerInputs LatestInput; // 0x02C8
 	UPROPERTY()

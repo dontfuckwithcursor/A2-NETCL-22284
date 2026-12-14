@@ -14,6 +14,7 @@
 #include "UA2BallEntity.h"
 #include "UA2EntityRenderer.h"
 #include "ABallRenderer.h"
+#include "UA2RollbackProp.h"
 #include "ADiscEntity.h"
 #include "UA2BatchableStaticMeshComponent.h"
 #include "UPropMovementComponent.h"
@@ -68,37 +69,14 @@ void UA2BallEntity::TickComponent(float DeltaTime, ELevelTick TickType, FActorCo
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 }
 
-// shipping 0x1453792f0[22284] (called with true by ABallSimManager 0x14545ccb0[22284], false by 0x1454619f0[22284])
+// shipping 0x1453cdd80 (CL 31419; called with true by ABallSimManager::CreateOrUpdateSimulation 0x1454ee790, false by RemoveSimulation
+// 0x1454f3650): only the flag is stored now; the 22284 renderer swap (0x1453792f0[22284]) is no longer done here.
 void UA2BallEntity::SetInBallSim(bool bInSim)
 {
-	// TODO(ida31419 unverified): CL 22284 body restored; the 31419 counterpart of this helper is not located yet.
-	if (bNonReflected_100)
-	{
-		NonReflected_E0[0] = bInSim;
-		return;
-	}
-	if (bInSim)
-	{
-		SpawnRenderer(); // 0x145485ba0
-	}
-	else
-	{
-		DestroyRenderer(); // 0x145476980
-	}
-	GetOwner()->GetRootComponent()->SetVisibility(!bInSim); // 0x1437e13f0
-	if (bInSim)
-	{
-		UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(BallMeshComponent); // 0x145492c70
-		NonReflected_E0[0] = true;
-	}
-	else
-	{
-		UA2GameObjectSceneManagerComponent::RegisterGameObjectNoManager(BallMeshComponent, true); // 0x1454824b0
-		NonReflected_E0[0] = false;
-	}
+	NonReflected_E0[0] = bInSim; // +0xF8 in CL 31419
 }
 
-// shipping 0x145379aa0[22284]
+// shipping 0x1453ce0a0 (CL 31419, same body as 0x145379aa0[22284])
 void UA2BallEntity::AddRenderOffset(bool bStartInterpolation, const FVector& Offset)
 {
 	if (bNonReflected_100 || renderer == nullptr) // +0x100, +0xB8
@@ -127,4 +105,80 @@ void UA2BallEntity::AddRenderOffset(bool bStartInterpolation, const FVector& Off
 		}
 	}
 	InitialOwnerLocation = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector; // +0xE8
+}
+
+// CL 31419 0x1453cc430
+bool UA2BallEntity::NeedsRendererUpdate() const
+{
+	return BallRenderer == nullptr || !DiscEntity->IsHidden() || DiscEntity->IsHidden() != BallRenderer->LatestData.bActorHidden; // +0xD8, +0xE8 (+0x64 bit 7), +0x2E1
+}
+
+// CL 31419 0x1453b9220
+void UA2BallEntity::UpdateBallRenderer(float Alpha, bool bMove)
+{
+	if (BallRenderer == nullptr) // +0xD8
+	{
+		return;
+	}
+	FBallRendererData Data; // zeroed
+	Data.Position = FVector::ZeroVector;
+	Data.Rotation = FQuat(0.0, 0.0, 0.0, 0.0);
+	if (bMove)
+	{
+		const UA2RollbackProp* Rollback = DiscEntity->RollbackProp; // +0x5A0
+		const USceneComponent* DiscRoot = DiscEntity->GetRootComponent();
+		const FVector DiscLocation = DiscRoot != nullptr ? DiscRoot->GetComponentLocation() : FVector::ZeroVector;
+		const FQuat DiscRotation = DiscRoot != nullptr ? DiscRoot->GetComponentQuat() : FQuat::Identity;
+		const int32 NumStates = Rollback->PastStates.Num(); // +0x1D8
+		if (NumStates < 4)
+		{
+			Data.Position = FMath::Lerp(Rollback->LastSimPosition, DiscLocation, (double)Alpha); // +0x190
+		}
+		else
+		{
+			Data.Position = FMath::Lerp(FVector(Rollback->PastStates[NumStates - 2].Position), FVector(Rollback->PastStates[NumStates - 1].Position), (double)Alpha);
+		}
+		Data.Rotation = FQuat::Slerp(Rollback->LastSimRotation, DiscRotation, (double)Alpha); // +0x1B0, 0x1410b1870 (normalized)
+		if (NumStates >= 4 && NonReflected_E0[1]) // +0xD0: easing back after a render offset
+		{
+			static constexpr double Step = 0.011112;
+			const float DeltaTime = GetWorld()->DeltaTimeSeconds; // +0x6E4
+			const float Back = FMath::Clamp((float)(Alpha * Step) - (float)Step, -(float)Step, 0.f);
+			float Time = Back - DeltaTime;
+			int32 FramesBack = 0;
+			if (Time < -Step)
+			{
+				while (true)
+				{
+					++FramesBack;
+					Time = (float)(Time + Step);
+					if (FramesBack >= 3)
+					{
+						UE_LOG(LogTemp, Warning, TEXT("break out of FramesToGoBackLoop")); // record 0x148653d58 (A2BallEntity.cpp)
+						break;
+					}
+					if (Time >= -Step)
+					{
+						break;
+					}
+				}
+			}
+			const float Fraction = FMath::Clamp((float)((Time - -Step) * 89.992805), 0.f, 1.f);
+			const int32 Newer = NumStates - 1 - FramesBack;
+			const FVector Then = FMath::Lerp(FVector(Rollback->PastStates[Newer - 1].Position), FVector(Rollback->PastStates[Newer].Position), (double)Fraction);
+			const FVector Offset = Data.Position - Then;
+			const USceneComponent* RendererRoot = BallRenderer->GetRootComponent();
+			const FVector RendererLocation = RendererRoot != nullptr ? RendererRoot->GetComponentLocation() : FVector::ZeroVector;
+			const FVector Target = Data.Position;
+			Data.Position = FMath::VInterpTo(RendererLocation + Offset, Target, DeltaTime, 15.0f); // 0x1410b4700
+			if ((Data.Position - Target).SizeSquared() < 1.0)
+			{
+				NonReflected_E0[1] = false;
+			}
+		}
+	}
+	Data.bOutlineEnabled = DiscEntity->bOutlineVisible;     // +0x305
+	Data.bActorHidden = DiscEntity->IsHidden();             // +0x64 bit 7
+	Data.CalculatedScale = DiscEntity->CalculatedScale;     // +0x308
+	BallRenderer->ApplyRenderData(Data, bMove); // 0x145523bd0
 }

@@ -100,6 +100,7 @@ public:
 	bool bDisableGrabbing = false; // 0x0650
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="A2")
 	bool bDisableLocalGrabbing = false; // 0x0651
+	float LastReleaseTime = -1.f; // shipping +0x640 non-reflected (ctor 0x14555fed0: -1.0; name INFERRED): the ball sim ignores a disc's contacts within 0.1 s after it
 	float GrabDisabledUntilTime = 0.f; // shipping +0x654 non-reflected (name INFERRED), compared with the world time by 0x145533490
 
 	/** 0x145533490 (name INFERRED) */

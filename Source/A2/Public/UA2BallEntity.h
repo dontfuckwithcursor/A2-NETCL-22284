@@ -43,6 +43,12 @@ public:
 	/** shipping 0x145379aa0[22284]: after a ball sim frame moved the ball by Offset, shift the spawned renderer with it and ease it back onto the
 	 *  ball (VInterpTo at 10/s over one 0.011112 s step); bSnapStart starts the easing (NonReflected_E0[1]). */
 	void AddRenderOffset(bool bStartInterpolation, const FVector& Offset);
+	/** CL 31419 0x1453cc430 (name INFERRED): the renderer is missing, or its hidden state differs from the disc's. */
+	bool NeedsRendererUpdate() const;
+	/** CL 31419 0x1453b9220 (name INFERRED; called by the ball sim, ABallSimManager::SimulateFrame): pushes the disc's transform (Alpha of the
+	 *  way from the rollback prop's last simulated transform, eased when a render offset is active), outline, hidden state and scale to
+	 *  BallRenderer; with bMove false only the flags and scale are applied. */
+	void UpdateBallRenderer(float Alpha, bool bMove);
 	UPROPERTY()
 	float RendererScale = 0.f; // 0x0118
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")

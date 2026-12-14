@@ -194,34 +194,133 @@ uint32 ABallSimManager::CompressQuat(const FQuat& Quat)
 	return Packed;
 }
 
-// shipping 0x14545ccb0[22284]
-void ABallSimManager::CreateOrUpdateSimulation(int32 SimIndex, int32 Version, const TArray<uint8>& InPlayerIndexes, ATicketManager* TicketMan, UPrimitiveComponent* Ball, uint8 LocalPlayerIndex)
+// shipping 0x1454ee790
+void ABallSimManager::CreateOrUpdateSimulation(int32 SimIndex, int32 Version, const TArray<uint8>& InPlayerIndexes, ATicketManager* TicketMan, ADiscEntity* Disc, uint8 LocalPlayerIndex)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	FBallSimulation Sim;
+	if (const FBallSimulation* Existing = Simulations.Find(SimIndex))
+	{
+		Sim = *Existing; // 0x1454e7620
+	}
+	Sim.Version = Version;
+
+	// Players no longer listed: their slots are collected first, then removed back to front.
+	TArray<uint8, TInlineAllocator<1>> Removed; // 0x14550be20 grows it
+	for (int32 PlayerSlot = 0; PlayerSlot < Sim.Players.Num(); ++PlayerSlot)
+	{
+		if (!InPlayerIndexes.Contains(Sim.Players[PlayerSlot].PlayerIndex))
+		{
+			Removed.Add((uint8)PlayerSlot);
+		}
+	}
+	for (int32 RemovedIndex = Removed.Num() - 1; RemovedIndex >= 0; --RemovedIndex)
+	{
+		Sim.Players.RemoveAt(Removed[RemovedIndex]); // 0x145333a30 destructs the element
+	}
+
+	// New players get four contacts: head, left hand, right hand, body.
+	for (int32 ListIndex = 0; ListIndex < InPlayerIndexes.Num(); ++ListIndex)
+	{
+		const uint8 NewIndex = InPlayerIndexes[ListIndex];
+		if (NewIndex == 0) // shipping skips index 0
+		{
+			continue;
+		}
+		if (Sim.Players.ContainsByPredicate([NewIndex](const FBallSimPlayer& Player) { return Player.PlayerIndex == NewIndex; }))
+		{
+			continue;
+		}
+		FBallSimPlayer Player;
+		Player.PlayerIndex = NewIndex;
+		Player.Pawn = AVRPawn::GetPlayerByID(GetWorld(), NewIndex); // 0x1455b26f0
+		if (!Player.Pawn.IsValid())
+		{
+			UE_LOG(LogTemp, Error, TEXT("Invalid player tried to join ball sim, may crash now!")); // record 0x14867a220 (BallSimManager.cpp)
+		}
+
+		FBallSimContactState Contact; // 0x145333610: Index -1, vectors zero, flags clear
+		Contact.Position = FVector::ZeroVector;
+		Contact.Rotation.CompressedValue = CompressQuat(FQuat::Identity); // 0x145327f80
+		Contact.ParentHMDVelocity = FVector::ZeroVector;
+		Contact.Colliding = false;
+		Contact.bPushingPlayerBack = false;
+		Contact.ContactDisabledTimer = 0.f;
+
+		FBallSimOfflineContactState Offline;
+		Offline.ContactType = EBallSimContactType::HAND;
+		Offline.PlayerIndex = NewIndex;
+		Offline.IsLocalPlayer = LocalPlayerIndex == NewIndex;
+		Offline.Hand = EControllerHand::AnyHand; // 2, overwritten below
+		Offline.RestingContactHapticMaxSize = 7;
+		Offline.RestingContactHapticHistory.Init(0.f, 7);
+		Offline.PositionOffset = FVector::ZeroVector;
+
+		struct FContactSetup { EBallSimContactType Type; EControllerHand Hand; };
+		static const FContactSetup Setups[4] = {
+			{ HEAD, EControllerHand::HMD },
+			{ HAND, EControllerHand::Left },
+			{ HAND, EControllerHand::Right },
+			{ BODY, EControllerHand::Special }, // 17
+		};
+		for (int32 ContactIndex = 0; ContactIndex < 4; ++ContactIndex)
+		{
+			Offline.ContactType = Setups[ContactIndex].Type;
+			Offline.Hand = Setups[ContactIndex].Hand;
+			Contact.Index = (int8)ContactIndex;
+			Player.Contacts.Add(Contact);
+			Player.OfflineContacts.Add(Offline); // 0x1454e5250
+		}
+		Sim.Players.Add(Player); // 0x1454e5340
+	}
+
+	Sim.PlayerIndexes = InPlayerIndexes;
+	if (TicketMan != nullptr)
+	{
+		Sim.TicketMan = TicketMan;
+	}
+	if (Disc != nullptr)
+	{
+		Sim.Discs.Reset();
+		Sim.Discs.Add(Disc);
+		for (ADiscEntity* SimDisc : Sim.Discs)
+		{
+			SimDisc->FindComponentByClass<UA2BallEntity>()->SetInBallSim(true); // vtable +0x6F0, 0x1453cdd80
+			SimDisc->MovementComponent->SetInBallSim(true);                  // +0x568, 0x145484f90
+			SimDisc->physicsSync->SetInBallSim(true);                        // +0x598, 0x145484ed0
+		}
+	}
+
+	Simulations.Add(SimIndex, Sim); // 0x1454e0e90 when new, else copy-assign 0x1454e7620
 }
 
-// shipping 0x1454619f0[22284]
+// shipping 0x1454f3650
 void ABallSimManager::RemoveSimulation(int32 SimIndex)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	UE_LOG(LogTemp, Display, TEXT("Destroying Simulation, IsServer: %i, Index: %i"), GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_ListenServer, SimIndex); // record 0x14867a2f8
+	FBallSimulation* Sim = Simulations.Find(SimIndex); // shipping dereferences a missing sim as null + 0x40
+	for (ADiscEntity* SimDisc : Sim->Discs)
+	{
+		if (IsValid(SimDisc)) // 0x1413935b0
+		{
+			SimDisc->FindComponentByClass<UA2BallEntity>()->SetInBallSim(false);
+			SimDisc->physicsSync->SetInBallSim(false);
+			SimDisc->MovementComponent->SetInBallSim(false);
+		}
+	}
+	Simulations.Remove(SimIndex); // 0x14550a470
 }
 
-// shipping 0x145459e90[22284]
-void ABallSimManager::OffsetSimulationTime(int32 SimIndex, double OffsetDelta)
+// shipping 0x1454eae00 (CL 31419; the 22284 per-sim OffsetSimulationTime 0x145459e90[22284] became this manager-clock shift, called by
+// UA2PawnNetInputComponent::Client_ReportRollbackAvgWorstRemainingTime). Past 0.5 s the frame is re-derived from the total time.
+void ABallSimManager::AddTimeOffset(double Offset)
 {
-	FBallSimulation* Sim = Simulations.Find(SimIndex); // shipping writes through null + 8 when missing
-	if (Sim == nullptr)
+	TimeAccumulator += Offset; // +0x2F8
+	if (FMath::Abs(Offset) > 0.5)
 	{
-		return;
-	}
-	Sim->TimeAccumulator += OffsetDelta;
-	if (FMath::Abs(OffsetDelta) > 0.5)
-	{
-		const double Total = (double)Sim->Frame * BallSim::FixedStep + Sim->TimeAccumulator;
-		Sim->Frame = (int32)(Total * BallSim::FramesPerSecond + Total * BallSim::FramesPerSecond - 0.5) >> 1; // round to nearest
-		Sim->TimeAccumulator = Total - (double)Sim->Frame * BallSim::FixedStep;
+		// Shipping truncates Frame * FixedStep to an integer before adding the accumulator (cvttsd2si).
+		const double Total = (double)(int32)((double)Frame * BallSim::FixedStep) + TimeAccumulator;
+		Frame = (int32)(Total * BallSim::FramesPerSecond + Total * BallSim::FramesPerSecond - 0.5) >> 1; // +0x2F0
+		TimeAccumulator = Total - (double)Frame * BallSim::FixedStep;
 	}
 }
 
@@ -311,41 +410,183 @@ int32 ABallSimManager::GetSimulationFrame(int32 SimIndex) const
 	return Sim != nullptr ? Sim->Frame : -1;
 }
 
-// shipping 0x145464630[22284]
-void ABallSimManager::StepSimulation(int32 SimIndex, bool bLastSubStep)
+
+// shipping 0x145513ba0 (vtable slot 158)
+void ABallSimManager::Tick(float DeltaSeconds)
 {
-	FBallSimulation* Sim = Simulations.Find(SimIndex);
-	if (Sim == nullptr)
+	Super::Tick(DeltaSeconds); // 0x143511db0
+
+	// Clients follow the replicated outlines: join the sims the local player is listed in, leave the others.
+	UWorld* World = GetWorld();
+	if (World != nullptr && World->GetNetMode() == NM_Client && AVRPawn::GetLocalInstanceWithWorld(GetWorld()) != nullptr) // 0x1455b2040
+	{
+		for (int32 OutlineIndex = 0; OutlineIndex < SimulationsOutline.Num(); ++OutlineIndex)
+		{
+			const FBallSimulationOutline& Outline = SimulationsOutline[OutlineIndex];
+			const AVRPawn* LocalPawn = AVRPawn::GetLocalInstanceWithWorld(GetWorld());
+			if (Outline.PlayerIndexes.Contains(LocalPawn->PlayerIndex)) // +0x16FB
+			{
+				const FBallSimulation* Existing = Simulations.Find(Outline.SimIndex); // 0x1454e14c0
+				if (Existing != nullptr && Existing->Version >= Outline.Version)
+				{
+					continue;
+				}
+				if (Outline.Balls.Num() <= 0)
+				{
+					continue;
+				}
+				CreateOrUpdateSimulation(Outline.SimIndex, Outline.Version, Outline.PlayerIndexes, Outline.TicketMan, Outline.Balls[0],
+					AVRPawn::GetLocalInstanceWithWorld(GetWorld())->PlayerIndex); // 0x1454ee790
+				LocalSimIndex = Outline.SimIndex; // +0x440
+			}
+			else
+			{
+				if (Simulations.Find(Outline.SimIndex) == nullptr)
+				{
+					continue;
+				}
+				RemoveSimulation(Outline.SimIndex); // 0x1454f3650
+				if (LocalSimIndex == Outline.SimIndex)
+				{
+					LocalSimIndex = -1;
+				}
+			}
+			if (OfflineBallSimSubsystem != nullptr)
+			{
+				OfflineBallSimSubsystem->bPropsDirty = true; // +0x40 (22284 rebuilt the offline sim here, 0x14547ad70[22284])
+			}
+		}
+	}
+
+	for (TPair<int32, FBallSimulation>& Pair : Simulations)
+	{
+		if (Pair.Value.PendingServerState.CommandFrame >= 0)
+		{
+			ApplyServerState(Pair.Key, Pair.Value.PendingServerState); // 0x14551b060
+			Pair.Value.PendingServerState.CommandFrame = -1;
+		}
+	}
+
+	// One clock for every simulation: the backlog is clamped to 0.05556 s, dropping whole frames.
+	int32 DroppedFrames = 0;
+	TimeAccumulator += DeltaSeconds;
+	while (TimeAccumulator > BallSim::MaxBacklog)
+	{
+		++Frame;
+		++DroppedFrames;
+		TimeAccumulator -= BallSim::FixedStep;
+		// shipping also calls the engine-side 0x1436917f0 (++dword_149B1A264, an engine counter not reproduced here)
+	}
+
+	if (bSendSimResults)
+	{
+		const bool bSlowTick = DeltaSeconds > 0.0122232f;
+		const int32 TickMs = (int32)(DeltaSeconds * 1000.0f);
+		for (TPair<int32, FBallSimulation>& Pair : Simulations)
+		{
+			FBallSimulation& Sim = Pair.Value;
+			++Sim.StatTicks;
+			Sim.StatCatchUpFrames += DroppedFrames;
+			Sim.StatTickMs += TickMs;
+			if (bSlowTick)
+			{
+				++Sim.StatSlowTicks;
+				Sim.StatSlowTickMs += TickMs;
+				Sim.StatMaxSlowTickMs = FMath::Max(TickMs, Sim.StatMaxSlowTickMs);
+			}
+		}
+	}
+
+	// Clients also step a partial frame (the accumulator can go negative).
+	if (!bSendSimResults && TimeAccumulator > 0.0)
+	{
+		for (TPair<int32, FBallSimulation>& Pair : Simulations)
+		{
+			Pair.Value.Frame = Frame;
+			SimulateFrame(Pair.Key, Pair.Value, BallSim::FixedStep, false, false); // 0x14550c960, xmm3 = 0.011112 (0x148655660)
+		}
+		++Frame;
+		TimeAccumulator -= BallSim::FixedStep;
+	}
+	while (TimeAccumulator >= BallSim::FixedStep)
+	{
+		for (TPair<int32, FBallSimulation>& Pair : Simulations)
+		{
+			Pair.Value.Frame = Frame;
+			SimulateFrame(Pair.Key, Pair.Value, BallSim::FixedStep, false, false);
+		}
+		++Frame;
+		TimeAccumulator -= BallSim::FixedStep;
+	}
+
+	PostSimulationTick(DeltaSeconds); // 0x145515e10
+
+	if (!bSendSimResults)
 	{
 		return;
 	}
-	for (int32 PlayerIndex = 0; PlayerIndex < Sim->Players.Num(); ++PlayerIndex)
+	for (TPair<int32, FBallSimulation>& Pair : Simulations)
 	{
-		AVRPawn* Pawn = Sim->Players[PlayerIndex].Pawn.Get();
-		if (Pawn != nullptr && Pawn->IsLocallyControlled()) // vtable +0x7D8
+		FBallSimulation& Sim = Pair.Value;
+		if (Sim.States.Num() <= 0)
 		{
-			Pawn->GenerateBallSimInput(SimIndex, Sim->Frame + 1, bLastSubStep && !Sim->bUnknown08); // 0x1454e8da0[22284]
+			continue;
+		}
+		FBallSimState LastState = Sim.States.Last(); // 0x145332fc0 / 0x145332cc0 (array copies)
+		// Only colliding (or still disabled) contacts are sent.
+		for (int32 PlayerStateIndex = LastState.PlayerStates.Num() - 1; PlayerStateIndex >= 0; --PlayerStateIndex)
+		{
+			TArray<FBallSimContactState>& Contacts = LastState.PlayerStates[PlayerStateIndex].ContactStates;
+			for (int32 ContactIndex = Contacts.Num() - 1; ContactIndex >= 0; --ContactIndex)
+			{
+				if (!Contacts[ContactIndex].Colliding && Contacts[ContactIndex].ContactDisabledTimer <= 0.f)
+				{
+					Contacts.RemoveAt(ContactIndex);
+				}
+			}
+			if (Contacts.Num() == 0)
+			{
+				LastState.PlayerStates.RemoveAt(PlayerStateIndex);
+			}
+		}
+		for (const FBallSimPlayer Player : Sim.Players) // shipping copies each player (0x145332e80)
+		{
+			if (Player.Pawn.IsValid()) // 0x1413a27e0
+			{
+				Player.Pawn.Get()->Client_SendServerSimResults(LastState); // 0x1413a2580, 0x1453a4ab0
+			}
 		}
 	}
-	const double StepTime = Sim->bFixedTimeStep ? BallSim::FixedStep : Sim->TimeAccumulator;
-	SimulateFrame(SimIndex, *Sim, StepTime, false, false); // 0x14547f7a0[22284] (xmm3 = the step time)
-	Sim->TimeAccumulator -= StepTime;
-}
-
-// shipping 0x145513ba0
-void ABallSimManager::Tick(float DeltaSeconds)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Tick(DeltaSeconds);
 }
 
 // native thunk 0x14531db40 (body is empty in shipping)
 // 0x1454f37e0
+// The first simulation that has the player: when its first disc was last hit by that player no more than TimeThreshold seconds ago
+// (frames at 0.011112 s), every contact of that player is disabled for Duration.
 void ABallSimManager::DisablePlayerBallCollision(uint8 PlayerIndex, float Duration, float TimeThreshold)
 {
-	// TODO(ida31419 stub): walks the simulations (+0x448) and switches the player's ball collision off for Duration; body not
-	// reconstructed yet. CODE_DEVIATIONS D-31419-STUBS.
+	for (TPair<int32, FBallSimulation>& Pair : Simulations)
+	{
+		FBallSimulation& Sim = Pair.Value;
+		FBallSimPlayer* Player = Sim.Players.FindByPredicate([PlayerIndex](const FBallSimPlayer& P) { return P.PlayerIndex == PlayerIndex; });
+		if (Player == nullptr)
+		{
+			continue;
+		}
+		if (Sim.Discs.Num() != 0)
+		{
+			const ADiscEntity* Disc = Sim.Discs[0];
+			if (Disc != nullptr && Disc->RollbackRecentPlayerHit == PlayerIndex // +0x34C
+				&& (double)Sim.Frame * 0.011112 - Disc->RollbackRecentPlayerHitTime <= TimeThreshold) // +0x350
+			{
+				for (FBallSimContactState& Contact : Player->Contacts)
+				{
+					Contact.ContactDisabledTimer = Duration;
+				}
+			}
+		}
+		return;
+	}
 }
 
 void ABallSimManager::OnRep_Stats()

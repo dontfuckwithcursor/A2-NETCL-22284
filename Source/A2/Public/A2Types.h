@@ -2667,20 +2667,19 @@ struct A2_API FBallSimReplay
 	TMap<int32, FBallSimReplayFrame> Frames; // 0x0028
 };
 
-// size 0xE8. Non-reflected members from ABallSimManager 0x14545ccb0[22284] (create/update), Tick 0x145513ba0 and Step 0x145464630[22284].
-// size 0xF0
+// size 0xF0. CL 31419 non-reflected members from the stack copy in ABallSimManager::CreateOrUpdateSimulation (0x1454ee790) and from
+// Tick (0x145513ba0). The 22284 per-sim clock (TimeAccumulator) moved to the manager (ABallSimManager +0x2F0 / +0x2F8).
 USTRUCT(BlueprintType)
 struct A2_API FBallSimulation
 {
 	GENERATED_BODY()
 
 	int32 Version = 0;                 // +0x00 (outline Version this sim was built from)
-	int32 Frame = 0;                   // +0x04 current command frame (one per 0.011112 s step)
-	bool bUnknown08 = false;           // +0x08 (Step: when set, the local input is never flagged as the last sub-step)
-	bool bFixedTimeStep = true;        // +0x09 (Step: consume exactly 0.011112 s, else the whole accumulator)
-	double TimeAccumulator = 0.0;      // +0x10
-	bool bUnknown18 = false;           // +0x18
-	bool bUnknown19 = false;           // +0x19
+	bool bUnknown08 = false;           // +0x04 (22284 +0x08; ctor 0)
+	bool bFixedTimeStep = true;        // +0x05 (22284 +0x09; ctor 1)
+	int32 Frame = 0;                   // +0x08 current command frame (Tick copies the manager frame in before each step)
+	bool bUnknown18 = false;           // +0x0C (22284 +0x18)
+	bool bUnknown19 = false;           // +0x0D (22284 +0x19)
 
 	UPROPERTY()
 	TObjectPtr<ATicketManager> TicketMan; // 0x0010
@@ -2691,10 +2690,16 @@ struct A2_API FBallSimulation
 	TArray<TObjectPtr<ADiscEntity>> Discs; // 0x0038
 	UPROPERTY()
 	TArray<FBallSimState> States; // 0x0048
-	TMap<uint8, TArray<FBallSimPlayerInputs>> PlayerInputs; // +0x68 (keyed by player index; 32-byte pairs)
-	TArray<uint8> UnknownA8;           // +0xA8 (moved with the sim; element type not identified)
-	bool bUnknownB8 = false;           // +0xB8
-	FBallSimState PendingServerState;  // +0xC0 (applied by Tick 0x14548fc40[22284] when CommandFrame >= 0, then set to -1)
+	TMap<uint8, TArray<FBallSimPlayerInputs>> PlayerInputs; // +0x58 (keyed by player index; 32-byte pairs)
+	bool bUnknownB8 = false;           // +0xA8 (22284 +0xB8; the renderers ease back onto corrected balls)
+	FBallSimState PendingServerState;  // +0xB0 (Tick applies it with 0x14551b060 when CommandFrame >= 0, then sets -1)
+	// +0xD8..+0xEF: per-sim tick statistics, accumulated by Tick while ABallSimManager::bSendSimResults is set (0x145513ba0)
+	int32 StatTicks = 0;               // +0xD8
+	int32 StatTickMs = 0;              // +0xDC (sum of (int)(DeltaSeconds * 1000))
+	int32 StatCatchUpFrames = 0;       // +0xE0 (frames dropped by the 0.05556 s backlog clamp)
+	int32 StatSlowTicks = 0;           // +0xE4 (ticks longer than 0.0122232 s)
+	int32 StatSlowTickMs = 0;          // +0xE8
+	int32 StatMaxSlowTickMs = 0;       // +0xEC
 };
 
 // size 0x30

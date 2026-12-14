@@ -11,15 +11,42 @@
 // NOTE:   LocalPlayer, 0x14547b6e0[22284]) and UPropMovementComponent (after editing Props, 0x14547b700[22284]).
 #include "UOfflineBallSimSubsystem.h"
 #include "ABallSimManager.h"
+#include "ADiscEntity.h"
 #include "AA2RollbackManager.h"
 #include "AVRPawn.h"
 #include "UPropMovementComponent.h"
 
-// shipping 0x14547ad70[22284]
+// shipping 0x145545fc0 (CL 31419; 0x14547ad70[22284])
 void UOfflineBallSimSubsystem::RefreshOfflineSimulation()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (!BallSimManager.IsValid() || !RollbackManager.IsValid())
+	{
+		return;
+	}
+	TArray<uint8> PlayerIndexes;
+	uint8 LocalPlayerIndex = 0xFF;
+	if (LocalPlayer.IsValid())
+	{
+		PlayerIndexes.Add(LocalPlayer.Get()->PlayerIndex); // +0x16FB
+		LocalPlayerIndex = LocalPlayer.Get()->PlayerIndex;
+	}
+	BallSimManager.Get()->CreateOrUpdateSimulation(-2, 0, PlayerIndexes, nullptr, nullptr, LocalPlayerIndex); // 0x1454ee790
+	FBallSimulation* Sim = BallSimManager.Get()->Simulations.Find(-2); // shipping writes through null + 4 when missing
+	Sim->bUnknown08 = true;
+	Sim->bFixedTimeStep = true;
+	Sim->Discs.Reset();
+	for (const TWeakObjectPtr<UPropMovementComponent>& PropPtr : Props)
+	{
+		if (!PropPtr.IsValid() || PropPtr.Get()->IsInBallSim()) // +0x4D8
+		{
+			continue;
+		}
+		ADiscEntity* Disc = Cast<ADiscEntity>(PropPtr.Get()->GetOwner());
+		if (IsValid(Disc))
+		{
+			Sim->Discs.Add(Disc);
+		}
+	}
 }
 
 

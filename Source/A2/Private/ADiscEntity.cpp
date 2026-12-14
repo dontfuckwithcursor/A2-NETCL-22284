@@ -70,6 +70,7 @@
 #include "ADiscEntity.h"
 #include "ABallRenderer.h"
 #include "UA2BallEntity.h"
+#include "UA2RollbackProp.h"
 #include "UA2EntityRenderer.h"
 #include "UA2BatchableStaticMeshComponent.h"
 #include "Net/UnrealNetwork.h"
@@ -146,6 +147,7 @@ ADiscEntity::ADiscEntity()
 
 	NewGrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("NewGrabbableComponent"));
 	NewGrabbableComponent->SetupAttachment(RootComponent);
+	NewGrabbableComponent->bNeverNeedsRenderUpdate = true; // CL 31419: +0x91 bit 7
 
 	MovementComponent = CreateDefaultSubobject<UPropMovementComponent>(TEXT("Movement Component"));
 	MovementComponent->SetUpdatedComponent(RootComponent);
@@ -155,8 +157,10 @@ ADiscEntity::ADiscEntity()
 	MovementComponent->GravityScale = 0.f;
 	MovementComponent->MaxSimulationTimeStep = 0.025f;
 	MovementComponent->SetComponentTickEnabled(false);
+	MovementComponent->bNeverNeedsRenderUpdate = true; // CL 31419: +0x91 bit 7
 
 	physicsSync = CreateDefaultSubobject<UA2PhysicsSync>(TEXT("PhysicsSync"));
+	RollbackProp = CreateDefaultSubobject<UA2RollbackProp>(TEXT("RollbackProp")); // CL 31419 (+0x5A0)
 
 	gravityComponent = CreateDefaultSubobject<UA2GravityComponent>(TEXT("GravityComponent"));
 	gravityComponent->SetIsReplicated(true);
@@ -174,15 +178,17 @@ ADiscEntity::ADiscEntity()
 	ballSoundComponent->isStationary = false;
 	UA2SoundComponent::RegisterWwiseGameObject(ballSoundComponent, "DiscEntity_ballSoundComponent"); // 0x14521f640, vtable +0x210
 
-	static ConstructorHelpers::FObjectFinder<UAkAudioEvent> HandHitEvent(
-		TEXT("/Script/AkAudio.AkAudioEvent'/Game/WwiseAudio/Events/Ball_Events/Play_Ball_Player_Hand_Hit.Play_Ball_Player_Hand_Hit'"));
-	playerHandHitAkAudioEvent = HandHitEvent.Object;
+	// CL 31419: the 22284 Play_Ball_Player_Hand_Hit finder is gone from the ctor (playerHandHitAkAudioEvent comes from the blueprint).
 
 	static ConstructorHelpers::FObjectFinder<UMaterialParameterCollection> GlobalBallData(
 		TEXT("/Script/Engine.MaterialParameterCollection'/Game/A2/MaterialLibrary/MaterialParameters/MPC_GlobalBallData.MPC_GlobalBallData'"));
 	paramCollection = GlobalBallData.Object;
 
 	GDiscEntityBallIndexCounter = 0;
+
+	// CL 31419: the ball entity is a native subobject now (+0x578), without the renderer transform copy.
+	BallEntity = CreateDefaultSubobject<UA2BallEntity>(TEXT("BallEntity"));
+	BallEntity->autoCopyTransformToRenderer = false; // +0xA9
 }
 void ADiscEntity::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -961,3 +967,16 @@ void ADiscEntity::FillReplayBall(FReplayBall& OutBall)
 	OutBall = ReplayBall;
 }
 #endif // CL 22284 reference (stubbed)
+
+// CL 31419 0x1454207c0
+void ADiscEntity::UpdateBallSpeedRTPC()
+{
+	const float Speed = (float)MovementComponent->Velocity.Size(); // +0x568, +0xC0
+	const bool bAtRest = !(Speed > 1.0f && MovementComponent->bSimulationEnabled); // +0x25C bit 2
+	if (bBallSpeedRTPCAtRest && bAtRest)
+	{
+		return;
+	}
+	bBallSpeedRTPCAtRest = bAtRest;
+	ballSoundComponent->SetRTPCValue(nullptr, bAtRest ? 0.f : Speed, 0, FString(TEXT("RTPC_Ball_Speed"))); // +0x580, 0x1452af420
+}

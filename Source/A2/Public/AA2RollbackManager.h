@@ -24,4 +24,9 @@ public:
 	bool bRollbackActive = false;
 	/** CL 31419 shipping +0x2A2 (non-reflected, name INFERRED): BeginPlay sets it on clients and in standalone. */
 	bool bRunsLocalSimulation = false;
+	/** CL 31419 shipping +0x2B0 / +0x2B8 (non-reflected): the player rollback clock (seconds not yet simulated, current command frame). */
+	double TimeAccumulator = 0.0;
+	int32 Frame = 0;
+	/** CL 31419 0x1454ead60 (name from its log record): shifts the clock; past 0.2 s the frame is re-derived from the total time. */
+	void AddTimeOffset(double Offset);
 };
