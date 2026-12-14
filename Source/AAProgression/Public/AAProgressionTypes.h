@@ -124,7 +124,7 @@ struct AAPROGRESSION_API FItemReward
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EA2ItemType Type; // 0x0000
+	EA2ItemType Type; // 0x0000 (left uninitialized by shipping ctor 0x1446fdec0, which zeroes only Tag)
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FGameplayTag Tag; // 0x0004
 };

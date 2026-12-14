@@ -157,17 +157,17 @@ struct LUAU_API FSharableLogEntry
 	UPROPERTY()
 	uint8 StackTraceIndex = 0; // 0x0002
 	UPROPERTY()
-	uint8 IsNil : 1; // 0x0003
+	uint8 IsNil : 1 = 0; // 0x0003
 	UPROPERTY()
-	uint8 IsBool : 1; // 0x0003
+	uint8 IsBool : 1 = 0; // 0x0003
 	UPROPERTY()
-	uint8 IsNumber : 1; // 0x0003
+	uint8 IsNumber : 1 = 0; // 0x0003
 	UPROPERTY()
-	uint8 BoolValue : 1; // 0x0003
+	uint8 BoolValue : 1 = 0; // 0x0003
 	UPROPERTY()
-	uint8 IsString : 1; // 0x0003
+	uint8 IsString : 1 = 0; // 0x0003
 	UPROPERTY()
-	uint8 IsLuaRef : 1; // 0x0003
+	uint8 IsLuaRef : 1 = 0; // 0x0003
 	UPROPERTY()
 	FString LogText; // 0x0008
 	UPROPERTY()

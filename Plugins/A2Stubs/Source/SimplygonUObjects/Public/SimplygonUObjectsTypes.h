@@ -374,7 +374,7 @@ struct SIMPLYGONUOBJECTS_API FAggregationSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 MergeGeometries : 1; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 EnableGeometryCulling : 1; // 0x0000
+	uint8 EnableGeometryCulling : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float GeometryCullingPrecision = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -398,9 +398,9 @@ struct SIMPLYGONUOBJECTS_API FAttributeTessellationSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 EnableAttributeTessellation : 1; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EAttributeTessellationDensityMode AttributeTessellationDensityMode; // 0x0001
+	EAttributeTessellationDensityMode AttributeTessellationDensityMode = (EAttributeTessellationDensityMode)0; // 0x0001
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ETransformationSpace TransformationSpace; // 0x0002
+	ETransformationSpace TransformationSpace = (ETransformationSpace)0; // 0x0002
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float MaxAreaOfTessellatedValue = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -430,7 +430,7 @@ struct SIMPLYGONUOBJECTS_API FGenerateLightmapTexCoordSettings
 	UPROPERTY()
 	FString LightmapTexCoordName; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EChartAggregatorMode ChartAggregatorMode; // 0x0018
+	EChartAggregatorMode ChartAggregatorMode = (EChartAggregatorMode)0; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 TextureWidth = 0; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -468,9 +468,9 @@ struct SIMPLYGONUOBJECTS_API FChartAggregatorSettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EChartAggregatorMode ChartAggregatorMode; // 0x0000
+	EChartAggregatorMode ChartAggregatorMode = (EChartAggregatorMode)0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ESurfaceAreaScale SurfaceAreaScale; // 0x0001
+	ESurfaceAreaScale SurfaceAreaScale = (ESurfaceAreaScale)0; // 0x0001
 	UPROPERTY()
 	int32 OriginalTexCoordLevel = 0; // 0x0004
 	UPROPERTY()
@@ -478,7 +478,7 @@ struct SIMPLYGONUOBJECTS_API FChartAggregatorSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 SeparateOverlappingCharts : 1; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 SplitMirroredCharts : 1; // 0x0018
+	uint8 SplitMirroredCharts : 1 = 0; // 0x0018
 	UPROPERTY()
 	FString OriginalChartProportionsChannel; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -532,25 +532,25 @@ struct SIMPLYGONUOBJECTS_API FMappingImageSettings
 	UPROPERTY()
 	uint8 GenerateMappingImage : 1; // 0x0000
 	UPROPERTY()
-	uint8 GenerateTexCoords : 1; // 0x0000
+	uint8 GenerateTexCoords : 1 = 0; // 0x0000
 	UPROPERTY()
-	uint8 GenerateTangents : 1; // 0x0000
+	uint8 GenerateTangents : 1 = 0; // 0x0000
 	UPROPERTY()
-	uint8 ReplaceMappingImages : 1; // 0x0000
+	uint8 ReplaceMappingImages : 1 = 0; // 0x0000
 	UPROPERTY()
-	uint8 UseFullRetexturing : 1; // 0x0000
+	uint8 UseFullRetexturing : 1 = 0; // 0x0000
 	UPROPERTY()
-	uint8 ApplyNewMaterialIds : 1; // 0x0000
+	uint8 ApplyNewMaterialIds : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseAutomaticTextureSize : 1; // 0x0000
+	uint8 UseAutomaticTextureSize : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float AutomaticTextureSizeMultiplier = 0.f; // 0x0004
 	UPROPERTY()
 	uint8 ForcePower2Texture : 1; // 0x0008
 	UPROPERTY()
-	uint8 OnlyParameterizeInvalidUVs : 1; // 0x0008
+	uint8 OnlyParameterizeInvalidUVs : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 AllowTransparencyMapping : 1; // 0x0008
+	uint8 AllowTransparencyMapping : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 MaximumLayers = 0; // 0x000C
 	UPROPERTY()
@@ -558,9 +558,9 @@ struct SIMPLYGONUOBJECTS_API FMappingImageSettings
 	UPROPERTY()
 	FString TexCoordName; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ETexCoordGeneratorType TexCoordGeneratorType; // 0x0028
+	ETexCoordGeneratorType TexCoordGeneratorType = (ETexCoordGeneratorType)0; // 0x0028
 	UPROPERTY()
-	ETangentCalculatorType TangentCalculatorType; // 0x0029
+	ETangentCalculatorType TangentCalculatorType = (ETangentCalculatorType)0; // 0x0029
 	UPROPERTY()
 	uint8 OverrideTangentCalculator : 1; // 0x002A
 	UPROPERTY()
@@ -596,17 +596,17 @@ struct SIMPLYGONUOBJECTS_API FVertexWeightSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseVertexWeightsInReducer : 1; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseVertexWeightsInTexcoordGenerator : 1; // 0x0000
+	uint8 UseVertexWeightsInTexcoordGenerator : 1 = 0; // 0x0000
 	UPROPERTY()
 	int32 WeightsFromColorLevel = 0; // 0x0004
 	UPROPERTY()
 	FString WeightsFromColorName; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EWeightsFromColorComponent WeightsFromColorComponent; // 0x0018
+	EWeightsFromColorComponent WeightsFromColorComponent = (EWeightsFromColorComponent)0; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float WeightsFromColorMultiplier = 0.f; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EWeightsFromColorMode WeightsFromColorMode; // 0x0020
+	EWeightsFromColorMode WeightsFromColorMode = (EWeightsFromColorMode)0; // 0x0020
 };
 
 // size 0x58
@@ -616,9 +616,9 @@ struct SIMPLYGONUOBJECTS_API FVisibilitySettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EVisibilityCameraMode VisibilityCameraMode; // 0x0000
+	EVisibilityCameraMode VisibilityCameraMode = (EVisibilityCameraMode)0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EHemisphereUpVector HemisphereUpVector; // 0x0001
+	EHemisphereUpVector HemisphereUpVector = (EHemisphereUpVector)0; // 0x0001
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float HemisphereCoverageAngle = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -640,19 +640,19 @@ struct SIMPLYGONUOBJECTS_API FVisibilitySettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 ForceVisibilityCalculation : 1; // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 ConservativeMode : 1; // 0x0048
+	uint8 ConservativeMode : 1 = 0; // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 CullOccludedGeometry : 1; // 0x0048
+	uint8 CullOccludedGeometry : 1 = 0; // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float VisibilityWeightsPower = 0.f; // 0x004C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseVisibilityWeightsInTexcoordGenerator : 1; // 0x0050
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseVisibilityWeightsInReducer : 1; // 0x0050
+	uint8 UseVisibilityWeightsInReducer : 1 = 0; // 0x0050
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseBackfaceCulling : 1; // 0x0050
+	uint8 UseBackfaceCulling : 1 = 0; // 0x0050
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EComputeVisibilityMode ComputeVisibilityMode; // 0x0051
+	EComputeVisibilityMode ComputeVisibilityMode = (EComputeVisibilityMode)0; // 0x0051
 };
 
 // size 0x1F0
@@ -690,21 +690,21 @@ struct SIMPLYGONUOBJECTS_API FAmbientOcclusionCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 RaysPerPixel = 0; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -714,7 +714,7 @@ struct SIMPLYGONUOBJECTS_API FAmbientOcclusionCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseSimpleOcclusionMode : 1; // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 FlipBackfacingNormals : 1; // 0x0038
+	uint8 FlipBackfacingNormals : 1 = 0; // 0x0038
 };
 
 // size 0x18
@@ -726,7 +726,7 @@ struct SIMPLYGONUOBJECTS_API FFoliageSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 MaintainLeafConnections : 1; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 SeparateTrunkAndFoliage : 1; // 0x0000
+	uint8 SeparateTrunkAndFoliage : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float SeparateFoliageTriangleRatio = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -746,7 +746,7 @@ struct SIMPLYGONUOBJECTS_API FBillboardCloudSettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EBillboardMode BillboardMode; // 0x0000
+	EBillboardMode BillboardMode = (EBillboardMode)0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float BillboardDensity = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -760,13 +760,13 @@ struct SIMPLYGONUOBJECTS_API FBillboardCloudSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0028
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 TwoSided : 1; // 0x0029
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseVisibilityWeights : 1; // 0x0029
+	uint8 UseVisibilityWeights : 1 = 0; // 0x0029
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector UpVector; // 0x0030
+	FVector UpVector = FVector(ForceInit); // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FFoliageSettings FoliageSettings; // 0x0048
 };
@@ -812,7 +812,7 @@ struct SIMPLYGONUOBJECTS_API FBoneSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseBoneReducer : 1; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 BoneReductionTargetBoneRatioEnabled : 1; // 0x0000
+	uint8 BoneReductionTargetBoneRatioEnabled : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float BoneReductionTargetBoneRatio = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -828,7 +828,7 @@ struct SIMPLYGONUOBJECTS_API FBoneSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 BoneReductionTargetOnScreenSize = 0; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EBoneReductionTargetStopCondition BoneReductionTargetStopCondition; // 0x0020
+	EBoneReductionTargetStopCondition BoneReductionTargetStopCondition = (EBoneReductionTargetStopCondition)0; // 0x0020
 	UPROPERTY()
 	uint8 RemoveUnusedBones : 1; // 0x0021
 	UPROPERTY()
@@ -856,29 +856,29 @@ struct SIMPLYGONUOBJECTS_API FColorCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 OutputSRGB : 1; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 BakeOpacityInAlpha : 1; // 0x002C
+	uint8 BakeOpacityInAlpha : 1 = 0; // 0x002C
 	UPROPERTY()
-	uint8 SkipCastingIfNoInputChannel : 1; // 0x002C
+	uint8 SkipCastingIfNoInputChannel : 1 = 0; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputOpacityType OutputOpacityType; // 0x002D
+	EOutputOpacityType OutputOpacityType = (EOutputOpacityType)0; // 0x002D
 };
 
 // size 0x38
@@ -892,29 +892,29 @@ struct SIMPLYGONUOBJECTS_API FComputeCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputColorSpace OutputColorSpace; // 0x002C
+	EOutputColorSpace OutputColorSpace = (EOutputColorSpace)0; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 CastLayersFrontToBack : 1; // 0x002D
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 MaxCastLayers = 0; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EShaderCodeInputMode ShaderCodeInputMode; // 0x0034
+	EShaderCodeInputMode ShaderCodeInputMode = (EShaderCodeInputMode)0; // 0x0034
 };
 
 // size 0x38
@@ -928,29 +928,29 @@ struct SIMPLYGONUOBJECTS_API FDisplacementCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float DistanceScaling = 0.f; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 GenerateScalarDisplacement : 1; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 OutputToTessellatedAttributes : 1; // 0x0030
+	uint8 OutputToTessellatedAttributes : 1 = 0; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 GenerateTangentSpaceDisplacement : 1; // 0x0030
+	uint8 GenerateTangentSpaceDisplacement : 1 = 0; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 NormalMapTexCoordLevel = 0; // 0x0034
 };
@@ -964,9 +964,9 @@ struct SIMPLYGONUOBJECTS_API FFlipbookSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 NumberOfViews = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector ViewDirection; // 0x0008
+	FVector ViewDirection = FVector(ForceInit); // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector UpVector; // 0x0020
+	FVector UpVector = FVector(ForceInit); // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 NumberOfColumns = 0; // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1006,23 +1006,23 @@ struct SIMPLYGONUOBJECTS_API FGeometryDataCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EGeometryDataFieldType GeometryDataFieldType; // 0x002C
+	EGeometryDataFieldType GeometryDataFieldType = (EGeometryDataFieldType)0; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 GeometryDataFieldIndex = 0; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1048,7 +1048,7 @@ struct SIMPLYGONUOBJECTS_API FHighDensityMeshReductionSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float MaxDeviation = 0.f; // 0x000C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EStopCondition StopCondition; // 0x0010
+	EStopCondition StopCondition = (EStopCondition)0; // 0x0010
 	UPROPERTY()
 	FString ProcessSelectionSetName; // 0x0018
 };
@@ -1076,7 +1076,7 @@ struct SIMPLYGONUOBJECTS_API FImpostorFromSingleViewSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 TwoSided : 1; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector ViewDirection; // 0x0010
+	FVector ViewDirection = FVector(ForceInit); // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float TexCoordPadding = 0.f; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1084,7 +1084,7 @@ struct SIMPLYGONUOBJECTS_API FImpostorFromSingleViewSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float OverrideRadius = 0.f; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector OverrideCenter; // 0x0038
+	FVector OverrideCenter = FVector(ForceInit); // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float OverrideCenterX = 0.f; // 0x0050
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1128,19 +1128,19 @@ struct SIMPLYGONUOBJECTS_API FNormalCalculationSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 ReplaceNormals : 1; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 RepairInvalidNormals : 1; // 0x0000
+	uint8 RepairInvalidNormals : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float HardEdgeAngle = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 ReplaceTangents : 1; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 ReorthogonalizeTangentSpace : 1; // 0x0008
+	uint8 ReorthogonalizeTangentSpace : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 ScaleByArea : 1; // 0x0008
+	uint8 ScaleByArea : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 ScaleByAngle : 1; // 0x0008
+	uint8 ScaleByAngle : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 SnapNormalsToFlatSurfaces : 1; // 0x0008
+	uint8 SnapNormalsToFlatSurfaces : 1 = 0; // 0x0008
 };
 
 // size 0x30
@@ -1154,33 +1154,33 @@ struct SIMPLYGONUOBJECTS_API FNormalCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 FlipBackfacingNormals : 1; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFlipBackfacingMode FlipBackfacingMode; // 0x002D
+	EFlipBackfacingMode FlipBackfacingMode = (EFlipBackfacingMode)0; // 0x002D
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 GenerateTangentSpaceNormals : 1; // 0x002E
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 FlipGreen : 1; // 0x002E
+	uint8 FlipGreen : 1 = 0; // 0x002E
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 CalculateBitangentPerFragment : 1; // 0x002E
+	uint8 CalculateBitangentPerFragment : 1 = 0; // 0x002E
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 NormalizeInterpolatedTangentSpace : 1; // 0x002E
+	uint8 NormalizeInterpolatedTangentSpace : 1 = 0; // 0x002E
 };
 
 // size 0x30
@@ -1194,27 +1194,27 @@ struct SIMPLYGONUOBJECTS_API FOpacityCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 OutputSRGB : 1; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 OutputToTessellatedAttributes : 1; // 0x002C
+	uint8 OutputToTessellatedAttributes : 1 = 0; // 0x002C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputOpacityType OutputOpacityType; // 0x002D
+	EOutputOpacityType OutputOpacityType = (EOutputOpacityType)0; // 0x002D
 };
 
 // size 0xC
@@ -1224,13 +1224,13 @@ struct SIMPLYGONUOBJECTS_API FPartRemoverSettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EPartRemoverThresholdType PartRemoverThresholdType; // 0x0000
+	EPartRemoverThresholdType PartRemoverThresholdType = (EPartRemoverThresholdType)0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float Threshold = 0.f; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseSurfaceArea : 1; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseVertexLocks : 1; // 0x0008
+	uint8 UseVertexLocks : 1 = 0; // 0x0008
 };
 
 // size 0x88
@@ -1256,11 +1256,11 @@ struct SIMPLYGONUOBJECTS_API FReductionSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 ReductionTargetOnScreenSize = 0; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EReductionPerformanceMode ReductionPerformanceMode; // 0x0020
+	EReductionPerformanceMode ReductionPerformanceMode = (EReductionPerformanceMode)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EReductionTargetStopCondition ReductionTargetStopCondition; // 0x0021
+	EReductionTargetStopCondition ReductionTargetStopCondition = (EReductionTargetStopCondition)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EReductionHeuristics ReductionHeuristics; // 0x0022
+	EReductionHeuristics ReductionHeuristics = (EReductionHeuristics)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float GeometryImportance = 0.f; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1288,29 +1288,29 @@ struct SIMPLYGONUOBJECTS_API FReductionSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 KeepSymmetry : 1; // 0x0054
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseSymmetryQuadRetriangulator : 1; // 0x0054
+	uint8 UseSymmetryQuadRetriangulator : 1 = 0; // 0x0054
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 UseAutomaticSymmetryDetection : 1; // 0x0054
+	uint8 UseAutomaticSymmetryDetection : 1 = 0; // 0x0054
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float SymmetryDetectionTolerance = 0.f; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ESymmetryAxis SymmetryAxis; // 0x005C
+	ESymmetryAxis SymmetryAxis = (ESymmetryAxis)0; // 0x005C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float SymmetryOffset = 0.f; // 0x0060
 	UPROPERTY()
 	uint8 CreateGeomorphGeometry : 1; // 0x0064
 	UPROPERTY()
-	uint8 GenerateGeomorphData : 1; // 0x0064
+	uint8 GenerateGeomorphData : 1 = 0; // 0x0064
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDataCreationPreferences DataCreationPreferences; // 0x0065
+	EDataCreationPreferences DataCreationPreferences = (EDataCreationPreferences)0; // 0x0065
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseHighQualityNormalCalculation : 1; // 0x0066
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 LockGeometricBorder : 1; // 0x0066
+	uint8 LockGeometricBorder : 1 = 0; // 0x0066
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 MergeGeometries : 1; // 0x0066
+	uint8 MergeGeometries : 1 = 0; // 0x0066
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 AllowDegenerateTexCoords : 1; // 0x0066
+	uint8 AllowDegenerateTexCoords : 1 = 0; // 0x0066
 	UPROPERTY()
 	int32 ProcessSelectionSetID = 0; // 0x0068
 	UPROPERTY()
@@ -1318,7 +1318,7 @@ struct SIMPLYGONUOBJECTS_API FReductionSettings
 	UPROPERTY()
 	uint8 KeepUnprocessedSceneMeshes : 1; // 0x0080
 	UPROPERTY()
-	uint8 PreserveQuadFlags : 1; // 0x0080
+	uint8 PreserveQuadFlags : 1 = 0; // 0x0080
 };
 
 // size 0x14
@@ -1334,13 +1334,13 @@ struct SIMPLYGONUOBJECTS_API FRepairSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseWelding : 1; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 WeldOnlyBorderVertices : 1; // 0x0008
+	uint8 WeldOnlyBorderVertices : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 WeldOnlyWithinMaterial : 1; // 0x0008
+	uint8 WeldOnlyWithinMaterial : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 WeldOnlyWithinSceneNode : 1; // 0x0008
+	uint8 WeldOnlyWithinSceneNode : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 WeldOnlyBetweenSceneNodes : 1; // 0x0008
+	uint8 WeldOnlyBetweenSceneNodes : 1 = 0; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float WeldDist = 0.f; // 0x000C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1382,7 +1382,7 @@ struct SIMPLYGONUOBJECTS_API FRemeshingSettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ERemeshingTarget RemeshingTarget; // 0x0000
+	ERemeshingTarget RemeshingTarget = (ERemeshingTarget)0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 OnScreenSize = 0; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1390,9 +1390,9 @@ struct SIMPLYGONUOBJECTS_API FRemeshingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 MaxDerivedOnScreenSize = 0; // 0x000C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ERemeshingMode RemeshingMode; // 0x0010
+	ERemeshingMode RemeshingMode = (ERemeshingMode)0; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EHoleFilling HoleFilling; // 0x0011
+	EHoleFilling HoleFilling = (EHoleFilling)0; // 0x0011
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float RemeshingModeManualPositionX = 0.f; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1400,15 +1400,15 @@ struct SIMPLYGONUOBJECTS_API FRemeshingSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float RemeshingModeManualPositionZ = 0.f; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ESurfaceTransferMode SurfaceTransferMode; // 0x0020
+	ESurfaceTransferMode SurfaceTransferMode = (ESurfaceTransferMode)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float HardEdgeAngle = 0.f; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 TransferNormals : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 TransferColors : 1; // 0x0028
+	uint8 TransferColors : 1 = 0; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 LimitMaxEdgeLength : 1; // 0x0028
+	uint8 LimitMaxEdgeLength : 1 = 0; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	float MaxEdgeLength = 0.f; // 0x002C
 	UPROPERTY()
@@ -1424,7 +1424,7 @@ struct SIMPLYGONUOBJECTS_API FRemeshingSettings
 	UPROPERTY()
 	uint8 KeepUnprocessedSceneMeshes : 1; // 0x0050
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 ForceSoftEdgesWithinTextureCharts : 1; // 0x0050
+	uint8 ForceSoftEdgesWithinTextureCharts : 1 = 0; // 0x0050
 };
 
 // size 0x218
@@ -1460,21 +1460,21 @@ struct SIMPLYGONUOBJECTS_API FVertexColorCasterSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString OpacityChannel; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOpacityChannelComponent OpacityChannelComponent; // 0x0020
+	EOpacityChannelComponent OpacityChannelComponent = (EOpacityChannelComponent)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EDitherType DitherType; // 0x0021
+	EDitherType DitherType = (EDitherType)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EFillMode FillMode; // 0x0022
+	EFillMode FillMode = (EFillMode)0; // 0x0022
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Dilation = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	uint8 UseMultisampling : 1; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOutputPixelFormat OutputPixelFormat; // 0x0029
+	EOutputPixelFormat OutputPixelFormat = (EOutputPixelFormat)0; // 0x0029
 	UPROPERTY()
-	EOutputImageFileFormat OutputImageFileFormat; // 0x002A
+	EOutputImageFileFormat OutputImageFileFormat = (EOutputImageFileFormat)0; // 0x002A
 	UPROPERTY()
-	EOutputDDSCompressionType OutputDDSCompressionType; // 0x002B
+	EOutputDDSCompressionType OutputDDSCompressionType = (EOutputDDSCompressionType)0; // 0x002B
 	UPROPERTY()
 	int32 OutputColorLevel = 0; // 0x002C
 	UPROPERTY()

@@ -486,7 +486,7 @@ struct OVRPLATFORM_API FOvrAbuseReportOptions
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	bool PreventPeopleChooser = false; // 0x0000
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrAbuseReportType ReportType; // 0x0001
+	EOvrAbuseReportType ReportType = (EOvrAbuseReportType)0; // 0x0001
 };
 
 // size 0x10
@@ -506,7 +506,7 @@ struct OVRPLATFORM_API FOvrAchievementDefinition
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrAchievementType AchievementType; // 0x0000
+	EOvrAchievementType AchievementType = (EOvrAchievementType)0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString ApiName; // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -582,7 +582,7 @@ struct OVRPLATFORM_API FOvrAdvancedAbuseReportOptions
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FString ObjectType; // 0x0050
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrAbuseReportType ReportType; // 0x0060
+	EOvrAbuseReportType ReportType = (EOvrAbuseReportType)0; // 0x0060
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	TArray<FOvrId> SuggestedUsers; // 0x0068
 };
@@ -598,7 +598,7 @@ struct OVRPLATFORM_API FOvrAppDownloadProgressResult
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int64 DownloadedBytes = 0; // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrAppStatus StatusCode; // 0x0010
+	EOvrAppStatus StatusCode = (EOvrAppStatus)0; // 0x0010
 };
 
 // size 0x10
@@ -608,7 +608,7 @@ struct OVRPLATFORM_API FOvrAppDownloadResult
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrAppInstallResult AppInstallResult; // 0x0000
+	EOvrAppInstallResult AppInstallResult = (EOvrAppInstallResult)0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int64 Timestamp = 0; // 0x0008
 };
@@ -654,7 +654,7 @@ struct OVRPLATFORM_API FOvrUser
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString PresenceMatchSessionId; // 0x0078
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrUserPresenceStatus PresenceStatus; // 0x0088
+	EOvrUserPresenceStatus PresenceStatus = (EOvrUserPresenceStatus)0; // 0x0088
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString SmallImageUrl; // 0x0090
 };
@@ -890,7 +890,7 @@ struct OVRPLATFORM_API FOvrChallenge
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrChallengeCreationType CreationType; // 0x0000
+	EOvrChallengeCreationType CreationType = (EOvrChallengeCreationType)0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString Description; // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -908,7 +908,7 @@ struct OVRPLATFORM_API FOvrChallenge
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString Title; // 0x00B8
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrChallengeVisibility Visibility; // 0x00C8
+	EOvrChallengeVisibility Visibility = (EOvrChallengeVisibility)0; // 0x00C8
 };
 
 // size 0xE0
@@ -964,9 +964,9 @@ struct OVRPLATFORM_API FOvrChallengeOptions
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FString Title; // 0x0038
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrChallengeViewerFilter ViewerFilter; // 0x0048
+	EOvrChallengeViewerFilter ViewerFilter = (EOvrChallengeViewerFilter)0; // 0x0048
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrChallengeVisibility Visibility; // 0x0049
+	EOvrChallengeVisibility Visibility = (EOvrChallengeVisibility)0; // 0x0049
 };
 
 // size 0x18
@@ -1168,7 +1168,7 @@ struct OVRPLATFORM_API FOvrLaunchDetails
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString LaunchSource; // 0x0020
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrLaunchType LaunchType; // 0x0030
+	EOvrLaunchType LaunchType = (EOvrLaunchType)0; // 0x0030
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString LobbySessionID; // 0x0038
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -1298,7 +1298,7 @@ struct OVRPLATFORM_API FOvrLinkedAccount
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString AccessToken; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrServiceProvider ServiceProvider; // 0x0010
+	EOvrServiceProvider ServiceProvider = (EOvrServiceProvider)0; // 0x0010
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString UserId; // 0x0018
 };
@@ -1320,7 +1320,7 @@ struct OVRPLATFORM_API FOvrLivestreamingStartResult
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrLivestreamingStartStatus StreamingResult; // 0x0000
+	EOvrLivestreamingStartStatus StreamingResult = (EOvrLivestreamingStartStatus)0; // 0x0000
 };
 
 // size 0xC
@@ -1380,7 +1380,7 @@ struct OVRPLATFORM_API FOvrMultiplayerErrorOptions
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrMultiplayerErrorErrorKey ErrorKey; // 0x0000
+	EOvrMultiplayerErrorErrorKey ErrorKey = (EOvrMultiplayerErrorErrorKey)0; // 0x0000
 };
 
 // size 0x30
@@ -1392,11 +1392,11 @@ struct OVRPLATFORM_API FOvrNetSyncConnection
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	int64 ConnectionId = 0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrNetSyncDisconnectReason DisconnectReason; // 0x0008
+	EOvrNetSyncDisconnectReason DisconnectReason = (EOvrNetSyncDisconnectReason)0; // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FOvrId SessionId; // 0x0010
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrNetSyncConnectionStatus Status; // 0x0018
+	EOvrNetSyncConnectionStatus Status = (EOvrNetSyncConnectionStatus)0; // 0x0018
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FString ZoneId; // 0x0020
 };
@@ -1410,7 +1410,7 @@ struct OVRPLATFORM_API FOvrNetSyncOptions
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FString VoipGroup; // 0x0000
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrNetSyncVoipStreamMode VoipStreamDefault; // 0x0010
+	EOvrNetSyncVoipStreamMode VoipStreamDefault = (EOvrNetSyncVoipStreamMode)0; // 0x0010
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FString ZoneId; // 0x0018
 };
@@ -1522,7 +1522,7 @@ struct OVRPLATFORM_API FOvrPartyUpdateNotification
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrPartyUpdateAction Action; // 0x0000
+	EOvrPartyUpdateAction Action = (EOvrPartyUpdateAction)0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FOvrId PartyId; // 0x0008
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -1554,7 +1554,7 @@ struct OVRPLATFORM_API FOvrPlatformInitialize
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrPlatformInitializeResult Result; // 0x0000
+	EOvrPlatformInitializeResult Result = (EOvrPlatformInitializeResult)0; // 0x0000
 };
 
 // size 0x40
@@ -1650,7 +1650,7 @@ struct OVRPLATFORM_API FOvrSdkAccount
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrSdkAccountType AccountType; // 0x0000
+	EOvrSdkAccountType AccountType = (EOvrSdkAccountType)0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	FOvrId UserId; // 0x0008
 };
@@ -1672,7 +1672,7 @@ struct OVRPLATFORM_API FOvrShareMediaResult
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrShareMediaStatus Status; // 0x0000
+	EOvrShareMediaStatus Status = (EOvrShareMediaStatus)0; // 0x0000
 };
 
 // size 0x2
@@ -1682,9 +1682,9 @@ struct OVRPLATFORM_API FOvrSystemVoipState
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrVoipMuteState MicrophoneMuted; // 0x0000
+	EOvrVoipMuteState MicrophoneMuted = (EOvrVoipMuteState)0; // 0x0000
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrSystemVoipStatus Status; // 0x0001
+	EOvrSystemVoipStatus Status = (EOvrSystemVoipStatus)0; // 0x0001
 };
 
 // size 0x1
@@ -1694,7 +1694,7 @@ struct OVRPLATFORM_API FOvrUserAccountAgeCategory
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EOvrAccountAgeCategory AgeCategory; // 0x0000
+	EOvrAccountAgeCategory AgeCategory = (EOvrAccountAgeCategory)0; // 0x0000
 };
 
 // size 0x38
@@ -1742,7 +1742,7 @@ struct OVRPLATFORM_API FOvrUserOptions
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	TArray<EOvrServiceProvider> ServiceProviders; // 0x0008
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrTimeWindow TimeWindow; // 0x0018
+	EOvrTimeWindow TimeWindow = (EOvrTimeWindow)0; // 0x0018
 };
 
 // size 0x10
@@ -1774,7 +1774,7 @@ struct OVRPLATFORM_API FOvrVariant
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EOvrKeyValuePairType Type; // 0x0000
+	EOvrKeyValuePairType Type = (EOvrKeyValuePairType)0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString StringValue; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1806,9 +1806,9 @@ struct OVRPLATFORM_API FOvrVoipOptions
 	GENERATED_BODY()
 
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrVoipBitrate BitrateForNewConnections; // 0x0000
+	EOvrVoipBitrate BitrateForNewConnections = (EOvrVoipBitrate)0; // 0x0000
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EOvrVoipDtxState CreateNewConnectionUseDtx; // 0x0001
+	EOvrVoipDtxState CreateNewConnectionUseDtx = (EOvrVoipDtxState)0; // 0x0001
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOvrNotification_AbuseReport_ReportButtonPressed, const FString&, ReportButtonPressed);

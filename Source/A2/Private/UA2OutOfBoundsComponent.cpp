@@ -150,11 +150,11 @@ void UA2OutOfBoundsComponent::OnServerOwningConnectionInteraction(AVRPawn* Insti
 	}
 }
 
-// 0x1453f1960[22284]
+// 0x145480170 (bound by SetOutOfBounds 0x14547df50): CL 31419 dropped the 22284 bDebugAutoRecovery branch.
 void UA2OutOfBoundsComponent::OnOutOfBoundsTimerExpired()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	bOutOfBoundsTimerFired = true; // +0xD0
+	OnPlayerOutOfBounds.Broadcast(VRPawn); // +0x110, VRPawn +0xD8 (0x14348f090)
 }
 
 // 0x145476a00: sphere sweep on ECC_Pawn from Start to End (identity rotation), ignoring the pawn. Radius <= 0 -> PlayerSphereRadius.

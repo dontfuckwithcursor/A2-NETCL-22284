@@ -24,7 +24,7 @@ struct STANDINACTOR_API FAxStandinLODMiscSettings
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, Category="A2")
-	ELODDistanceCalulationMethod LODSpecificationMethod; // 0x0000
+	ELODDistanceCalulationMethod LODSpecificationMethod = (ELODDistanceCalulationMethod)0; // 0x0000
 	UPROPERTY()
 	bool bOverrideLODDistance = false; // 0x0001
 	UPROPERTY(EditAnywhere, Category="A2")
@@ -58,9 +58,9 @@ struct STANDINACTOR_API FNearStandinLightmapSettings : public FStandinLightmapSe
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 TexCoordGutterSpace = 0; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EChartAggregatorMode TexCoordPackerMode; // 0x0014
+	EChartAggregatorMode TexCoordPackerMode = (EChartAggregatorMode)0; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	ESourceTexCoordMode SourceTexCoordMode; // 0x0015
+	ESourceTexCoordMode SourceTexCoordMode = (ESourceTexCoordMode)0; // 0x0015
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 SourceTexCoordIndex = 0; // 0x0018
 };

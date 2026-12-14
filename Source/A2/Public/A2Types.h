@@ -1618,9 +1618,9 @@ struct A2_API FA2PreventQuestCheatingParams
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2PreventQuestCheatingGrabResponse GrabResponse; // 0x0000
+	EA2PreventQuestCheatingGrabResponse GrabResponse = EA2PreventQuestCheatingGrabResponse::PreventGrabbingOtherPlayers; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2PreventQuestCheatingThrusterResponse ThrusterResponse; // 0x0001
+	EA2PreventQuestCheatingThrusterResponse ThrusterResponse = EA2PreventQuestCheatingThrusterResponse::PreventThrustersAndFailAfterDuration; // 0x0001
 };
 
 // size 0x10
@@ -1894,13 +1894,13 @@ struct A2_API FA2ServerOnlySettingsAndSafetyPlayerEntry
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bGhosted : 1; // 0x0000
+	uint8 bGhosted : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FString MothershipID; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bMuted : 1; // 0x0018
+	uint8 bMuted : 1 = 0; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bMutedForAll : 1; // 0x0018
+	uint8 bMutedForAll : 1 = 0; // 0x0018
 };
 
 // size 0x10
@@ -1960,21 +1960,21 @@ struct A2_API FA2SettingsAndSafety
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float AnnouncerVolume = 0.f; // 0x0000
+	float AnnouncerVolume = 0.8f; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EA2MicSetting MicSetting; // 0x0004
+	EA2MicSetting MicSetting = EA2MicSetting::AlwaysOn; // 0x0004
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float MusicVolume = 0.f; // 0x0008
+	float MusicVolume = 0.8f; // 0x0008
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float SoundEffectsVolume = 0.f; // 0x000C
+	float SoundEffectsVolume = 0.8f; // 0x000C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	float VOIPVolume = 0.f; // 0x0010
+	float VOIPVolume = 0.8f; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bUseAnonymousMode = false; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 AnonymousModeSeed = 0; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bShowHUDBrackets = false; // 0x001C
+	bool bShowHUDBrackets = true; // 0x001C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bThumbstickTurn = false; // 0x001D
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -1982,7 +1982,7 @@ struct A2_API FA2SettingsAndSafety
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bPersonalBubble = false; // 0x001F
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	EA2PersonalBubbleSize PersonalBubbleSize; // 0x0020
+	EA2PersonalBubbleSize PersonalBubbleSize = EA2PersonalBubbleSize::Medium; // 0x0020
 };
 
 // size 0x10
@@ -1992,13 +1992,13 @@ struct A2_API FA2SettingsAndSafetyPlayerEntry
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bGhosted : 1; // 0x0000
+	uint8 bGhosted : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bMuted : 1; // 0x0000
+	uint8 bMuted : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bMutedForAll : 1; // 0x0000
+	uint8 bMutedForAll : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	uint8 bMuteDirty : 1; // 0x0000
+	uint8 bMuteDirty : 1 = 0; // 0x0000
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	TObjectPtr<AVRPawn> Pawn; // 0x0008
 };
@@ -2018,9 +2018,9 @@ struct A2_API FA2TackleEvent
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	float TackleesSpeed = 0.f; // 0x0014
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FVector MomentumTransferImpulse; // 0x0018
+	FVector MomentumTransferImpulse = FVector::ZeroVector; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FVector PointOfContact; // 0x0030
+	FVector PointOfContact = FVector::ZeroVector; // 0x0030
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	bool bForceRelease = false; // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -2050,7 +2050,7 @@ struct A2_API FA2UniversalQuestLineTask
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FGuid ID; // 0x0018
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestState State; // 0x0028
+	EA2QuestState State = (EA2QuestState)0; // 0x0028
 };
 
 // size 0x48
@@ -2066,7 +2066,7 @@ struct A2_API FA2UniversalQuestLineQuest
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	uint8 Progress = 0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestState State; // 0x0021
+	EA2QuestState State = (EA2QuestState)0; // 0x0021
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FA2UniversalQuestLineTask> Tasks; // 0x0028
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -2084,7 +2084,7 @@ struct A2_API FA2UniversalQuestLineData
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FGuid FirstPrerequisiteID; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestState FirstPrerequisiteState; // 0x0020
+	EA2QuestState FirstPrerequisiteState = (EA2QuestState)0; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FGuid ID; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -2092,7 +2092,7 @@ struct A2_API FA2UniversalQuestLineData
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FItemReward> Rewards; // 0x0048
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2QuestState State; // 0x0058
+	EA2QuestState State = (EA2QuestState)0; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	uint8 Progress = 0; // 0x0059
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -2382,7 +2382,7 @@ struct A2_API FBallRendererData
 	UPROPERTY()
 	bool bActorHidden = false; // 0x0041
 	UPROPERTY()
-	float CalculatedScale = 0.f; // 0x0044
+	float CalculatedScale = 1.f; // 0x0044
 };
 
 // size 0xD8
@@ -2492,7 +2492,7 @@ struct A2_API FBallSimOfflineContactState
 	UPROPERTY()
 	bool IsLocalPlayer = false; // 0x0002
 	UPROPERTY()
-	EControllerHand Hand = static_cast<EControllerHand>(0); // 0x0003
+	EControllerHand Hand = EControllerHand::AnyHand; // 0x0003
 	UPROPERTY()
 	double LastPropImpactHaptics = 0.0; // 0x0008
 	UPROPERTY()
@@ -2512,7 +2512,7 @@ struct A2_API FBallSimOfflineContactState
 	UPROPERTY()
 	double LastPropCollisionVolume = 0.0; // 0x0050
 	UPROPERTY()
-	FVector PositionOffset; // 0x0058
+	FVector PositionOffset = FVector::ZeroVector; // 0x0058
 };
 
 // size 0x38
@@ -3044,7 +3044,7 @@ struct A2_API FCosmeticDataOutsideInventorySystem
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FVector2D PlayerIdAtlasUVOffsets; // 0x0000
+	FVector2D PlayerIdAtlasUVOffsets = FVector2D::ZeroVector; // 0x0000
 };
 
 // size 0x60
@@ -3488,7 +3488,7 @@ struct A2_API FFleetPermEnum
 	UPROPERTY()
 	FName FleetId; // 0x0000
 	UPROPERTY()
-	EStationDashboardPermission Permission; // 0x0008
+	EStationDashboardPermission Permission = (EStationDashboardPermission)0; // 0x0008
 };
 
 // size 0x100
@@ -4122,7 +4122,7 @@ struct A2_API FNameReportCategoryPair
 	UPROPERTY(BlueprintReadWrite, Category="A2")
 	FName Name; // 0x0000
 	UPROPERTY(BlueprintReadWrite, Category="A2")
-	EReportCategory Category; // 0x0008
+	EReportCategory Category = (EReportCategory)0; // 0x0008
 };
 
 // size 0x10
@@ -4799,9 +4799,9 @@ struct A2_API FRollbackPlayerHandState
 	GENERATED_BODY()
 
 	UPROPERTY()
-	FVector Position; // 0x0000
+	FVector Position = FVector::ZeroVector; // 0x0000
 	UPROPERTY()
-	FQuat Rotation; // 0x0020
+	FQuat Rotation = FQuat::Identity; // 0x0020
 };
 
 // size 0x70
@@ -4830,6 +4830,7 @@ struct A2_API FRollbackPlayerTrackedDeviceInput
 
 // size 0x1D0
 USTRUCT(BlueprintType)
+// Member defaults follow the shipping ctor 0x145390ee0 (FinalPosition / FinalRotation / FinalVelocity / BodyPos are left to the zero fill).
 struct A2_API FRollbackPlayerInputs
 {
 	GENERATED_BODY()
@@ -4841,7 +4842,7 @@ struct A2_API FRollbackPlayerInputs
 	UPROPERTY()
 	bool bMissedInput = false; // 0x0005
 	UPROPERTY()
-	double Timestamp = 0.0; // 0x0008
+	double Timestamp = -1.0; // 0x0008
 	UPROPERTY()
 	FVector FinalPosition; // 0x0010
 	UPROPERTY()
@@ -4853,11 +4854,11 @@ struct A2_API FRollbackPlayerInputs
 	UPROPERTY()
 	FRollbackPlayerTrackedDeviceInput RightHand; // 0x00D8
 	UPROPERTY()
-	FQuat HMDRotation; // 0x0150
+	FQuat HMDRotation = FQuat::Identity; // 0x0150
 	UPROPERTY()
 	FA2CompressedQuat HMDRotationCompressed; // 0x0170
 	UPROPERTY()
-	FVector HMDDelta; // 0x0178
+	FVector HMDDelta = FVector::ZeroVector; // 0x0178
 	UPROPERTY()
 	bool bIsMKBInput = false; // 0x0190
 	UPROPERTY()
@@ -4886,6 +4887,8 @@ struct A2_API FRollbackPlayerOfflineState
 
 // size 0xF10
 USTRUCT(BlueprintType)
+// Member defaults follow the shipping ctor 0x145339bd0 (run after the zero fill of TCppStructOps::Construct 0x14538fbb0). Members it leaves
+// untouched (ClimbableToHandOffset .. ClimbablePrevGrabLocation, ControllerHapticsOutput, OutputHand*) stay without an initializer.
 struct A2_API FRollbackPlayerState
 {
 	GENERATED_BODY()
@@ -4895,21 +4898,21 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	double WorldTime = 0.0; // 0x0008
 	UPROPERTY()
-	FVector QueuedImpulse; // 0x0010
+	FVector QueuedImpulse = FVector::ZeroVector; // 0x0010
 	UPROPERTY()
 	FA2RollbackVelocityTracker HeadVelTracker; // 0x0028
 	UPROPERTY()
 	FA2RollbackVelocityTracker HMDVelTracker; // 0x00F0
 	UPROPERTY()
-	FVector PendingHeadMoveDelta; // 0x01B8
+	FVector PendingHeadMoveDelta = FVector::ZeroVector; // 0x01B8
 	UPROPERTY()
-	int32 CommandFrame = 0; // 0x01D0
+	int32 CommandFrame = -1; // 0x01D0
 	UPROPERTY()
-	FVector Position; // 0x01D8
+	FVector Position = FVector::ZeroVector; // 0x01D8
 	UPROPERTY()
-	FQuat Rotation; // 0x01F0
+	FQuat Rotation = FQuat::Identity; // 0x01F0
 	UPROPERTY()
-	FQuat HMDRotation; // 0x0210
+	FQuat HMDRotation = FQuat::Identity; // 0x0210
 	UPROPERTY()
 	FRollbackPlayerHandState LeftHandState; // 0x0230
 	UPROPERTY()
@@ -4921,11 +4924,11 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	FA2RollbackVelocityTracker RightHandContactVelTracker; // 0x0388
 	UPROPERTY()
-	FVector_NetQuantize Velocity; // 0x0450
+	FVector_NetQuantize Velocity = FVector_NetQuantize(FVector::ZeroVector); // 0x0450
 	UPROPERTY()
-	FVector PreviousHeadLocation; // 0x0468
+	FVector PreviousHeadLocation = FVector::ZeroVector; // 0x0468
 	UPROPERTY()
-	float SpeedLimit = 0.f; // 0x0480
+	float SpeedLimit = -1.f; // 0x0480
 	UPROPERTY()
 	FBigChinContactPoint BigChinContact; // 0x0488
 	UPROPERTY()
@@ -4935,21 +4938,21 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	float CurrentBigChinDistance = 0.f; // 0x058C
 	UPROPERTY()
-	FVector GravityDir; // 0x0590
+	FVector GravityDir = FVector::DownVector; // 0x0590
 	UPROPERTY()
 	bool bGravityIsZeroG = false; // 0x05A8
 	UPROPERTY()
 	bool bReorientOnTouch = false; // 0x05A9
 	UPROPERTY()
-	TEnumAsByte<ERotationMode> RotationMode; // 0x05AA
+	TEnumAsByte<ERotationMode> RotationMode = ERotationMode::TOUCH; // 0x05AA
 	UPROPERTY()
-	TEnumAsByte<ERotationMode> QueuedRotationMode; // 0x05AB
+	TEnumAsByte<ERotationMode> QueuedRotationMode = ERotationMode::TOUCH; // 0x05AB
 	UPROPERTY()
-	TEnumAsByte<ERotationMode> DefaultRotationMode; // 0x05AC
+	TEnumAsByte<ERotationMode> DefaultRotationMode = ERotationMode::TOUCH; // 0x05AC
 	UPROPERTY()
 	FGravityReorientationState gravityReorientationState; // 0x05B0
 	UPROPERTY()
-	float manualReorientScale = 0.f; // 0x05F8
+	float manualReorientScale = 0.35f; // 0x05F8
 	UPROPERTY()
 	bool bQueuedToUpdateRotationMode = false; // 0x05FC
 	UPROPERTY()
@@ -4965,9 +4968,9 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	float SlipperyHandsTimer = 0.f; // 0x0B9C
 	UPROPERTY()
-	FVector ProjectionBoostLastPushOffVector; // 0x0BA0
+	FVector ProjectionBoostLastPushOffVector = FVector::ZeroVector; // 0x0BA0
 	UPROPERTY()
-	double ProjectionBoostLastPushOffTime = 0.0; // 0x0BB8
+	double ProjectionBoostLastPushOffTime = -1.0; // 0x0BB8
 	UPROPERTY()
 	float TimeSinceGotFullPushOffSpeed = 0.f; // 0x0BC0
 	UPROPERTY()
@@ -4978,9 +4981,9 @@ struct A2_API FRollbackPlayerState
 	TArray<TArray<FVector>> HandPushSamples = { TArray<FVector>(), TArray<FVector>() };   // +0xBD8 (0x145338680)
 	TArray<FVector> HandPushSampleSums = { FVector::ZeroVector, FVector::ZeroVector };    // +0xBE8
 	UPROPERTY()
-	float FrictionClimbSlipTimer = 0.f; // 0x0BF8
+	float FrictionClimbSlipTimer = -1.f; // 0x0BF8
 	UPROPERTY()
-	float FrictionClimbTimer = 0.f; // 0x0BFC
+	float FrictionClimbTimer = -1.f; // 0x0BFC
 	UPROPERTY()
 	bool bFrictionClimbActive = false; // 0x0C00
 	UPROPERTY()
@@ -4990,7 +4993,7 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	float DisableGrabTimer = 0.f; // 0x0D30
 	UPROPERTY()
-	int8 CurrentClimber = 0; // 0x0D34
+	int8 CurrentClimber = -1; // 0x0D34
 	UPROPERTY()
 	FVector velocityOnStartedClimbing = FVector::ZeroVector; // 0x0D38
 	UPROPERTY()
@@ -5018,9 +5021,9 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	double LastRightClimbingTime = 0.0; // 0x0DF0
 	UPROPERTY()
-	FVector LeftHandCollisionPos; // 0x0DF8
+	FVector LeftHandCollisionPos = FVector::ZeroVector; // 0x0DF8
 	UPROPERTY()
-	FVector RightHandCollisionPos; // 0x0E10
+	FVector RightHandCollisionPos = FVector::ZeroVector; // 0x0E10
 	UPROPERTY()
 	float ControllerHapticsOutput[2]; // 0x0E28
 	UPROPERTY()
@@ -5030,7 +5033,7 @@ struct A2_API FRollbackPlayerState
 	UPROPERTY()
 	bool bHeadImpact = false; // 0x0E90
 	UPROPERTY()
-	FVector HeadImpactVelocity; // 0x0E98
+	FVector HeadImpactVelocity = FVector::ZeroVector; // 0x0E98
 	UPROPERTY()
 	bool bOnPlayerTackled = false; // 0x0EB0
 	UPROPERTY()
@@ -5131,11 +5134,11 @@ struct A2_API FRotateOneAxisParams
 	UPROPERTY(EditAnywhere, Category="A2")
 	FComponentReference Origin; // 0x0030
 	UPROPERTY(EditAnywhere, Category="A2")
-	TEnumAsByte<EAxis::Type> Axis; // 0x0058
+	TEnumAsByte<EAxis::Type> Axis = EAxis::Y; // 0x0058
 	UPROPERTY(EditAnywhere, Category="A2")
-	float DegreesOfRotation = 0.f; // 0x005C
+	float DegreesOfRotation = 360.f; // 0x005C
 	UPROPERTY(EditAnywhere, Category="A2")
-	EGrabbableHandFollow HandFollowType; // 0x0060
+	EGrabbableHandFollow HandFollowType = EGrabbableHandFollow::Pull; // 0x0060
 };
 
 // size 0x68
@@ -5151,13 +5154,13 @@ struct A2_API FRotateTwoAxisParams
 	UPROPERTY(EditAnywhere, Category="A2")
 	FComponentReference Origin; // 0x0030
 	UPROPERTY(EditAnywhere, Category="A2")
-	TEnumAsByte<EAxis::Type> FirstAxis; // 0x0058
+	TEnumAsByte<EAxis::Type> FirstAxis = EAxis::Z; // 0x0058
 	UPROPERTY(EditAnywhere, Category="A2")
-	float FirstAxisDegreesOfRotation = 0.f; // 0x005C
+	float FirstAxisDegreesOfRotation = 360.f; // 0x005C
 	UPROPERTY(EditAnywhere, Category="A2")
-	TEnumAsByte<EAxis::Type> SecondAxis; // 0x0060
+	TEnumAsByte<EAxis::Type> SecondAxis = EAxis::Y; // 0x0060
 	UPROPERTY(EditAnywhere, Category="A2")
-	float SecondAxisDegreesOfRotation = 0.f; // 0x0064
+	float SecondAxisDegreesOfRotation = 360.f; // 0x0064
 };
 
 // size 0x18

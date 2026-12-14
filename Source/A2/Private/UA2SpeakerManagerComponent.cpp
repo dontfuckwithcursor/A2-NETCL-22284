@@ -24,6 +24,9 @@ void UA2SpeakerManagerComponent::BeginPlay()
 }
 
 // native thunk 0x145348740, impl 0x14540e610
+// TODO(31419 layout): this is still the CL 22284 body. 0x14540e610 places the announcer differently (first call: SetWorldTransform then
+// +0x258 = true; later calls: an orientation-only stationary position via 0x1453e7380), calls the music manager through 0x14540e350
+// (+0xB0) and places two new sound components (+0xB8 / +0xC0, flag +0xC8). Not reconstructed yet.
 void UA2SpeakerManagerComponent::RegisterSpeakerLocation(const FTransform& WorldLocation, EDistrictAudioZone District)
 {
 	UA2AnnouncementManagerComponent* Announcer = AnnouncementManager;

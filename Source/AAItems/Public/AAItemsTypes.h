@@ -131,7 +131,7 @@ struct AAITEMS_API FA2CatalogItemMetadata : public FA2DisplayableItemMetadata
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2CatalogItemCategory ItemCategory; // 0x0088
+	EA2CatalogItemCategory ItemCategory = EA2CatalogItemCategory::Generic; // 0x0088
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemMetadataTableRowReference ItemMetadataHandle; // 0x0090
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -147,7 +147,7 @@ struct AAITEMS_API FA2ItemMetadataBase : public FA2MetadataTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FString DisplayName; // 0x0010
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemType ItemType; // 0x0020
+	EA2ItemType ItemType = EA2ItemType::Generic; // 0x0020
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 Flags = 0; // 0x0024
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -173,6 +173,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemBadgeMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b1300: sets the base ItemType. */
+	FA2ItemBadgeMetadata() { ItemType = EA2ItemType::Badge; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0058
@@ -183,6 +185,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemChassisEyesMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b1380: sets the base ItemType. */
+	FA2ItemChassisEyesMetadata() { ItemType = EA2ItemType::ChassisEyes; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0058
@@ -193,6 +197,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemChassisMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b1400: sets the base ItemType. */
+	FA2ItemChassisMetadata() { ItemType = EA2ItemType::ChassisType; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TSoftObjectPtr<USkinnedAsset> FirstPersonMesh; // 0x0058
@@ -213,6 +219,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemChassisPatternMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b1510: sets the base ItemType. */
+	FA2ItemChassisPatternMetadata() { ItemType = EA2ItemType::ChassisPattern; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0058
@@ -223,9 +231,11 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemColorMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446af720: sets the base ItemType. */
+	FA2ItemColorMetadata() { ItemType = EA2ItemType::Color; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor Color; // 0x0058
+	FLinearColor Color = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0058
 };
 
 // size 0x68
@@ -233,6 +243,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemColorPaletteMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446af860: sets the base ItemType. */
+	FA2ItemColorPaletteMetadata() { ItemType = EA2ItemType::ColorPalette; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FA2ItemMetadataTableRowReference> ColorPalette; // 0x0058
@@ -243,15 +255,17 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemColorPresetMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446af990: sets the base ItemType. */
+	FA2ItemColorPresetMetadata() { ItemType = EA2ItemType::ColorPreset; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor PrimaryColor; // 0x0058
+	FLinearColor PrimaryColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor SecondaryColor; // 0x0068
+	FLinearColor SecondaryColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0068
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor TertiaryColor; // 0x0078
+	FLinearColor TertiaryColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0078
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor EmissiveColor; // 0x0088
+	FLinearColor EmissiveColor = FLinearColor(0.f, 1.f, 0.98400003f, 1.f); // 0x0088 (0x3f7be76d)
 };
 
 // size 0x88
@@ -259,6 +273,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemHeartballPatternMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b1590: sets the base ItemType. */
+	FA2ItemHeartballPatternMetadata() { ItemType = EA2ItemType::HeartballPattern; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0058
@@ -281,7 +297,7 @@ struct AAITEMS_API FA2ItemState
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	bool bIsEquipped = false; // 0x001D
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	EA2ItemType ItemType; // 0x001E
+	EA2ItemType ItemType = EA2ItemType::Generic; // 0x001E
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	TArray<EA2ItemSlot> SupportedSlots; // 0x0020
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -299,13 +315,15 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemTeamMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b1610: sets the base ItemType. */
+	FA2ItemTeamMetadata() { ItemType = EA2ItemType::Team; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor PrimaryColor; // 0x0058
+	FLinearColor PrimaryColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor SecondaryColor; // 0x0068
+	FLinearColor SecondaryColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0068
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	FLinearColor TertiaryColor; // 0x0078
+	FLinearColor TertiaryColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // 0x0078
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FA2ItemTextureArrayEntry TextureArrayEntry; // 0x0088
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
@@ -317,6 +335,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2ItemWearableMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b16e0: sets the base ItemType. */
+	FA2ItemWearableMetadata() { ItemType = EA2ItemType::Wearable; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TSoftObjectPtr<UStaticMesh> FirstPersonMesh; // 0x0058
@@ -327,13 +347,13 @@ struct AAITEMS_API FA2ItemWearableMetadata : public FA2ItemMetadataBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TObjectPtr<UMaterialInterface> FadeMaterial; // 0x00B0
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	float MaxRenderDistanceInMeters = 0.f; // 0x00B8
+	float MaxRenderDistanceInMeters = 40.f; // 0x00B8
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	bool bInheritChassisColor = false; // 0x00BC
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FA2ItemMetadataTableRowReference> ItemSlotMetadata; // 0x00C0
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemSlot DefaultEquippedSlot; // 0x00D0
+	EA2ItemSlot DefaultEquippedSlot = EA2ItemSlot::Count; // 0x00D0
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TSubclassOf<AActor> WieldableBehavior; // 0x00D8
 };
@@ -345,7 +365,7 @@ struct AAITEMS_API FA2ItemWearableSlotToSocket : public FA2ItemMetadataBase
 	GENERATED_BODY()
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
-	EA2ItemSlot ItemSlot; // 0x0058
+	EA2ItemSlot ItemSlot = EA2ItemSlot::Head; // 0x0058
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FName SocketName; // 0x005C
 };
@@ -355,6 +375,8 @@ USTRUCT(BlueprintType)
 struct AAITEMS_API FA2OnlineBundleMetadata : public FA2ItemMetadataBase
 {
 	GENERATED_BODY()
+	/** 0x1446b0500: sets the base ItemType. */
+	FA2OnlineBundleMetadata() { ItemType = EA2ItemType::Bundle; }
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FA2ItemMetadataTableRowReference> CatalogItems; // 0x0058
