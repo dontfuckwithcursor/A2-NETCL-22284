@@ -5,27 +5,27 @@
 DEFINE_LOG_CATEGORY_STATIC(LogA2Gauntlet, Verbose, All);
 
 // native thunk 0x14531d4b0
+// TODO(ida31419 stub): impl 0x1454ed7a0 (Gauntlet test automation, logs at verbosity 4 first) is not reconstructed.
 void UA2GauntletController::BotCommand(const FString& cmd) const
 {
-	// TODO: reconstruct from IDA
 }
 
 // native thunk 0x14531d570
+// TODO(ida31419 stub): impl 0x1454f60f0 (Gauntlet test automation, logs at verbosity 4 first) is not reconstructed.
 void UA2GauntletController::GauntletCommand(const FString& cmd)
 {
-	// TODO: reconstruct from IDA
 }
 
 // native thunk 0x14531e200
+// impl 0x140faad80 is the shared empty function
 void UA2GauntletController::OnServer(const FString& cmd)
 {
-	// TODO: reconstruct from IDA
 }
 
 // native thunk 0x14531eae0
+// TODO(ida31419 stub): impl 0x145510aa0 (Gauntlet test automation, logs at verbosity 4 first) is not reconstructed.
 void UA2GauntletController::SetNetVarString(const FString& name, const FString& val) const
 {
-	// TODO: reconstruct from IDA
 }
 
 // native thunk 0x14531ebe0
