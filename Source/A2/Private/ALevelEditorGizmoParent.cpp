@@ -16,7 +16,8 @@ ALevelEditorGizmoParent::ALevelEditorGizmoParent()
 // native thunk 0x1453851b0
 void ALevelEditorGizmoParent::RegisterMeshes(UActorComponent* ActorComponent, const TArray<UStaticMeshComponent*>& X)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1415c0280: an empty body in CL 31419 (what is left is the by-value array parameter's destructor)
 }
 
 // native thunk 0x1453855c0, impl 0x145484700 (empty in shipping)

@@ -1,5 +1,8 @@
 #include "UA2GauntletController.h"
 
+// shipping global 0x149d7c4c8, static initializer 0x140f19ac0 (default verbosity Verbose)
+DEFINE_LOG_CATEGORY_STATIC(LogA2Gauntlet, Verbose, All);
+
 // native thunk 0x14531d4b0
 void UA2GauntletController::BotCommand(const FString& cmd) const
 {
@@ -27,7 +30,11 @@ void UA2GauntletController::SetNetVarString(const FString& name, const FString& 
 // native thunk 0x14531ebe0
 void UA2GauntletController::Shutdown()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145512a90
+	RequestEngineExit(TEXT("Gauntlet Finished")); // 0x141101420
+	EndTest(0); // UGauntletTestController 0x144a39e20
+	UE_LOG(LogA2Gauntlet, Display, TEXT("A2GauntletController Stopped")); // record 0x1486764a8 (:158)
 }
 
 // native thunk 0x14531ec00

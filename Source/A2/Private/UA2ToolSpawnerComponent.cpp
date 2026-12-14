@@ -117,7 +117,13 @@ void UA2ToolSpawnerComponent::SpawnTool()
 // native thunk 0x14534cd60
 void UA2ToolSpawnerComponent::Client_ResetTool_Implementation()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145567050
+	bPendingReset = false; // shipping +0x558
+	if (Tool != nullptr && IsValid(Tool)) // +0x560
+	{
+		Tool->AttachToPawn(); // vtable +0x728 (slot 229)
+	}
 }
 
 // native thunk 0x14534d600

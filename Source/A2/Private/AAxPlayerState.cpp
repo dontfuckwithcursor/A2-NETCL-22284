@@ -59,8 +59,14 @@ uint8 AAxPlayerState::GetDistrict() const
 // native thunk 0x14532eb50
 FString AAxPlayerState::GetPlayerNameDecoration(EA2NameTagDecoration DecorationType) const
 {
-	// TODO: reconstruct from IDA
-	return FString();
+
+	// impl 0x14556fb50
+	FString Decoration(TEXT(""));
+	if ((int32)DecorationType < NameDecoration.Num()) // +0x3D8
+	{
+		Decoration = NameDecoration[(int32)DecorationType];
+	}
+	return Decoration;
 }
 
 // native thunk 0x14532ec30
@@ -126,7 +132,13 @@ void AAxPlayerState::Server_SetAnonymousMode_Implementation(const bool bSetAnony
 // native thunk 0x14532f780
 void AAxPlayerState::Server_SetDistrict_Implementation(const uint8 NewDistrict)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14557eff0
+	if (District != NewDistrict) // +0x3B8
+	{
+		District = NewDistrict;
+		MARK_PROPERTY_DIRTY_FROM_NAME(AAxPlayerState, District, this); // 0x141e31d10, rep index 24
+	}
 }
 
 // native thunk 0x14532f880
@@ -156,8 +168,10 @@ void AAxPlayerState::SetPlatformPlayerName(const FString& NewPlatformPlayerName)
 // native thunk 0x14532feb0
 void AAxPlayerState::SetPlayerNameDecoration(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+
+	// impl 0x145584790: the server RPC (0x14532d6e0), then the local apply
+	Server_SetPlayerNameDecoration(InNameDecoration, DecorationType);
+	DoSetPlayerNameDecoration(InNameDecoration, DecorationType);
 }
 
 // native thunk 0x145330020
@@ -214,21 +228,3 @@ void AAxPlayerState::CopyProperties(APlayerState* PlayerState)
 		Other->TeamSlotIndex = TeamSlotIndex;
 	}
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// native thunk 0x14532feb0
-void AAxPlayerState::SetPlayerNameDecoration(const FString& InNameDecoration, EA2NameTagDecoration DecorationType)
-{
-	// impl 0x1454c7e60[22284] (vtable +0x7E0 of AAxPlayerState::vftable 0x14849e580[22284])
-	FString NewValue = NewPresenceString;
-	if (IsSpectator()) // APlayerState+0x2A2 bit 1
-	{
-		NewValue = FString("Spectator - ") + NewPresenceString;
-	}
-	if (PresenceString != NewValue)
-	{
-		PresenceString = NewValue;
-	}
-}
-#endif // CL 22284 reference (stubbed)

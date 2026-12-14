@@ -481,7 +481,10 @@ void UA2PlayerEntity::OnRep_CosmeticsFragment()
 // native thunk 0x14532a4c0
 void UA2PlayerEntity::Server_SetClimbingData_Implementation(const FReplicatedClimbingData& ClimbingData)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454d4af0
+	ClimbingDataReplicationOnly = ClimbingData; // +0x198
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerEntity, ClimbingDataReplicationOnly, this); // 0x141e31d10, rep index 3
 }
 
 // native thunk 0x14532a570

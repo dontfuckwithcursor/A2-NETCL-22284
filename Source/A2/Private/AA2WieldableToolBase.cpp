@@ -33,7 +33,9 @@ void AA2WieldableToolBase::OnThrown(UGrabComponent* GrabComponent, const FVector
 // native thunk 0x145353f50
 void AA2WieldableToolBase::SetHoldingPawn(AVRPawn* NewPawn)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145581ef0
+	HoldingPawn = NewPawn; // +0x2B0
 }
 
 // native thunk 0x145353fe0

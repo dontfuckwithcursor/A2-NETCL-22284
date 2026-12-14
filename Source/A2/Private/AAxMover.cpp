@@ -1,4 +1,5 @@
 #include "AAxMover.h"
+#include "Components/StaticMeshComponent.h"
 
 // native thunk 0x1453574d0
 void AAxMover::DebugColorChangesByDistance()
@@ -29,7 +30,9 @@ void AAxMover::PlayMovement()
 // native thunk 0x1453589f0
 void AAxMover::ResetComponentTransform()
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1454831f0
+	MeshComponent->SetRelativeLocationAndRotation(FVector::ZeroVector, DefaultRotation, false, nullptr, ETeleportType::None); // 0x1437df070
 }
 
 // native thunk 0x145358a30

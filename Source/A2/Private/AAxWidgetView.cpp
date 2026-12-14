@@ -1,4 +1,6 @@
 #include "AAxWidgetView.h"
+#include "Components/StaticMeshComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
 
 // native thunk 0x14535d4e0
 void AAxWidgetView::CopyWidgetRT()
@@ -25,6 +27,12 @@ void AAxWidgetView::Enable()
 // native thunk 0x14535e130
 void AAxWidgetView::SetParentMaterial(UMaterialInstance* Material)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x1455841e0
+	if (Material != nullptr)
+	{
+		DynMat = UMaterialInstanceDynamic::Create(Material, this, NAME_None); // 0x143b05e10
+	}
+	PlaneMesh->SetMaterial(0, DynMat); // vtable +0x668
 }
 

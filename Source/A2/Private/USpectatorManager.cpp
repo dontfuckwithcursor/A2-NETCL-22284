@@ -126,7 +126,13 @@ bool USpectatorManager::IsSpectating()
 // native thunk 0x14539cad0
 void USpectatorManager::SetHideSpectators(bool bNewHideSpectators)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x14554d200
+	if (bHideSpectators != bNewHideSpectators) // +0x40
+	{
+		bHideSpectators = bNewHideSpectators;
+		OnHideSpectatorsChanged.Broadcast(); // +0x48, 0x140feb5b0
+	}
 }
 
 

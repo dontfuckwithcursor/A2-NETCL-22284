@@ -19,6 +19,9 @@ class A2_API USpectatorManager : public UWorldSubsystem
 public:
 	UPROPERTY(EditAnywhere, Transient, Category="A2")
 	TArray<TObjectPtr<ASpectatorCameraManagerPawn>> SpectatorCameraManagerPawns; // 0x0030
+	bool bHideSpectators = false; // shipping +0x40 (non-reflected; SetHideSpectators 0x14554d200)
+	DECLARE_MULTICAST_DELEGATE(FOnHideSpectatorsChanged);
+	FOnHideSpectatorsChanged OnHideSpectatorsChanged; // shipping +0x48 (non-reflected). Name INFERRED.
 	UPROPERTY()
 	FPostProcessSettings OriginalPostProcessSettings; // 0x0060
 

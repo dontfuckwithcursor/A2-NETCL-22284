@@ -776,7 +776,15 @@ void ADiscEntity::SetPlayerWhoSpawnedThisBall(AVRPawn* InPlayerWhoSpawnedThisBal
 // native thunk 0x14536bfe0
 void ADiscEntity::SetRadius(float NewRadius)
 {
-	// TODO: reconstruct from IDA
+
+	// impl 0x145416a20 -> 0x145420610
+	if (NewRadius != sphereComponent->GetUnscaledSphereRadius()) // +0x570, SphereRadius +0x550
+	{
+		sphereComponent->SetSphereRadius(NewRadius, false); // 0x143828fe0
+		MovementComponent->EffectiveRadius = NewRadius; // +0x568, +0x5B0
+		VisualEffectsTrailProperties.Radius = NewRadius * 0.8f; // +0x608
+		CalculatedScale = MovementComponent->EffectiveRadius * 0.01f + MovementComponent->EffectiveRadius * 0.01f; // +0x308
+	}
 }
 
 // native thunk 0x14536c5c0
