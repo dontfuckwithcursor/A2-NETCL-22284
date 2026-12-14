@@ -49,8 +49,15 @@ bool UA2AudioSubsystem::IsSoccerGamemode(const FString& SlotID)
 }
 
 // native thunk 0x1453100e0
+// impl 0x14544a5a0: drops stationary sound components, walking backwards (RemoveAt with shrink)
 void UA2AudioSubsystem::OnWorldReady()
 {
-	// TODO: reconstruct from IDA
+	for (int32 Index = SoundComponents.Num() - 1; Index >= 0; --Index)
+	{
+		if (SoundComponents[Index]->isStationary)
+		{
+			SoundComponents.RemoveAt(Index);
+		}
+	}
 }
 

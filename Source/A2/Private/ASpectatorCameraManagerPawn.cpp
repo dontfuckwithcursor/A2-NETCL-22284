@@ -512,7 +512,7 @@ void ASpectatorCameraManagerPawn::HandleDisableGodVoice()
 // native thunk 0x145397600
 void ASpectatorCameraManagerPawn::HidePlayerHead(APlayerRenderer* PlayerRenderer, const bool bHideHead)
 {
-	// TODO: reconstruct from IDA
+	SetRendererHiddenForSpectator(PlayerRenderer, bHideHead); // impl 0x145531690
 }
 
 // native thunk 0x145397d90 -> vtable slot 271 (0x1454c1db0[22284])

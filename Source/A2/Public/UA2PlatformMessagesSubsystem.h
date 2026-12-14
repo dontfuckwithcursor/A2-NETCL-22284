@@ -18,7 +18,7 @@ public:
 	bool bShouldCreate = false; // 0x0030
 
 	UFUNCTION(BlueprintCallable, Category="A2")
-	void StartMessagePump(); // thunk 0x14208cd30
+	virtual void StartMessagePump(); // thunk 0x14208cd30 (shared thunk, calls vtable slot 90 -> 0x145328b00)
 	UFUNCTION(BlueprintImplementableEvent, BlueprintCallable, Category="A2")
 	void StartMessagePump_BP();
 };

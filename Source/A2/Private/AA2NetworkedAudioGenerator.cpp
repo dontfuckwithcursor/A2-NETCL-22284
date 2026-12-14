@@ -37,9 +37,10 @@ void AA2NetworkedAudioGenerator::Server_DisableRandomSoundTimer_Implementation()
 }
 
 // native thunk 0x14349d720
+// TODO(ida31419 stub): vtable slot 229 0x145415640 (clears the +0x318 timer, then schedules random sounds from the +0x2B0 / +0x2B4
+// settings) is not reconstructed.
 void AA2NetworkedAudioGenerator::Server_EnableRandomSoundTimer_Implementation()
 {
-	// TODO: reconstruct from IDA
 }
 
 void AA2NetworkedAudioGenerator::BeginPlay()

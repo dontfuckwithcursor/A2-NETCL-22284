@@ -52,8 +52,9 @@ void UA2ModerationSubsystem::DelayedKick(APlayerController* TargetPlayerControll
 // native thunk 0x145322a20
 FString UA2ModerationSubsystem::GetLastKickMessageAndClear()
 {
-	// TODO: reconstruct from IDA
-	return FString();
+	FString Message = LastKickMessage; // inline in the thunk: copy, then move-assign an empty string
+	LastKickMessage = FString();
+	return Message;
 }
 
 // native thunk 0x1453231f0
