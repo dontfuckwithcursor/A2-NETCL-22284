@@ -1,4 +1,7 @@
 #include "UA2MassAttractorComponent.h"
+#include "UGrabbableComponent.h"
+#include "UGrabComponent.h"
+#include "GameFramework/Actor.h"
 
 // ctor 0x145462500
 UA2MassAttractorComponent::UA2MassAttractorComponent()
@@ -11,6 +14,26 @@ UA2MassAttractorComponent::UA2MassAttractorComponent()
 	Timer = 0.f;
 	bTriggered = false;                      // +0x1D0
 	SetIsReplicatedByDefault(true);          // 0x1437183b0
+}
+
+// 0x14548a950 (no Super call): the owner follows whoever grabs it; a non-instant attractor applies its effect every tick.
+void UA2MassAttractorComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+{
+	if (AActor* MyOwner = GetOwner()) // +0x98
+	{
+		UGrabbableComponent* Grabbable = MyOwner->FindComponentByClass<UGrabbableComponent>(); // vtable +0x6F0
+		if (Grabbable != nullptr && Grabbable->Grabber != nullptr) // +0x278
+		{
+			if (MyOwner->GetOwner() != Grabbable->Grabber->GetOwner()) // vtable +0x530
+			{
+				MyOwner->SetOwner(Grabbable->Grabber->GetOwner()); // vtable +0x4D8
+			}
+		}
+	}
+	if (!bInstant) // +0xA9
+	{
+		ApplyEffect(); // 0x14546b180
+	}
 }
 
 // native thunk 0x145493d20

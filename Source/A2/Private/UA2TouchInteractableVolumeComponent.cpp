@@ -1,6 +1,16 @@
 #include "UA2TouchInteractableVolumeComponent.h"
 #include "AVRPawn.h"
 
+// 0x14555f310
+UA2TouchInteractableVolumeComponent::UA2TouchInteractableVolumeComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;          // +0x42 &= ~6
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+	SetGenerateOverlapEvents(true); // 0x143796f90
+	SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn")), true); // 0x143d7db60
+	BoxExtent = FVector(250.0, 250.0, 250.0); // +0x550 (0x148685020 / 0x147cf1820)
+}
+
 // slot 118, shipping 0x145564960
 void UA2TouchInteractableVolumeComponent::BeginPlay()
 {

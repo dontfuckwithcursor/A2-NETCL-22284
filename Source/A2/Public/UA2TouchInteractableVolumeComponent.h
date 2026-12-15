@@ -28,5 +28,6 @@ public:
 	UFUNCTION()
 	void OnPlayerCanInteractEndOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex); // thunk 0x145353710
 
+	UA2TouchInteractableVolumeComponent(); // 0x14555f310
 	virtual void BeginPlay() override; // slot 118, 0x145564960
 };

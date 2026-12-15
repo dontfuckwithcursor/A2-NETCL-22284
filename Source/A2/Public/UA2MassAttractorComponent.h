@@ -16,6 +16,7 @@ class A2_API UA2MassAttractorComponent : public UActorComponent
 
 public:
 	UA2MassAttractorComponent(); // 0x145462500
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x14548a950
 	UPROPERTY(EditAnywhere, Category="A2")
 	EEffectMode EffectMode; // 0x00A8
 	UPROPERTY(EditAnywhere, Category="A2")

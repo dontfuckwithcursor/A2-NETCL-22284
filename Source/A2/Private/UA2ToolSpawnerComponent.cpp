@@ -52,9 +52,10 @@ UA2ToolSpawnerComponent::UA2ToolSpawnerComponent()
 	PrimaryComponentTick.bCanEverTick = true;
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 	SetIsReplicatedByDefault(true);
-	SetCollisionProfileName(TEXT("NoCollision"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ToolToSpawn = nullptr;
-	bPendingReset = false;
+	SetCollisionProfileName(TEXT("NoCollision")); // 0x143d7db60
+	SetGenerateOverlapEvents(false); // 0x143796f90
+	bNeverNeedsRenderUpdate = true;  // +0x91 |= 0x80
+	bPendingReset = false; // CL 31419 +0x558 = 0 (Tool +0x560 / ToolClass +0x568 zeroed)
 }
 // slot 62, shipping 0x14556e8f0 (push-based Tool only; the 22284 SpawnedTool entry is gone)
 void UA2ToolSpawnerComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
