@@ -87,14 +87,15 @@ private:
 	void SetOutOfBoundsMode(EA2OutOfBoundsMode NewMode);
 	/** 0x145476a00: sphere sweep (ECC_Pawn, radius PlayerSphereRadius when Radius <= 0) ignoring the pawn; true when nothing blocks. */
 	bool SweepIsClear(const FVector& Start, const FVector& End, FHitResult& OutHit, float Radius = -1.f) const;
-	/** 0x1453F9DD0[22284]: BigChinTickPeriod tick: tracks floor contact, the last safe location above the player and the start of history tracking. */
-	void TickBigChin(float DeltaTime);
-	/** 0x145488550: LocationHistoryTickPeriod tick: records a sweep-connected trail back to the last safe location. */
-	void TickLocationHistory(float DeltaTime);
-	/** 0x1453F1770[22284]: drops every history point after the first one the player can see. */
-	bool TrimLocationHistoryToVisible();
-	/** 0x1453F5350[22284]: RecoveryPath = LocationHistory, pushed to the tow bot and (from a client) to the server. */
-	void UpdateRecoveryPath();
+	/** CL 31419 0x145488550 (Now = world time): tracks floor contact and, every BigChinTickPeriod, the last safe location above the player. */
+	void TickBigChin(float Now);
+	/** CL 31419 0x145490740 (Now = world time): clears the trail once back on the floor; every LocationHistoryTickPeriod records a
+	 *  sweep-connected trail back to the last safe location and trims it to the first point the player can see. */
+	void TickLocationHistory(float Now);
+	/** CL 31419 0x14548fda0: holding right big booster or left brake for SummonTowBotDuration while out of bounds runs the recovery. */
+	void TickRecoveryInput();
+	/** CL 31419 0x1454849d0: RecoveryPath = Path, pushed to the tow bot and (from a client) to the server. */
+	void UpdateRecoveryPath(const TArray<FVector>& Path);
 	/** 0x1453ED100[22284]: adopts TowBot and listens for its destruction, grab and release. */
 	void BindTowBot(AA2TowBot* NewTowBot);
 	friend class AVRPawn;
@@ -102,19 +103,21 @@ private:
 	friend class UBasicBoostComponent; // BeginPlay 0x145564b30 binds OnActiveZoneTypeChanged
 
 	// Non-reflected members (shipping offsets)
-	FNetVarSubscriptionHandle OutOfBoundsModeSubscription; // shipping +0xB8 (config.outOfBoundsSettings.outOfBoundsMode; Registry null until BeginPlay subscribes)
-	bool bOutOfBoundsTimerFired = false; // shipping +0xD8
+	FNetVarSubscriptionHandle OutOfBoundsModeSubscription; // shipping +0xB0 (config.outOfBoundsSettings.outOfBoundsMode; Registry null until BeginPlay subscribes)
+	bool bOutOfBoundsTimerFired = false; // shipping +0xD0
 	FPlayerOutOfBoundsZoneDelegate OnActiveZoneTypeChanged; // shipping +0x100 (broadcast with ActiveZoneType)
-	bool bTrackLocationHistory = false; // shipping +0x128 (set when the player leaves gravity or the ground below; cleared when the tow bot is grabbed)
+	bool bTrackLocationHistory = false; // shipping +0x148 (set when the player leaves gravity; cleared when the tow bot is grabbed)
 	bool bIsOutOfBounds = false; // shipping +0x1A0
 	FTimerHandle OutOfBoundsTimerHandle; // shipping +0x1B0
-	float BigChinTimer = 0.f; // shipping +0xE8
-	bool bLowerBodyCollidingCached = false; // shipping +0xF0 (VRPawn bLowerBodyColliding at the last BigChin tick)
-	float LostFloorContactTime = 0.f; // shipping +0xF4 (world time when the floor contact was lost)
-	TArray<FVector> LocationHistory; // shipping +0x118
-	FVector LastSafeLocation = FVector::ZeroVector; // shipping +0x130
-	FVector LastHistoryCandidate = FVector::ZeroVector; // shipping +0x148
-	float LocationHistoryTimer = 0.f; // shipping +0x160
+	float NextBigChinTime = 0.f; // shipping +0xE4 (world time of the next BigChin sample)
+	bool bLowerBodyCollidingCached = false; // shipping +0xE8 (VRPawn bLowerBodyColliding at the last tick)
+	float LostFloorContactTime = 0.f; // shipping +0xEC (world time when the floor contact was lost)
+	float LeftRecoveryHoldDeadline = 0.f; // shipping +0xF4 (left brake held: world time the recovery runs)
+	float RightRecoveryHoldDeadline = 0.f; // shipping +0xF8 (right big booster held: world time the recovery runs)
+	TArray<FVector> LocationHistory; // shipping +0x138
+	FVector LastSafeLocation = FVector::ZeroVector; // shipping +0x150
+	FVector LastHistoryCandidate = FVector::ZeroVector; // shipping +0x168
+	float NextLocationHistoryTime = 0.f; // shipping +0x180 (world time of the next trail sample)
 	TArray<FVector> RecoveryPath; // shipping +0x190 (the tow bot follows it in reverse)
 	float CurrentRandomDistance = 0.f; // shipping +0x1BC
 	float RandomDistanceStep = 100.f; // shipping +0x1C0

@@ -22,6 +22,9 @@
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
 #include "Engine/GameInstance.h"
+#include "UA2OutOfBoundsComponent.h"
+#include "AVRPlayerController.h"
+#include "AA2TowBot.h"
 
 // Tooling: "A2.PIE" starts a Play-In-Editor session from the console / -ExecCmds (headless PIE smoke tests).
 static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
@@ -104,6 +107,39 @@ static FAutoConsoleCommand GA2PawnDumpCommand(TEXT("A2.PawnDump"), TEXT("Log the
 				UE_LOG(LogTemp, Warning, TEXT("A2PawnDump:   entity reproot=%s ts=%d"), *FVector(Entity->FrequentDataReplicationOnly.root.position).ToString(),
 					Entity->FrequentDataReplicationOnly.timestamp.seconds);
 			}
+		}
+	}
+}));
+
+// Tooling: "A2.OOBTest start|check" drives the out-of-bounds flow on the local PIE pawn: start = lose every gravity modifier and hold
+// the right big booster; check = log the component state and the tow bot.
+static FAutoConsoleCommand GA2OOBTestCommand(TEXT("A2.OOBTest"), TEXT("Drive the out-of-bounds / tow bot flow on the local PIE pawn"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	const bool bStart = Args.Num() > 0 && Args[0] == TEXT("start");
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		if (World == nullptr || Context.WorldType != EWorldType::PIE)
+		{
+			continue;
+		}
+		for (TActorIterator<AVRPawn> It(World); It; ++It)
+		{
+			AVRPawn* Pawn = *It;
+			UA2OutOfBoundsComponent* OOB = Pawn->OutOfBoundsComponent;
+			AVRPlayerController* PC = Cast<AVRPlayerController>(Pawn->GetController());
+			if (!Pawn->IsLocallyControlled() || OOB == nullptr || PC == nullptr)
+			{
+				continue;
+			}
+			if (bStart)
+			{
+				OOB->OnGravityModifiersChanged(TArray<FA2Gravity>());
+				PC->ControllerState.bRightBigBooster = true;
+			}
+			UE_LOG(LogTemp, Warning, TEXT("A2OOB: %s %s mode=%d zone=%d tick=%d duration=%.2f hold=%.2f towbot=%s"), bStart ? TEXT("start") : TEXT("check"),
+				*Pawn->GetName(), (int32)OOB->OutOfBoundsMode, (int32)OOB->ActiveZoneType, (int32)OOB->IsComponentTickEnabled(),
+				OOB->OutOfBoundsDuration, OOB->SummonTowBotDuration, *GetNameSafe(OOB->GetTowBot()));
 		}
 	}
 }));

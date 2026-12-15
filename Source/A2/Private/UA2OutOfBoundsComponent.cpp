@@ -38,6 +38,8 @@
 #include "TimerManager.h"
 #include "UA2GravityComponent.h"
 #include "CollisionQueryParams.h"
+#include "A2Log.h"
+#include "Math/RotationMatrix.h"
 
 // ctor 0x145465fa0 (default ctor via FObjectInitializer::Get)
 UA2OutOfBoundsComponent::UA2OutOfBoundsComponent()
@@ -62,9 +64,14 @@ void UA2OutOfBoundsComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	VRPawn = Cast<AVRPawn>(GetOwner());
-	// Shipping dereferences VRPawn without a null check.
-	if (VRPawn->IsLocallyControlled())
+	if (!IsValid(VRPawn))
 	{
+		UE_LOG(LogA2, Error, TEXT("UA2OutOfBoundsComponent::BeginPlay: VRPawn is invalid.")); // CL 31419, LOGREC 0x148665290
+		return;
+	}
+	if (VRPawn->IsLocallyControlled()) // vtable +0x7D8
+	{
+		LastSafeLocation = VRPawn->GetActorLocation(); // CL 31419 +0x150 <- root location
 		VRPawn->OnPlayerEnteredArenaNative.AddUObject(this, &UA2OutOfBoundsComponent::OnPlayerEnteredArena);
 		VRPawn->OnPlayerLeftArenaNative.AddUObject(this, &UA2OutOfBoundsComponent::OnPlayerLeftArena);
 
@@ -88,13 +95,17 @@ void UA2OutOfBoundsComponent::BeginPlay()
 // slot 119, 0x145477250
 void UA2OutOfBoundsComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
+	if (VRPawn == nullptr)
+	{
+		return; // CL 31419 0x14547726e: Super::EndPlay is skipped too
+	}
 	if (VRPawn->GetLocalRole() == ROLE_Authority && IsValid(TowBot))
 	{
 		TowBot->Destroy();
 		TowBot = nullptr;
 	}
 
-	if (VRPawn != nullptr && VRPawn->IsLocallyControlled())
+	if (VRPawn->IsLocallyControlled())
 	{
 		SetOutOfBoundsMode(EA2OutOfBoundsMode::None);
 		VRPawn->OnPlayerEnteredArenaNative.RemoveAll(this);
@@ -111,33 +122,14 @@ void UA2OutOfBoundsComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	Super::EndPlay(EndPlayReason);
 }
 
-// slot 121, 0x14548aa20
-// TODO(ida31419 0x14548aa20): still the CL 22284 logic. CL 31419 restructures the tick: it passes the world time (component +0xA0 world,
-// +0x6C0 TimeSeconds) instead of DeltaTime to 0x145488550 and to the new trail sampler 0x145490740 (next-sample time +0x180, period +0x184),
-// then tail-calls 0x14548fda0, where the recovery input must be held for SummonTowBotDuration (+0xFC; per-input start times +0xF4 / +0xF8)
-// before 0x145485fe0 runs in TowBot mode. The non-reflected layout behind it is not decoded yet.
+// slot 121, 0x14548aa20 (CL 31419): the samplers take the world time; the recovery input check is tail-called.
 void UA2OutOfBoundsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
-	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
-	TickBigChin(DeltaTime);         // 0x1453F9DD0[22284]
-	TickLocationHistory(DeltaTime); // 0x145488550
-
-	if (bIsOutOfBounds && bOutOfBoundsTimerFired)
-	{
-		if (AVRPlayerController* PlayerController = Cast<AVRPlayerController>(VRPawn->Controller))
-		{
-			// controller state (+0xB08): right big booster (+0xBD8 bit 2) or left brake (+0xBC8 bit 2)
-			const bool bRecoveryInputPressed = PlayerController->ControllerState.bRightBigBooster || PlayerController->ControllerState.bLeftBrake;
-			if (bRecoveryInputPressed)
-			{
-				if (OutOfBoundsMode == EA2OutOfBoundsMode::TowBot)
-				{
-					HandleOutOfBoundsRecovery();
-				}
-				bOutOfBoundsTimerFired = false;
-			}
-		}
-	}
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction); // 0x14371c670
+	const float Now = (float)GetWorld()->TimeSeconds; // world +0x6C0
+	TickBigChin(Now);         // 0x145488550
+	TickLocationHistory(Now); // 0x145490740
+	TickRecoveryInput();      // 0x14548fda0
 }
 
 // I-vtable +0x10 (0x140faad80: empty)
@@ -174,20 +166,18 @@ bool UA2OutOfBoundsComponent::SweepIsClear(const FVector& Start, const FVector& 
 	return !Hit.bBlockingHit;
 }
 
-// 0x1453f9dd0[22284]
-void UA2OutOfBoundsComponent::TickBigChin(float DeltaTime)
+// CL 31419 0x145488550
+void UA2OutOfBoundsComponent::TickBigChin(float Now)
 {
-	BigChinTimer += DeltaTime; // +0xE8
-	if (BigChinTimer < BigChinTickPeriod) // +0xEC
+	if (IsValid(TowBot) && TowBot->bGrabbed) // +0x1D0, tow bot +0x2E8
 	{
 		return;
 	}
-	BigChinTimer -= BigChinTickPeriod;
 	if (!IsValid(VRPawn))
 	{
 		return;
 	}
-	// floor contact (pawn +0x18A0); losing it records the time (+0xF4)
+	// floor contact (pawn +0x15B8); losing it records the time (+0xEC). Shipping also copies the pawn's floor hit (+0x14C0) and drops it.
 	const bool bColliding = VRPawn->bLowerBodyColliding;
 	if (bColliding != bLowerBodyCollidingCached)
 	{
@@ -197,105 +187,85 @@ void UA2OutOfBoundsComponent::TickBigChin(float DeltaTime)
 			LostFloorContactTime = (float)GetWorld()->TimeSeconds;
 		}
 	}
-	const USceneComponent* Root = VRPawn->GetRootComponent(); // +0x1A8
-	const FVector RootLocation = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector;
-	const FVector Up = Root != nullptr ? Root->GetUpVector() : FVector::UpVector;
-	if (bLowerBodyCollidingCached)
+	if (!bLowerBodyCollidingCached || Now < NextBigChinTime) // +0xE4
 	{
-		// the spot 2.1 player radii above the player is remembered as safe when a sphere fits there
-		const FVector Probe = RootLocation + Up * (PlayerSphereRadius * 2.1);
-		FHitResult Hit;
-		if (SweepIsClear(Probe, Probe + FVector(0.01, 0.01, 0.01), Hit))
-		{
-			LastSafeLocation = Probe; // +0x130
-		}
+		return;
 	}
-	if (ActiveZoneType == EA2PlayerZoneType::Station && !bIsOutOfBounds && !bTrackLocationHistory && !bLowerBodyCollidingCached)
+	NextBigChinTime = Now + BigChinTickPeriod; // +0xE0
+	const USceneComponent* Root = VRPawn->GetRootComponent(); // +0x1B0
+	const FVector RootLocation = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector;
+	const FVector Up = Root != nullptr ? Root->GetUpVector() : FVector::UpVector; // 0x1437cfec0
+	// the spot one player radius above the player is remembered as safe when a sphere fits there
+	const FVector Probe = RootLocation + Up * PlayerSphereRadius; // +0x1B8
+	FHitResult Hit;
+	if (SweepIsClear(Probe, Probe - Up * 0.01, Hit, -1.f))
 	{
-		// nothing below the player along gravity (or -up without gravity) within TraceDownDistance: start the history trail
-		FVector Down = VRPawn->GravityComponent->GetGravityDir(); // pawn +0x930
-		if (FMath::Abs(Down.X) <= 1e-4 && FMath::Abs(Down.Y) <= 1e-4 && FMath::Abs(Down.Z) <= 1e-4)
-		{
-			Down = -Up;
-		}
-		FHitResult Hit;
-		if (SweepIsClear(RootLocation, RootLocation + Down * TraceDownDistance, Hit)) // +0xF8
-		{
-			bTrackLocationHistory = true;
-		}
+		LastSafeLocation = Probe; // +0x150
 	}
 }
 
-// 0x145488550
-void UA2OutOfBoundsComponent::TickLocationHistory(float DeltaTime)
+// CL 31419 0x145490740
+void UA2OutOfBoundsComponent::TickLocationHistory(float Now)
 {
-	const bool bTowBotHeld = IsValid(TowBot) && TowBot->bGrabbed; // +0x1D0, tow bot +0x2C8
+	const bool bTowBotHeld = IsValid(TowBot) && TowBot->bGrabbed; // +0x1D0, tow bot +0x2E8
 	if (!bTowBotHeld)
 	{
 		const bool bFloorLostLongAgo = LostFloorContactTime <= 0.f || (float)(GetWorld()->TimeSeconds - LostFloorContactTime) >= 1.0f;
-		if (bFloorLostLongAgo && !bIsOutOfBounds)
+		// back on the floor with a trail recorded: the trail is no longer needed
+		if (bFloorLostLongAgo && !bIsOutOfBounds && bLowerBodyCollidingCached && LocationHistory.Num() > 0)
 		{
-			if (!bTrackLocationHistory)
+			bTrackLocationHistory = false;
+			LocationHistory.Empty();
+			RecoveryPath.Empty();
+			if (VRPawn != nullptr)
 			{
-				return;
-			}
-			// back on the floor with a trail recorded: the trail is no longer needed
-			if (bLowerBodyCollidingCached && LocationHistory.Num() > 0)
-			{
-				bTrackLocationHistory = false;
-				LocationHistory.Empty();
-				RecoveryPath.Empty();
-				UpdateRecoveryPath();
+				if (TowBot != nullptr)
+				{
+					TowBot->SetPathToFollow(RecoveryPath); // 0x145473500
+				}
+				if (VRPawn->GetLocalRole() != ROLE_Authority)
+				{
+					VRPawn->Server_SetOptimizedPathToFollow(TArray<FVector_NetQuantize>()); // 0x1453a61b0 with the empty RecoveryPath
+				}
 			}
 		}
 	}
-	if (!bTrackLocationHistory)
+	if (!bTrackLocationHistory) // +0x148
 	{
 		return;
 	}
-	LocationHistoryTimer += DeltaTime; // +0x160
-	if (LocationHistoryTimer < LocationHistoryTickPeriod) // +0x164
+	if (Now < NextLocationHistoryTime) // +0x180
 	{
 		return;
 	}
-	LocationHistoryTimer -= LocationHistoryTickPeriod;
+	NextLocationHistoryTime = Now + LocationHistoryTickPeriod; // +0x184
 
 	const USceneComponent* Root = VRPawn->GetRootComponent();
 	const FVector PlayerLocation = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector;
-	bool bAdded = false;
+	bool bChanged = false;
 	if (LocationHistory.Num() <= 0)
 	{
 		LastHistoryCandidate = LastSafeLocation;
 		CurrentRandomDistance = InitialRandomDistance;
 		LocationHistory.Add(LastSafeLocation);
-		bAdded = true;
+		bChanged = true;
 	}
 	else
 	{
-		const FVector Last = LocationHistory.Last();
 		FHitResult Hit;
-		SweepIsClear(Last, PlayerLocation, Hit);
+		SweepIsClear(LocationHistory.Last(), PlayerLocation, Hit, -1.f);
 		if (Hit.bBlockingHit)
 		{
 			// the player lost sight of the last point: add the last visible candidate, or (when that is the last point
 			// itself) try a random point around it that sees both the player and the last point
 			bool bHaveCandidate = true;
+			const FVector Last = LocationHistory.Last();
 			if (FVector::DistSquared(Last, LastHistoryCandidate) <= 100.0)
 			{
-				FVector Dir;
-				double LengthSquared;
-				do
+				const FVector Candidate = Last + FMath::VRand() * CurrentRandomDistance; // +0x1BC
+				if (!SweepIsClear(PlayerLocation, Candidate, Hit, -1.f) || !SweepIsClear(LocationHistory.Last(), Candidate, Hit, -1.f))
 				{
-					Dir.X = FMath::FRand() * 2.f - 1.f;
-					Dir.Y = FMath::FRand() * 2.f - 1.f;
-					Dir.Z = FMath::FRand() * 2.f - 1.f;
-					LengthSquared = Dir.SizeSquared();
-				}
-				while (LengthSquared > 1.0 || LengthSquared < 1e-4);
-				const FVector Candidate = Last + Dir * (1.0 / FMath::Sqrt(LengthSquared)) * CurrentRandomDistance;
-				if (!SweepIsClear(PlayerLocation, Candidate, Hit) || !SweepIsClear(Candidate, LocationHistory.Last(), Hit))
-				{
-					CurrentRandomDistance = FMath::Min(RandomDistanceStep + CurrentRandomDistance, MaximumRandomDistanceToTry); // +0x1C0, +0x168
+					CurrentRandomDistance = FMath::Min(CurrentRandomDistance + RandomDistanceStep, MaximumRandomDistanceToTry); // +0x1C0, +0x188
 					bHaveCandidate = false;
 				}
 				else
@@ -306,58 +276,86 @@ void UA2OutOfBoundsComponent::TickLocationHistory(float DeltaTime)
 			if (bHaveCandidate)
 			{
 				LocationHistory.Add(LastHistoryCandidate);
-				bAdded = true;
+				bChanged = true;
 			}
 		}
 		else
 		{
 			LastHistoryCandidate = PlayerLocation;
-			CurrentRandomDistance = InitialRandomDistance;
+			CurrentRandomDistance = InitialRandomDistance; // +0x1C4
 		}
 	}
-	const bool bTrimmed = TrimLocationHistoryToVisible(); // inlined in shipping (same loop as 0x1453F1770[22284])
-	if (bAdded || bTrimmed)
+	// inlined: drop every point after the first one the player can see
+	if (LocationHistory.Num() != 0)
 	{
-		UpdateRecoveryPath();
-	}
-}
-
-// 0x1453f1770[22284]
-bool UA2OutOfBoundsComponent::TrimLocationHistoryToVisible()
-{
-	if (LocationHistory.Num() == 0)
-	{
-		return false;
-	}
-	const USceneComponent* Root = VRPawn->GetRootComponent();
-	const FVector PlayerLocation = Root != nullptr ? Root->GetComponentLocation() : FVector::ZeroVector;
-	int32 Visible = INDEX_NONE;
-	for (int32 Index = 0; Index < LocationHistory.Num(); ++Index)
-	{
-		FHitResult Hit;
-		if (SweepIsClear(LocationHistory[Index], PlayerLocation, Hit))
+		const FVector Current = (Root != nullptr) ? VRPawn->GetRootComponent()->GetComponentLocation() : FVector::ZeroVector;
+		for (int32 Index = 0; Index < LocationHistory.Num(); ++Index)
 		{
-			Visible = Index;
-			break;
+			FHitResult Hit;
+			if (SweepIsClear(LocationHistory[Index], Current, Hit, -1.f))
+			{
+				const int32 FirstRemoved = Index + 1;
+				if (FirstRemoved < LocationHistory.Num())
+				{
+					LocationHistory.RemoveAt(FirstRemoved, LocationHistory.Num() - FirstRemoved); // shrinks (0x140ffe9b0)
+					bChanged = true;
+				}
+				break;
+			}
 		}
 	}
-	if (Visible == INDEX_NONE)
+	if (bChanged)
 	{
-		return false;
+		UpdateRecoveryPath(LocationHistory); // 0x1454849d0
 	}
-	const int32 FirstRemoved = Visible + 1;
-	if (FirstRemoved < 0 || FirstRemoved >= LocationHistory.Num())
-	{
-		return false;
-	}
-	LocationHistory.RemoveAt(FirstRemoved, LocationHistory.Num() - FirstRemoved);
-	return true;
 }
 
-// 0x1453f5350[22284]
-void UA2OutOfBoundsComponent::UpdateRecoveryPath()
+// CL 31419 0x14548fda0 (no shipping name): the recovery runs once one of the two inputs has been held for SummonTowBotDuration.
+void UA2OutOfBoundsComponent::TickRecoveryInput()
 {
-	RecoveryPath = LocationHistory; // +0x190 <- +0x118
+	if (!bIsOutOfBounds || !bOutOfBoundsTimerFired) // +0x1A0, +0xD0
+	{
+		return;
+	}
+	AVRPlayerController* PlayerController = Cast<AVRPlayerController>(VRPawn->Controller); // pawn +0x2D8
+	if (PlayerController == nullptr)
+	{
+		return;
+	}
+	const bool bRight = PlayerController->ControllerState.bRightBigBooster; // controller +0xAE8 bit 0
+	const bool bLeft = PlayerController->ControllerState.bLeftBrake;        // controller +0xAB8 bit 0
+	const float Now = (float)GetWorld()->TimeSeconds;
+	auto HoldReached = [this, Now](bool bHeld, float& Deadline)
+	{
+		if (!bHeld)
+		{
+			Deadline = 0.f;
+			return false;
+		}
+		if (!(Deadline > 0.f))
+		{
+			Deadline = Now + SummonTowBotDuration; // +0xFC
+		}
+		return Now >= Deadline;
+	};
+	if (HoldReached(bRight, RightRecoveryHoldDeadline) || HoldReached(bLeft, LeftRecoveryHoldDeadline)) // +0xF8, then +0xF4
+	{
+		LeftRecoveryHoldDeadline = 0.f;
+		RightRecoveryHoldDeadline = 0.f;
+		if (OutOfBoundsMode == EA2OutOfBoundsMode::TowBot)
+		{
+			HandleOutOfBoundsRecovery(); // 0x145485fe0
+		}
+		bOutOfBoundsTimerFired = false;
+	}
+}
+
+
+
+// CL 31419 0x1454849d0 (also the server side of AVRPawn::Server_SetOptimizedPathToFollow, 0x1455c42b0)
+void UA2OutOfBoundsComponent::UpdateRecoveryPath(const TArray<FVector>& Path)
+{
+	RecoveryPath = Path; // +0x190
 	if (VRPawn == nullptr)
 	{
 		return;
@@ -368,13 +366,13 @@ void UA2OutOfBoundsComponent::UpdateRecoveryPath()
 	}
 	if (VRPawn->GetLocalRole() != ROLE_Authority)
 	{
-		TArray<FVector_NetQuantize> NetPath;
+		TArray<FVector_NetQuantize> NetPath; // shipping passes RecoveryPath itself (same element layout)
 		NetPath.Reserve(RecoveryPath.Num());
 		for (const FVector& Point : RecoveryPath)
 		{
 			NetPath.Add(FVector_NetQuantize(Point));
 		}
-		VRPawn->Server_SetOptimizedPathToFollow(NetPath); // 0x14534C720[22284]
+		VRPawn->Server_SetOptimizedPathToFollow(NetPath); // 0x1453a61b0
 	}
 }
 
@@ -383,34 +381,35 @@ void UA2OutOfBoundsComponent::HandleOutOfBoundsRecovery()
 {
 	if (GetOwner()->GetLocalRole() != ROLE_Authority)
 	{
-		AVRPlayerController* PlayerController = Cast<AVRPlayerController>(VRPawn->Controller); // pawn +0x2D0
+		AVRPlayerController* PlayerController = Cast<AVRPlayerController>(VRPawn->Controller); // pawn +0x2D8
 		if (IsValid(PlayerController))
 		{
-			PlayerController->Server_OwningConnectionInteraction(this, 0); // 0x14542fb20 -> OnServerOwningConnectionInteraction
+			PlayerController->Server_OwningConnectionInteraction(this, 0); // 0x1455d5850 -> OnServerOwningConnectionInteraction
 		}
 		return;
 	}
-	if (IsValid(TowBot))
+	if (TowBot != nullptr && IsValid(TowBot))
 	{
 		return;
 	}
-	TrimLocationHistoryToVisible(); // 0x1453F1770[22284]
-	if (TowBotClass == nullptr) // +0x1D8
+	if (TowBotClass == nullptr || !TowBotClass->IsChildOf(AA2TowBot::StaticClass())) // +0x1D8 (CL 31419: no log, no trail trim)
 	{
-		UE_LOG(LogTemp, Warning, TEXT("UA2OutOfBoundsComponent: TowBotClass is not set")); // shipping logs (category byte_149C5C200, verbosity >= 3)
 		return;
 	}
 	FActorSpawnParameters SpawnParams;
 	SpawnParams.Owner = VRPawn;
 	SpawnParams.Instigator = VRPawn;
 	SpawnParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-	// shipping also sets bit 6 of the bitfield byte at FActorSpawnParameters +0x34 (exact flag not identified)
-	// spawned DistanceToSpawnTowBotInFrontOfPlayer ahead of the head, facing the player
-	const FTransform& Head = VRPawn->GetFragmentHeadTransWorld(); // 0x1454EA210[22284]
+	SpawnParams.ObjectFlags |= RF_Transient; // +0x34 |= 0x40
+	// spawned DistanceToSpawnTowBotInFrontOfPlayer ahead of the head, facing the player with the pawn's up
+	const FTransform& Head = VRPawn->GetFragmentHeadTransWorld(); // 0x1455b1790
 	const FVector Forward = Head.GetRotation().RotateVector(FVector::ForwardVector);
+	const USceneComponent* Root = VRPawn->GetRootComponent();
+	const FVector Up = Root != nullptr ? Root->GetUpVector() : FVector::UpVector;
+	const FQuat Rotation = FRotationMatrix::MakeFromXZ(Forward * -1.0, Up).ToQuat(); // 0x1430c42d0 / 0x1410b26e0
 	const FVector Location = Head.GetTranslation() + Forward * DistanceToSpawnTowBotInFrontOfPlayer; // +0x1C8
-	const FTransform SpawnTransform((-Forward).Rotation().Quaternion(), Location, FVector::OneVector);
-	TowBot = GetWorld()->SpawnActor<AA2TowBot>(TowBotClass, SpawnTransform, SpawnParams); // +0x1D0
+	const FTransform SpawnTransform(Rotation, Location, FVector::OneVector);
+	TowBot = GetWorld()->SpawnActor<AA2TowBot>(TowBotClass, SpawnTransform, SpawnParams); // 0x143aaa9a0 -> +0x1D0
 }
 
 // 0x145484a40

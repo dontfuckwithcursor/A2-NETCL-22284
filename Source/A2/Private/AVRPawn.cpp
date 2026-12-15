@@ -8285,8 +8285,8 @@ void AVRPawn::Server_SetHeartCoreProxyVisibility_Implementation(const bool bIsVi
 // native thunk 0x1453ae040 -> vtable slot 325 (sub_145503170)
 void AVRPawn::Server_SetOptimizedPathToFollow_Implementation(const TArray<FVector_NetQuantize>& NewPathToFollow)
 {
-	// shipping ignores NewPathToFollow: the server rebuilds the path from its own out-of-bounds history (+0x1F90, 0x1453F5350[22284])
-	OutOfBoundsComponent->UpdateRecoveryPath();
+	// CL 31419 impl 0x1455c42b0: the out-of-bounds component (+0x1A38) takes the client's path (0x1454849d0; FVector_NetQuantize is an FVector)
+	OutOfBoundsComponent->UpdateRecoveryPath(TArray<FVector>(NewPathToFollow));
 }
 
 // native thunk 0x1453ae0e0
