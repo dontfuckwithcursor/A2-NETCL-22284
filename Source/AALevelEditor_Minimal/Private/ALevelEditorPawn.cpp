@@ -43,14 +43,17 @@
 ALevelEditorPawn::FOnWorldTimeUpdated ALevelEditorPawn::OnWorldTimeUpdated;
 // Shared body of the five lock RPCs: the vtable slots 0x880 (Client_LockedObject), 0x888 (Client_ObjectUnlocked),
 // 0x898 (Client_SuccessfullyLockedObject), 0x8A0 (Server_AttemptLockObject) and 0x8A8 (Server_UnlockObject) all point at the one
-// COMDAT-folded function 0x14530a030: GetWorld() (0x1434fbf50) -> GetSubsystem<USandboxEngine> (0x1446b2f20[22284]) ->
-// objectMap (+0x2A0, TMap<FString, UPrefabComponent*>, 32-byte pairs).FindId by GetTypeHash(idx) (0x140fcd460 / 0x141012b60),
-// and the result is discarded. Whatever the original bodies did with the found component was compiled out of the shipping
-// build (it does not even null-check the subsystem); the lookup is kept so the behaviour matches.
+// COMDAT-folded function 0x14530a030. CL 31419: GetWorld() (0x1434fbf50) -> GetSubsystem<USandboxEngine> (0x14473bd00, result unused),
+// then idx is parsed as the object's FGuid (FGuid::Parse 0x1410fbde0; zero on failure) and the result is discarded. Whatever the
+// original bodies did with it was compiled out of the shipping build.
 static void LevelEditorLockLookup(const ALevelEditorPawn* Pawn, const FString& idx)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	(void)Pawn->GetWorld()->GetSubsystem<USandboxEngine>();
+	FGuid ObjectId;
+	if (!FGuid::Parse(FString(idx), ObjectId))
+	{
+		ObjectId = FGuid();
+	}
 }
 // slot 62, 0x14530b430
 void ALevelEditorPawn::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
@@ -329,20 +332,3 @@ ALevelEditorPawn::ALevelEditorPawn()
 	SetReplicatingMovement(true);       // 0x143510ad0
 	PlayerQuestComponent = CreateDefaultSubobject<UA2PlayerQuestComponent>(TEXT("PlayerQuestComponent")); // +0x430
 }
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// Shared body of the five lock RPCs: the vtable slots 0x880 (Client_LockedObject), 0x888 (Client_ObjectUnlocked),
-// 0x898 (Client_SuccessfullyLockedObject), 0x8A0 (Server_AttemptLockObject) and 0x8A8 (Server_UnlockObject) all point at the one
-// COMDAT-folded function 0x14530a030: GetWorld() (0x1434fbf50) -> GetSubsystem<USandboxEngine> (0x1446b2f20[22284]) ->
-// objectMap (+0x2A0, TMap<FString, UPrefabComponent*>, 32-byte pairs).FindId by GetTypeHash(idx) (0x140fcd460 / 0x141012b60),
-// and the result is discarded. Whatever the original bodies did with the found component was compiled out of the shipping
-// build (it does not even null-check the subsystem); the lookup is kept so the behaviour matches.
-static void LevelEditorLockLookup(const ALevelEditorPawn* Pawn, const FString& idx)
-{
-	USandboxEngine* SandboxEngine = Pawn->GetWorld()->GetSubsystem<USandboxEngine>();
-	if (SandboxEngine) // NOTE: shipping has no null check here; added to avoid a null dereference.
-	{
-		(void)SandboxEngine->objectMap.Find(idx);
-	}
-}
-#endif // CL 22284 reference (stubbed)
