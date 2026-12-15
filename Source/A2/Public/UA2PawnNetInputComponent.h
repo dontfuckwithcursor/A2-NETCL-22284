@@ -61,6 +61,8 @@ public:
 	/** CL 31419 0x1454eaa60: quantizes Input and inserts it in frame order (an existing frame is only replaced with bOverwrite);
 	 *  bOutReplacedReal is set when that frame already held a real (not missed) input. */
 	bool AddInput(FBallSimPlayerInputs& Input, bool bOverwrite, bool& bOutReplacedReal);
+	/** CL 31419 0x1454fc7d0 (name INFERRED): AddInput for NewInputBuffer, against the rollback manager's frame. */
+	bool AddNewInput(FRollbackPlayerInputs& Input, bool bOverwrite, bool& bOutReplacedReal);
 	/** CL 31419 0x1454f57e0: samples the pawn's head, hands, chest and velocities into Input for Frame. */
 	void GenerateInput(FBallSimPlayerInputs& Input, int32 Frame);
 	/** CL 31419 0x14550adf0: drops inputs at least InputHistorySeconds of frames older than Frame. */

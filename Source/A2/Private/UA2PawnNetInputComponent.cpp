@@ -31,8 +31,29 @@ void UA2PawnNetInputComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProper
 // native thunk 0x145329290
 void UA2PawnNetInputComponent::Client_NewSendOtherPlayerInputs_Implementation(uint8 PlayerIndex, const FFastRollbackPlayerInputs& FastInputs)
 {
-	// TODO(ida31419 stub): impl 0x1454f11c0 expands FastInputs into an FRollbackPlayerInputs and adds it to the other pawn's NewInputBuffer
-	// (0x1454fc7d0); the AA2RollbackManager player rollback it feeds is not reconstructed. CODE_DEVIATIONS D-31419-STUBS.
+	// impl 0x1454f11c0: another player's rollback input, relayed by the server in its compact form.
+	if (!EnsureManagers())
+	{
+		return;
+	}
+	AVRPawn* Other = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndex); // 0x1455b26f0
+	if (!IsValid(Other))
+	{
+		return;
+	}
+	FRollbackPlayerInputs Inputs; // 0x145390ee0
+	Inputs.CommandFrame = FastInputs.CommandFrame;
+	Inputs.FinalPosition = FastInputs.FinalPosition;
+	Inputs.FinalRotation = FastInputs.FinalRotation.ToQuat(); // 0x145370bd0
+	Inputs.FinalVelocity = FastInputs.FinalVelocity;
+	Inputs.LeftHand.Position = FastInputs.LeftHandPosition;
+	Inputs.LeftHand.Rotation = FastInputs.LeftHandRotation;
+	Inputs.RightHand.Position = FastInputs.RightHandPosition;
+	Inputs.RightHand.Rotation = FastInputs.RightHandRotation;
+	Inputs.BodyPos = FastInputs.BodyPos;
+	Inputs.BodyRot = FastInputs.BodyRot;
+	bool bReplacedReal = false;
+	Other->NetInputComponent->AddNewInput(Inputs, false, bReplacedReal); // +0x1668
 }
 
 // native thunk 0x1453293a0
@@ -346,6 +367,46 @@ FBallSimPlayerInputs UA2PawnNetInputComponent::GetInputForFrame(int32 Frame, boo
 		AddInput(Result, true, bReplacedReal); // the server keeps what it simulated with
 	}
 	return Result;
+}
+
+// CL 31419 0x1454fc7d0
+bool UA2PawnNetInputComponent::AddNewInput(FRollbackPlayerInputs& Input, bool bOverwrite, bool& bOutReplacedReal)
+{
+	bOutReplacedReal = false;
+	if (!EnsureManagers())
+	{
+		return false;
+	}
+	const int32 Frame = RollbackManager->Frame; // +0xB0, +0x2B8
+	if (FMath::Abs(Frame - Input.CommandFrame) > 100)
+	{
+		return false;
+	}
+	TrimNewInputBuffer(Frame); // 0x1454fcf60
+	Input.Quantize(); // 0x14550ed10
+	for (int32 Index = 0; Index < NewInputBuffer.Num(); ++Index) // +0x2B0
+	{
+		if (NewInputBuffer[Index].CommandFrame == Input.CommandFrame)
+		{
+			if (!NewInputBuffer[Index].bMissedInput)
+			{
+				bOutReplacedReal = true;
+			}
+			if (bOverwrite)
+			{
+				NewInputBuffer[Index] = Input;
+				return true;
+			}
+			return false;
+		}
+		if (NewInputBuffer[Index].CommandFrame > Input.CommandFrame)
+		{
+			NewInputBuffer.Insert(Input, Index); // 0x1454fa550
+			return true;
+		}
+	}
+	NewInputBuffer.Add(Input);
+	return true;
 }
 
 // CL 31419 0x1454eaa60
