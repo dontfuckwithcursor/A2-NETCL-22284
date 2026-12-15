@@ -27,6 +27,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	FGuid QuestID; // 0x00C4
 
+	virtual void BeginPlay() override; // slot 118, 0x144707430
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 119, 0x1447094a0
+
 	UFUNCTION(BlueprintPure, Category="A2")
 	uint8 GetProgressOnLocalClient() const; // thunk 0x144718600
 	UFUNCTION(BlueprintPure, Category="A2")
