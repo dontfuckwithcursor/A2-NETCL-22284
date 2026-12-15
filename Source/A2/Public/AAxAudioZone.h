@@ -31,6 +31,7 @@ public:
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FLocalPlayerChangedAudioZone LocalPlayerChangedAudioZone; // 0x0318
 
+	AAxAudioZone(const FObjectInitializer& ObjectInitializer); // 0x1453e0460
 	UFUNCTION()
 	void OnOverlapBegin(UPrimitiveComponent* OverlappedComp, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult); // thunk 0x1453582c0
 	UFUNCTION()

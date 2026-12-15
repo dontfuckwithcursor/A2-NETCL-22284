@@ -21,6 +21,10 @@ public:
 	bool StopWhenOwnerIsDestroyed = false; // 0x02A8
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool AutoPost = false; // 0x02A9
+	bool bNonReflected_2AA = false; // 0x02AA (cleared by the ctor; use not yet traced)
+	FCriticalSection NonReflectedLock_2B0; // 0x02B0 (InitializeCriticalSectionAndSpinCount(.., 4000) in the ctor; use not yet traced)
+
+	AAxAmbientSound(const FObjectInitializer& ObjectInitializer); // 0x1453e0330
 
 	UFUNCTION(BlueprintCallable, BlueprintCosmetic, Category="A2")
 	void StartAmbientSound(); // thunk 0x145358a90

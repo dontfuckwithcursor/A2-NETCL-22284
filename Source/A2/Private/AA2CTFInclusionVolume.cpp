@@ -4,6 +4,18 @@
 #include "AVRPawn.h"
 #include "TimerManager.h"
 #include "UA2CTFParticipantComponent.h"
+#include "Components/BoxComponent.h"
+
+// ctor 0x145429cf0
+AA2CTFInclusionVolume::AA2CTFInclusionVolume()
+{
+	bReplicates = false;                                // +0x67 &= 0xF7
+	bGenerateOverlapEventsDuringLevelStreaming = true;  // +0x66 |= 0x40
+	PrimaryActorTick.bCanEverTick = false;              // +0x3A &= 0xFD
+	Volume = CreateDefaultSubobject<UBoxComponent>(TEXT("Volume")); // +0x2A0 (not made the root in shipping)
+	Volume->OnComponentBeginOverlap.AddDynamic(this, &AA2CTFInclusionVolume::OnEnteredVolume); // sparse +0x4F1, 0x1453e7240
+	Volume->OnComponentEndOverlap.AddDynamic(this, &AA2CTFInclusionVolume::OnLeftVolume);       // sparse +0x4F2, 0x1453e72e0
+}
 
 // native thunk 0x145314cd0
 void AA2CTFInclusionVolume::OnEnteredVolume(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

@@ -25,6 +25,7 @@ public:
 	UPROPERTY(Transient)
 	TArray<FReplicatedFrequentData> FrequentDataArray; // 0x02C8
 
+	AA2PlayerEntityNetManager(); // 0x1454a5960
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override; // CL 31419 shipping override
 };

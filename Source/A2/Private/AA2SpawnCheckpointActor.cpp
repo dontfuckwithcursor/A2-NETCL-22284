@@ -7,6 +7,29 @@
 #include "Engine/World.h"
 #include "AkGameplayStatics.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Engine/CollisionProfile.h"
+
+// ctor 0x14542bbb0
+AA2SpawnCheckpointActor::AA2SpawnCheckpointActor()
+{
+	PrimaryActorTick.bCanEverTick = false;          // +0x3A &= 0xF9
+	PrimaryActorTick.bStartWithTickEnabled = false;
+	PodMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("PodMesh")); // +0x2C8
+	PodMeshComponent->SetMobility(EComponentMobility::Static);  // vtable +0x5A8
+	RootComponent = PodMeshComponent;                           // +0x1B0
+	PodMeshComponent->SetGenerateOverlapEvents(false);          // 0x143796f90
+	DoorMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("DoorMesh")); // +0x2C0
+	DoorMeshComponent->SetMobility(EComponentMobility::Static);
+	DoorMeshComponent->SetupAttachment(PodMeshComponent);       // 0x1437e2330
+	DoorMeshComponent->SetGenerateOverlapEvents(false);
+	SpawnTransformCapsuleComponent = CreateDefaultSubobject<UCapsuleComponent>(TEXT("SpawnTransformCapsule")); // +0x2D0
+	SpawnTransformCapsuleComponent->SetMobility(EComponentMobility::Static);
+	SpawnTransformCapsuleComponent->SetupAttachment(RootComponent);
+	SpawnTransformCapsuleComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // vtable +0x738, 0x149b1ac70
+	SpawnTransformCapsuleComponent->SetGenerateOverlapEvents(false);
+	bReplicates = true;                             // +0x67 |= 8
+}
 
 void AA2SpawnCheckpointActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {

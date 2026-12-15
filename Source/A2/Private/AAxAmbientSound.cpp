@@ -2,6 +2,18 @@
 #include "UAxSoundComponent.h"
 #include "Wwise/Stats/AkAudio.h"
 
+// ctor 0x1453e0330
+AAxAmbientSound::AAxAmbientSound(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	StopWhenOwnerIsDestroyed = true;  // +0x2A8/+0x2A9 = 0x0101
+	AutoPost = true;
+	bNonReflected_2AA = false;        // +0x2AA
+	PrimaryActorTick.bCanEverTick = false; // +0x3A &= 0xFD
+	SoundComponent = ObjectInitializer.CreateDefaultSubobject<UAxSoundComponent>(this, TEXT("AmbientSound0")); // +0x2A0, 0x14138adc0
+	RootComponent = SoundComponent;   // +0x1B0
+}
+
 // native thunk 0x145358a90
 // CL 31419 BeginPlay override (bp1.c)
 void AAxAmbientSound::BeginPlay()

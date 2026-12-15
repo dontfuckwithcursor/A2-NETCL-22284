@@ -51,6 +51,8 @@ public:
 	UPROPERTY(Replicated)
 	TObjectPtr<AVRPawn> PlantPawn; // 0x06D0
 
+	ACTFBall(); // 0x14542d190
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override; // slot 114, 0x145435a90
 	/** shipping 0x14544f380 (name INFERRED; called by AVRPawn::Server_NotifyBallGrabbed_Implementation 0x1455c3100). */

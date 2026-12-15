@@ -29,6 +29,8 @@ public:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Instanced, Category="A2")
 	TObjectPtr<UA2EntityRenderer> EntityRenderer; // 0x0308
 
+	ABallRenderer(); // 0x14551f160
+
 	virtual void BeginPlay() override; // slot 114, 0x145525790
 	/** CL 31419 0x145523bd0 (name INFERRED; caller UA2BallEntity::UpdateBallRenderer): stores Data, moves the actor to it (bMove, not hidden),
 	 *  shows or hides the meshes and applies the scale. */

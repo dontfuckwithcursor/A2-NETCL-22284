@@ -1,6 +1,23 @@
 #include "AAxAudioZone.h"
 #include "GameFramework/Pawn.h"
 #include "Algo/Sort.h"
+#include "Components/BrushComponent.h"
+
+// ctor 0x1453e0460 (Super = AAkSpatialAudioVolume 0x1452b73d0)
+AAxAudioZone::AAxAudioZone(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	AudioZoneName = TEXT("AudioZone"); // +0x300
+	Volume = 0.f;                      // +0x310
+	if (UBrushComponent* Brush = GetBrushComponent()) // +0x2B8
+	{
+		UE_LOG(LogTemp, Warning, TEXT("BrushComponent exists: %s"), *Brush->GetName()); // record 0x148655e28 (AxAudioZone.cpp:15)
+	}
+	else
+	{
+		UE_LOG(LogTemp, Error, TEXT("BrushComponent is NULL!")); // record 0x148655ec0 (:19)
+	}
+}
 
 // shipping 0x1453fcbb0: the audio zones the pawn now overlaps (on leave, minus this zone), sorted by ascending Volume (+0x310;
 // Algo::Sort 0x1453d7ab0)

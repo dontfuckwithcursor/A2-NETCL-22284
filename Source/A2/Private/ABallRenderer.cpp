@@ -1,5 +1,21 @@
 #include "ABallRenderer.h"
 #include "UA2BatchableStaticMeshComponent.h"
+#include "UA2EntityRenderer.h"
+
+// ctor 0x14551f160
+ABallRenderer::ABallRenderer()
+{
+	PrimaryActorTick.bCanEverTick = false;   // +0x3A &= 0xFD
+	RootSceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootComponent")); // +0x2F0
+	RootComponent = RootSceneComponent;      // +0x1B0
+	BallMeshComponent = CreateDefaultSubobject<UA2BatchableStaticMeshComponent>(TEXT("Mesh")); // +0x2F8
+	BallMeshComponent->SetupAttachment(RootComponent); // 0x1437e2330
+	BallMeshComponent->SetHiddenInGame(true); // shipping sets the bit inline: +0x195 |= 8 (bHiddenInGame, fork-shifted)
+	OutlineMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Outline")); // +0x300
+	OutlineMeshComponent->SetupAttachment(RootComponent);
+	EntityRenderer = CreateDefaultSubobject<UA2EntityRenderer>(TEXT("EntityRenderer")); // +0x308
+}
+#include "UA2BatchableStaticMeshComponent.h"
 #include "UA2GameObjectSceneManagerComponent.h"
 #include "Components/StaticMeshComponent.h"
 

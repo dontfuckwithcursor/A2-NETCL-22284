@@ -34,6 +34,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Replicated, Category="A2")
 	int32 TeamIndex = 0; // 0x02CC
 
+	AA2CTFBase(); // 0x145429a30
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")

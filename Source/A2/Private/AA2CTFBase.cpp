@@ -8,6 +8,20 @@
 #include "UA2PlayerTeamComponent.h"
 #include "UBasicBoostComponent.h"
 
+// ctor 0x145429a30
+AA2CTFBase::AA2CTFBase()
+{
+	bReplicates = true;                 // +0x67 |= 8
+	TeamColor = FColor(0, 0, 0, 255);   // +0x2C8 = 0xFF000000 (0x147408cf0)
+	TeamIndex = -1;                     // +0x2CC
+	TeamBoundary = CreateDefaultSubobject<USphereComponent>(TEXT("Team Boundary")); // +0x2A0
+	SetRootComponent(TeamBoundary);     // 0x143510cc0
+	TeamBoundary->SetGenerateOverlapEvents(true);                 // 0x143796f90
+	TeamBoundary->SetMobility(EComponentMobility::Stationary);    // vtable +0x5A8, edx = 1
+	TeamBoundary->OnComponentBeginOverlap.AddDynamic(this, &AA2CTFBase::OnEnteredTeamBoundary); // sparse +0x4F1, 0x1453e7240
+	TeamBoundary->OnComponentEndOverlap.AddDynamic(this, &AA2CTFBase::OnLeftTeamBoundary);       // sparse +0x4F2, 0x1453e72e0
+}
+
 void AA2CTFBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);

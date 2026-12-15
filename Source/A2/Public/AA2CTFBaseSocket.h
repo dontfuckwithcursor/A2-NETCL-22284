@@ -16,4 +16,6 @@ class A2_API AA2CTFBaseSocket : public AActor
 public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	double PlantRadius = 0.0; // 0x02A0
+
+	AA2CTFBaseSocket(); // 0x145429ca0
 };

@@ -3,6 +3,32 @@
 #include "Engine/TextureRenderTarget2D.h"
 #include "Components/StaticMeshComponent.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Engine/StaticMesh.h"
+#include "UObject/ConstructorHelpers.h"
+
+// ctor 0x14555d500
+AAxWidgetView::AAxWidgetView()
+{
+	PrimaryActorTick.bCanEverTick = true;          // +0x3A |= 6
+	PrimaryActorTick.bStartWithTickEnabled = true;
+	Root = CreateDefaultSubobject<USceneComponent>(TEXT("AxWidgetView Root")); // +0x2A8
+	RootComponent = Root;                          // +0x1B0
+	PlaneMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("AxWidgetView Mesh")); // +0x2B0
+	PlaneMesh->SetupAttachment(Root);              // 0x1437e2330
+	ConstructorHelpers::FObjectFinder<UStaticMesh> PlaneFinder(TEXT("/Game/Developers/MarkPutong/Meshes/SM_WidgetPlane.SM_WidgetPlane"));
+	if (PlaneFinder.Object != nullptr)
+	{
+		PlaneMesh->SetStaticMesh(PlaneFinder.Object); // vtable +0xA68
+	}
+	PlaneMesh->SetWorldScale3D(FVector::OneVector); // 0x1437e20a0, 0x1495cc2f8 = (1,1,1)
+}
+
+// 0x1455906e0: Super::Tick (0x143511db0), then the CopyWidgetRT body inlined; CopyWidgetRT turns ticking off once the copy is made.
+void AAxWidgetView::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	CopyWidgetRT();
+}
 
 // native thunk 0x14535d4e0
 void AAxWidgetView::CopyWidgetRT()

@@ -17,4 +17,6 @@ class SANDBOXENGINE_API ADistrictSandboxVolume : public AActor
 public:
 	UPROPERTY(EditAnywhere, Instanced, Category="A2")
 	TObjectPtr<UBoxComponent> BoxComponent; // 0x02A0
+
+	ADistrictSandboxVolume(); // 0x144746fd0
 };

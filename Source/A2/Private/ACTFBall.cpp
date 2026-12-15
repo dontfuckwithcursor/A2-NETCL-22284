@@ -18,6 +18,24 @@
 #include "UPropMovementComponent.h"
 #include "AA2CTFBaseSocket.h"
 #include "UA2CTFParticipantComponent.h"
+#include "AAxMover.h"
+#include "GameFramework/Pawn.h"
+
+// ctor 0x14542d190 (Super = ADiscEntity 0x1453e0680). HomeTransform is set to identity (0x1497c7360), as its default ctor does.
+ACTFBall::ACTFBall()
+{
+	TeamColor = FColor(0, 0, 0, 255);  // +0x678 = 0xFF000000 (0x147408cf0)
+	TeamIndex = -1;                    // +0x67C
+	bReplicates = true;                // +0x67 |= 8
+	bAlwaysRelevant = true;            // +0x64 |= 8
+	bGenerateOverlapEventsDuringLevelStreaming = true; // +0x66 |= 0x40
+	bIsCTFBall = true;                 // +0x303
+	bIsHeartBall = false;              // +0x5BC
+	CurrentState = static_cast<ECTFTeamState>(0); // +0x660
+	InvalidPlacementActorTypes.Add(AAxMover::StaticClass()); // +0x648
+	InvalidPlacementActorTypes.Add(APawn::StaticClass());
+	HUDIndicator = CreateDefaultSubobject<UHUDIndicatorComponent>(TEXT("Offscreen Indicator")); // +0x658
+}
 #include "Kismet/KismetMathLibrary.h"
 #include "EngineUtils.h"
 #include "Kismet/KismetSystemLibrary.h"

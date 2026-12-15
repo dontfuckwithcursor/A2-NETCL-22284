@@ -30,6 +30,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	TObjectPtr<UMaterialInstanceDynamic> DynMat; // 0x02C0
 
+	AAxWidgetView(); // 0x14555d500
+	virtual void Tick(float DeltaSeconds) override; // 0x1455906e0
+
 	UFUNCTION()
 	void CopyWidgetRT(); // thunk 0x14535d4e0
 	UFUNCTION()

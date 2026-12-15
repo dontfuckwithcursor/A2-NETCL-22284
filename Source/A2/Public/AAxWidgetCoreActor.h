@@ -20,4 +20,6 @@ public:
 	TObjectPtr<UUserWidget> WidgetType; // 0x02A0
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Instanced, Category="A2")
 	TObjectPtr<UAxWidgetCoreComponent> AxWidgetComponent; // 0x02A8
+
+	AAxWidgetCoreActor(); // 0x14555d470
 };

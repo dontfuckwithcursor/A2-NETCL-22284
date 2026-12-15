@@ -32,6 +32,8 @@ public:
 	UPROPERTY(VisibleAnywhere, Instanced, Category="A2")
 	TObjectPtr<UCapsuleComponent> SpawnTransformCapsuleComponent; // 0x02D0
 
+	AA2SpawnCheckpointActor(); // 0x14542bbb0
+
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintCallable, Category="A2")
