@@ -18,6 +18,8 @@
 #include "Misc/CoreDelegates.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
+#include "Engine/Level.h"
+#include "GameFramework/Actor.h"
 #include "UObject/UObjectIterator.h"
 #include "UObject/UObjectHash.h"
 #include "UObject/Package.h"
@@ -215,6 +217,21 @@ public:
 		FCoreDelegates::OnAllModuleLoadingPhasesComplete.AddStatic(&InjectForkProperties, true);
 		// Classes come in with the world's packages or later; repair them before any of their actors can be replicated.
 		FWorldDelegates::OnPostWorldInitialization.AddLambda([](UWorld*, const UWorld::InitializationValues) { RepairAllClassReplicationData(); });
+		// Level instances and streamed levels bring their own level script classes (in /Temp packages for level instances).
+		FWorldDelegates::LevelAddedToWorld.AddLambda([](ULevel* Level, UWorld*)
+		{
+			if (Level == nullptr)
+			{
+				return;
+			}
+			for (AActor* Actor : Level->Actors)
+			{
+				if (Actor != nullptr)
+				{
+					RepairClassReplicationData(Actor->GetClass());
+				}
+			}
+		});
 		FCoreUObjectDelegates::OnAssetLoaded.AddLambda([](UObject* Object)
 		{
 			if (UClass* Class = Cast<UClass>(Object))
