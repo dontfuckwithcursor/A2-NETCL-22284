@@ -419,11 +419,22 @@ ScriptInfo* ULuauScriptRunner::LoadScriptSource(const FString& Name, const FStri
 	return &Scripts.Last();
 }
 
+// <FolderLocation>/<Name> as given when that file exists (the camera loader's directories are already under ProjectContentDir, which is
+// itself relative), else relative to the content directory.
+static FString ResolveScriptPath(const FString& FolderLocation, const FString& Name)
+{
+	const FString Direct = FPaths::Combine(FolderLocation, Name);
+	if (!FPaths::IsRelative(FolderLocation) || FPaths::FileExists(Direct) || FPaths::FileExists(Direct + TEXT(".luau")))
+	{
+		return Direct;
+	}
+	return FPaths::Combine(FPaths::ProjectContentDir(), FolderLocation, Name);
+}
+
 // 0x144611bb0[22284]
 ScriptInfo* ULuauScriptRunner::LoadScript(const FString& Name, TFunction<void(ScriptInfo&)> PreLoad)
 {
-	FString Path = FPaths::IsRelative(FolderLocation) ? FPaths::Combine(FPaths::ProjectContentDir(), FolderLocation, Name)
-		: FPaths::Combine(FolderLocation, Name);
+	FString Path = ResolveScriptPath(FolderLocation, Name);
 	if (!FPaths::FileExists(Path) && FPaths::FileExists(Path + TEXT(".luau")))
 	{
 		Path += TEXT(".luau");
@@ -455,8 +466,7 @@ void ULuauScriptRunner::ReloadScript(ScriptInfo& Script, TFunction<void(ScriptIn
 	}
 	if (!bFound)
 	{
-		FString Path = FPaths::IsRelative(FolderLocation) ? FPaths::Combine(FPaths::ProjectContentDir(), FolderLocation, Script.Name)
-			: FPaths::Combine(FolderLocation, Script.Name);
+		FString Path = ResolveScriptPath(FolderLocation, Script.Name);
 		if (!FPaths::FileExists(Path) && FPaths::FileExists(Path + TEXT(".luau")))
 		{
 			Path += TEXT(".luau");

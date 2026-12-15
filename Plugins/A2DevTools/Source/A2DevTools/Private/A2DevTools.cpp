@@ -24,6 +24,8 @@
 #include "Engine/GameInstance.h"
 #include "UA2OutOfBoundsComponent.h"
 #include "AVRPlayerController.h"
+#include "ASpectatorCameraManagerPawn.h"
+#include "ASpectatorRenderer.h"
 #include "AA2TowBot.h"
 #include "ULoadedGameMode.h"
 #include "UPrefabComponent.h"
@@ -145,6 +147,46 @@ static FAutoConsoleCommand GA2OOBTestCommand(TEXT("A2.OOBTest"), TEXT("Drive the
 				*Pawn->GetName(), (int32)OOB->OutOfBoundsMode, (int32)OOB->ActiveZoneType, (int32)OOB->IsComponentTickEnabled(),
 				OOB->OutOfBoundsDuration, OOB->SummonTowBotDuration, *GetNameSafe(OOB->GetTowBot()));
 		}
+	}
+}));
+
+// Tooling: "A2.Spectate start" switches the local PIE player to the spectator pawn (the server RPC the spectator UI sends);
+// "A2.Spectate check" logs the spectator pawns and renderers.
+static FAutoConsoleCommand GA2SpectateCommand(TEXT("A2.Spectate"), TEXT("Switch the local PIE player to spectator, or log the spectator actors"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	const bool bStart = Args.Num() > 0 && Args[0] == TEXT("start");
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		if (World == nullptr || Context.WorldType != EWorldType::PIE)
+		{
+			continue;
+		}
+		if (bStart)
+		{
+			for (TActorIterator<AVRPawn> It(World); It; ++It)
+			{
+				AVRPlayerController* PC = Cast<AVRPlayerController>(It->GetController());
+				if (It->IsLocallyControlled() && PC != nullptr)
+				{
+					UE_LOG(LogTemp, Warning, TEXT("A2Spectate: %s -> spectator"), *It->GetName());
+					It->Server_AttemptTakeOwnershipOfSpectatorManager(PC);
+					break;
+				}
+			}
+			continue;
+		}
+		for (TActorIterator<ASpectatorCameraManagerPawn> It(World); It; ++It)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2Spectate: pawn %s loc=%s controller=%s camera=%s"), *It->GetName(), *It->GetActorLocation().ToString(),
+				*GetNameSafe(It->GetController()), *GetNameSafe(It->activeCamera));
+		}
+		for (TActorIterator<ASpectatorRenderer> It(World); It; ++It)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2Spectate: renderer %s loc=%s local=%d owner=%s"), *It->GetName(), *It->GetActorLocation().ToString(),
+				(int32)It->bIsLocalPlayer, *GetNameSafe(It->GetOwner()));
+		}
+		UE_LOG(LogTemp, Warning, TEXT("A2Spectate: VR pawns=%d"), (int32)[World]{ int32 N = 0; for (TActorIterator<AVRPawn> It(World); It; ++It) { ++N; } return N; }());
 	}
 }));
 

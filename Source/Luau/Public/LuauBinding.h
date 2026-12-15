@@ -74,6 +74,8 @@ namespace LuauBinding
 	/** Reads Lua value Index into the property storage at ValuePtr. Returns false on a type mismatch. */
 	LUAU_API bool ReadProperty(lua_State* L, int Index, const FProperty* Property, void* ValuePtr);
 	LUAU_API void PushStruct(lua_State* L, const UScriptStruct* Struct, const void* Data);
+	/** Copies the struct value at Index (a struct userdata of Struct or a child of it) into Out. Returns false otherwise. */
+	LUAU_API bool ToStruct(lua_State* L, int Index, const UScriptStruct* Struct, void* Out);
 
 	/** Calls Function on Target with the Lua arguments starting at FirstArg; World parameters are filled from the state.
 	 *  Pushes the return value and out parameters; returns how many values were pushed. Raises a Lua error on failure. */

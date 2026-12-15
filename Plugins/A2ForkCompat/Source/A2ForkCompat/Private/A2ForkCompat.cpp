@@ -24,6 +24,14 @@
 #include "UObject/UObjectIterator.h"
 #include "UObject/UObjectHash.h"
 #include "UObject/Package.h"
+#include "HAL/IConsoleManager.h"
+
+// D-31419-FORK-CVARS: the 31419 engine fork registers r.MaxDrawDistanceDisabled (static init 0x140e70a10, bool 0x149b3f8f8, ECVF_RenderThreadSafe);
+// the spectator code-LOD toggle (ASpectatorCameraManagerPawn.cpp, 0x14554d220) sets it through FindConsoleVariable without a null check. UE_A2
+// has no such cvar, so it is registered here with the same name, help and flags; nothing in UE_A2 reads it.
+static bool GA2ForkMaxDrawDistanceDisabled = false;
+static FAutoConsoleVariableRef GA2ForkCVarMaxDrawDistanceDisabled(TEXT("r.MaxDrawDistanceDisabled"), GA2ForkMaxDrawDistanceDisabled,
+	TEXT("If true, max draw distance on primitive components will be ignored, and nothing will be distance culled"), ECVF_RenderThreadSafe);
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2ForkCompat, Log, All);
 

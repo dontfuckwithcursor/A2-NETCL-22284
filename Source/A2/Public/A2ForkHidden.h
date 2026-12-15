@@ -5,6 +5,7 @@
 #include "CoreMinimal.h"
 
 class AActor;
+class USceneComponent;
 
 namespace A2Fork
 {
@@ -14,6 +15,13 @@ namespace A2Fork
 	 * so this does nothing: objects the shipping game hides by hidden bit stay visible in the editor build.
 	 */
 	inline void SetActorHiddenBit(AActor* Actor, uint32 Mask, bool bHidden, bool bPropagate)
+	{
+	}
+	/**
+	 * Shipping 0x1437dca40 (engine fork, USceneComponent): the same for a component's AxHiddenBits (+0x190), refreshed through 0x14370f8b0
+	 * and, when bPropagate is set, repeated for the attached children. Does nothing here for the same reason (D-31419-FORK-HIDDENBITS).
+	 */
+	inline void SetComponentHiddenBit(USceneComponent* Component, uint32 Mask, bool bHidden, bool bPropagate)
 	{
 	}
 }

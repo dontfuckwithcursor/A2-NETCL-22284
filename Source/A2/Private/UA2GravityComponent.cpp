@@ -23,6 +23,9 @@
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Core/PushModel/PushModel.h"
+#include "ULuauScriptRunner.h"
+#include "LuauBinding.h"
+#include "lua.h"
 
 UA2GravityComponent::UA2GravityComponent()
 {
@@ -301,3 +304,17 @@ void UA2GravityComponent::UpdateTotalGravity()
 	MARK_PROPERTY_DIRTY_FROM_NAME(UA2GravityComponent, TotalGravity, this);                     // rep index 3
 }
 
+// ILuauPlugin slot 2, 0x1453cb480 (entered through the +0xA8 sub-object). Shipping resolves the world's UUnrealLuaBridge (0x143f709c0)
+// for the VM type table it pushes the object with (0x1446904b0).
+void UA2GravityComponent::PreScriptLoad(ScriptInfo& Context)
+{
+	lua_State* L = Context.Env.L;
+	if (L == nullptr || Context.Env.Ref == -1)
+	{
+		return;
+	}
+	lua_getref(L, Context.Env.Ref);
+	LuauBinding::PushObject(L, this);
+	lua_setfield(L, -2, "gravity");
+	lua_pop(L, 1);
+}

@@ -51,6 +51,8 @@
 #include "AA2GameModeBase.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
+#include "ASpectatorCameraManagerPawn.h"
+#include "USpectatorManagerSettings.h"
 #include "ABallSimManager.h"
 #include "AA2RollbackManager.h"
 #include "AA2PlayerEntityNetManager.h"
@@ -501,4 +503,23 @@ void AA2GameModeBase::ExitLoadingPawn(APlayerController* PlayerController)
 	}
 }
 
-
+// CL 31419 0x145454310
+void AA2GameModeBase::SpawnSpectatorPawn(APlayerController* Controller)
+{
+	UE_LOG(LogTemp, Display, TEXT("SpawnSpectatorPawn()")); // A2GameModeBase.cpp:424
+	const USpectatorManagerSettings* Settings = GetDefault<USpectatorManagerSettings>(); // CDO +0x110, created on demand (0x141239bd0)
+	if (*Settings->SpectatorCameraManagerPawn == nullptr) // +0x38, IsChildOf ASpectatorCameraManagerPawn
+	{
+		UE_LOG(LogTemp, Error, TEXT("Spectator Camera Manager Pawn was not set")); // :431
+		return;
+	}
+	// 0x145427ca0 = UWorld::SpawnActorDeferred<APawn> (no owner, no instigator, AlwaysSpawn, MultiplyWithRoot)
+	APawn* NewPawn = GetWorld()->SpawnActorDeferred<APawn>(Settings->SpectatorCameraManagerPawn, FTransform::Identity, nullptr, nullptr,
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn, ESpawnActorScaleMethod::MultiplyWithRoot);
+	AController* SavedController = NewPawn->Controller; // +0x2D8, result used unchecked
+	NewPawn->Controller = Controller; // so BeginPlay sees its controller
+	UGameplayStatics::FinishSpawningActor(NewPawn, FTransform::Identity, ESpawnActorScaleMethod::MultiplyWithRoot); // 0x1439092f0
+	NewPawn->Controller = SavedController;
+	Controller->SetPawn(NewPawn); // vtable +0x790
+	Controller->Possess(NewPawn); // 0x14381f5b0
+}

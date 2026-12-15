@@ -87,6 +87,7 @@
 #include "Engine/Engine.h"
 #include "UOverlayUISubsystem.h"
 #include "UAPIServerSubsystem.h"
+#include "ABallSimManager.h"
 #include "ASpectatorRenderer.h"
 #include "USpectatorCamera.h"
 #include "UA2EntityRenderer.h"
@@ -302,12 +303,97 @@ namespace
 		return Root ? Root->GetComponentLocation() : FVector::ZeroVector; // +0x1F0 / global 0x14953C2E0[22284]
 	}
 }
-// 0x1454cc8a0[22284]
+// CL 31419 0x145552320 (0x1454cc8a0[22284])
 void ASpectatorCameraManagerPawn::Tick(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::Tick(DeltaSeconds); // 0x143511db0
+	if (!bFirstTickDone) // +0x328
+	{
+		InitializeSpectator(IsLocallyControlled()); // vtable +0x7D8, 0x14554ecd0
+	}
+
+	// Name tag of this spectator's renderer actor = the player name.
+	APlayerState* SpectatorPlayerState = GetPlayerState(); // +0x2C0
+	if (Entity->renderer != nullptr && SpectatorPlayerState != nullptr) // Entity +0xB8
+	{
+		ASpectatorRenderer* SpectatorRenderer = Cast<ASpectatorRenderer>(Entity->renderer->GetOwner()); // +0x98 (not null-checked in shipping)
+		SpectatorRenderer->SetSpectatorName(SpectatorPlayerState->GetPlayerName()); // 0x143d69880, SetSpectatorName 0x14554da10 inlined
+	}
+
+	if (!bIsLocalSpectator || activeCamera == nullptr) // +0x329 / +0x4E8
+	{
+		return;
+	}
+	const AActor* CameraOwner = activeCamera->GetOwner(); // +0x98 (no null check in shipping)
+	FVector TargetLocation = ActorRootLocation(CameraOwner);
+	const USceneComponent* CameraRoot = CameraOwner->GetRootComponent();
+	FQuat TargetRotation = (CameraRoot ? CameraRoot->GetComponentRotation() : FRotator::ZeroRotator).Quaternion(); // 0x1410a9780
+	float FieldOfView = activeCamera->CurrentFieldOfView; // +0x290
+
+	if (bHideNearestHead) // +0x4F0: keep the nearest player's head hidden as the camera moves
+	{
+		APlayerRenderer* Nearest = FindNearestPlayerRenderer(); // 0x14552d090
+		if (Nearest != HiddenHeadEntity) // +0x4F8
+		{
+			if (HiddenHeadEntity != nullptr)
+			{
+				SetRendererHiddenForSpectator(HiddenHeadEntity, false); // 0x145531690
+			}
+			if (Nearest != nullptr)
+			{
+				SetRendererHiddenForSpectator(Nearest, true);
+			}
+			HiddenHeadEntity = Nearest;
+		}
+	}
+
+	if (Transition.IsSet()) // +0x3B0
+	{
+		USpectatorCamera::FFollowTransition& Blend = Transition.GetValue();
+		const float T = (float)((GetWorld()->GetTimeSeconds() - Blend.StartTime) / Blend.PositionBlendTime); // world +0x6C0
+		if (T < 1.0f)
+		{
+			const float Alpha = SpectatorPawnTransitionEase(T, Blend.RotationBlendTime, Blend.FieldOfViewBlendTime);
+			const FVector From = ActorRootLocation(Blend.FromCamera->GetOwner()); // +0x3A8 -> +0x98
+			TargetLocation = From + (TargetLocation - From) * Alpha;
+			TargetRotation = FQuat::Slerp(Blend.StartRotation, TargetRotation, Alpha).GetNormalized(); // Quat_Slerp + normalise
+			const float FromFieldOfView = Blend.FromCamera->CurrentFieldOfView;
+			FieldOfView = (FieldOfView - FromFieldOfView) * Alpha + FromFieldOfView;
+		}
+		else
+		{
+			// 0x14551fa40 copy + 0x145526550: activeCamera +0x100 broadcast with the finished transition (by value).
+			activeCamera->UnknownDelegate_100.Broadcast(Transition.GetValue());
+			Transition.Reset(); // IsSet = 0, Name freed
+		}
+	}
+
+	SetActorLocation(TargetLocation, false, nullptr, ETeleportType::None); // 0x14350cb10
+	SetActorRotation(TargetRotation, ETeleportType::None);                 // 0x14350d9f0
+	if (AVRPlayerController* VRController = Cast<AVRPlayerController>(Controller)) // +0x2D8
+	{
+		// 0x1455d69d0 (AVRPlayerController helper, called in CL 31419; name unknown): vrCamera (+0xB90) vtable +0x5F0 = SetFieldOfView
+		if (VRController->vrCamera != nullptr)
+		{
+			VRController->vrCamera->SetFieldOfView(FieldOfView);
+		}
+	}
+
+	// Velocities from the previous frame.
+	PreviousLocation = CurrentLocation; // +0x3C0 <- +0x400
+	PreviousRotation = CurrentRotation; // +0x3E0 <- +0x420
+	const USceneComponent* Root = GetRootComponent();
+	CurrentLocation = Root ? Root->GetComponentLocation() : FVector::ZeroVector;
+	CurrentRotation = Root ? Root->GetComponentQuat() : FQuat::Identity; // +0x1D0
+	const double InvDelta = 1.0 / DeltaSeconds;
+	LinearVelocity = (CurrentLocation - PreviousLocation) * InvDelta; // +0x440
+	AngularVelocity = (CurrentRotation * PreviousRotation.Inverse()).Rotator().Quaternion() / DeltaSeconds; // +0x460 (0x1410ad8b0, 0x1410a9780)
+
+	FReplicatedTransformData Data;
+	Data.position = TargetLocation;
+	Data.rotation.CompressedValue = ABallSimManager::CompressQuat(TargetRotation); // 0x145327f80
+	Entity->Server_ApplyData(Data); // 0x145346520 (ProcessEvent NAME_Server_ApplyData)
+	Entity->LocalData = Data;       // Entity +0xD0..+0xEF
 }
 // 0x1454c99f0[22284]
 void ASpectatorCameraManagerPawn::InitializeSpectator(bool bLocallyControlled)
@@ -478,11 +564,19 @@ void ASpectatorCameraManagerPawn::HandleToggleCustomSpectatorUI()
 		Overlay->HideOverlay();
 	}
 }
-// 0x1454a9a70[22284]
+// CL 31419 0x14552b1d0 (0x1454a9a70[22284]): the dashboard "global_voip" role scan became a GlobalVoip permission check.
 void ASpectatorCameraManagerPawn::HandleEnableMic()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	AVRPlayerController* PlayerController = Cast<AVRPlayerController>(Controller); // +0x2D8
+	if (PlayerController == nullptr)
+	{
+		UE_LOG(LogTemp, Error, TEXT("3487: Controller is null")); // SpectatorCameraManagerPawn.cpp:577
+		return;
+	}
+	if (PlayerController->HasStationDashboardPermission(EStationDashboardPermission::GlobalVoip, false, false)) // 0x1455d4af0
+	{
+		GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->MuteInput(false); // 0x14551e0a0, 0x145214fa0
+	}
 }
 // 0x1454a7cb0[22284]
 void ASpectatorCameraManagerPawn::HandleDisableMic()
@@ -604,125 +698,3 @@ APlayerRenderer* ASpectatorCameraManagerPawn::FindNearestPlayerRenderer() const
 	return Nearest;
 }
 
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1454cc8a0[22284]
-void ASpectatorCameraManagerPawn::Tick(float DeltaSeconds)
-{
-	Super::Tick(DeltaSeconds); // 0x143511db0
-	if (!bFirstTickDone) // +0x320
-	{
-		InitializeSpectator(IsLocallyControlled()); // vtable +0x7D8, 0x1454c99f0[22284]
-	}
-
-	// Name tag of this spectator's renderer actor = the player name.
-	APlayerState* SpectatorPlayerState = GetPlayerState(); // +0x2B8
-	if (Entity->renderer != nullptr && SpectatorPlayerState != nullptr) // Entity +0xB8
-	{
-		ASpectatorRenderer* SpectatorRenderer = Cast<ASpectatorRenderer>(Entity->renderer->GetOwner()); // +0x98 (not null-checked in shipping)
-		SpectatorRenderer->SetSpectatorName(SpectatorPlayerState->GetPlayerName()); // 0x1454c7350[22284] inlined
-	}
-
-	if (!bIsLocalSpectator || activeCamera == nullptr) // +0x321 / +0x4E0
-	{
-		return;
-	}
-	const AActor* CameraOwner = activeCamera->GetOwner(); // +0x98 (no null check in shipping)
-	FVector TargetLocation = ActorRootLocation(CameraOwner);
-	const USceneComponent* CameraRoot = CameraOwner->GetRootComponent();
-	FQuat TargetRotation = (CameraRoot ? CameraRoot->GetComponentRotation() : FRotator::ZeroRotator).Quaternion(); // 0x1410a9780
-	float FieldOfView = activeCamera->CurrentFieldOfView; // +0x290
-
-	if (bHideNearestHead) // +0x4F0: keep the nearest player's head hidden as the camera moves
-	{
-		APlayerRenderer* Nearest = FindNearestPlayerRenderer(); // 0x14552d090
-		if (Nearest != HiddenHeadEntity) // +0x4F8
-		{
-			if (HiddenHeadEntity != nullptr)
-			{
-				SetRendererHiddenForSpectator(HiddenHeadEntity, false); // 0x145531690
-			}
-			if (Nearest != nullptr)
-			{
-				SetRendererHiddenForSpectator(Nearest, true);
-			}
-			HiddenHeadEntity = Nearest;
-		}
-	}
-
-	if (Transition.IsSet()) // +0x3B0
-	{
-		USpectatorCamera::FFollowTransition& Blend = Transition.GetValue();
-		const float T = (float)((GetWorld()->GetTimeSeconds() - Blend.StartTime) / Blend.PositionBlendTime); // world +0x6C0
-		if (T < 1.0f)
-		{
-			const float Alpha = SpectatorPawnTransitionEase(T, Blend.RotationBlendTime, Blend.FieldOfViewBlendTime);
-			const FVector From = ActorRootLocation(Blend.FromCamera->GetOwner()); // +0x3A8 -> +0x98
-			TargetLocation = From + (TargetLocation - From) * Alpha;
-			TargetRotation = FQuat::Slerp(Blend.StartRotation, TargetRotation, Alpha).GetNormalized(); // Quat_Slerp + normalise
-			const float FromFieldOfView = Blend.FromCamera->CurrentFieldOfView;
-			FieldOfView = (FieldOfView - FromFieldOfView) * Alpha + FromFieldOfView;
-		}
-		else
-		{
-			// 0x145497750[22284] copy + 0x1454a26e0[22284]: activeCamera +0x100 broadcast. NOTE: shipping passes the finished transition by value;
-			// USpectatorCamera.h declares that delegate parameterless (not owned here), so it is broadcast without it.
-			activeCamera->UnknownDelegate_100.Broadcast();
-			Transition.Reset(); // IsSet = 0, Name freed
-		}
-	}
-
-	SetActorLocation(TargetLocation, false, nullptr, ETeleportType::None); // 0x14350cb10
-	SetActorRotation(TargetRotation, ETeleportType::None);                 // 0x14350d9f0
-	if (AVRPlayerController* VRController = Cast<AVRPlayerController>(Controller)) // +0x2D0
-	{
-		// 0x145512270[22284] (AVRPlayerController helper, inlined here): vrCamera (+0x890) vtable +0x5F0 = SetFieldOfView
-		if (VRController->vrCamera != nullptr)
-		{
-			VRController->vrCamera->SetFieldOfView(FieldOfView);
-		}
-	}
-
-	// Velocities from the previous frame.
-	PreviousLocation = CurrentLocation; // +0x3C0 <- +0x400
-	PreviousRotation = CurrentRotation; // +0x3E0 <- +0x420
-	const USceneComponent* Root = GetRootComponent();
-	CurrentLocation = Root ? Root->GetComponentLocation() : FVector::ZeroVector;
-	CurrentRotation = Root ? Root->GetComponentQuat() : FQuat::Identity; // +0x1D0
-	const double InvDelta = 1.0 / DeltaSeconds;
-	LinearVelocity = (CurrentLocation - PreviousLocation) * InvDelta; // +0x440
-	AngularVelocity = (CurrentRotation * PreviousRotation.Inverse()).Rotator().Quaternion() / DeltaSeconds; // +0x460 (0x1410ad8b0, 0x1410a9780)
-
-	FReplicatedTransformData Data;
-	Data.position = TargetLocation;
-	Data.rotation = TargetRotation.Rotator();
-	Entity->Server_ApplyData(Data); // 0x1452fe250[22284] (ProcessEvent NAME_Server_ApplyData)
-	Entity->LocalData = Data;       // Entity +0xD0..+0xFF
-}
-// 0x1454a9a70[22284]
-void ASpectatorCameraManagerPawn::HandleEnableMic()
-{
-	AVRPlayerController* PlayerController = Cast<AVRPlayerController>(Controller); // +0x2D0
-	if (PlayerController == nullptr)
-	{
-		UE_LOG(LogTemp, Error, TEXT("3487: Controller is null"));
-		return;
-	}
-	bool bAllowed = true;
-	if (!bFlag4A0) // allowSpectatorVoip off: only players with the dashboard "global_voip" permission (0x145511460[22284])
-	{
-		bAllowed = false;
-		for (const FRoleResponse& DashboardRole : PlayerController->StationDashboardRoles) // +0xA40
-		{
-			if (DashboardRole.permissions.Contains(FString(TEXT("global_voip"))))
-			{
-				bAllowed = true;
-				break;
-			}
-		}
-	}
-	if (bAllowed)
-	{
-		GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>()->MuteInput(false);
-	}
-}
-#endif // CL 22284 reference (stubbed)

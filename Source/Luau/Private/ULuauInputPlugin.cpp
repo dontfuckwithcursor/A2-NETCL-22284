@@ -24,6 +24,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/PlayerController.h"
+#include "GameFramework/PlayerInput.h"
 #include "InputCoreTypes.h"
 #include "LuauBinding.h"
 #include "ULuauVM.h"
@@ -121,17 +122,164 @@ void ULuauInputPlugin::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	}
 }
 
-// ILuauPlugin slot 2 (PreScriptLoad), 0x1446836d0 (entered through the +0xA8 sub-object; this = component)
+// The per-script Input functions (CL 31419, registered by 0x144633500 through the binding functor 0x144695a70; each closure carries the
+// plugin as its upvalue). Every query answers false / zero on a listen server and logs (LogTemp, Warning) without a player controller.
+namespace
+{
+	ULuauInputPlugin* GetInputPlugin(lua_State* L)
+	{
+		return static_cast<ULuauInputPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+	}
+
+	FKey GetKeyArg(lua_State* L)
+	{
+		FKey Key;
+		LuauBinding::ToStruct(L, 1, FKey::StaticStruct(), &Key); // 0x144643690
+		return Key;
+	}
+
+	bool IsListenServer(const ULuauInputPlugin* Plugin)
+	{
+		return Plugin->GetWorld()->GetNetMode() == NM_ListenServer; // 0x14402cf90
+	}
+
+	// getKey 0x14463ee40 -> 0x144653c00 (LuauInputPlugin.cpp:61)
+	int InputGetKey(lua_State* L)
+	{
+		ULuauInputPlugin* Plugin = GetInputPlugin(L);
+		const FKey Key = GetKeyArg(L);
+		bool bResult = false;
+		if (!IsListenServer(Plugin))
+		{
+			if (Plugin->PlayerController == nullptr)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Attempting to get input for lua wihtout a playercontroller!"));
+			}
+			else
+			{
+				bResult = Plugin->PlayerController->IsInputKeyDown(Key); // 0x143d1a6d0
+			}
+		}
+		lua_pushboolean(L, bResult); // 0x14469a910
+		return 1;
+	}
+
+	// getKeyDown 0x14463f720 -> 0x1446571d0 (LuauInputPlugin.cpp:75)
+	int InputGetKeyDown(lua_State* L)
+	{
+		ULuauInputPlugin* Plugin = GetInputPlugin(L);
+		const FKey Key = GetKeyArg(L);
+		bool bResult = false;
+		if (!IsListenServer(Plugin))
+		{
+			if (Plugin->PlayerController == nullptr)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Attempting to get input for lua wihtout a playercontroller!"));
+			}
+			else
+			{
+				bResult = Plugin->PlayerController->WasInputKeyJustPressed(Key); // 0x143d31c30
+			}
+		}
+		lua_pushboolean(L, bResult);
+		return 1;
+	}
+
+	// getKeyUp 0x144640160 -> 0x1446584f0 (LuauInputPlugin.cpp:89)
+	int InputGetKeyUp(lua_State* L)
+	{
+		ULuauInputPlugin* Plugin = GetInputPlugin(L);
+		const FKey Key = GetKeyArg(L);
+		bool bResult = false;
+		if (!IsListenServer(Plugin))
+		{
+			if (Plugin->PlayerController == nullptr)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Attempting to get input for lua wihtout a playercontroller!"));
+			}
+			else
+			{
+				bResult = Plugin->PlayerController->WasInputKeyJustReleased(Key); // 0x143d31ce0
+			}
+		}
+		lua_pushboolean(L, bResult);
+		return 1;
+	}
+
+	// getMouseDelta 0x144640c10 -> 0x14463c650 (LuauInputPlugin.cpp:142): a Vector2. Shipping leaves the value uninitialised when
+	// there is no player controller; zero here.
+	int InputGetMouseDelta(lua_State* L)
+	{
+		ULuauInputPlugin* Plugin = GetInputPlugin(L);
+		float X = 0.f;
+		float Y = 0.f;
+		if (!IsListenServer(Plugin)) // listen server: the zero vector 0x1495cc200
+		{
+			if (Plugin->PlayerController == nullptr)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Attempting to get input for lua wihtout a playercontroller!"));
+			}
+			else
+			{
+				Plugin->PlayerController->GetInputMouseDelta(X, Y); // 0x143d15440
+			}
+		}
+		LuauBinding::PushVector2(L, FVector2D(X, Y));
+		return 1;
+	}
+
+	// getAnalog 0x144641610 -> 0x14463c9f0 -> 0x144678c80 (LuauInputPlugin.cpp:119 / :124): the key's axis value.
+	int InputGetAnalog(lua_State* L)
+	{
+		ULuauInputPlugin* Plugin = GetInputPlugin(L);
+		const FKey Key = GetKeyArg(L);
+		float Value = 0.f;
+		if (!IsListenServer(Plugin))
+		{
+			if (Plugin->PlayerController == nullptr)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Attempting to get input for lua without a playercontroller!"));
+			}
+			else if (!IsValid(Plugin->PlayerController->PlayerInput)) // +0x418
+			{
+				UE_LOG(LogTemp, Warning, TEXT("Attempting to get input for lua without a valid PlayerInput!"));
+			}
+			else
+			{
+				Value = Plugin->PlayerController->PlayerInput->GetKeyValue(Key); // 0x143ff4260
+			}
+		}
+		lua_pushnumber(L, Value); // 0x14469a1e0
+		return 1;
+	}
+}
+
+// ILuauPlugin slot 2 (PreScriptLoad), CL 31419 0x1446836d0 (entered through the +0xA8 sub-object; this = component)
 void ULuauInputPlugin::PreScriptLoad(ScriptInfo& Context)
 {
-	// The script environment gets its own "Input" table whose __index is the global Input table.
+	// The script environment gets its own Input table holding the query functions above (0x14465d430 with functor 0x1480d3de0),
+	// whose __index is the global Input table (Key / Gamepad).
 	lua_State* L = Context.Env.L;
 	if (L == nullptr || Context.Env.Ref == -1 || !lua_checkstack(L, 4))
 	{
 		return;
 	}
 	lua_rawgeti(L, LUA_REGISTRYINDEX, Context.Env.Ref);
-	lua_createtable(L, 0, 0);
+	lua_createtable(L, 0, 5);
+	static const struct { const char* Name; lua_CFunction Function; } Functions[] =
+	{
+		{ "getKey", &InputGetKey },
+		{ "getKeyDown", &InputGetKeyDown },
+		{ "getKeyUp", &InputGetKeyUp },
+		{ "getMouseDelta", &InputGetMouseDelta },
+		{ "getAnalog", &InputGetAnalog },
+	};
+	for (const auto& Function : Functions)
+	{
+		lua_pushlightuserdata(L, this);
+		lua_pushcclosure(L, Function.Function, Function.Name, 1);
+		lua_setfield(L, -2, Function.Name);
+	}
 	lua_createtable(L, 0, 1);
 	lua_getglobal(L, "Input");
 	lua_setfield(L, -2, "__index");

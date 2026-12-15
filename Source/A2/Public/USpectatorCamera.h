@@ -46,8 +46,8 @@ public:
 	// multicast delegates at +0xE8..+0x178 (stride 0x18; CompactionThreshold = 2 stored at +0x10 of each). +0x100 / +0x118 have no
 	// identified user (NOTE: signature not recoverable; any TMulticastDelegate has this layout).
 	// +0xE8: BeginPlay 0x145526260 binds a lambda taking the transition by value (functor 0x14856E168[22284] frees its FString +0x58). Name INFERRED.
-	TMulticastDelegate<void(FFollowTransition)> UnknownDelegate_0E8;  // shipping +0x0E8
-	FSimpleMulticastDelegate UnknownDelegate_100;  // shipping +0x100
+	TMulticastDelegate<void(FFollowTransition)> UnknownDelegate_0E8;  // shipping +0x0E8 (transition begin; ULuauCameraPlugin forwards it to the script's onTransitionBegin)
+	TMulticastDelegate<void(FFollowTransition)> UnknownDelegate_100;  // shipping +0x100 (transition end, broadcast by ASpectatorCameraManagerPawn::Tick 0x145526550; -> onTransitionEnd)
 	FSimpleMulticastDelegate UnknownDelegate_118;  // shipping +0x118
 	FSimpleMulticastDelegate OnFollowerAdded;      // shipping +0x130 (broadcast on the target when a camera starts following it)
 	FSimpleMulticastDelegate OnFollowerRemoved;    // shipping +0x148 (broadcast on the target when a follower leaves)

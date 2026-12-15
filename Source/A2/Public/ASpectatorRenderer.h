@@ -1,4 +1,4 @@
-// @wip ctor 0x14551f820 done (mc #47); BeginPlay/EndPlay/Tick overrides not declared yet
+// @wip ctor 0x14551f820 and BeginPlay 0x145525bf0 done; EndPlay 0x1450d22f0 not declared yet
 // Generated from shipping reflection data. Layouts/flags are original; code is reconstructed.
 #pragma once
 
@@ -41,4 +41,8 @@ public:
 	void SetSpectatorTransform(const FReplicatedTransformData& Data);
 	// 0x1454c7350[22284]: name tag text = Name unless local / unchanged (case-insensitive vs CurrentName). Name INFERRED.
 	void SetSpectatorName(const FString& Name);
+	// CL 31419 0x14554d430: root visibility (propagated) and the name tag's fork hidden bit 0x40. Name INFERRED.
+	void SetSpectatorVisible(bool bVisible);
+
+	virtual void BeginPlay() override; // slot 114, 0x145525bf0
 };

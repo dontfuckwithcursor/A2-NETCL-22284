@@ -34,6 +34,9 @@ public:
 	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x145384690
 
 	virtual void InitializeComponent() override; // slot 116, 0x145533390
+	// ILuauPlugin slot 2, CL 31419 0x14553d150 (LuauCameraPlugin.cpp:155): gives each camera script its camera (a USpectatorCamera on its
+	// own actor, reused when the script is reloaded) and the camera API globals.
+	virtual void PreScriptLoad(ScriptInfo& Context) override;
 
 	UCameraLoader* CameraLoader = nullptr; // shipping +0xB0 (non-reflected; Owner's UCameraLoader, cached in InitializeComponent)
 };

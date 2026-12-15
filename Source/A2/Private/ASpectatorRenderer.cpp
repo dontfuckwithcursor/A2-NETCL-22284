@@ -12,7 +12,14 @@
 #include "ASpectatorRenderer.h"
 #include "UA2EntityRenderer.h"
 #include "Components/SceneComponent.h"
-#include "Components/TextRenderComponent.h"
+#include "Components/TextRenderComponent.h"
+#include "UAxTextRenderComponent.h"
+#include "A2ForkHidden.h"
+#include "ASpectatorCameraManagerPawn.h"
+#include "UA2Entity.h"
+#include "USpectatorManager.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
 
 // shipping 0x14551f820 (ictor 0x14539a4d0). Default ctor: AActor::AActor() 0x1434e0cc0 is called with `this` only.
 ASpectatorRenderer::ASpectatorRenderer()
@@ -26,34 +33,97 @@ ASpectatorRenderer::ASpectatorRenderer()
 	RootComponent = RootSceneComponent; // direct store to +0x1A8
 }
 
-// 0x14549e4d0[22284]
+// CL 31419 0x145523d40 (0x14549e4d0[22284]): the compressed rotation is decoded (0x145370bd0) and turned into a rotator (0x1410896e0).
 void ASpectatorRenderer::SetSpectatorTransform(const FReplicatedTransformData& Data)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	SetActorLocationAndRotation(Data.position, FRotator(Data.rotation.ToQuat()), false, nullptr, ETeleportType::None); // 0x14350ce60
 }
 
-// 0x1454c7350[22284] (also inlined in ASpectatorCameraManagerPawn::Tick 0x1454cc8a0[22284])
+// CL 31419 0x145525bf0
+void ASpectatorRenderer::BeginPlay()
+{
+	Super::BeginPlay(); // 0x1434e8890
+
+	if (EntityRenderer->entity != nullptr) // +0x2C0 -> +0xA8 (EntityRenderer not null-checked)
+	{
+		SetOwner(EntityRenderer->entity->GetOwner()); // vtable +0x370; entity OwnerPrivate +0x98
+		if (ASpectatorCameraManagerPawn* Pawn = Cast<ASpectatorCameraManagerPawn>(EntityRenderer->entity->GetOwner()))
+		{
+			SpectatorPawn = Pawn; // +0x2A0
+		}
+		GetWorld();
+		if (SpectatorPawn != nullptr)
+		{
+			const ENetMode NetMode = SpectatorPawn->GetNetMode(); // 0x1434fdb90
+			bIsLocalPlayer = NetMode == NM_Standalone
+				|| (NetMode == NM_Client && SpectatorPawn->GetLocalRole() == ROLE_AutonomousProxy) // +0x160
+				|| SpectatorPawn->IsLocallyControlled(); // vtable +0x7D8
+		}
+		else
+		{
+			bIsLocalPlayer = false;
+		}
+	}
+
+	if (!bIsLocalPlayer)
+	{
+		TArray<UStaticMeshComponent*> StaticMeshes; // TInlineAllocator-sized stack array in shipping (capacity 0x18)
+		GetComponents<UStaticMeshComponent>(StaticMeshes);
+		for (UStaticMeshComponent* Mesh : StaticMeshes)
+		{
+			if (Mesh != nullptr)
+			{
+				Mesh->SetGenerateOverlapEvents(false); // 0x143796f90
+			}
+		}
+		if (IsValid(NametagComponent))
+		{
+			NametagComponent->RenderCullDistanceInMeters = 10.f; // +0x570
+		}
+	}
+	else if (IsValid(NametagComponent))
+	{
+		NametagComponent->Deactivate();       // vtable +0x2C8
+		NametagComponent->SetHiddenInGame(true); // 0x1437dd010 (DirtyOnly)
+		NametagComponent->DetachFromComponent(FDetachmentTransformRules::KeepRelativeTransform); // vtable +0x4C8, rules 0x149653b0c
+	}
+
+	USpectatorManager* SpectatorManager = GetWorld()->GetSubsystem<USpectatorManager>(); // 0x14551e220 (not null-checked below)
+	SetSpectatorVisible(!bIsLocalPlayer && !SpectatorManager->bHideSpectators); // 0x14554d430 inlined; +0x40
+	// 0x14551d170: weak lambda (vtable 0x14867da80, body 0x14552c030) on the manager's +0x48 multicast.
+	SpectatorManager->OnHideSpectatorsChanged.AddWeakLambda(this, [this]()
+	{
+		if (GetWorld() == nullptr)
+		{
+			return;
+		}
+		USpectatorManager* Manager = GetWorld()->GetSubsystem<USpectatorManager>();
+		if (IsValid(Manager))
+		{
+			SetSpectatorVisible(!bIsLocalPlayer && !Manager->bHideSpectators);
+		}
+	});
+}
+
+// CL 31419 0x14554d430
+void ASpectatorRenderer::SetSpectatorVisible(bool bVisible)
+{
+	if (IsValid(RootComponent)) // +0x1B0
+	{
+		RootComponent->SetVisibility(bVisible, true); // 0x1437e13f0 (Propagate)
+	}
+	if (IsValid(NametagComponent))
+	{
+		A2Fork::SetComponentHiddenBit(NametagComponent, 0x40, !bVisible, false); // 0x1437dca40
+	}
+}
+
+// CL 31419 0x14554da10 (0x1454c7350[22284]; also inlined in ASpectatorCameraManagerPawn::Tick)
 void ASpectatorRenderer::SetSpectatorName(const FString& Name)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x14549e4d0[22284]
-void ASpectatorRenderer::SetSpectatorTransform(const FReplicatedTransformData& Data)
-{
-	SetActorLocationAndRotation(Data.position, Data.rotation, false, nullptr, ETeleportType::None); // K2_SetActorLocationAndRotation
-}
-// 0x1454c7350[22284] (also inlined in ASpectatorCameraManagerPawn::Tick 0x1454cc8a0[22284])
-void ASpectatorRenderer::SetSpectatorName(const FString& Name)
-{
-	if (NametagComponent != nullptr && !bIsLocalPlayer && Name != CurrentName) // +0x2B0 / +0x2C0 / +0x2C8
+	if (NametagComponent != nullptr && !bIsLocalPlayer && Name != CurrentName) // +0x2B8 / +0x2C8 / +0x2D0
 	{
 		NametagComponent->SetText(FText::FromString(Name)); // 0x141060460 / 0x14381d5f0
 		CurrentName = Name;
 	}
 }
-#endif // CL 22284 reference (stubbed)

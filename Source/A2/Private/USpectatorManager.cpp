@@ -23,6 +23,7 @@
 #include "GameFramework/PlayerState.h"
 #include "Kismet/GameplayStatics.h"
 #include "AVRPlayerController.h"
+#include "AA2GameModeBase.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
@@ -110,11 +111,32 @@ void USpectatorManager::RestoreSpectatorPostProcessSettings()
 	PP.VignetteIntensity = OriginalPostProcessSettings.VignetteIntensity;
 	PP.AutoExposureBias = OriginalPostProcessSettings.AutoExposureBias;
 }
-// shipping 0x1454aa300[22284] (name inferred)
+// CL 31419 0x14552bab0 (0x1454aa300[22284]; name inferred). The spawn moved to AA2GameModeBase::SpawnSpectatorPawn.
 void USpectatorManager::TakeOwnership(APlayerController* PlayerController)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (PlayerController == nullptr)
+	{
+		UE_LOG(LogTemp, Log, TEXT("Player controller is null when trying to switch to spectator")); // SpectatorManager.cpp:47
+		return;
+	}
+	bIsSpectating = true; // 0x149d7c619
+	const UWorld* World = GetWorld(); // 0x143f71200
+	if (World != nullptr && (World->GetNetMode() == NM_Client || World->GetNetMode() == NM_Standalone)) // 0x14402cf90
+	{
+		AVRPlayerController* VRController = Cast<AVRPlayerController>(PlayerController);
+		if (VRController != nullptr && VRController->vrCamera != nullptr) // 0x1455d43f0
+		{
+			// 0x1455d5ce0 (AVRPlayerController, name unknown): keep the camera's relative location, reset its relative rotation.
+			VRController->vrCamera->SetRelativeLocationAndRotation(VRController->vrCamera->GetRelativeLocation(), FQuat::Identity); // 0x1437de610
+		}
+	}
+	bIsSpectating = true;
+	PlayerController->PlayerState->SetIsSpectator(true); // +0x2A8, 0x143d7e4d0 (no null check)
+	APawn* OldPawn = PlayerController->GetPawn(); // +0x2E0
+	AA2GameModeBase* GameMode = PlayerController->GetWorld() ? Cast<AA2GameModeBase>(PlayerController->GetWorld()->GetAuthGameMode()) : nullptr; // 0x14543fc80
+	GameMode->SpawnSpectatorPawn(PlayerController); // 0x145454310 (no null check)
+	OldPawn->Destroy(false, true); // 0x1434eda20 (no null check)
+	Cast<AAxPlayerState>(PlayerController->PlayerState)->Server_SetPresenceString(FString(TEXT("Spectator"))); // 0x14532d7a0, unchecked
 }
 // native thunk 0x14539b9f0
 bool USpectatorManager::bIsSpectating = false;
@@ -136,42 +158,3 @@ void USpectatorManager::SetHideSpectators(bool bNewHideSpectators)
 		OnHideSpectatorsChanged.Broadcast(); // +0x48, 0x140feb5b0
 	}
 }
-
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// shipping 0x1454aa300[22284] (name inferred)
-void USpectatorManager::TakeOwnership(APlayerController* PlayerController)
-{
-	if (PlayerController == nullptr || PlayerController->Player == nullptr) // +0x338
-	{
-		UE_LOG(LogTemp, Log, TEXT("UR A FAILURE")); // off_14856EBB0, SpectatorManager.cpp:38
-		return;
-	}
-	const USpectatorManagerSettings* Settings = GetDefault<USpectatorManagerSettings>(); // CDO +0x110, created on demand (0x141239bd0)
-	if (*Settings->SpectatorCameraManagerPawn == nullptr) // +0x38, IsChildOf ASpectatorCameraManagerPawn
-	{
-		UE_LOG(LogTemp, Error, TEXT("Spectator Camera Manager Pawn was not set")); // off_14856EC38, :45
-		return;
-	}
-	APawn* OldPawn = PlayerController->GetPawn(); // +0x2D8
-	if (OldPawn == nullptr)
-	{
-		UE_LOG(LogTemp, Log, TEXT("UR A FAILURE #2")); // off_14856ECB8, :53
-		return;
-	}
-	// Shipping constructs and fills this one (Owner, Instigator) but spawns through SpawnActorDeferred's own parameters.
-	FActorSpawnParameters SpawnParams;
-	SpawnParams.Owner = PlayerController;
-	SpawnParams.Instigator = PlayerController->GetInstigator(); // 0x1434fa0e0
-	const FTransform SpawnTransform = OldPawn->GetActorTransform(); // RootComponent (+0x1A8) ComponentToWorld, else FTransform::Identity
-	ASpectatorCameraManagerPawn* NewPawn = GetWorld()->SpawnActorDeferred<ASpectatorCameraManagerPawn>(Settings->SpectatorCameraManagerPawn,
-		SpawnTransform, PlayerController, PlayerController->GetInstigator(), ESpawnActorCollisionHandlingMethod::AlwaysSpawn); // 0x143aaa9a0
-	PlayerController->PlayerState->SetIsSpectator(true); // +0x2A0, 0x143d7e4d0 (no null check)
-	NewPawn->Controller = PlayerController; // APawn +0x2D0, result used unchecked
-	PlayerController->Possess(NewPawn); // 0x14381f5b0
-	UGameplayStatics::FinishSpawningActor(NewPawn, SpawnTransform, ESpawnActorScaleMethod::MultiplyWithRoot); // 0x1439092f0 (r8b = 1)
-	Cast<AAxPlayerState>(PlayerController->PlayerState)->SetPresenceString(FString(TEXT("Spectator"))); // UHT caller 0x1452F59C0[22284], unchecked
-	OldPawn->Destroy(); // AActor::Destroy(false)
-}
-#endif // CL 22284 reference (stubbed)

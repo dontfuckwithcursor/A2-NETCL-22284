@@ -1110,6 +1110,17 @@ namespace LuauBinding
 		return Result;
 	}
 
+	bool ToStruct(lua_State* L, int Index, const UScriptStruct* Struct, void* Out)
+	{
+		if (FStructUD* UD = static_cast<FStructUD*>(lua_touserdatatagged(L, Index, TagStruct)))
+		{
+			if (UD->Struct != Struct && !UD->Struct->IsChildOf(Struct)) return false;
+			Struct->CopyScriptStruct(Out, UD->Data());
+			return true;
+		}
+		return false;
+	}
+
 	void PushStruct(lua_State* L, const UScriptStruct* Struct, const void* Data)
 	{
 		if (Struct == TBaseStructure<FVector>::Get()) { PushVector(L, *static_cast<const FVector*>(Data)); return; }

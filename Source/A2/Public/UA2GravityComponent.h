@@ -47,6 +47,8 @@ public:
 	UA2GravityComponent();
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	// ILuauPlugin slot 2, 0x1453cb480: the script environment's "gravity" global is this component.
+	virtual void PreScriptLoad(ScriptInfo& Context) override;
 
 	UFUNCTION()
 	static void BindLuauClasses(ULuauVM* luauVM); // thunk 0x14531d430

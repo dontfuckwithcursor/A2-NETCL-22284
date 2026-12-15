@@ -88,6 +88,9 @@ private:
 	void HandleDisplayNameChanged(const FString& NewName);                                            // shipping 0x1453ec130[22284]
 public:
 	void SetupPlayerAfterLogin(APlayerController* NewPlayer); // shipping 0x1453f8340[22284] (also called by ASpectatorCameraManagerPawn)
+	// CL 31419 0x145454310 (A2GameModeBase.cpp:424, new in 31419; called by USpectatorManager::TakeOwnership): spawns the configured spectator
+	// pawn at the identity transform and possesses it with Controller.
+	void SpawnSpectatorPawn(APlayerController* Controller);
 private:
 	void InitializePlayerStarts();                            // shipping 0x1453e1de0[22284]
 	AActor* ChoosePlayerStart(const TArray<TObjectPtr<AActor>>& PlayerStarts, int32& InOutIndex) const; // shipping 0x1453eb210[22284]

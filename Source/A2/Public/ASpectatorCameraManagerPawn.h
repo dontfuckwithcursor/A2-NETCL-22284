@@ -86,7 +86,7 @@ public:
 	ASpectatorCameraManagerPawn();                                           // 0x14551f4a0
 	virtual void BeginPlay() override;                                       // 0x1455257e0
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // 0x14552b7e0
-	virtual void Tick(float DeltaSeconds) override;                          // 0x1454cc8a0[22284]
+	virtual void Tick(float DeltaSeconds) override;                          // 0x145552320 (0x1454cc8a0[22284])
 	virtual void PossessedBy(AController* NewController) override;           // 0x1454bc600[22284]
 	virtual void SetupPlayerInputComponent(UInputComponent* PlayerInputComponent) override; // 0x1454c9c20[22284]
 

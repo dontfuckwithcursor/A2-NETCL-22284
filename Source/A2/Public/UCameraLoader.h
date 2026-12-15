@@ -86,6 +86,8 @@ public:
 	// their "main", activates GameUserSettings->DefaultCameraId, (re)creates the directory watchers and registers the debug windows once.
 	// Name INFERRED.
 	void ReloadCameras();
+	// Read by ULuauCameraPlugin (PreScriptLoad, getCameraById), which reads +0xA8 directly in shipping.
+	TArray<FCameraLoaderEntry>& GetLoadedCameras() { return LoadedCameras; }
 
 protected:
 	// non-reflected (shipping offsets).
