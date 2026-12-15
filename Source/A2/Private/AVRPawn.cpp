@@ -5142,7 +5142,7 @@ void AVRPawn::Client_ExitLoadingScreen_Implementation()
 // native thunk 0x143499840 -> vtable slot 273 (sub_1454E2F60)
 void AVRPawn::Client_GrabHeartBall_Implementation()
 {
-	// shipping tail-jumps to UA2HeartCoreComponent::HandleHeartBallSpawned 0x1454b0ab0[22284] (HeartCoreComponent +0x11B0 unchecked, HeartBall +0x1E60).
+	// impl (vtable slot 285) 0x1455ab990 tail-jumps to UA2HeartCoreComponent::GrabBall 0x1455708e0 (HeartCoreComponent +0x1A00 unchecked, HeartBall +0x1B98).
 	HeartCoreComponent->HandleHeartBallSpawned(HeartBall);
 }
 
@@ -5279,7 +5279,7 @@ void AVRPawn::SetMaxGravitySpeed(float NewMaxGravitySpeed)
 // native thunk 0x1453a8320
 void AVRPawn::Client_OnHeartBallReset_Implementation(bool bShouldPlaySound)
 {
-	HeartCoreComponent->HandleHeartBallReset(); // 0x1454ba620[22284]
+	HeartCoreComponent->HandleHeartBallReset(bShouldPlaySound); // impl (vtable slot 284) 0x1455abab0 -> 0x145578000
 }
 
 // native thunk 0x1453a83b0 -> vtable slot 320 (sub_1454E35B0)

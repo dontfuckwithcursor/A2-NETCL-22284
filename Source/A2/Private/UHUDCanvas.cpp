@@ -3,6 +3,27 @@
 //       helpers 0x145484fa0/0x145484770/0x145484930/0x145484030 (called by APlayerRenderer::UpdateLocalHUD 0x1454dccd0).
 // NOTE: NativeConstruct (slot 108) only tail-jumps to UUserWidget::NativeConstruct.
 #include "UHUDCanvas.h"
+#include "Components/Image.h"
+#include "Components/ProgressBar.h"
+#include "Components/SizeBox.h"
+
+// 0x145492540
+void UHUDCanvas::SetThrusterWarning(bool bActive, float Duration)
+{
+	bThrusterWarningActive = bActive; // +0x3D4
+	if (bActive)
+	{
+		ThrusterLockImage->SetVisibility(ESlateVisibility::SelfHitTestInvisible);   // +0x3B8, vtable +0x2C8
+		ThrusterWarningSizeBox->SetVisibility(ESlateVisibility::SelfHitTestInvisible); // +0x3C8
+		ThrusterWarningProgressBar->SetPercent(0.0f); // +0x3C0, 0x1432bbc20
+		ThrusterWarningDuration = Duration; // +0x3D0
+	}
+	else
+	{
+		ThrusterLockImage->SetVisibility(ESlateVisibility::Collapsed);
+		ThrusterWarningSizeBox->SetVisibility(ESlateVisibility::Collapsed);
+	}
+}
 #include "Components/Border.h"
 #include "Components/Image.h"
 #include "Components/ProgressBar.h"

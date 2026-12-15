@@ -65,7 +65,7 @@ public:
 
 	// ---- native (vtable 0x148590e08) ----
 	AA2TetherTool(const FObjectInitializer& ObjectInitializer); // 0x14555c3b0
-	virtual void BeginPlay() override;                       // slot 114, 0x144c5ffa0
+	virtual void BeginPlay() override;                       // slot 114, 0x14302f0a0 (jmp AActor::BeginPlay)
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14556a7e0
 	virtual void Tick(float DeltaSeconds) override;          // slot 158, 0x1455903a0
 	virtual void AttachToPawn() override;                    // slot 229, 0x1455632f0

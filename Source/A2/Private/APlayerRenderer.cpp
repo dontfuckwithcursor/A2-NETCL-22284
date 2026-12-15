@@ -2728,6 +2728,16 @@ void APlayerRenderer::UpdateThrusterVFX(bool bRightHand, bool bActive, bool& bSt
 		}
 	}
 }
+// 0x1454bd360 (CL 31419; caller UA2VisualEffectsSubsystem::TickSlideBraking 0x145592150)
+FVector APlayerRenderer::GetHandContactNormal(bool bLeftHand) const
+{
+	if (isLocalPlayer) // +0x4B0
+	{
+		return bLeftHand ? LeftHandContactNormal : RightHandContactNormal; // shipping +0x560 / +0x578
+	}
+	const FTransform& RootTransform = GetRootComponent() != nullptr ? GetRootComponent()->GetComponentTransform() : FTransform::Identity; // +0x1B0 -> +0x1E0
+	return RootTransform.GetRotation().GetAxisZ();
+}
 // 0x145440b80[22284] (IDA-verified; caller AVRPawn::UpdateHandCollisions loop 3 at 0x1454fc52e[22284])
 void APlayerRenderer::SetHandContact(bool bLeftHand, const FVector& Delta, const FVector& Normal)
 {

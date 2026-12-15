@@ -25,6 +25,11 @@
 #include "Kismet/GameplayStatics.h"
 #include "Engine/GameInstance.h"
 #include "TimerManager.h"
+#include "A2Log.h"
+#include "UAxWidgetManagerSubsystem.h"
+#include "UAxWidgetCoreComponent.h"
+#include "Blueprint/UserWidget.h"
+#include "Components/Button.h"
 
 ARosterParent::ARosterParent()
 {
@@ -51,12 +56,48 @@ static UA2OnlineRosterSubsystem* GetRosterSubsystem(UWorld* World)
 {
 	return World->GetSubsystem<UA2OnlineRosterSubsystem>();
 }
-// vtable slot 114, shipping 0x1453eb9a0
+// vtable slot 114, shipping 0x145563a00
 void ARosterParent::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+	Super::BeginPlay(); // 0x1434e8890
+	GetWorld();         // shipping calls GetWorld twice; the first result is unused
+	if (UAxWidgetManagerSubsystem* WidgetManager = GetWorld()->GetSubsystem<UAxWidgetManagerSubsystem>()) // +0x838, 0x143f709c0
+	{
+		if (WidgetType != nullptr && WidgetType->IsChildOf(UUserWidget::StaticClass())) // +0x2E8
+		{
+			RosterUIComponent = WidgetManager->SpawnAxWidget(WidgetType); // 0x14558e600 -> +0x300
+			if (IsValid(RosterUIComponent))
+			{
+				RosterUIComponent->SetCullDistance(3000.0f);          // 0x143796410
+				RosterUIComponent->SetTickMode(ETickMode::Disabled); // 0x1432bd700
+				RosterUIComponent->SetManuallyRedraw(true);          // 0x1432bade0
+				RosterUIComponent->SetDrawSize(FVector2D(500.0, 875.0)); // 0x1432b99f0
+				RosterWidget = Cast<URosterUI>(RosterUIComponent->GetWidget()); // 0x1432a16b0 -> +0x2D8
+				if (IsValid(RosterWidget))
+				{
+					RosterWidget->RosterParent = this; // +0x308
+					RosterWidget->BackPageButton->OnClicked.AddDynamic(this, &ARosterParent::OnBackPageButtonClicked);       // +0x2E0 -> +0x5A8, 0x142fd2bb0
+					RosterWidget->ForwardPageButton->OnClicked.AddDynamic(this, &ARosterParent::OnForwardPageButtonClicked); // +0x2E8 -> +0x5A8
+				}
+				else
+				{
+					UE_LOG(LogA2, Error, TEXT("RosterWidget is invalid.")); // RosterParent.cpp:83
+				}
+			}
+		}
+		else
+		{
+			A2_LOG_FL(LogA2, Warning, "ARosterParent::BeginPlay", 89, TEXT("No widget type set in roster parent; cannot spawn widget."));
+		}
+	}
+	Bounds->SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn")), true); // +0x2F0, vtable +0x738
+	Bounds->SetGenerateOverlapEvents(true); // 0x143796f90
+	Bounds->OnComponentBeginOverlap.AddDynamic(this, &ARosterParent::OnOverlapBegin); // 0x1453e7240
+	Bounds->OnComponentEndOverlap.AddDynamic(this, &ARosterParent::OnOverlapEnd);     // 0x1453e72e0
+	if (UA2OnlineRosterSubsystem* RosterSubsystem = GetWorld()->GetSubsystem<UA2OnlineRosterSubsystem>()) // 0x145497eb0
+	{
+		RosterSubsystem->UA2OnlineRosterUpdatedDelegate.AddDynamic(this, &ARosterParent::UpdateRoster); // +0x30, 0x142fd2bb0
+	}
 }
 void ARosterParent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {

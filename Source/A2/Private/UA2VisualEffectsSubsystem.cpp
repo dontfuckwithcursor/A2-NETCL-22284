@@ -224,7 +224,7 @@ bool UA2VisualEffectsSubsystem::ShouldCreateSubsystem(UObject* Outer) const
 	return Super::ShouldCreateSubsystem(Outer); // 0x143f77170
 }
 
-// 0x145590de0 (FTickableGameObject slot 0, `this` adjusted by -0x30). TickSlideBraking gets no DeltaTime (xmm1 not reloaded).
+// 0x145590de0 (FTickableGameObject slot 0, `this` adjusted by -0x30).
 void UA2VisualEffectsSubsystem::Tick(float DeltaTime)
 {
 	if (MeshEffects.Num() > 0)
@@ -233,7 +233,7 @@ void UA2VisualEffectsSubsystem::Tick(float DeltaTime)
 	}
 	if (SlideBrakingHands.Num() > 0)
 	{
-		TickSlideBraking();
+		TickSlideBraking(DeltaTime); // 0x145590e1e: xmm1 = xmm6 (DeltaTime)
 	}
 	if (SpeedLines.Num() > 0)
 	{
@@ -564,11 +564,72 @@ void UA2VisualEffectsSubsystem::TickMeshEffects(float DeltaTime)
 	}
 }
 // 0x145592150 (source lines 471-525)
-void UA2VisualEffectsSubsystem::TickSlideBraking()
+void UA2VisualEffectsSubsystem::TickSlideBraking(float DeltaTime)
 {
-	// TODO(ida31419 stub): CL 31419 rewrote this tick (hand speed threshold 40000 / 19600, spawn along the renderer's hand vector at
-	// +0x2D0 / +0x2D8 with a speed-scaled transform, custom data {time, LifeSpan, gravity}); the CL 22284 body read members CL 31419
-	// removed (Cooldown, GravityScalar). Decompile: C:/RE/A2_31419/work/dec/vfx1.c (0x145592150). CODE_DEVIATIONS D-31419-STUBS.
+	FScopeLock Lock(&CriticalSection); // +0x40
+	// Remote hands share 100 instances, at most 30 each; a local renderer always gets 30.
+	const int32 NumHands = SlideBrakingHands.Num();
+	const int32 SharedLimit = NumHands > 0 ? FMath::Min(100 / NumHands, 30) : 30;
+	for (auto It = SlideBrakingHands.CreateIterator(); It; ++It)
+	{
+		USceneComponent* Hand = It.Key();
+		FA2VisualEffectsSlideBrakeProperties& Properties = It.Value();
+		APlayerRenderer* Renderer = IsValid(Hand) ? Cast<APlayerRenderer>(Hand->GetOwner()) : nullptr; // +0x98
+		if (IsValid(Renderer) && IsValid(Properties.VRPawn) && (Properties.bActive || Properties.Instances.Num() != 0)) // +0x48, +0x00, +0x18
+		{
+			const FVector Velocity = Renderer->GetReplicatedBaseVelocity(); // 0x1454bd470
+			const double SpeedThresholdSquared = Properties.Instances.Num() < 8 ? 40000.0 : 19600.0;
+			if (Properties.bActive)
+			{
+				const double SpeedSquared = Velocity.SizeSquared();
+				if (SpeedSquared > SpeedThresholdSquared)
+				{
+					const float Speed = (float)FMath::Sqrt(SpeedSquared);
+					const FVector Direction = Velocity.GetSafeNormal();
+					const bool bRightHand = Properties.bUseSecondRendererVector; // +0x01
+					const FVector Normal = Renderer->GetHandContactNormal(!bRightHand); // 0x1454bd360
+					USceneComponent* Roller = bRightHand ? (USceneComponent*)Renderer->RightRoller : (USceneComponent*)Renderer->LeftRoller; // +0x2D0 / +0x2D8
+					const FVector Location = Roller->GetComponentLocation() - Normal * 1.75 + Velocity * DeltaTime;
+					const FVector Gravity = Properties.VRPawn->GravityComponent->LuauGetGravity(); // +0x1A20, 0x1453c9b40
+					const FVector Up = (Normal - Direction * 1.33).GetSafeNormal(UE_SMALL_NUMBER, Normal - Direction * 1.33); // 0x148684f98; unnormalised when tiny
+					const float Scale = (FMath::Max(FMath::Min((Speed - 25.0f) * 0.0036363637f, 1.0f), 0.0f) + 1.0f) * 0.5f;
+					const FTransform SpawnTransform(Up.ToOrientationQuat(), Location, FVector::OneVector * Scale * FVector::OneVector); // 0x1410b2560
+					TArray<float> CustomData;
+					CustomData.Reserve(5);
+					CustomData.Add((float)GetWorld()->TimeSeconds); // 0x143f71200 -> +0x6C0
+					CustomData.Add(Properties.LifeSpan);            // +0x20
+					CustomData.Add((float)Gravity.X);
+					CustomData.Add((float)Gravity.Y);
+					CustomData.Add((float)Gravity.Z);
+					const FPrimitiveInstanceId InstanceId = Properties.InstancedStaticMeshComponent->AddInstanceById(SpawnTransform, true); // 0x14399f600
+					Properties.InstancedStaticMeshComponent->SetCustomDataById(InstanceId, CustomData); // 0x1439bdf50
+					Properties.Instances.Add(FA2VisualEffectsTimedInstance{ Properties.LifeSpan, InstanceId });
+				}
+			}
+			const int32 InstanceLimit = Renderer->isLocalPlayer ? 30 : SharedLimit; // +0x4B0
+			for (int32 Index = 0; Index >= 0 && Index < Properties.Instances.Num(); ++Index)
+			{
+				Properties.Instances[Index].Time -= DeltaTime;
+				if (Properties.Instances[Index].Time <= 0.f || Properties.Instances.Num() > InstanceLimit)
+				{
+					Properties.InstancedStaticMeshComponent->RemoveInstanceById(Properties.Instances[Index].InstanceId); // vtable +0xAF8
+					Properties.Instances.RemoveAt(Index);
+					--Index;
+				}
+			}
+			continue;
+		}
+		for (const FA2VisualEffectsTimedInstance& Instance : Properties.Instances)
+		{
+			if (Instance.InstanceId.IsValid())
+			{
+				Properties.InstancedStaticMeshComponent->RemoveInstanceById(Instance.InstanceId);
+			}
+		}
+		UE_CLOG(bLogIsm, LogA2VisualEffects, Display, TEXT("Removed slide brake instances from %s; invalid hand, pawn, renderer, or inactive with no instances."),
+			*GetNameSafe(Properties.InstancedStaticMeshComponent)); // +0xC0, record 0x148683ec0
+		It.RemoveCurrent(); // 0x14557c0e0
+	}
 }
 // 0x145592b80 (source lines 637-742)
 void UA2VisualEffectsSubsystem::TickSpeedLines(float DeltaTime)

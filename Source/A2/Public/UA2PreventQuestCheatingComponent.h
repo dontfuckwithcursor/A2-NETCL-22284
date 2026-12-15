@@ -28,4 +28,11 @@ public:
 	void StartPreventCheating(USceneComponent* StartingComponent, const FA2PreventQuestCheatingParams& Parameters); // thunk 0x145330140
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void StopPreventCheating(const USceneComponent* StoppingComponent); // thunk 0x145330220
+
+	FA2PreventQuestCheatingParams Params; // shipping +0xC0 (non-reflected; name INFERRED): the active parameters
+	FTimerHandle FailTimer;               // shipping +0xC8 (non-reflected; name INFERRED): runs while thrusters are held during a quest
+
+private:
+	/** 0x1455785c0 (name INFERRED; FailTimer callback): clears every thruster lock, tops energy up to 0.15, hides the warning and fails the quest. */
+	void HandleThrusterFailure();
 };

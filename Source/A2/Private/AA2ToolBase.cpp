@@ -76,14 +76,10 @@ void AA2ToolBase::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifet
 	DOREPLIFETIME(AA2ToolBase, ActiveGrabComponent);
 }
 
-// slot 114, 0x1454a0540[22284]
+// slot 114: the CL 31419 vtable holds AActor::BeginPlay 0x1434e8890 itself; the CL 22284 owner-pawn SetHoldingPawn (0x1454a0540[22284]) is gone.
 void AA2ToolBase::BeginPlay()
 {
 	Super::BeginPlay();
-	if (AVRPawn* OwnerPawn = Cast<AVRPawn>(GetOwner()))
-	{
-		SetHoldingPawn(OwnerPawn);
-	}
 }
 // slot 115, 0x14556a900
 void AA2ToolBase::EndPlay(const EEndPlayReason::Type EndPlayReason)

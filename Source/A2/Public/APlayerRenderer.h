@@ -446,6 +446,10 @@ public:
 	float RightCarvingTurnForce = 0.f;                    // shipping +0x5C0 (label)
 	float LeftCarvingTurnForce = 0.f;                     // shipping +0x5C4 (label)
 
+	/** 0x1454bd470 (name inferred): LatestFreqData.baseVelocity (+0x788). */
+	FVector GetReplicatedBaseVelocity() const { return LatestFreqData.baseVelocity; }
+	/** 0x1454bd360 (name inferred): a local renderer's hand contact normal, otherwise the root component's up vector. */
+	FVector GetHandContactNormal(bool bLeftHand) const;
 	/** shipping 0x145440b80[22284] (name inferred): stores one hand's contact delta and normal. */
 	void SetHandContact(bool bLeftHand, const FVector& Delta, const FVector& Normal);
 	/** shipping 0x1454d5a40 (name inferred): first-person hand pose inputs to the animation manager, plus the grip values. */

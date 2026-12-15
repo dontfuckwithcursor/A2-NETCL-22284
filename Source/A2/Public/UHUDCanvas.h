@@ -94,6 +94,8 @@ public:
 	bool bReturnMessageShown = false;   // shipping +0x338
 	float ThrusterWarningDuration = 0.f; // shipping +0x3D0
 	bool bThrusterWarningActive = false; // shipping +0x3D4
+	/** 0x145492540 (name INFERRED; UA2PreventQuestCheatingComponent): shows the thruster lock and its countdown bar for Duration, or hides both. */
+	void SetThrusterWarning(bool bActive, float Duration);
 	/** 0x14547fc80 (name INFERRED): shows the RES-Q bot return text and starts the IntermittentMessagePeriod timer (ReturnMessageTimer). */
 	void ShowReturnMessage();
 	/** 0x14547cb40 (name INFERRED; ReturnMessageTimer callback): replays ReturnFlashAndFade while the player is still out of bounds. */

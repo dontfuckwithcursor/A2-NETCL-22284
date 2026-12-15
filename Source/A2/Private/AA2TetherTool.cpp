@@ -35,10 +35,6 @@
 #include "Net/UnrealNetwork.h"
 #include "TimerManager.h"
 
-static const TCHAR* TetherNetRoleName(const AActor* Actor)
-{
-	return Actor->GetLocalRole() == ROLE_Authority ? TEXT("Server") : TEXT("Client"); // actor +0x158 == 3
-}
 // 0x14555c3b0
 AA2TetherTool::AA2TetherTool(const FObjectInitializer& ObjectInitializer)
 	: Super(ObjectInitializer) // 0x14555c6b0
@@ -71,11 +67,9 @@ void AA2TetherTool::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLif
 	DOREPLIFETIME(AA2TetherTool, WallHit);
 }
 
-// slot 114, 0x144c5ffa0: the base BeginPlay inlined (owner pawn becomes the holder), then the constraint lookup
+// slot 114: CL 31419 has the shared thunk 0x14302f0a0 (jmp AActor::BeginPlay); the CL 22284 constraint lookup is gone.
 void AA2TetherTool::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 	Super::BeginPlay();
 }
 // slot 115, 0x14556a7e0: the holder's tether pull is cleared, then the base EndPlay (inlined in shipping)
@@ -106,7 +100,6 @@ void AA2TetherTool::Tick(float DeltaSeconds)
 				{
 					const float Step = DeltaSeconds * SpoolRate; // +0x30C
 					const float NewMaxDistance = bSpoolIn ? AdjustedMaxDistance - Step : AdjustedMaxDistance + Step;
-					UE_LOG(LogTemp, Warning, TEXT("%s: Reducing distance to %f"), TetherNetRoleName(this), NewMaxDistance);
 					SetAdjustedMaxDistance(NewMaxDistance);
 				}
 			}
@@ -204,10 +197,21 @@ void AA2TetherTool::OnRep_WallHit()
 // 0x145585300
 void AA2TetherTool::ApplyWallHit(const FHitResult& Hit)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GetLocalRole() != ROLE_Authority) // +0x160
+	{
+		Server_SetTetherAttached(Hit); // 0x14534c400
+	}
+	WallHit = Hit; // +0x388
+	if (WallHit.bBlockingHit) // +0x435 bit 0
+	{
+		AttachTether(); // inlined
+	}
+	else
+	{
+		ReleaseTether(); // 0x14557dc30
+	}
 }
-// 0x1454a6c10[22284]
+// 0x1454a6c10[22284]; inlined into ApplyWallHit 0x145585300 in CL 31419 (no "Deploying tether" log)
 void AA2TetherTool::AttachTether()
 {
 	if (bTetherAttached)
@@ -234,13 +238,12 @@ void AA2TetherTool::AttachTether()
 	{
 		SetAdjustedMaxDistance(WallHit.Distance); // +0x340
 	}
-	UE_LOG(LogTemp, Warning, TEXT("%s: Deploying tether"), TetherNetRoleName(this));
 	if (TetherTracePreviewComponent->bHiddenInGame) // byte +0x191 bit 3 (as in shipping: the call only runs while already hidden)
 	{
 		TetherTracePreviewComponent->SetHiddenInGame(true);
 	}
 }
-// 0x1454c13c0[22284]
+// 0x14557dc30 (the CL 22284 "Retracting tether" log is gone; the 31419 binary carries none of the tether log strings)
 void AA2TetherTool::ReleaseTether()
 {
 	if (!bTetherAttached)
@@ -254,7 +257,6 @@ void AA2TetherTool::ReleaseTether()
 	bTetherAttached = false;
 	WallHit = FHitResult();
 	TetherAttachPoint->AttachToComponent(SphereComponent, FAttachmentTransformRules::SnapToTargetNotIncludingScale); // rules 0x14B5A3BB4[22284] {2,2,1,0}
-	UE_LOG(LogTemp, Warning, TEXT("%s: Retracting tether"), TetherNetRoleName(this));
 }
 // 0x1454ce130[22284]
 void AA2TetherTool::ApplyTetherForce()

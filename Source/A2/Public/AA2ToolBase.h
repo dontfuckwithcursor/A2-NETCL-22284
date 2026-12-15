@@ -83,7 +83,7 @@ public:
 	// Constructor 0x14555c6b0 (forwards its FObjectInitializer).
 	AA2ToolBase(const FObjectInitializer& ObjectInitializer);
 
-	virtual void BeginPlay() override; // slot 114, 0x1454a0540[22284]
+	virtual void BeginPlay() override; // slot 114 = AActor::BeginPlay 0x1434e8890 in CL 31419
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14556a900
 	virtual void Tick(float DeltaSeconds) override; // slot 158, 0x143039f30 (Super only)
 	virtual bool IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const override; // slot 160, 0x1455713c0

@@ -37,6 +37,7 @@
 #include "URollbackGrabberRef.h"
 #include "APlayerRenderer.h"
 #include "ADiscEntity.h"
+#include "UPropMovementComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Curves/CurveFloat.h"
 #include "Kismet/KismetMathLibrary.h"
@@ -651,17 +652,59 @@ void UA2HeartCoreComponent::UpdateHand(const FVector& HandLocation, EControllerH
 	}
 	OldInInner.FindChecked(Hand) = InInner.FindChecked(Hand);
 }
-// shipping 0x1454b0ab0[22284] (rcx = pawn HeartCoreComponent +0x11B0 unchecked, rdx = pawn HeartBall +0x1E60)
+// 0x1453facf0 (static, name INFERRED; file-local here): ball radius for a size index (1 = heart ball).
+static float GetBallRadiusForSize(int32 Size)
+{
+	if (Size == 1)
+	{
+		return 6.58f; // 0x14865a068
+	}
+	if (Size == 2)
+	{
+		return 20.0f;
+	}
+	return 17.75f;
+}
+
+// 0x1455708e0
 void UA2HeartCoreComponent::HandleHeartBallSpawned(ADiscEntity* Ball)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (!IsValid(Ball))
+	{
+		// record 0x148681708 on category 0x149d7cae0 (taken to be LogHeartCoreNew)
+		UE_LOG(LogHeartCoreNew, Warning, TEXT("UA2HeartCoreComponent::GrabBall: Can't grab invalid ball."));
+		return;
+	}
+	Ball->MovementComponent->Velocity = FVector::ZeroVector; // +0x568 -> +0xC0
+	if (ActiveGrabber != nullptr && Ball->NewGrabbableComponent != nullptr) // +0x240, +0x588
+	{
+		ActiveGrabber->ForceGrab(Ball->NewGrabbableComponent); // 0x14552c850
+	}
+	ADiscEntity* HeartBall = IsValid(OwningPawn) ? OwningPawn->HeartBall.Get() : nullptr; // +0x280 -> +0x1B98
+	HeartBall->SetRadius(GetBallRadiusForSize(1)); // 0x145420610 (unchecked in shipping)
+	Ball->MovementComponent->OnBounce.AddUniqueDynamic(this, &UA2HeartCoreComponent::OnBounceLocal); // +0x5C8
 }
-// shipping 0x1454ba620[22284]
-void UA2HeartCoreComponent::HandleHeartBallReset()
+// 0x145578000
+void UA2HeartCoreComponent::HandleHeartBallReset(bool bShouldPlaySound)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (bExcluded) // +0x534
+	{
+		return;
+	}
+	if (OwningPawn != nullptr)
+	{
+		OwningPawn->SetHeartCoreProxyVisible(true); // 0x1455c62d0
+	}
+	if (IsValid(OwningPawn) && OwningPawn->HeartBall != nullptr)
+	{
+		OwningPawn->HeartBall->ResetHeartBall(); // 0x1453691e0 (ProcessEvent)
+	}
+	ADiscEntity* HeartBall = IsValid(OwningPawn) ? OwningPawn->HeartBall.Get() : nullptr;
+	HeartBall->SetRadius(GetBallRadiusForSize(1)); // unchecked in shipping
+	if (bShouldPlaySound)
+	{
+		SoundComponent->PostAkEvent(ResetAudioEvent, 0, FOnAkPostEventCallback()); // +0x528, +0x2D0, vtable +0x600
+	}
 }
 
 #if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout

@@ -145,10 +145,11 @@ public:
 	virtual void BeginPlay() override; // slot 118, 0x145564070
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // slot 121, 0x145591080
 
-	/** shipping 0x1454b0ab0[22284] (tail of AVRPawn::Client_GrabHeartBall 0x1454e2f60[22284]): the spawned heart ball goes into the active grabber's hand. */
+	/** 0x1455708e0 ("UA2HeartCoreComponent::GrabBall"; tail of AVRPawn::Client_GrabHeartBall 0x1455ab990): stops the ball, puts it in the
+	 *  active grabber's hand, sizes it and listens to its bounces. */
 	void HandleHeartBallSpawned(ADiscEntity* Ball);
-	/** shipping 0x1454ba620[22284] (AVRPawn::Client_OnHeartBallReset 0x1454e3050[22284]): shows the chest proxy again and resets the spawned ball. */
-	void HandleHeartBallReset();
+	/** 0x145578000 (tail of AVRPawn::Client_OnHeartBallReset 0x1455abab0): shows the chest proxy again, resets and resizes the pawn's heart ball. */
+	void HandleHeartBallReset(bool bShouldPlaySound);
 
 protected:
 	int32 ExclusionVolumeCount = 0; // shipping +0x528 (non-reflected; number of exclusion volumes the pawn is in; grip and reset only act when <= 0)

@@ -95,7 +95,7 @@ private:
 	UInstancedStaticMeshComponent* CreateInstancedStaticMeshComponentIfNotExisting(const FA2VisualEffectsMeshKey& StaticMeshKey); // 0x1454af420[22284]
 	void DestroyUnusedInstancedStaticMeshComponents(); // 0x145568f60
 	void TickMeshEffects(float DeltaTime);  // 0x145591b80
-	void TickSlideBraking();                // 0x145592150
+	void TickSlideBraking(float DeltaTime); // 0x145592150
 	void TickSpeedLines(float DeltaTime);   // 0x145592b80
 	void TickTrails(float DeltaTime);       // 0x145593960
 };

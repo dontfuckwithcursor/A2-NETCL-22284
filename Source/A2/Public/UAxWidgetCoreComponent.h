@@ -18,6 +18,12 @@ class A2_API UAxWidgetCoreComponent : public UWidgetComponent
 	GENERATED_BODY()
 
 public:
+	// ctor 0x14555f3f0
+	UAxWidgetCoreComponent(const FObjectInitializer& ObjectInitializer);
+
+	bool bWidgetReturned = true;                     // shipping +0x6A0 (non-reflected; name INFERRED): the widget is parked at HomeTransform
+	FTransform HomeTransform = FTransform::Identity; // shipping +0x6B0 (non-reflected; name INFERRED): ctor identity, ReturnWidget's target
+
 	UPROPERTY()
 	TObjectPtr<UMaterialInstance> ViewMaterial; // 0x0710
 	UPROPERTY(Transient)
