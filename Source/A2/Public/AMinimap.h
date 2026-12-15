@@ -20,6 +20,7 @@ class A2_API AMinimap : public AActor
 	GENERATED_BODY()
 
 public:
+	int32 NextEntityIndex = 0; // 0x02A0, non-reflected round-robin cursor of UpdateMinimap. Name INFERRED.
 	UPROPERTY(EditAnywhere, Category="A2")
 	bool bShowBalls = false; // 0x02A4
 	UPROPERTY(EditAnywhere, Category="A2")
@@ -60,9 +61,8 @@ public:
 
 	AMinimap(const FObjectInitializer& ObjectInitializer); // 0x14542deb0
 
-	// 0x1453f67a0[22284]: places the pooled player / ball renderers from the replay frames (live, or every playback with bShowReplays)
+	// 0x145453070: places EntitiesUpdatedPerFrame pooled player renderers per frame from the minimap subsystem entries
 	void UpdateMinimap();
-	FReplayFrame LiveFrame; // shipping +0x340 (non-reflected; GetLiveFrame target)
-	virtual void BeginPlay() override;               // slot 114, 0x1453de180[22284]
-	virtual void Tick(float DeltaSeconds) override;  // slot 158, 0x1453f9150[22284]
+	virtual void BeginPlay() override;               // slot 114, 0x145436800
+	virtual void Tick(float DeltaSeconds) override;  // slot 158, 0x145458140
 };
