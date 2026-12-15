@@ -163,11 +163,19 @@ bool UA2ItemManager::GetCatalogItemDisplayNameByCatalogItemIdString(const UObjec
 	return false;
 }
 
-// native thunk 0x1446af430
+// native thunk 0x1446af430, impl 0x1446b2f40: the catalog row's own icons (+0x10 / +0x38), not the item metadata's.
 bool UA2ItemManager::GetCatalogItemIconsByCatalogItemId(const UObject* Context, FName InItemId, TSoftObjectPtr<UTexture2D>& OutIcon, TSoftObjectPtr<UTexture2D>& OutSmallIcon)
 {
-	// TODO: reconstruct from IDA
-	return bool();
+	if (UDataTable* Catalog = GetItemCatalogTable(Context))
+	{
+		if (const FA2CatalogItemMetadata* CatalogItem = Catalog->FindRow<FA2CatalogItemMetadata>(InItemId, TEXT(""), false)) // 0x1446b2490
+		{
+			OutIcon = CatalogItem->Icon;
+			OutSmallIcon = CatalogItem->SmallIcon;
+			return true;
+		}
+	}
+	return false;
 }
 
 // native thunk 0x1446af5f0

@@ -164,10 +164,17 @@ void UNetEventsBridge::TriggerEventOnServer_Param_Fractured_Implementation(const
 	}
 }
 
-// native thunk 0x1446fd030
+// native thunk 0x1446fd030 -> slot 150, 0x1446f6860: the server half of UNetEventsManager::TriggerEvent (the payload handler's slot 2 only).
 void UNetEventsBridge::TriggerServerEventOnServer_Param_Implementation(const FString& eventID, const TArray<uint8>& Data)
 {
-	// TODO: reconstruct from IDA
+	const TArray<uint8> Payload = Data;                // copy (0x140fdc3b0 + memcpy)
+	UNetEventsManager* Manager = myManager;            // +0xA8, no null check
+	FNetEventWithPayload* Handler = static_cast<FNetEventWithPayload*>(Manager->Events.FindRef(eventID)); // 0x1446e1aa0 (key copied 0x140fcdca0)
+	if (Handler && Manager->bHasAuthority)             // +0x108
+	{
+		FMemoryReader Reader(Payload);                 // 0x141774f30
+		Handler->HandleServerEvent(Manager->GetWorld(), Reader); // vtable +0x10; GetWorld 0x143f71200
+	}
 }
 
 // slot 149 0x1446f6950 (native thunk 0x1446fd130)
