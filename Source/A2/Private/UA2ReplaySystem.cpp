@@ -713,7 +713,7 @@ void UA2ReplaySystem::DrawReplayWindow()
 	}
 }
 // 0x145471380[22284]: jmp UWorldSubsystem::GetWorld (0x143f71200); the result is unused.
-void UA2ReplaySystem::OnServerReplaySettingsChanged()
+void UA2ReplaySystem::OnReplaysEnabledChanged()
 {
 	GetWorld();
 }

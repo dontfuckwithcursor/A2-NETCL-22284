@@ -48,7 +48,8 @@ void UA2SpectatorEntity::BeginPlay()
 	}
 }
 
-// slot 119, 0x14545b190: UA2Entity::EndPlay (0x145477080), then every occurrence is removed from the recorded spectators.
+// slot 119, 0x14552b910: UA2Entity::EndPlay (0x145477080), then every occurrence is removed from the recorded spectators (0x1455189f0;
+// 0x14545b190 is that COMDAT-folded RemoveAll).
 void UA2SpectatorEntity::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
 	Super::EndPlay(EndPlayReason);

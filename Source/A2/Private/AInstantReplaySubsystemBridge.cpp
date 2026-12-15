@@ -37,7 +37,7 @@ void AInstantReplaySubsystemBridge::BeginPlay()
 	static const FName NAME_EnableServerReplays(TEXT("enableServerReplays"));
 	const FNetVarRef Settings = FNetVarRef::FindOrAddObject(ReplayNetVars->GetRootRef(), NAME_Config, NAME_ServerReplaySettings);
 	const FNetVarRef Enable = FNetVarRef::FindOrAddLeaf<FNetworkedBool>(Settings, NAME_EnableServerReplays); // 0x1446a0a80[22284]
-	ReplayNetVars->SubscriptionManager->Subscribe(Enable, ReplaySystem, &UA2ReplaySystem::OnServerReplaySettingsChanged);
+	ReplayNetVars->SubscriptionManager->Subscribe(Enable, ReplaySystem, &UA2ReplaySystem::OnReplaysEnabledChanged);
 	bSubscribedReplaySettings = true;
 }
 

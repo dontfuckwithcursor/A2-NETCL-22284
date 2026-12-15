@@ -59,8 +59,8 @@ class A2_API UA2ReplaySystem : public UWorldSubsystem
 	GENERATED_BODY()
 public:
 	// 0x145471380[22284] (thunk to UWorldSubsystem::GetWorld 0x143f71200): the config.serverReplaySettings.enableServerReplays listener that
-	// AInstantReplaySubsystemBridge::BeginPlay subscribes; its body only evaluates GetWorld(). Name INFERRED.
-	void OnServerReplaySettingsChanged();
+	// AInstantReplaySubsystemBridge::BeginPlay subscribes; its body only evaluates GetWorld(). CL 31419 0x1454ffb60 (name from the delegate text).
+	void OnReplaysEnabledChanged();
 	// Non-reflected layout (ctor 0x145333200 zeroes +0x30..+0x77, +0x88..+0xC7, +0xD8/+0xE0, +0x170..+0x1A7; sets +0x7C 0, +0x84 1.0f, +0xD4 1).
 	// Recording sources (TickRecording 0x145482110[22284]). Registered by their owners: players 0x1453f2e90[22284]/0x145404120[22284] (UA2PlayerEntity),
 	// balls RegisterBall 0x14547b2b0[22284] / UnregisterBall 0x14548d4e0[22284] (ADiscEntity), spectators UA2SpectatorEntity BeginPlay / EndPlay (0x14545b7d0[22284] / 0x14545b190).

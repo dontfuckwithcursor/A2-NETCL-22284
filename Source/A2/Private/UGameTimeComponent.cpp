@@ -42,6 +42,8 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 
+// CL 31419 0x1453fb190 first returns the replay playback override (TOptional<float> 0x149d7b2a4 / set flag 0x149d7b2a8, written only by the
+// replay frame reader 0x145511960, which is not reconstructed); without it the value is the server time below.
 double UGameTimeComponent::GetServerTimeMs() const
 {
 	return (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0);
@@ -383,10 +385,15 @@ void UGameTimeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FAc
 		}
 	}
 
-	// Shipping then evaluates GetGameClockMs(ElapsedGameMs) >= 5940000 (99 minutes) and queries the world's net mode, discarding both.
+	LastElapsedGameMs = ElapsedGameMs;          // +0x4C8
+	LastCountdownElapsedMs = CountdownElapsedMs; // +0x4D0
 
-	LastElapsedGameMs = ElapsedGameMs;          // +0x4C0
-	LastCountdownElapsedMs = CountdownElapsedMs; // +0x4C8
+	// CL 31419 0x14541ec2f: a tick disable queued by AScoreboard happens here (vtable +0x3D8 SetComponentTickEnabled(false)).
+	if (bQueuedToDisableTick) // +0x478
+	{
+		SetComponentTickEnabled(false);
+		bQueuedToDisableTick = false;
+	}
 }
 // slot 196, 0x1453aaae0[22284] (no Super call). Only with a game state: every clock field is read from game data (numbers arrive as floats);
 // the start times are written only when they changed.
