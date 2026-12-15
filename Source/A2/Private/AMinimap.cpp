@@ -12,6 +12,7 @@
 // NOTE: Done: the 3 UFUNCTIONs (OnOverlapBegin 0x145449280, OnOverlapEnd 0x145449320, SetPlayersHidden 0x145452270).
 // NOTE: ctor/BeginPlay/Tick done; Tick runs UpdateMinimap 0x1453f67a0[22284] off listen servers (replay frames -> pooled renderers via
 // NOTE:   ResizeActorPool 0x1453D2820[22284]).
+// NOTE: CL 31419 reads the minimap subsystem's Mass-filled entries instead of replay frames: CODE_DEVIATIONS D-31419-MINIMAP.
 // NOTE: Finding: OnOverlapEnd passes BallRendererBP for the PlayerRenderers pool too (shipping behaviour, kept).
 #include "AMinimap.h"
 #include "Materials/MaterialInstanceDynamic.h"
