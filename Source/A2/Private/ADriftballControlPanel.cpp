@@ -20,6 +20,13 @@
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
 #include "Engine/World.h"
+#include "Engine/CollisionProfile.h"
+#include "UA2Config.h"
+#include "A2ConfigSchema.h"
+#include "A2NetVarUtils.h"
+#include "UNetVarSystem.h"
+#include "UNetVarsManager.h"
+#include "NetVarSubscriptionRegistry.h"
 
 ADriftballControlPanel::ADriftballControlPanel()
 {
@@ -58,6 +65,31 @@ void ADriftballControlPanel::BeginPlay()
 	ProximityCollider->OnComponentEndOverlap.AddDynamic(this, &ADriftballControlPanel::HandScannerEndOverlapped);
 	RestartButtonMesh->OnComponentBeginOverlap.AddDynamic(this, &ADriftballControlPanel::RestartButtonOverlapped);
 	PracticeModeButtonMesh->OnComponentBeginOverlap.AddDynamic(this, &ADriftballControlPanel::PracticeButtonOverlapped);
+	HandPrintIconMesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // +0x308, vtable +0x738
+	LoadingBar->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true);        // +0x300
+	// 0x1453da620: config.controlPanelSettings subscription (FNames 0x149d70ad8 / 0x149d71108), handler run once; handle kept at +0x328
+	UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem;
+	static const FName NAME_Config(TEXT("config"));
+	static const FName NAME_ControlPanelSettings(TEXT("controlPanelSettings"));
+	const FNetVarRef Group = FNetVarRef::FindOrAddObject(NetVarSystem->GetRootRef(), NAME_Config, NAME_ControlPanelSettings);
+	ControlPanelSettingsSubscription = NetVarSystem->SubscriptionManager->Subscribe(Group, this, FString(TEXT("ADriftballControlPanel::HandleNetVarUpdate")), &ADriftballControlPanel::HandleNetVarUpdate);
+	HandleNetVarUpdate();
+}
+
+// slot 115, 0x1453f79f0
+void ADriftballControlPanel::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+	if (EndPlayReason != EEndPlayReason::Quit)
+	{
+		A2UnsubscribeNetVar(this, ControlPanelSettingsSubscription); // inlined in shipping (copy of +0x328..+0x347)
+	}
+}
+
+// 0x1453fcb50
+void ADriftballControlPanel::HandleNetVarUpdate()
+{
+	bAllowRestarts = *A2ConfigValuePtr<const bool>(UA2Config::GetConfigValues(this), A2ConfigKeys::allowRestarts); // +0x348, key 0x149d71918
 }
 
 void ADriftballControlPanel::Tick(float DeltaSeconds)
@@ -204,6 +236,10 @@ void ADriftballControlPanel::RestartButtonOverlapped(UPrimitiveComponent* Overla
 		if (Pawn && Pawn->IsLocallyControlled() && OtherComp != Pawn->rootCollision)
 		{
 			SavedPawn = Pawn;
+			if (!bAllowRestarts) // 31419 impl 0x145414f60: +0x348 checked after SavedPawn is stored
+			{
+				return;
+			}
 			// Inlined in shipping (manager of ControlPanelComp's world, <prefab Idx 0x1447236c0[22284]> + suffix, SendEvent 0x14541f9d0).
 			ControlPanelComp->RestartButtonEmitNetEvent();
 			TimeLastButtonUsed = (float)Now;

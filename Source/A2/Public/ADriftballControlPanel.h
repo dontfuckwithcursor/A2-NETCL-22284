@@ -7,6 +7,7 @@
 #include "Engine/HitResult.h"
 #include "GameFramework/Actor.h"
 #include "ULuauPlugin.h"
+#include "NetVarRef.h"
 #include "ADriftballControlPanel.generated.h"
 
 class AActor;
@@ -73,8 +74,14 @@ public:
 
 	ADriftballControlPanel();
 
-	virtual void BeginPlay() override;
+	virtual void BeginPlay() override; // slot 114, 0x1453eb3f0
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x1453f79f0
 	virtual void Tick(float DeltaSeconds) override;
+
+	FNetVarSubscriptionHandle ControlPanelSettingsSubscription; // shipping +0x328 (non-reflected; config.controlPanelSettings). Name INFERRED.
+	bool bAllowRestarts = false; // shipping +0x348: config.controlPanelSettings.allowRestarts; RestartButtonOverlapped needs it. Name INFERRED.
+	// 0x1453fcb50 (name from the subscription's debug string): bAllowRestarts = the config value.
+	void HandleNetVarUpdate();
 
 	// Non-reflected members (shipping offsets)
 	bool bUnknown2B8 = false;     // shipping +0x2B8
