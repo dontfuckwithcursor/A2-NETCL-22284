@@ -322,22 +322,34 @@ void ULoadedGameMode::OnRunningChanged()
 				}
 			}
 		}
-		// 0x1446cb2c0[22284] (the TicketManagerSettings / MaxTeamSizes push to the module state is done by UModuleState::InitNetVars here)
-		// all prefabs' data first (+0x290 pass, +0x2A8 pass), then every script's BeginPlay
+		// 0x144751be0: the +0x290 pass over every active prefab (31419 +0x108), then the +0x2A8 pass (31419 +0x120, state 3), then
+		// every script's BeginPlay (shipping: under a "Gamemode Begin Play" scope, 0x144684b10 / 0x14464fde0), then the slot's event.
 		for (UPrefabComponent* Prefab : Prefabs)
 		{
-			if (Prefab != nullptr)
+			if (Prefab != nullptr && Prefab->PrefabState == 2) // +0x104
 			{
-				Prefab->StartPrefabData();
+				Prefab->OnPrefabEvent.Broadcast();
 			}
 		}
-		bUnknown_0x11D = true;
+		for (UPrefabComponent* Prefab : Prefabs)
+		{
+			if (Prefab != nullptr && Prefab->PrefabState == 2)
+			{
+				Prefab->OnBindGameData.Broadcast();
+				Prefab->PrefabState = 3;
+			}
+		}
+		bUnknown_0x11D = true; // +0x13E
 		for (UPrefabComponent* Prefab : Prefabs)
 		{
 			if (Prefab != nullptr)
 			{
 				Prefab->RunPrefabScripts();
 			}
+		}
+		if (AttachedSlot != nullptr) // +0x390 (no check in shipping)
+		{
+			AttachedSlot->OnBeginGamemode(); // 0x1447235c0 (ProcessEvent of the FName 0x149d24868)
 		}
 	}
 	else
