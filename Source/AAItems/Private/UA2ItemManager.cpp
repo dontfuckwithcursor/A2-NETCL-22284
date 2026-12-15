@@ -26,11 +26,13 @@
 #include "Engine/DataTable.h"
 #include "Engine/World.h"
 
+FA2GetItemCatalogTableDelegate UA2ItemManager::GetItemCatalogTableDelegate;
+
 UDataTable* UA2ItemManager::GetItemCatalogTable(const UObject* Context)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return nullptr;
+	// Shipping executes the delegate unchecked (0x1446b2a51); the IsBound guard is CODE_DEVIATIONS D-31419-ITEMCATALOG (editor-time callers
+	// run before any game instance has bound it).
+	return GetItemCatalogTableDelegate.IsBound() ? GetItemCatalogTableDelegate.Execute(Context->GetWorld()) : nullptr;
 }
 int32 UA2ItemManager::GetSupportedSlotsForItem(const FA2ItemMetadataBase& Item, TArray<EA2ItemSlot>& OutSupportedSlots)
 {

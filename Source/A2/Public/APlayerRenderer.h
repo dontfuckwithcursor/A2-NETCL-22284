@@ -474,6 +474,11 @@ public:
 	/** 0x1454ae320 (CL 31419; 0x1454152f0[22284]): builds an FA2PlayerTransformsFragment from Data and forwards everything to UpdateFromFragments.
 	 *  CL 31419 adds the climbing data (split out of FReplicatedFrequentData). */
 	void PushReplicatedState(const FReplicatedFrequentData& Data, const FReplicatedClimbingData& ClimbData, const FA2PlayerCosmeticsFragment& Cosmetics);
+	/** 0x1454b9b00 (CL 31419; name inferred, only caller AA2PlayerProxy::Tick): DestroyComponent(false) on HUDWidget, then hudMeshParent. */
+	void DestroyHUDComponents();
+	/** 0x1454b9b70 (CL 31419; name inferred, only caller AA2PlayerProxy::Tick): DestroyComponent(false) on the components a proxy renderer
+	 *  does not use (ghost mesh, name tag, trigger timelines, HUD, sounds, thruster meshes, damage effect mesh). */
+	void DestroyProxyComponents();
 	/** 0x1454146b0[22284] (callers 0x1454152f0[22284] and 0x145416000[22284]): applies transforms, velocities, cosmetics and animation for one frame. */
 	void UpdateFromFragments(const FA2PlayerTransformsFragment& Transforms, const FReplicatedFrequentData& Data,
 		const FReplicatedClimbingData& ClimbData, const FA2PlayerCosmeticsFragment& Cosmetics, const FVRControllerState* ControllerState);

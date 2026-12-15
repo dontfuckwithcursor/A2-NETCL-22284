@@ -22,6 +22,9 @@ class A2_API URosterUI : public UUserWidget
 protected:
 	virtual void NativeConstruct() override;
 public:
+	// CL 31419 non-reflected page writers (names INFERRED), called by ARosterParent::RefreshRosterPage with the page's [Start, End).
+	void SetNameList(const TArray<FA2RosterEntry>& Entries, int32 Start, int32 End);     // 0x145583d90 -> NameListRichTextBlock
+	void SetLocationList(const TArray<FA2RosterEntry>& Entries, int32 Start, int32 End); // 0x145583150 -> LocationListRichTextBlock
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<UButton> BackPageButton; // 0x02E0
 	UPROPERTY(Transient, Instanced)

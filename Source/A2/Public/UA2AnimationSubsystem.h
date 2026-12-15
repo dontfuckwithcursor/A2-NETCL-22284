@@ -155,7 +155,7 @@ struct alignas(16) FA2AnimBakedData
 	int32 NumBones = 0;                    // +0x010
 	int32 HeadBoneIndex = -1;              // +0x014 bone of the data asset's HeadSocket (0x1453bd950)
 	int32 PogoBoneIndex = -1;              // +0x018 bone of the data asset's PogoSocket (bake step 2 0x1453bb2f0, only when bEnablePogo)
-	uint8 Pad01C[4] = {};
+	int32 PogoParentBoneIndex = -1;        // +0x01C CL 31419: parent of PogoBoneIndex, or PogoBoneIndex itself at the root (0x1453bb2f0; name inferred)
 	TArray<FMatrix44f> LocalBasePose;      // +0x020 Num 64 (ctor); per bone FinalRefBonePose[i] as a matrix (0x1453bc040). Copied into
 	                                       //        every instance's InstanceLocalPose at the start of each Tick.
 	TArray<FMatrix44f> ComponentBasePose;  // +0x030 Num 64 (ctor); LocalBasePose accumulated to component space (0x1453c1ad0)

@@ -400,13 +400,6 @@ void UA2PlayerEntity::SetEquippedItems(const TArray<FName>& NewEquippedItems)
 	}
 	Server_SetEquippedItems(NewEquippedItems);
 }
-// shipping 0x145440040[22284]. Same view; +0x10 mesh name, +0x18 material metadata (fields from +0x20, the row base's vptr is not copied),
-// +0x98 PreferredTeam, +0xB4 CustomTeam; the UHT caller 0x1452ee7b0[22284] of Server_SetCosmeticData runs whether or not the handle is set.
-void UA2PlayerEntity::SetCosmeticData(const FName& MeshName, const FA2CosmeticMaterialMetadata& Metadata, const FTeamColor& PreferredTeamColor, const FTeamColor& CustomTeamColor)
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
 // shipping 0x145441a00[22284] (file-local, name inferred; callers 0x1454418b0[22284] / 0x145436d80[22284]). PlayerId is the direct APlayerState +0x29C read,
 // the name is move-assigned from APlayerState::GetPlayerName, and the flag is AActor vtable +0x2D0 = HasLocalNetOwner (slot 90).
 static void FillPlayerStateFragment(FA2PlayerStateFragment& Fragment, const APlayerState* PlayerState)

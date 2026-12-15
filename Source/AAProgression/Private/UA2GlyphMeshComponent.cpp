@@ -133,11 +133,24 @@ void UA2GlyphMeshComponent::SetQuestProgressComponent(UA2QuestProgressComponent*
 	QuestProgressComponent = Component;
 }
 
-// inlined in 0x144690bf0[22284] (A2GlyphMeshComponent.cpp:82)
+// 0x144712390 (CL 31419; inlined in 0x144690bf0[22284]). The 22284 DynamicMaterial check is gone.
 void UA2GlyphMeshComponent::SetColors(const FA2GlyphColors& Colors)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	GlyphColors = Colors; // +0x5F0
+	UClientProgression* ClientProgression = GetWorld()->GetSubsystem<UClientProgression>(); // 0x144702b00
+	if (ClientProgression == nullptr)
+	{
+		return;
+	}
+	if (QuestProgressComponent && QuestProgressComponent->QuestID.IsValid()) // +0x640, +0xC4
+	{
+		OnLocalQuestUpdated(ClientProgression->GetQuestState(ClientProgression->QuestInstance, QuestProgressComponent->QuestID)); // 0x14470aaa0, 0x14470c750
+	}
+	else
+	{
+		UE_LOG(LogA2Progression, Warning, TEXT("UA2GlyphMeshComponent::SetColors: cannot update local quest on %s, %s, quest progress component or ID invalid."),
+			*GetNameSafe(GetOwner()), *GetName());
+	}
 }
 
 

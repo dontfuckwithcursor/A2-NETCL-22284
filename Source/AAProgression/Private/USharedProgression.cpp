@@ -248,11 +248,101 @@ void ISharedProgression::UpdateQuestInstance(FAAPlayerQuestInstance& Instance, b
 	Instance.OnQuestProgressionChanged.ExecuteIfBound(); // vt+0x30 IsSafeToExecute, vt+0x58 Execute
 }
 
-// 0x144691880[22284]
+// 0x144713800 (CL 31419; 0x144691880[22284])
 void ISharedProgression::AddQuestBundle(const FAAQuestBundle& Bundle, bool bIsRemoving)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// Take the previous version of this bundle out first.
+	if (const FAAQuestBundle* Existing = QuestBundles.Find(Bundle.UniqueID)) // 0x144702900
+	{
+		const FAAQuestBundle Old = *Existing; // 0x144704620
+		for (const FAAQuestEntry& OldEntry : Old.Table.Entries)
+		{
+			QuestEntries.Remove(OldEntry.ID); // 0x14468eda0[22284]
+		}
+		for (const FAAQuestFolder& OldFolder : Old.Table.Folders)
+		{
+			FolderMap.Remove(OldFolder.ID); // 0x14468eea0[22284]
+		}
+		QuestBundles.Remove(Bundle.UniqueID); // 0x14468f0c0[22284]
+	}
+
+	if (!bIsRemoving)
+	{
+		for (const FAAQuestEntry& NewEntry : Bundle.Table.Entries)
+		{
+			QuestEntries.Add(NewEntry.ID, NewEntry); // 0x144683360[22284]
+		}
+		for (const FAAQuestFolder& NewFolder : Bundle.Table.Folders)
+		{
+			FolderMap.Add(NewFolder.ID, NewFolder); // 0x144701af0
+		}
+		QuestBundles.Add(Bundle.UniqueID, Bundle); // 0x144702100
+	}
+
+	Entries.Empty();
+	Folders.Empty();
+	// 0x144691a9c[22284]: shipping then walks Folders (just emptied) adding each to FolderMap again; a no-op, kept for parity.
+	for (const FAAQuestFolder& Folder : Folders)
+	{
+		FolderMap.Add(Folder.ID, Folder);
+	}
+
+	// Rebuild the back links (CL 31419 also resets ParentFolders).
+	for (TPair<FGuid, FAAQuestEntry>& Pair : QuestEntries)
+	{
+		Pair.Value.DependentQuests.Reset();
+		Pair.Value.ParentQuests.Reset();
+		Pair.Value.ParentFolders.Reset();
+	}
+	for (TPair<FGuid, FAAQuestEntry>& Pair : QuestEntries)
+	{
+		FAAQuestEntry& QuestEntry = Pair.Value;
+		// CL 31419: Runtime_Glyph is the glyph's texture array index (QuestAssets +0xF8, TextureArrayIndexies +0x30).
+		if (QuestAssets && QuestAssets->TextureArrayIndexies.Contains(QuestEntry.GlyphID))
+		{
+			QuestEntry.Runtime_Glyph = QuestAssets->TextureArrayIndexies[QuestEntry.GlyphID];
+		}
+		for (const FAAQuestRelationship& Child : QuestEntry.ChildQuests)
+		{
+			if (FAAQuestEntry* ChildEntry = QuestEntries.Find(Child.ID))
+			{
+				ChildEntry->ParentQuests.Add(QuestEntry.ID);
+			}
+		}
+		for (const FGuid& Prerequisite : QuestEntry.PrerequisiteQuests)
+		{
+			if (FAAQuestEntry* PrerequisiteEntry = QuestEntries.Find(Prerequisite))
+			{
+				PrerequisiteEntry->DependentQuests.Add(QuestEntry.ID);
+			}
+		}
+	}
+	for (const TPair<FGuid, FAAQuestFolder>& Pair : FolderMap)
+	{
+		for (const FGuid& SubQuest : Pair.Value.SubQuests)
+		{
+			if (FAAQuestEntry* SubEntry = QuestEntries.Find(SubQuest))
+			{
+				SubEntry->ParentFolders.Add(Pair.Value.ID);
+			}
+		}
+	}
+
+	Entries.Empty();
+	Folders.Empty();
+	RootQuests.Reset();
+	for (const TPair<FGuid, FAAQuestEntry>& Pair : QuestEntries)
+	{
+		if (Pair.Value.ParentQuests.Num() == 0)
+		{
+			RootQuests.Add(Pair.Key);
+		}
+		Entries.Add(Pair.Value);
+	}
+	for (const TPair<FGuid, FAAQuestFolder>& Pair : FolderMap)
+	{
+		Folders.Add(Pair.Value);
+	}
 }
 
 // 0x1454f9000

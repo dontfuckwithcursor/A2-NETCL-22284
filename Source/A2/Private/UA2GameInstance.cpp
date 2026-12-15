@@ -14,11 +14,11 @@
 // NOTE: Done: the 4 view-frustum UFUNCTIONs, Init, Shutdown, StartGameInstance/OverrideGameModeClass/ReturnToMainMenu (parent
 // NOTE:   only), ctor partially (members that have names). Log text from A2GameInstance.cpp:83 (category LogA2).
 // NOTE: ctor defaults (bin3): unnamed members +0x428..+0xC10 added to the header with their shipping defaults (names = offsets).
-// NOTE: Init binds UA2SessionSubsystem::OnA2SessionJoinComplete (+0x80) to HandleSessionJoinComplete 0x1453ec500[22284] (mc #37).
+// NOTE: CL 31419 Init (0x145441e20) binds the AAItems catalog delegate; the session join handler moved to AA2GameModeBase.
 // NOTE: ViewFrustum/ViewOrigin/ProjectionMatrix are written outside this class (not in its virtuals).
 #include "UA2GameInstance.h"
 #include "UA2GameUserSettings.h"
-#include "UA2SessionSubsystem.h"
+#include "UA2ItemManager.h"
 #include "Engine/Engine.h"
 #include "SceneManagement.h"
 
@@ -84,16 +84,10 @@ UA2GameInstance::UA2GameInstance()
 	CachedCameraView.DesiredFOV = 90.f; // +0x464
 }
 
-// slot 91, 0x1453ed660[22284]
+// slot 91, 0x145441e20 (CL 31419). The session join binding moved to AA2GameModeBase in CL 31419.
 void UA2GameInstance::Init()
 {
-	Super::Init();
-
-	UA2SessionSubsystem* SessionSubsystem = GetSubsystem<UA2SessionSubsystem>(); // 0x145497fb0
-	// 0x1453ce3f0[22284] = TMulticastDelegate::AddUObject (method ptr {0x1453ec500[22284], adj 0}); delegate at subsystem +0x80
-	SessionSubsystemDelegateHandle = SessionSubsystem->OnA2SessionJoinComplete.AddUObject(this, &UA2GameInstance::HandleSessionJoinComplete);
-
-	GA2ViewCacheExtension = FSceneViewExtensions::NewExtension<FA2ViewCacheExtension>(this);
+	Super::Init(); // 0x143910ef0
 
 	GEngine->GameUserSettingsClass = UA2GameUserSettings::StaticClass();
 	GEngine->GetGameUserSettings()->LoadSettings(false);
@@ -101,32 +95,28 @@ void UA2GameInstance::Init()
 	{
 		UE_LOG(LogA2, Error, TEXT("Failed to set up game user settings"));
 	}
-}
 
-// 0x1453ec500[22284] (non-reflected; name inferred)
-void UA2GameInstance::HandleSessionJoinComplete(bool bWasSuccessful, const FA2SessionSearchResult& JoinedSession)
-{
-	if (bWasSuccessful)
+	// Lambda instance vtable 0x14865f510, Execute 0x14543dec0: world -> OwningGameInstance (+0x1D8) -> ItemCatalogMetadataTable (+0x1E8).
+	UA2ItemManager::GetItemCatalogTableDelegate.BindLambda([](const UObject* WorldContextObject) -> UDataTable*
 	{
-		FURL URL(nullptr, *JoinedSession.ConnectString, TRAVEL_Absolute); // 0x143fd8390
-		FString Error;
-		// GEngine vtable +0x4D0 = UEngine::Browse (FURL passed by value); 0x14390e5b0 = UGameInstance::GetWorld,
-		// 0x143fafe80 = UEngine::GetWorldContextFromWorldChecked
-		if (GEngine->Browse(GEngine->GetWorldContextFromWorldChecked(GetWorld()), URL, Error) == EBrowseReturnVal::Failure)
+		if (UWorld* World = WorldContextObject->GetWorld())
 		{
-			UE_LOG(LogA2SessionSubsystem, Error, TEXT("Failed to browse for dedicated server. Error is: %s"), *Error);
+			if (UA2GameInstance* GameInstance = Cast<UA2GameInstance>(World->GetGameInstance()))
+			{
+				return GameInstance->ItemCatalogMetadataTable;
+			}
 		}
-	}
+		return nullptr;
+	});
+
+	GA2ViewCacheExtension = FSceneViewExtensions::NewExtension<FA2ViewCacheExtension>(this); // CODE_DEVIATIONS D-31419-VIEWCACHE
 }
 
-// slot 92, 0x1453f7d40[22284]
+// slot 92, 0x145453eb0 (CL 31419: jumps to UGameInstance::Shutdown)
 void UA2GameInstance::Shutdown()
 {
 	Super::Shutdown();
-	GA2ViewCacheExtension.Reset();
-	// Shipping tail-calls GetSubsystem<UA2SessionSubsystem>() here and discards the result (the delegate removal that
-	// presumably followed was compiled out or inlined away).
-	GetSubsystem<UA2SessionSubsystem>();
+	GA2ViewCacheExtension.Reset(); // CODE_DEVIATIONS D-31419-VIEWCACHE
 }
 
 // slot 96, 0x1453f8780[22284] (thunk to parent)

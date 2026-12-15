@@ -13,9 +13,8 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145404cb0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: addr-audit 2026-12-05: Hex-Rays data refs re-resolved against the exe (+0x10 selector-base fix applied).
-// NOTE: done: ctor 0x14542a960, BeginPlay 0x145563420, EndPlay 0x14556a640, SetPlayerSortingType (impl 0x145451e50),
-// NOTE:   OnPlayerStartedInteracting override (slot 228, 0x145573d20 = parent body inlined + player-list refresh).
-// NOTE: also done: RefreshPlayerEntries 0x145404cb0[22284], LoadCredits 0x1453eec90[22284], the FGameModeEvents post-login / logout bindings (handler 0x1453efd00[22284]).
+// NOTE: CL 31419 done: ctor 0x14542a960, BeginPlay 0x1454346e0, EndPlay 0x14543ce70, slots 227 / 228 (0x145441d50 / 0x145453c70),
+// NOTE:   SetPlayerSortingType (impl 0x145451e50), LoadCredits 0x145443660. (0x145563420 / 0x14556a640 / 0x145573d20 belong to AA2IntegrityTool.)
 // NOTE: findings: 0x149b1ac68 = UCollisionProfile::CustomCollisionProfileName ("Custom"), 0x149b1ac70 = NoCollision,
 // NOTE:   0x149b1ac88 = BlockAllDynamic, 0x149b1ac90 = Pawn (from their static initialisers).
 #include "AA2SettingsAndSafetyKioskActor.h"
@@ -35,14 +34,9 @@
 #include "Components/WidgetComponent.h"
 #include "Engine/CollisionProfile.h"
 
-// ctor 0x14542a960
+// ctor 0x14542a960 (CL 31419: no keyboard widget)
 AA2SettingsAndSafetyKioskActor::AA2SettingsAndSafetyKioskActor()
 {
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): KeyboardWidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("KeyboardWidget"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): KeyboardWidgetComponent->SetupAttachment(RootComponent);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): KeyboardWidgetComponent->SetTickMode(ETickMode::Disabled);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): KeyboardWidgetComponent->SetManuallyRedraw(true);
-
 	StaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StaticMesh"));
 	StaticMeshComponent->SetupAttachment(RootComponent);
 	StaticMeshComponent->SetGenerateOverlapEvents(false);
@@ -53,54 +47,60 @@ AA2SettingsAndSafetyKioskActor::AA2SettingsAndSafetyKioskActor()
 		{ FName(TEXT("Proximity")), EA2SettingsAndSafetyPlayerSortType::Proximity },
 	};
 }
-// slot 114, 0x145563420
+// slot 114, 0x1454346e0 (CL 31419). The 22284 FGameModeEvents bindings and player-entry refresh are gone; the lists now come from the
+// local pawn's settings delegates.
 void AA2SettingsAndSafetyKioskActor::BeginPlay()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::BeginPlay();
+	Super::BeginPlay(); // AA2KioskActor::BeginPlay 0x145434520
+	LoadCredits();      // 0x145443660
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld())) // 0x1455b2170
+	{
+		LocalPawn->OnSettingsAndSafetyUpdated.AddDynamic(this, &AA2SettingsAndSafetyKioskActor::OnSettingsAndSafetyUpdatedIfWidgetShown); // +0x1CC0
+		LocalPawn->OnClientVersionOfServerOnlySettingsAndSafetyUpdated.AddDynamic(this, &AA2SettingsAndSafetyKioskActor::UpdatePlayersIfWidgetShown); // +0x1C08
+	}
 }
-// slot 115, 0x14556a640
+// slot 115, 0x14543ce70 (CL 31419)
 void AA2SettingsAndSafetyKioskActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
 {
-	Super::EndPlay(EndPlayReason);
+	Super::EndPlay(EndPlayReason); // AActor::EndPlay 0x1434f09d0
 
-	if (SettingsDelegateHandleA.IsValid()) // +0x2D8
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld());
+	if (IsValid(LocalPawn))
 	{
-		FGameModeEvents::GameModePostLoginEvent.Remove(SettingsDelegateHandleA); // 0x140ffde10
-	}
-	if (SettingsDelegateHandleB.IsValid()) // +0x2E0
-	{
-		FGameModeEvents::GameModeLogoutEvent.Remove(SettingsDelegateHandleB);
-	}
-
-	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
-	{
-		LocalPawn->OnSettingsAndSafetyUpdated.RemoveDynamic(this, &AA2SettingsAndSafetyKioskActor::OnSettingsAndSafetyUpdated);
+		LocalPawn->OnSettingsAndSafetyUpdated.RemoveDynamic(this, &AA2SettingsAndSafetyKioskActor::OnSettingsAndSafetyUpdatedIfWidgetShown);
+		LocalPawn->OnClientVersionOfServerOnlySettingsAndSafetyUpdated.RemoveDynamic(this, &AA2SettingsAndSafetyKioskActor::UpdatePlayersIfWidgetShown);
 	}
 }
-// slot 228, 0x145573d20
+// slot 227, 0x145441d50: the base body (inlined), then the proximity re-sort timer is cleared.
+void AA2SettingsAndSafetyKioskActor::OnPlayerStoppedInteracting()
+{
+	Super::OnPlayerStoppedInteracting();
+	GetWorldTimerManager().ClearTimer(ProximitySortTimerHandle); // +0x350, 0x143fada60 / 0x143fb8fa0
+}
+// slot 228, 0x145453c70: the base body (inlined), then both lists are pushed and the proximity re-sort restarts.
 void AA2SettingsAndSafetyKioskActor::OnPlayerStartedInteracting()
 {
 	Super::OnPlayerStartedInteracting();
-	RefreshPlayerEntries();
-}
-// 0x145404cb0[22284]
-void AA2SettingsAndSafetyKioskActor::RefreshPlayerEntries()
-{
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-}
-// 0x1453efd00[22284]
-void AA2SettingsAndSafetyKioskActor::HandleGameModePlayerChanged(AGameModeBase* GameMode, AController* Controller)
-{
-	const AAxPlayerState* PlayerState = Controller != nullptr ? Cast<AAxPlayerState>(Controller->PlayerState) : nullptr; // controller +0x2A0
-	if (PlayerState != nullptr && !PlayerState->GetPlayerName().IsEmpty())
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
 	{
-		RefreshPlayerEntries(); // 0x145404cb0[22284]
+		UpdatePlayers(LocalPawn->ClientVersionOfServerOnlySettingsAndSafetyData); // +0x1C18, 0x14545c7e0
+	}
+	if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()))
+	{
+		OnSettingsAndSafetyUpdated(LocalPawn->SettingsAndSafetyData); // +0x1CD0, 0x14533b5d0
+	}
+	if ((uint8)PlayerSortType == 1) // +0x348, proximity
+	{
+		GetWorldTimerManager().SetTimer(ProximitySortTimerHandle, FTimerDelegate::CreateWeakLambda(this, [this]()
+		{
+			if (AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld())) // lambda 0x14545cd30 (shared with SetPlayerSortingType)
+			{
+				UpdatePlayers(LocalPawn->ClientVersionOfServerOnlySettingsAndSafetyData);
+			}
+		}), 10.f, true, -1.f); // 0x143fb9430
 	}
 }
-// 0x1453eec90[22284]
+// 0x145443660 (CL 31419; 0x1453eec90[22284])
 void AA2SettingsAndSafetyKioskActor::LoadCredits()
 {
 	const FString CreditsPath = FPaths::Combine(FPaths::ProjectContentDir(), TEXT("Temporary"), TEXT("credits.json"));

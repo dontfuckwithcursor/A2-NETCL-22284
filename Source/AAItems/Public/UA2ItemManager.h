@@ -12,6 +12,10 @@ class UObject;
 class UTexture2D;
 class UDataTable;
 
+/** CL 31419: the catalog lookup is routed through a static delegate in AAItems (global 0x149d23548), bound by UA2GameInstance::Init
+ *  (0x145441e20) because AAItems cannot depend on A2. Name inferred. */
+DECLARE_DELEGATE_RetVal_OneParam(UDataTable*, FA2GetItemCatalogTableDelegate, const UObject* /*WorldContextObject*/);
+
 // shipping size 0x28
 UCLASS(Blueprintable, BlueprintType)
 class AAITEMS_API UA2ItemManager : public UBlueprintFunctionLibrary
@@ -41,8 +45,9 @@ public:
 	 *  InitContext = Context). False (State untouched) when the item has no metadata. */
 	static bool InitItemState(FA2ItemState& State, UObject* Context, FName ItemId);
 
+	static FA2GetItemCatalogTableDelegate GetItemCatalogTableDelegate; // 0x149d23548
 
 private:
-	static UDataTable* GetItemCatalogTable(const UObject* Context); // shipping 0x1453ea8e0[22284] (takes the world)
+	static UDataTable* GetItemCatalogTable(const UObject* Context); // CL 31419: inlined into the callers (0x1446b29d0: Execute(Context->GetWorld()))
 	static int32 GetSupportedSlotsForItem(const FA2ItemMetadataBase& Item, TArray<EA2ItemSlot>& OutSupportedSlots); // shipping 0x145424d90[22284]
 };

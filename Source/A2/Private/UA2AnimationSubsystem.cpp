@@ -403,16 +403,25 @@ void FA2AnimationSubsystemImpl::BakeBoneLists(const UA2AnimationSubsystemDataAss
 
 	BakeSwayBones(DataAsset, Baked); // 0x1453be670
 
-	// Optional pogo socket (+0x169 bEnablePogo, +0x16C PogoSocket): bone, matrices (+0xB90 / +0xBD0) and its chain, root first (0x1413409b0).
+	// Optional pogo socket (+0x165 bEnablePogo, +0x168 PogoSocket): bone, matrices (+0xB90 / +0xBD0), the bone's parent (+0x1C, the bone
+	// itself at the root) and its chain, root first (0x1413409b0).
 	Baked.PogoChainBones.Reset();
 	if (DataAsset->bEnablePogo)
 	{
 		BakeSocketBone(Skeleton, DataAsset->PogoSocket, Baked.PogoBoneIndex, Baked.PogoSocketMatrix, Baked.PogoSocketInverse);
-		for (int32 Bone = Baked.PogoBoneIndex; Bone != INDEX_NONE; Bone = RefSkel.GetParentIndex(Bone))
+		if (Baked.PogoBoneIndex != INDEX_NONE)
 		{
-			Baked.PogoChainBones.Add(Bone);
+			Baked.PogoParentBoneIndex = RefSkel.GetParentIndex(Baked.PogoBoneIndex);
+			if (Baked.PogoParentBoneIndex == INDEX_NONE)
+			{
+				Baked.PogoParentBoneIndex = Baked.PogoBoneIndex;
+			}
+			for (int32 Bone = Baked.PogoBoneIndex; Bone != INDEX_NONE; Bone = RefSkel.GetParentIndex(Bone))
+			{
+				Baked.PogoChainBones.Add(Bone);
+			}
+			Algo::Reverse(Baked.PogoChainBones);
 		}
-		Algo::Reverse(Baked.PogoChainBones);
 	}
 
 	BakeFingerLists(DataAsset, Baked); // 0x1453bb950
@@ -1037,15 +1046,61 @@ void FA2AnimationSubsystemImpl::UpdateSway(const FA2AnimBakedData& Baked, const 
 	}
 }
 
-// 0x1453c3db0 (Tick stage 4, name inferred): pogo compression. Only with DataAsset->bEnablePogo (+0x169) and a baked pogo bone. The
-// pogo socket's world matrix (socket * bone * owner root ComponentToWorld; no root rotation) is measured against the floor plane input:
-// the depth below the plane, divided by how vertical the socket's Y axis is (>= 0.01), capped at MaxPogoCompression, is the target. The
-// per-instance compression eases toward it (PogoCompressionRate while growing, PogoExtensionRate while shrinking; alpha = min(rate * dt, 1))
-// and is subtracted from the pogo bone's local translation Y.
+// 0x1453c3db0 (Tick stage 4, name inferred): pogo compression. Only with DataAsset->bEnablePogo (+0x165) and a baked pogo bone. The
+// pogo socket's world matrix (socket * bone * owner root ComponentToWorld; no root rotation) is measured against the floor plane input;
+// above the plane the instance is left alone. The depth below it, divided by how vertical the pogo parent bone's world Y axis is
+// (>= 0.01), capped at MaxPelvisPogoCompression, is the target. The per-instance compression eases toward it (PogoCompressionRate while
+// growing, PogoExtensionRate while shrinking; alpha = min(rate * dt, 1)). It is subtracted from the local translation Y of the parent
+// bone, up to min(MaxAbdomentPogoCompression, MaxPelvisPogoCompression); the pogo bone takes the rest.
 void FA2AnimationSubsystemImpl::UpdatePogo(const UA2AnimationSubsystemDataAsset* DataAsset, const FA2AnimBakedData& Baked, const TArray<int32>& Ids, float DeltaTime)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (!DataAsset->bEnablePogo || Baked.PogoBoneIndex == -1) // +0x165
+	{
+		return;
+	}
+	ToComponentSpace(Baked, Ids, Baked.PogoChainBones); // 0x1453c1920 over +0x860
+	static float PogoTime = 0.f; // dword_149D7B24C: accumulated here, not read by this stage
+	PogoTime += DeltaTime;
+	const float ParentShare = FMath::Min(DataAsset->MaxAbdomentPogoCompression, DataAsset->MaxPelvisPogoCompression); // +0x178, +0x17C
+	const float MaxCompression = DataAsset->MaxPelvisPogoCompression; // +0x17C
+	const float CompressionRate = DataAsset->PogoCompressionRate;     // +0x180
+	const float ExtensionRate = DataAsset->PogoExtensionRate;         // +0x184
+	for (const int32 Id : Ids)
+	{
+		const AActor* OwnerActor = static_cast<const AActor*>(InstanceOwners[Id]); // +0x18 (no cast check in 31419)
+		const USceneComponent* Root = OwnerActor->GetRootComponent();
+		const FMatrix44f OwnerWorld(Root != nullptr ? Root->GetComponentTransform().ToMatrixWithScale() : FTransform::Identity.ToMatrixWithScale()); // 0x1497c7360
+		const TArray<FMatrix44f>& Component = InstanceAnimationData[Id];
+		const FMatrix44f World = Baked.PogoSocketMatrix * Component[Baked.PogoBoneIndex] * OwnerWorld;
+		const FPlane4f& Floor = InstanceInputs[Id].FloorPlane; // +0xC0
+		const FVector3f Socket = MatrixRow(World, 3);
+		const float Depth = Floor.W - (Floor.X * Socket.X + Floor.Y * Socket.Y + Floor.Z * Socket.Z);
+		if (Depth < 0.0f)
+		{
+			continue;
+		}
+		const FMatrix44f ParentWorld = Component[Baked.PogoParentBoneIndex] * OwnerWorld;
+		FVector3f Axis = MatrixRow(ParentWorld, 1);
+		const float AxisSizeSquared = Axis.SizeSquared();
+		if (AxisSizeSquared != 1.0f)
+		{
+			Axis = AxisSizeSquared >= 1e-8f ? Axis * (1.0f / FMath::Sqrt(AxisSizeSquared)) : FVector3f::ZeroVector;
+		}
+		const float Facing = FMath::Abs(Floor.X * Axis.X + Floor.Y * Axis.Y + Floor.Z * Axis.Z);
+		const float Target = FMath::Min(Depth / FMath::Max(Facing, 0.01f), MaxCompression);
+		float& Current = InstancePogoCompression[Id]; // +0x208
+		const float Rate = Target <= Current ? ExtensionRate : CompressionRate;
+		Current = FMath::Min(Rate * DeltaTime, 1.0f) * (Target - Current) + Current;
+		// The parent bone takes up to ParentShare; any more is taken by the pogo bone.
+		float ParentCompression = Current;
+		const float Overflow = Current - ParentShare;
+		if (Overflow > 0.0f)
+		{
+			ParentCompression = ParentShare;
+			InstanceLocalPose[Id][Baked.PogoBoneIndex].M[3][1] -= Overflow;
+		}
+		InstanceLocalPose[Id][Baked.PogoParentBoneIndex].M[3][1] -= ParentCompression;
+	}
 }
 
 // ---- Arms (bake 0x1453bae90, Tick stage 0x1453c3b80 -> 0x1453c2570 / 0x1453cdd90)
@@ -1139,7 +1194,8 @@ void FA2AnimationSubsystemImpl::UpdateArms(const UA2AnimationSubsystemDataAsset*
 
 // 0x1453c2570. All math in the instance's component space with the root rotation removed (InstanceRootRotationInverse).
 //  1. Wrist target T = HandSocketInverse * (mirrored hand input) * RootInverse; shoulder S from the current component pose.
-//  2. Segment lengths, optionally stretched (bAllowForearmExtension: both scaled up to MaxArmGrowthPercent; otherwise only the upper arm).
+//  2. CL 31419: the target is capped at the baked lengths + MaxUpperArmExtension (+ MaxForearmExtension when bAllowForearmExtension); the
+//     excess reach stretches the upper arm only, or both segments in proportion to their extension limits.
 //  3. Shoulder bend angle from the law of cosines; the bend plane comes from a pole H halfway between an elbow guess (straight back from the
 //     hand along its X axis, pushed >= 10 units outward) and a fixed point beside / below the shoulder.
 //  4. Shoulder: X = upper arm direction, Y = -bend axis; local = ShoulderAxisCorrection * (that * Inverse(parent)).
@@ -1147,8 +1203,135 @@ void FA2AnimationSubsystemImpl::UpdateArms(const UA2AnimationSubsystemDataAsset*
 //     shoulder/elbow and elbow/hand get pure X offsets.
 void FA2AnimationSubsystemImpl::SolveArm(const UA2AnimationSubsystemDataAsset* DataAsset, const FA2AnimBakedData& Baked, int32 Id, bool bLeft)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	const FA2AnimArmData& Arm = bLeft ? Baked.LeftArm : Baked.RightArm;
+	const float Side = bLeft ? 1.f : -1.f; // v220
+	const FVector3f Up(0.f, 0.f, 1.f);     // 0x14B51C2D0[22284]
+	const FMatrix44f& RootInverse = InstanceRootRotationInverse[Id];
+	TArray<FMatrix44f>& Local = InstanceLocalPose[Id];
+	const TArray<FMatrix44f>& Component = InstanceAnimationData[Id];
+
+	const FVector3f Forward = RootInverse.TransformVector(InstanceVectors[Id].Vector1); // body forward (stage 1), w = 0
+	const FVector3f SideAxis = Forward ^ Up;
+
+	const FMatrix44f HandInput = bLeft ? InstanceInputs[Id].LeftHand : HandInputMirror(false) * InstanceInputs[Id].RightHand;
+	const FMatrix44f HandComponent = HandInput * RootInverse;              // v252
+	const FMatrix44f Wrist = Arm.HandSocketInverse * HandComponent;       // v243
+	FVector3f Target = MatrixRow(Wrist, 3);
+	const FVector3f Shoulder = MatrixRow(Component[Arm.ShoulderBoneIndex], 3);
+
+	const FVector3f ToTarget = Target - Shoulder;
+	float Distance = ToTarget.Size();
+	const float InvDistance = 1.0f / Distance;
+	const FVector3f TargetDir = ToTarget * InvDistance;
+	const float ReachScale = DataAsset->MinAdditionalArmLengthPercent * 0.01f + 1.0f; // +0x160, 0x1473fedbc
+	float UpperLength = Arm.UpperArmLength;
+	float LowerLength = Arm.ForearmLength;
+	// CL 31419: the reach is capped at the baked lengths plus MaxUpperArmExtension (+0x170), plus MaxForearmExtension (+0x174) when the
+	// forearm may stretch (+0x164); a farther wrist target is pulled back onto that sphere.
+	const float MaxExtension = (float)DataAsset->bAllowForearmExtension * DataAsset->MaxForearmExtension + DataAsset->MaxUpperArmExtension;
+	const float MaxDistance = (LowerLength + UpperLength + MaxExtension) / ReachScale;
+	if (Distance > MaxDistance)
+	{
+		Target = ToTarget * (InvDistance * MaxDistance) + Shoulder;
+		Distance = MaxDistance;
+	}
+	const float Reach = ReachScale * Distance;
+	const float BakedSpan = LowerLength + UpperLength;
+	if (Reach > BakedSpan)
+	{
+		if (DataAsset->bAllowForearmExtension)
+		{
+			// the excess is shared in proportion to the two extension limits
+			const float Excess = Reach - BakedSpan;
+			const float InvMaxExtension = 1.0f / MaxExtension;
+			UpperLength += DataAsset->MaxUpperArmExtension * InvMaxExtension * Excess;
+			LowerLength += DataAsset->MaxForearmExtension * InvMaxExtension * Excess;
+		}
+		else
+		{
+			UpperLength = Reach - LowerLength;
+		}
+	}
+	const float Span = FMath::Min(LowerLength + UpperLength, Distance);
+	const float CosShoulder = FMath::Clamp((LowerLength * LowerLength - UpperLength * UpperLength - Span * Span) / (UpperLength * -2.0f * Span), -1.0f, 1.0f);
+	const float ShoulderAngle = FMath::Acos(CosShoulder);
+
+	// Elbow guess: straight back from the wrist along the hand's X axis, pushed outward along the bend side.
+	const float VerticalBlend = FMath::Square(FMath::Abs(TargetDir.Z));
+	const FVector3f ElbowGuessBase = Target - MatrixRow(HandComponent, 0) * LowerLength;
+	FVector3f Outward = (((Forward - TargetDir) * VerticalBlend + TargetDir) ^ Up);
+	Outward = Outward * (1.0f / Outward.Size()) * Side;
+	const FVector3f OutwardDir = Outward * (1.0f / Outward.Size());
+	const float Push = FMath::Max(10.0f - (OutwardDir | (ElbowGuessBase - Shoulder)), 0.0f);
+	const FVector3f ElbowGuess = ElbowGuessBase + Outward * Push;
+
+	const float SideOffset = (FMath::Max((SideAxis | Target) * Side, (Shoulder | SideAxis) * Side) + 5.0f) * Side;
+	const FVector3f PolePoint = Forward * (Shoulder | Forward) + SideAxis * SideOffset + Up * (Shoulder.Z - 30.0f);
+	const FVector3f Pole = (PolePoint - ElbowGuess) * 0.5f + ElbowGuess;
+
+	FVector3f BendAxis = (Pole - Shoulder) ^ (Target - Pole);
+	const float BendAxisSizeSquared = BendAxis.SizeSquared();
+	if (BendAxisSizeSquared != 1.0f)
+	{
+		BendAxis = BendAxisSizeSquared >= 1e-8f ? BendAxis * (1.0f / FMath::Sqrt(BendAxisSizeSquared)) : Forward * Side;
+	}
+	BendAxis *= Side;
+
+	FVector3f UpperDir = FQuat4f(BendAxis, -ShoulderAngle * Side).RotateVector(TargetDir);
+	UpperDir *= 1.0f / UpperDir.Size();
+	const FVector3f UpperArm = UpperDir * UpperLength;
+	const FVector3f ElbowLocation = Shoulder + UpperArm;
+
+	FMatrix44f ShoulderMatrix = FMatrix44f::Identity;
+	SetMatrixRow(ShoulderMatrix, 0, UpperDir, 0.f);
+	SetMatrixRow(ShoulderMatrix, 1, -BendAxis, 0.f);
+	SetMatrixRow(ShoulderMatrix, 2, (BendAxis ^ UpperDir) * (1.0f / (BendAxis ^ UpperDir).Size()), 0.f);
+	SetMatrixRow(ShoulderMatrix, 3, Shoulder, 1.f);
+	const FMatrix44f& ShoulderParent = Component[Baked.ParentIndices[Arm.ShoulderBoneIndex]];
+	const FMatrix44f ShoulderLocal = Arm.ShoulderAxisCorrection * (ShoulderMatrix * ShoulderParent.Inverse()); // 0x1430F02E0[22284]
+	Local[Arm.ShoulderBoneIndex] = ShoulderLocal;
+	const FMatrix44f ShoulderComponent = ShoulderLocal * ShoulderParent; // v251
+
+	// Forearm frame.
+	FVector3f WristZ = MatrixRow(Wrist, 2);
+	const float WristZSizeSquared = WristZ.SizeSquared();
+	if (WristZSizeSquared != 1.0f)
+	{
+		WristZ = WristZSizeSquared >= 1e-8f ? WristZ * (1.0f / FMath::Sqrt(WristZSizeSquared)) : FVector3f::ZeroVector;
+	}
+	WristZ *= Side;
+	const FVector3f ToWrist = Target - ElbowLocation;
+	const float ForearmSpan = ToWrist.Size();
+	const FVector3f ForearmDir = ToWrist * (1.0f / ForearmSpan);
+	FVector3f ForearmY = WristZ - ForearmDir * (ForearmDir | WristZ);
+	ForearmY *= 1.0f / ForearmY.Size();
+	const FVector3f ForearmZ = ForearmDir ^ ForearmY;
+	const FMatrix44f& OldElbow = Component[Arm.ElbowBoneIndex];
+	auto RowScale = [&OldElbow](int32 Row) { const float S = MatrixRow(OldElbow, Row).SizeSquared(); return S > 1e-8f ? FMath::Sqrt(S) : 0.f; };
+	FMatrix44f ElbowMatrix = FMatrix44f::Identity;
+	SetMatrixRow(ElbowMatrix, 0, ForearmDir * RowScale(0), 0.f);
+	SetMatrixRow(ElbowMatrix, 1, ForearmY * RowScale(1), 0.f);
+	SetMatrixRow(ElbowMatrix, 2, ForearmZ * RowScale(2), 0.f);
+	SetMatrixRow(ElbowMatrix, 3, ElbowLocation, 1.f);
+
+	FMatrix44f ElbowParentComponent = ShoulderComponent;
+	if (Arm.ElbowParentBoneIndex != -1)
+	{
+		// upper arm twist bone: identity rotation (0x14B51C2B0[22284]/2C0/2D0), offset along X
+		FMatrix44f TwistLocal = FMatrix44f::Identity;
+		TwistLocal.M[3][0] = UpperArm.Size() - Arm.ElbowParentToElbow;
+		Local[Arm.ElbowParentBoneIndex] = TwistLocal;
+		ElbowParentComponent = TwistLocal * ShoulderComponent;
+	}
+	Local[Arm.ElbowBoneIndex] = ElbowMatrix * InverseOrIdentity(ElbowParentComponent);
+
+	if (DataAsset->bAllowForearmExtension && Arm.HandParentBoneIndex != -1)
+	{
+		// forearm twist bone
+		FMatrix44f TwistLocal = FMatrix44f::Identity;
+		TwistLocal.M[3][0] = ForearmSpan - Arm.HandParentToHand;
+		Local[Arm.HandParentBoneIndex] = TwistLocal;
+	}
 }
 
 // 0x1453cdd90

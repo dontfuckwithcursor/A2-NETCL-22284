@@ -33,9 +33,13 @@
 // NOTE: positions unrotated by AVRPawn::GetCurrentHMDRotation 0x1454ea1b0[22284] yaw, hand rotations zeroed, then
 // NOTE: APlayerRenderer::PushReplicatedState 0x1454152f0[22284] (call site 0x14537a848[22284]).
 // NOTE: entity #1: file-local AA2PlayerProxyCalls copy removed (rule 3a); calls go to UA2Entity::GetEntityView.
+// NOTE: CL 31419 Tick redone from 0x1453ceb00: renderer hidden state follows bProxyHidden; facing via MakeFromZX(pawn up, to viewer)
+// NOTE: or bCopyPlayerFacing (new); hands are mirrored through the compressed-quat root (MirrorProxyHands); unused renderer components
+// NOTE: are destroyed at spawn (0x1454b9b00 / 0x1454b9b70).
 // NOTE: finding: the proxy renders the LOCAL pawn's own replicated data at the proxy's location (a stand-in/mirror of the viewer).
 #include "AA2PlayerProxy.h"
 #include "AVRPawn.h"
+#include "ABallSimManager.h"
 #include "APlayerRenderer.h"
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
@@ -69,11 +73,109 @@ void AA2PlayerProxy::BeginPlay()
 	StartTickingBox->OnComponentBeginOverlap.AddDynamic(this, &AA2PlayerProxy::TickingBoxOverlapped);
 	StartTickingBox->OnComponentEndOverlap.AddDynamic(this, &AA2PlayerProxy::TickingBoxEndOverlapped);
 }
+// Shared tail of both facing branches of Tick 0x1453ceb00 (inlined twice in shipping). Re-expresses the local pawn's hands relative to the
+// renderer parent's world rotation, turned 180 degrees about that relative frame's own up axis so the proxy mirrors the viewer.
+static void MirrorProxyHands(FReplicatedFrequentData& Data, const FRotator& WorldRotation)
+{
+	const FQuat Delta = WorldRotation.Quaternion().Inverse() * Data.root.rotation.ToQuat(); // 0x1410a9780, 0x145370bd0
+	const FQuat Mirror = Delta * FQuat(Delta.GetUpVector(), UE_PI);
+	Data.leftHand.position = Mirror.RotateVector(Data.leftHand.position);
+	Data.rightHand.position = Mirror.RotateVector(Data.rightHand.position);
+	const FRotator MirrorRotation = Mirror.Rotator(); // 0x1410ad8b0
+	Data.leftHand.rotation.CompressedValue = ABallSimManager::CompressQuat((FRotator(Data.leftHand.rotation.ToQuat()) + MirrorRotation).Quaternion()); // 0x1410896e0, 0x145327f80
+	Data.rightHand.rotation.CompressedValue = ABallSimManager::CompressQuat((FRotator(Data.rightHand.rotation.ToQuat()) + MirrorRotation).Quaternion());
+}
+
+// 0x1453ceb00 (CL 31419). Renders the LOCAL pawn's own replicated state with the proxy's renderer at the proxy's location.
 void AA2PlayerProxy::Tick(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Tick(DeltaSeconds);
+	Super::Tick(DeltaSeconds); // AActor::Tick 0x143511db0
+
+	AVRPawn* LocalPawn = AVRPawn::GetLocalInstanceWithWorld(GetWorld()); // 0x1455b2040
+	if (LocalPawn == nullptr)
+	{
+		return;
+	}
+
+	if (!IsValid(PlayerRenderer)) // +0x2C8
+	{
+		if (!PlayerRendererClass) // +0x2A8
+		{
+			return;
+		}
+		// Inlined UWorld::SpawnActorDeferred<T> (FActorSpawnParameters 0x144016810, SpawnActor 0x143aaa9a0); identity transform.
+		const FTransform SpawnTransform;
+		PlayerRenderer = GetWorld()->SpawnActorDeferred<APlayerRenderer>(PlayerRendererClass, SpawnTransform);
+		PlayerRenderer->SetActorTickEnabled(false); // vtable +0x480, unchecked in shipping
+		PlayerRenderer->entityRenderer->SetEntity(LocalPawn->entity); // 0x14341cd20, unchecked
+		PlayerRenderer->AttachToComponent(PlayerRendererParent, FAttachmentTransformRules::KeepRelativeTransform); // 0x1434e83e0
+		PlayerRenderer->FinishSpawning(SpawnTransform); // 0x1434f2b00
+		if (PlayerRenderer)
+		{
+			const bool bUseComplexMesh = false;
+			PlayerRenderer->ShowHandRollers(bUseComplexMesh); // 0x1454d7130
+			PlayerRenderer->DisableAllSoundComponents();      // 0x1454ba060
+			PlayerRenderer->DestroyHUDComponents();           // 0x1454b9b00
+			PlayerRenderer->DestroyProxyComponents();         // 0x1454b9b70
+		}
+		PlayerRenderer->isLocalPlayer = false; // +0x4B0
+		SetActorHiddenInGame(true);
+		return;
+	}
+
+	const float DistanceSquared = FVector::DistSquared(GetActorLocation(), LocalPawn->GetActorLocation());
+	if (DistanceSquared > RenderDistanceSquared) // +0x2B0
+	{
+		PlayerRenderer->SetActorHiddenInGame(true); // vtable +0x360
+		return;
+	}
+	PlayerRenderer->SetActorHiddenInGame(bProxyHidden); // +0x2D0
+
+	FA2CompressedQuat RootRotation;
+	RootRotation.CompressedValue = ABallSimManager::CompressQuat(FQuat::Identity); // 0x1495cc4e0
+	const FVector ProxyLocation = GetActorLocation();
+
+	FMassEntityView View;
+	if (!LocalPawn->entity->TryGetEntityView(View)) // +0x1A30, 0x145479450
+	{
+		return;
+	}
+	const FA2PlayerReplicatedDataFragment* Fragment = View.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>(); // 0x144b06b00
+	if (Fragment == nullptr)
+	{
+		return;
+	}
+	FReplicatedFrequentData Data = Fragment->FrequentData; // 0xA0-byte copy; the climbing data is passed by reference
+
+	if (bFacePlayer) // +0x2A0
+	{
+		const FVector ToViewer = LocalPawn->GetActorLocation() - GetActorLocation();
+		const FVector Up = LocalPawn->GetActorUpVector(); // 0x1437cfec0, else FVector::UpVector
+		// FRotationMatrix::MakeFromZX 0x143a152d0 -> FMatrix::Rotator 0x1410ad410 -> Quaternion 0x1410a9780 -> FQuat::Rotator 0x1410ad8b0
+		const FRotator WorldRotation = FRotationMatrix::MakeFromZX(Up, ToViewer).Rotator().Quaternion().Rotator();
+		PlayerRendererParent->SetWorldRotation(WorldRotation); // 0x1437df330
+		RootRotation.CompressedValue = ABallSimManager::CompressQuat(PlayerRendererParent->GetRelativeRotation().Quaternion()); // +0x148
+		MirrorProxyHands(Data, WorldRotation);
+	}
+	else if (bCopyPlayerFacing) // +0x2A1
+	{
+		const FRotator WorldRotation = LocalPawn->GetActorRotation(); // rotation cache 0x1420ce6f0, else ZeroRotator
+		PlayerRendererParent->SetWorldRotation(WorldRotation);
+		RootRotation.CompressedValue = ABallSimManager::CompressQuat(PlayerRendererParent->GetRelativeRotation().Quaternion());
+		MirrorProxyHands(Data, WorldRotation);
+	}
+	else
+	{
+		RootRotation.CompressedValue = ABallSimManager::CompressQuat(GetActorRotation().Quaternion());
+	}
+	Data.root.position = ProxyLocation;
+	Data.root.rotation = RootRotation;
+
+	FMassEntityView CosmeticsView;
+	if (const FA2PlayerCosmeticsFragment* Cosmetics = LocalPawn->entity->TryGetEntityView(CosmeticsView) ? CosmeticsView.GetFragmentDataPtr<FA2PlayerCosmeticsFragment>() : nullptr) // 0x1453c6af0
+	{
+		PlayerRenderer->PushReplicatedState(Data, Fragment->ClimbingData, *Cosmetics); // 0x1454ae320
+	}
 }
 void AA2PlayerProxy::SetActorHiddenInGame(bool bNewHidden)
 {

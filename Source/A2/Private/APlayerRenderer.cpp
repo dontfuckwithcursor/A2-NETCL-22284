@@ -395,8 +395,8 @@ APlayerRenderer::APlayerRenderer()
 	// Shipping stores -1.0f at +0x360/+0x364 and 1.0f at +0x370/+0x374 here (0x14540d17f[22284]..0x14540d1a0[22284]): NonReflected_360/364/370/374,
 	// set by their header initialisers. The int32 -1 at +0xD44 (prologue, 0x14540c0ec[22284]) is NonReflected_D44.
 
-	// 20 empty cosmetic slots
-	for (int32 i = 0; i < 20; ++i)
+	// 24 empty cosmetic slots (CL 31419 ctor 0x1454a7844: EA2ItemSlot::Count; 20 in CL 22284)
+	for (int32 i = 0; i < 24; ++i)
 	{
 		ItemIdsPerSlot.Add(NAME_None);
 		WearableComponentsPerSlot.Add(nullptr);
@@ -865,6 +865,48 @@ void APlayerRenderer::DisableAllSoundComponents()
 		rightHandSoundComponent->DestroyComponent(false);
 		lowerBodySoundComponent->DestroyComponent(false);
 		bSoundComponentsDisabled = true;
+	}
+}
+
+// 0x1454b9b00 (CL 31419; name inferred)
+void APlayerRenderer::DestroyHUDComponents()
+{
+	if (IsValid(HUDWidget)) // +0x4A0
+	{
+		HUDWidget->DestroyComponent(false); // vtable +0x458
+	}
+	if (IsValid(hudMeshParent)) // +0x490
+	{
+		hudMeshParent->DestroyComponent(false);
+	}
+}
+
+// 0x1454b9b70 (CL 31419; name inferred). Same IsValid + DestroyComponent(false) per member, in shipping order.
+void APlayerRenderer::DestroyProxyComponents()
+{
+	UActorComponent* const Components[] = {
+		GhostMeshComponent,               // +0x990
+		NameTagText,                      // +0x488
+		lTrigTimeline,                    // +0x468
+		rTrigTimeline,                    // +0x470
+		hudMeshParent,                    // +0x490
+		HUDWidget,                        // +0x4A0
+		leftHandSoundComponent,           // +0x500
+		rightHandSoundComponent,          // +0x508
+		headSoundComponent,               // +0x510
+		lowerBodySoundComponent,          // +0x518
+		LeftLocalThrusterMeshComponent,   // +0xC88
+		LeftRemoteThrusterMeshComponent,  // +0xC90
+		RightLocalThrusterMeshComponent,  // +0xC98
+		RightRemoteThrusterMeshComponent, // +0xCA0
+		DamageVisualEffectMeshComponent,  // +0xA90
+	};
+	for (UActorComponent* Component : Components)
+	{
+		if (IsValid(Component))
+		{
+			Component->DestroyComponent(false);
+		}
 	}
 }
 

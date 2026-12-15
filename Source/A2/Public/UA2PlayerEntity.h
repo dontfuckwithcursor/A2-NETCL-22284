@@ -121,8 +121,6 @@ public:
 	void SetCosmeticDataOutsideInventorySystem(const FCosmeticDataOutsideInventorySystem& Data);
 	/** shipping 0x1454d4fd0: EquippedItems, then Server_SetEquippedItems (always). */
 	void SetEquippedItems(const TArray<FName>& NewEquippedItems);
-	/** shipping 0x145440040[22284]: mesh name / material metadata / preferred and custom team, then Server_SetCosmeticData (always). */
-	void SetCosmeticData(const FName& MeshName, const FA2CosmeticMaterialMetadata& Metadata, const FTeamColor& PreferredTeamColor, const FTeamColor& CustomTeamColor);
 
 	/** shipping 0x1454418b0[22284] (name inferred; only caller AVRPawn::BeginPlay 0x1454de082[22284], before Super::BeginPlay): stores the pawn, tags a
 	 *  locally controlled entity with FA2MassLocalPlayerTag, seeds the cosmetics fragment, and binds to the pawn's AAxPlayerState. */

@@ -25,11 +25,6 @@ class A2_API UA2GameInstance : public UGameInstance
 	GENERATED_BODY()
 
 public:
-	// Non-reflected members (shipping offsets)
-	FDelegateHandle SessionSubsystemDelegateHandle; // shipping +0x1C0
-	// 0x1453ec500[22284] (name inferred): bound in Init to UA2SessionSubsystem::OnA2SessionJoinComplete via AddUObject. On success it
-	// browses to the session's ConnectString (A2GameInstance.cpp:151).
-	void HandleSessionJoinComplete(bool bWasSuccessful, const FA2SessionSearchResult& JoinedSession);
 	UPROPERTY(EditAnywhere, Category="A2")
 	TObjectPtr<UStaticMesh> KeypadButtonMesh; // 0x01C0
 	UPROPERTY(EditAnywhere, Category="A2")

@@ -36,18 +36,13 @@ public:
 	AA2SettingsAndSafetyKioskActor();
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
-	virtual void OnPlayerStartedInteracting() override;
+	virtual void OnPlayerStoppedInteracting() override; // slot 227, 0x145441d50
+	virtual void OnPlayerStartedInteracting() override; // slot 228, 0x145453c70
 
 private:
-	/** 0x145404cb0[22284]: the other (remote) players with a name, sorted by PlayerSortType, handed to UpdatePlayerEntries. */
-	void RefreshPlayerEntries();
-	/** 0x1453eec90[22284] (name from its logs): ProjectContentDir/Temporary/credits.json -> one name per line -> UpdateCredits. */
+	/** 0x145443660 (name from its logs): ProjectContentDir/Temporary/credits.json -> one name per line -> UpdateCredits. */
 	void LoadCredits();
-	/** 0x1453efd00[22284]: FGameModeEvents post-login / logout handler; a player with a name refreshes the entries. */
-	void HandleGameModePlayerChanged(AGameModeBase* GameMode, AController* Controller);
 
-	FDelegateHandle SettingsDelegateHandleA; // shipping +0x2D8
-	FDelegateHandle SettingsDelegateHandleB; // shipping +0x2E0
 	EA2SettingsAndSafetyPlayerSortType PlayerSortType = EA2SettingsAndSafetyPlayerSortType::Alphabetic; // shipping +0x348 (22284: +0x338)
 	FTimerHandle ProximitySortTimerHandle; // shipping +0x350 (SetPlayerSortingType 0x145451e50). Name INFERRED.
 public:

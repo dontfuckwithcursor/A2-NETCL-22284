@@ -264,10 +264,10 @@ struct AAPROGRESSION_API FAAQuestEntry
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	TArray<FAAQuestRelationship> ChildQuests; // 0x00A8
 
-	// shipping +0xB0/+0xC0/+0xD0 (non-reflected): back links rebuilt by ISharedProgression::AddQuestBundle 0x144691880[22284]. Names INFERRED.
-	TArray<FGuid> ParentQuests;    // +0xB0: quests that list this one in ChildQuests (empty = root quest)
-	TArray<FGuid> ParentFolders;   // +0xC0: folders that list this one in SubQuests (never reset in shipping)
-	TArray<FGuid> DependentQuests; // +0xD0: quests that list this one in PrerequisiteQuests
+	// shipping +0xB8/+0xC8/+0xD8 in CL 31419 (non-reflected): back links rebuilt by ISharedProgression::AddQuestBundle 0x144713800. Names INFERRED.
+	TArray<FGuid> ParentQuests;    // +0xB8: quests that list this one in ChildQuests (empty = root quest)
+	TArray<FGuid> ParentFolders;   // +0xC8: folders that list this one in SubQuests
+	TArray<FGuid> DependentQuests; // +0xD8: quests that list this one in PrerequisiteQuests
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	int32 Runtime_Glyph = 0; // 0x00E8

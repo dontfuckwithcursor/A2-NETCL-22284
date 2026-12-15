@@ -25,7 +25,7 @@ class A2_API ARosterParent : public AActor
 
 public:
 	// Non-reflected native members ahead of OnRosterChanged (+0x2B8). Read by the page refresh 0x145595450 and the page buttons.
-	TArray<TObjectPtr<UObject>> RosterEntries; // +0x2A0 (element type not identified; Num at +0x2A8 is all the refresh reads directly)
+	TArray<FA2RosterEntry> RosterEntries; // +0x2A0 (element: the reflected FA2RosterEntry, 0x28 bytes)
 	int32 CurrentPage = 0;                       // +0x2B0
 	int32 PageCount = 0;                         // +0x2B4
 	// 0x145595450: PageCount from RosterEntries.Num() / WindowSize, clamps CurrentPage, pushes the page window to RosterWidget.

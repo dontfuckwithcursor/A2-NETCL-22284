@@ -180,12 +180,84 @@ void AScoreboard::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		}
 	}
 }
-// 0x1453c76a0[22284]
+// slot 158, 0x14541d9c0 (CL 31419; 0x1453c76a0[22284]). Unlike CL 22284 the game time component's tick is parked through its
+// bQueuedToDisableTick flag, the score array is read without bounds checks and the scored events are no longer fired.
 void AScoreboard::Tick(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	Super::Tick(DeltaSeconds); // 0x14557f760[22284]
+	Super::Tick(DeltaSeconds); // 0x143511db0
+	GetWorld();                // result unused in shipping
+	if (IsHidden()) // +0x64 bit 7
+	{
+		if (ScoreboardParentWidget != nullptr && ScoreboardParentWidget->IsVisible()) // 0x1432a4270
+		{
+			ScoreboardParentWidget->SetVisibility(ESlateVisibility::Hidden); // vtable +0x2C8
+		}
+		if (GameTimeComponent != nullptr && GameTimeComponent->IsComponentTickEnabled()) // vtable +0x3E8
+		{
+			GameTimeComponent->bQueuedToDisableTick = true; // +0x478
+		}
+		return;
+	}
+	if (ScoreboardParentWidget != nullptr && !ScoreboardParentWidget->IsVisible())
+	{
+		ScoreboardParentWidget->SetVisibility(ESlateVisibility::SelfHitTestInvisible);
+	}
+	if (GameTimeComponent != nullptr && !GameTimeComponent->IsComponentTickEnabled()
+		&& (GameTimeComponent->ClockStartedAt > 0.0 || GameTimeComponent->SecondaryStartedAt > 0.0)) // +0x480 / +0x488
+	{
+		GameTimeComponent->bQueuedToDisableTick = false;
+		GameTimeComponent->SetComponentTickEnabled(true); // vtable +0x3D8
+	}
+	if (ScoreboardParentWidget->Sideboard != nullptr) // +0x348; the side board shows no clock
+	{
+		GameTimeText->SetHiddenInGame(true); // +0x320, 0x1437dd010
+	}
+	else
+	{
+		if (GameTimeText == nullptr || GameTimeComponent == nullptr || ScoreComponent == nullptr || ScoreboardParentWidget == nullptr)
+		{
+			return;
+		}
+		const float Clock = (float)GameTimeComponent->GetGameClockMs(); // 0x1453fb200
+		if (Clock != StoredGameTime) // +0x350
+		{
+			StoredGameTime = Clock;
+			GameTimeText->SetText(GameTimeComponent->GetGameTime()); // 0x1453fa140, 0x14381d5f0
+		}
+		const FText Countdown = FText::AsNumber(GameTimeComponent->StoredSecondaryTimerSecond); // +0x4D8, 0x141055c40
+		if (GameTimeComponent->IsCountdownRunning() && !Countdown.EqualTo(StoredCountdownSeconds)) // 0x1453fd5d0, 0x14105d900
+		{
+			StoredCountdownSeconds = Countdown; // +0x340
+			if (!ScoreboardParentWidget->IsCountdownTextVisible()) // 0x1455712d0
+			{
+				ScoreboardParentWidget->SetCountdownTextVisibility(true); // 0x145580f20
+			}
+			ScoreboardParentWidget->SetCountdownText(StoredCountdownSeconds); // 0x145580d80
+		}
+		else if (!GameTimeComponent->IsCountdownRunning() && ScoreboardParentWidget->IsCountdownTextVisible())
+		{
+			ScoreboardParentWidget->SetCountdownTextVisibility(false);
+		}
+		// score sides follow the game time's swap flag (+0x4E0); no bounds check in shipping
+		const int32* Points = ScoreComponent->TeamPoints.GetData(); // +0x598
+		const int32 HomeScore = GameTimeComponent->bSwapScoreSides ? Points[1] : Points[0];
+		const int32 AwayScore = GameTimeComponent->bSwapScoreSides ? Points[0] : Points[1];
+		if (HomeScore != StoredHomeScore) // +0x338
+		{
+			StoredHomeScore = HomeScore;
+			ScoreboardParentWidget->SetHomeScore(FText::AsNumber(HomeScore)); // 0x1455824e0
+		}
+		if (AwayScore != StoredAwayScore) // +0x33C
+		{
+			StoredAwayScore = AwayScore;
+			ScoreboardParentWidget->SetAwayScore(FText::AsNumber(AwayScore)); // 0x145580180
+		}
+	}
+	if (ScoreboardParentWidget->bShouldRepaint) // +0x390
+	{
+		WidgetComponent->RequestRenderUpdate();       // +0x310, vtable +0xAB0
+		ScoreboardParentWidget->RepaintScoreboard(); // 0x14557cdc0
+	}
 }
 // native thunk 0x145392ac0
 // TODO(ida31419 stub): impl 0x1453f8cf0. Slot->ModuleState (+0x318)->LuaAPI (+0x90)->GetTeamColorsArray (0x1447615f0); team 0 / 1

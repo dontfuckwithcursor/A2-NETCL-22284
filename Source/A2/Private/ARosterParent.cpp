@@ -7,7 +7,7 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c1700); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1454c7fb0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
-// NOTE: done: ctor, BeginPlay, EndPlay (Super only), OnOverlapBegin, OnOverlapEnd, RosterSetup, SetRoster.
+// NOTE: done: ctor, BeginPlay, EndPlay (Super only), OnOverlapBegin, OnOverlapEnd, RefreshRosterPage 0x145595450, UpdateRoster 0x1455967e0.
 // NOTE: ctor sets the bounds line thickness (10) and the roster widget cull distance (3000). SetRoster uses the local-pawn
 // NOTE:   getter 0x1455b2170 (AVRPawn::GetLocalPlayer) and the pawn head location (+0xDB8), and invalidates the roster
 // NOTE:   widget (layout and volatility, 0x1432ecf30) before each text update.
@@ -30,26 +30,42 @@
 #include "UAxWidgetCoreComponent.h"
 #include "Blueprint/UserWidget.h"
 #include "Components/Button.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/CollisionProfile.h"
+#include "Algo/Sort.h"
+#include "MassEntityView.h"
+#include "UA2FriendsSubsystem.h"
+#include "UA2GameInstance.h"
+#include "UA2PlayerEntity.h"
+#include "UA2SessionSubsystem.h"
+#include <xmmintrin.h>
 
+// ctor 0x14555d7c0 (CL 31419): the roster widget is spawned in BeginPlay, so no widget component here.
 ARosterParent::ARosterParent()
 {
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): MapArea = TEXT("Space");
-	PrimaryActorTick.bCanEverTick = false;
+	PrimaryActorTick.bCanEverTick = false; // +0x3A bits 1 / 2 cleared
 	PrimaryActorTick.bStartWithTickEnabled = false;
+	InRangeRosterUpdatePeriod = 5.f; // +0x2E0
+	WindowSize = 28.f;               // +0x2E4
 
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("RootComp"));
-	SetRootComponent(RootComponent);
+	SetRootComponent(RootComponent); // 0x143510cc0
 
-	Bounds = CreateDefaultSubobject<UBoxComponent>(TEXT("TickBounds"));
+	Bounds = CreateDefaultSubobject<UBoxComponent>(TEXT("TickBounds")); // +0x2F0
 	Bounds->SetupAttachment(RootComponent);
-	Bounds->SetCollisionEnabled((ECollisionEnabled::Type)1);
-	Bounds->ShapeColor = FColor::Red;
-	Bounds->SetLineThickness(10.f); // UShapeComponent::SetLineThickness 0x1437dd610 (+0x534, then MarkRenderStateDirty)
-	Bounds->SetCollisionProfileName(TEXT("OverlapOnlyPawn"), true);
+	Bounds->ShapeColor = FColor::Red; // +0x530
+	Bounds->SetLineThickness(10.f);  // 0x1437dd610
+	Bounds->SetGenerateOverlapEvents(false); // 0x143796f90
+	Bounds->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // vtable +0x738
 
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): RosterUIComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("RosterUIComponent"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): RosterUIComponent->SetupAttachment(RootComponent);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): RosterUIComponent->SetCullDistance(3000.f); // UPrimitiveComponent::SetCullDistance 0x143796410
+	TargetPoint = CreateDefaultSubobject<USceneComponent>(TEXT("UI TargetPoint")); // +0x2F8
+	TargetPoint->SetupAttachment(RootComponent);
+
+	StaticMeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("StaticMesh")); // +0x308
+	StaticMeshComponent->SetMobility(EComponentMobility::Static); // vtable +0x5A8
+	StaticMeshComponent->SetupAttachment(RootComponent);
+	StaticMeshComponent->SetGenerateOverlapEvents(false);
+	StaticMeshComponent->SetCullDistance(3000.f); // 0x143796410
 }
 // shipping 0x145493420[22284]: World->GetSubsystem<UA2OnlineRosterSubsystem>() (World + 0x838 subsystem collection)
 static UA2OnlineRosterSubsystem* GetRosterSubsystem(UWorld* World)
@@ -125,10 +141,36 @@ void ARosterParent::OnForwardPageButtonClicked()
 	}
 }
 
-// TODO(ida31419 stub): 0x145595450 (PageCount = -((int)(1 - 2 * Num / WindowSize) >> 1), CurrentPage reset to 0 when >= PageCount, then
-// two URosterUI calls 0x145583d90 / 0x145583150 with the page's [start, end) and per-row widget updates) is not reconstructed.
+// 0x145595450 (CL 31419): page count, page window to the two lists, then the count / page text and the page buttons.
 void ARosterParent::RefreshRosterPage()
 {
+	const float NumEntries = (float)RosterEntries.Num(); // +0x2A8
+	const float Ratio = NumEntries / WindowSize;         // +0x2E4
+	PageCount = -(_mm_cvt_ss2si(_mm_set_ss(-0.5f - (Ratio + Ratio))) >> 1); // inlined UE4-style CeilToInt (constant -0.5 at 0x147413204)
+	if (CurrentPage >= PageCount)
+	{
+		CurrentPage = 0;
+	}
+	const int32 Start = (int32)((float)CurrentPage * WindowSize);
+	const int32 End = (int32)FMath::Min((float)Start + WindowSize, NumEntries);
+	RosterWidget->SetNameList(RosterEntries, Start, End);     // +0x2D8, 0x145583d90
+	RosterWidget->SetLocationList(RosterEntries, Start, End); // 0x145583150
+
+	if (PageCount == 1)
+	{
+		const FString CountText = FString("Drifters: ") + FString::FromInt(PlayerCount); // +0x2C8
+		RosterWidget->PlayerCountAndPageText->SetText(FText::FromString(CountText));       // +0x300, vtable +0x360
+		RosterWidget->BackPageButton->SetIsEnabled(true);    // +0x2E0, vtable +0x2C8
+		RosterWidget->ForwardPageButton->SetIsEnabled(true); // +0x2E8
+	}
+	else
+	{
+		RosterWidget->PlayerCountAndPageText->SetText(FText::FromString(FString::Printf(TEXT("Drifters: %d, Page %d/%d"), PlayerCount, CurrentPage + 1, PageCount)));
+		// The conditions are as shipping (enabled on the first / last page respectively).
+		RosterWidget->BackPageButton->SetIsEnabled(CurrentPage <= 0);
+		RosterWidget->ForwardPageButton->SetIsEnabled(CurrentPage >= PageCount - 1);
+	}
+	RosterUIComponent->RequestRenderUpdate(); // +0x300, vtable +0xAB0
 }
 
 // native thunk 0x145392cc0, impl 0x145574fa0
@@ -166,10 +208,139 @@ void ARosterParent::OnOverlapEnd(UPrimitiveComponent* OverlappedComp, AActor* Ot
 	GetWorld()->GetTimerManager().ClearTimer(RefreshTimerHandle); // 0x143fada60 / 0x143fb8fa0, handle zeroed
 }
 
-// native thunk 0x1453944b0
-// TODO(ida31419 stub): impl 0x1455967e0 (0x990 bytes; gathers the players in Bounds into RosterEntries and refreshes) is not reconstructed.
+// native thunk 0x1453944b0, impl 0x1455967e0 (CL 31419): rebuilds RosterEntries from the online roster (local player first, the rest
+// sorted party, friends, same location as the local player, then location / name), broadcasts OnRosterChanged and refreshes the page.
 void ARosterParent::UpdateRoster()
 {
+	if (!RosterUIComponent->IsVisible()) // +0x300, vtable +0x510
+	{
+		return;
+	}
+	AVRPawn* LocalPawn = AVRPawn::GetLocalPlayer(GetWorld()); // 0x1455b2170
+	if (LocalPawn == nullptr)
+	{
+		return;
+	}
+	UA2GameInstance* GameInstance = Cast<UA2GameInstance>(GetGameInstance()); // 0x1434f8f10
+	if (!IsValid(GameInstance))
+	{
+		return;
+	}
+	if (UA2SessionSubsystem* SessionSubsystem = GameInstance->GetSubsystem<UA2SessionSubsystem>()) // GI +0x100, 0x143f709c0
+	{
+		const FString SessionName = SessionSubsystem->GetJoinedSessionName().ToUpper(); // 0x1454bd440, 0x140fdec70
+		RosterWidget->TitleText->SetText(FText::FromString(SessionName)); // +0x2D8 -> +0x310
+	}
+	UA2FriendsSubsystem* FriendsSubsystem = GameInstance->GetSubsystem<UA2FriendsSubsystem>();
+	if (!IsValid(FriendsSubsystem))
+	{
+		return;
+	}
+	UA2OnlineRosterSubsystem* RosterSubsystem = GetRosterSubsystem(GetWorld()); // 0x145497eb0
+	if (RosterSubsystem == nullptr)
+	{
+		return;
+	}
+	TMap<FString, FPlayerPresenceList> PlayersByPresence = RosterSubsystem->GetPlayersByPresence(); // 0x1454bf3a0
+
+	int32 NumPlayers = 0;
+	for (const TPair<FString, FPlayerPresenceList>& Pair : PlayersByPresence)
+	{
+		NumPlayers += Pair.Value.Players.Num();
+	}
+	RosterEntries.Empty(NumPlayers);
+	PlayerCount = 1; // the local player
+
+	// 0x1455b22e0 / 0x1454bf220: the pawn's entity cosmetics fragment PartyId, -1 without one
+	auto GetPartyId = [](const AVRPawn* Pawn) -> int32
+	{
+		if (Pawn->entity == nullptr) // +0x1A30
+		{
+			return -1;
+		}
+		FMassEntityView View;
+		const FA2PlayerCosmeticsFragment* Cosmetics = Pawn->entity->TryGetEntityView(View) ? View.GetFragmentDataPtr<FA2PlayerCosmeticsFragment>() : nullptr; // 0x145479450, 0x144b06b00
+		return Cosmetics != nullptr ? Cosmetics->PartyId : -1; // +0xC
+	};
+	const int32 LocalPartyId = GetPartyId(LocalPawn);
+
+	FA2RosterEntry LocalEntry;
+	for (const TPair<FString, FPlayerPresenceList>& Pair : PlayersByPresence)
+	{
+		for (AAxPlayerState* PlayerState : Pair.Value.Players)
+		{
+			if (PlayerState == nullptr)
+			{
+				continue;
+			}
+			int32 PartyId = -1;
+			if (AVRPawn* Pawn = Cast<AVRPawn>(PlayerState->GetPawn())) // +0x318
+			{
+				if (Pawn == LocalPawn)
+				{
+					LocalEntry.bFriend = false;
+					LocalEntry.bParty = LocalPartyId != -1;
+					LocalEntry.PlayerName = PlayerState->GetPlayerName(); // 0x143d69880
+					LocalEntry.ZoneName = PlayerState->PresenceString; // +0x3A8
+					continue;
+				}
+				PartyId = GetPartyId(Pawn);
+			}
+			if (PlayerState->GetPlayerName().Len() <= 1)
+			{
+				continue;
+			}
+			FA2RosterEntry Entry;
+			Entry.bParty = LocalPartyId != -1 && LocalPartyId == PartyId;
+			const FString PlayerName = PlayerState->GetPlayerName();
+			Entry.bFriend = FriendsSubsystem->Friends.ContainsByPredicate([&PlayerName](const FA2Friend& Friend) // +0x30, 0x1453c8020
+			{
+				return Friend.ID == PlayerName; // +0x10, case-insensitive
+			});
+			Entry.PlayerName = PlayerState->GetPlayerName();
+			Entry.ZoneName = PlayerState->PresenceString;
+			RosterEntries.Add(MoveTemp(Entry));
+			++PlayerCount;
+		}
+	}
+
+	if (RosterEntries.Num() > 0)
+	{
+		// 0x14555a280 (IntroSort), predicate 0x145560960 (captures a copy of the local entry)
+		Algo::Sort(RosterEntries, [LocalEntry](const FA2RosterEntry& A, const FA2RosterEntry& B)
+		{
+			if (A.bParty != B.bParty)
+			{
+				return A.bParty > B.bParty;
+			}
+			if (A.bParty)
+			{
+				return A.PlayerName < B.PlayerName;
+			}
+			if (A.bFriend != B.bFriend)
+			{
+				return A.bFriend > B.bFriend;
+			}
+			if (A.bFriend)
+			{
+				return A.PlayerName < B.PlayerName;
+			}
+			const bool bAWithLocal = LocalEntry.ZoneName == A.ZoneName;
+			const bool bBWithLocal = LocalEntry.ZoneName == B.ZoneName;
+			if (!bAWithLocal && !bBWithLocal)
+			{
+				return A.ZoneName == B.ZoneName ? A.PlayerName < B.PlayerName : A.ZoneName < B.ZoneName;
+			}
+			if (bAWithLocal && bBWithLocal)
+			{
+				return A.PlayerName < B.PlayerName;
+			}
+			return bAWithLocal;
+		});
+	}
+	RosterEntries.Insert(LocalEntry, 0);
+	OnRosterChanged.Broadcast(); // +0x2B8, 0x14322ca20
+	RefreshRosterPage();         // 0x145595450
 }
 
 // 0x145585840
