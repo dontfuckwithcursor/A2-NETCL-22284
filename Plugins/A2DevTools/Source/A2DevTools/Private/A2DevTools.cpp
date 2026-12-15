@@ -29,6 +29,8 @@
 #include "UCameraLoader.h"
 #include "UA2ReplaySystem.h"
 #include "UReplayBuffer.h"
+#include "Misc/Paths.h"
+#include "APlayerRenderer.h"
 #include "USpectatorCamera.h"
 #include "AA2TowBot.h"
 #include "ULoadedGameMode.h"
@@ -229,6 +231,59 @@ static FAutoConsoleCommand GA2ReplayCheckCommand(TEXT("A2.ReplayCheck"), TEXT("L
 		const FReplayFrame Frame = Buffer->GetFrameAtTimestampCopy(Buffer->GetEndTime(), false);
 		UE_LOG(LogTemp, Warning, TEXT("A2ReplayCheck: duration=%.2f newest: version=%d players=%d spectators=%d balls=%d time=%s"),
 			Buffer->GetDurationSeconds(), (int32)Frame.ReplayVersion, Frame.Players.Num(), Frame.Spectators.Num(), Frame.Balls.Num(), *Frame.Time.ToString());
+	}
+}));
+
+// Tooling: "A2.ReplayFile start|stop|load|check" records the session to a replay file, loads the newest replay file for playback and
+// logs the playback renderers.
+static FAutoConsoleCommand GA2ReplayFileCommand(TEXT("A2.ReplayFile"), TEXT("start|stop|load|check: file replay recording and playback"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	const FString Mode = Args.Num() > 0 ? Args[0] : FString(TEXT("check"));
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		UA2ReplaySystem* ReplaySystem = World != nullptr && Context.WorldType == EWorldType::PIE ? World->GetSubsystem<UA2ReplaySystem>() : nullptr;
+		if (ReplaySystem == nullptr)
+		{
+			continue;
+		}
+		if (Mode == TEXT("start"))
+		{
+			ReplaySystem->StartRecordingToFile(UA2ReplaySystem::GetNewReplayFileName());
+		}
+		else if (Mode == TEXT("stop"))
+		{
+			ReplaySystem->StopRecordingToFile();
+		}
+		else if (Mode == TEXT("load"))
+		{
+			TArray<FString> Files = UA2ReplaySystem::FindReplayFiles();
+			Files.Sort();
+			if (Files.Num() > 0)
+			{
+				const FString Path = FPaths::Combine(UA2ReplaySystem::GetReplayDirectory(), Files.Last());
+				UE_LOG(LogTemp, Warning, TEXT("A2ReplayFile: loading %s"), *Path);
+				ReplaySystem->LoadReplay(Path);
+			}
+		}
+		UE_LOG(LogTemp, Warning, TEXT("A2ReplayFile: %s playback=%d players=%d spectators=%d balls=%d beacons=%d"), *Mode, ReplaySystem->PlaybackReplays.Num(),
+			ReplaySystem->PlayerRenderers.Num(), ReplaySystem->SpectatorRenderers.Num(), ReplaySystem->BallRenderers.Num(), ReplaySystem->BeaconRenderers.Num());
+		for (UReplayBuffer* Replay : ReplaySystem->PlaybackReplays)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2ReplayFile:   replay duration=%.2f playing=%d"), Replay->GetDurationSeconds(), (int32)Replay->bIsPlaying);
+		}
+		for (APlayerRenderer* Renderer : ReplaySystem->PlayerRenderers)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2ReplayFile:   player renderer %s loc=%s"), *GetNameSafe(Renderer), Renderer ? *Renderer->GetActorLocation().ToString() : TEXT("-"));
+		}
+		int32 Shown = 0;
+		for (AActor* Ball : ReplaySystem->BallRenderers)
+		{
+			if (Shown++ < 3)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("A2ReplayFile:   ball renderer %s loc=%s"), *GetNameSafe(Ball), Ball ? *Ball->GetActorLocation().ToString() : TEXT("-"));
+			}
+		}
 	}
 }));
 

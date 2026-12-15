@@ -100,6 +100,8 @@
 #include "UObject/Package.h"
 #include "UCameraLoader.h"
 #include "UImGuiManager.h"
+#include "UGameTimeComponent.h"
+#include "Components/StaticMeshComponent.h"
 #include "imgui.h"
 
 #if PLATFORM_WINDOWS
@@ -214,6 +216,7 @@ void UA2ReplaySystem::OnWorldBeginPlay(UWorld& InWorld)
 	PlayerRendererClass = Settings->PlayerRendererBP;       // +0x38
 	SpectatorRendererClass = Settings->SpectatorRendererBP; // +0x40
 	BallRendererClass = Settings->BallRendererBP;           // +0x48
+	BeaconRendererClass = Settings->BeaconRendererBP;       // +0x50 -> +0x80
 
 	if (UImGuiManager* ImGuiManager = GetWorld()->GetSubsystem<UImGuiManager>())
 	{
@@ -249,7 +252,7 @@ void UA2ReplaySystem::OnWorldBeginPlay(UWorld& InWorld)
 			}
 		}
 	}
-	// CL 31419 no longer starts recording here when bRecordOnStartup is set (the CL 22284 tail is gone from 0x1455010f0).
+	// CL 31419 no longer starts recording here when bRecordOnStartup is set: the CL 22284 tail moved to the first Tick (0x145514bf0).
 }
 
 // CL 31419 0x1454f69c0 (only caller OnWorldBeginPlay; name INFERRED). Catalog = the game instance's item catalog (0x14543fdf0).
@@ -384,25 +387,39 @@ void UA2ReplaySystem::LoadReplay(const FString& Path)
 	PlaybackReplays.Add(Replay);
 	Replay->bIsPlaying = true; // +0x2EA
 }
-// 0x145487560[22284]
+// CL 31419 0x145514bf0 (0x145487560[22284])
 void UA2ReplaySystem::Tick(float DeltaTime)
 {
-	ResizeReplayRendererPool<APlayerRenderer>(GetWorld(), NumPlayerRenderersUsed, PlayerRenderers, PlayerRendererClass); // 0x145451b50[22284]
-	ResizeReplayRendererPool<ASpectatorRenderer>(GetWorld(), NumSpectatorRenderersUsed, SpectatorRenderers, SpectatorRendererClass); // 0x145451d10[22284]
-	ResizeReplayRendererPool<AActor>(GetWorld(), NumBallRenderersUsed, BallRenderers, BallRendererClass); // 0x1453d2820[22284]
+	if (!bTickStarted) // +0x60
+	{
+		// TODO(ida31419 stub): shipping first installs a functor on the NetVar system (UNetVarsManager::Get 0x1446e0de0, netVarSystem +0x58,
+		// slot +0x40E0; weak this + 0x1454fe0c0) that serializes net var state for the replay. The NetVar system has no such slot yet.
+		// CODE_DEVIATIONS D-31419-STUBS.
+		if (PlaybackReplays.Num() == 0 && GameUserSettings->bRecordOnStartup) // +0xA0, +0x1E0 -> +0x178
+		{
+			StartRecordingToFile(GetNewReplayFileName()); // 0x1454f8940, 0x145513090
+		}
+		bTickStarted = true;
+	}
+
+	ResizeReplayRendererPool<APlayerRenderer>(GetWorld(), NumPlayerRenderersUsed, PlayerRenderers, PlayerRendererClass);       // 0x1454e2910
+	ResizeReplayRendererPool<ASpectatorRenderer>(GetWorld(), NumSpectatorRenderersUsed, SpectatorRenderers, SpectatorRendererClass); // 0x1454e2af0
+	ResizeReplayRendererPool<AActor>(GetWorld(), NumBallRenderersUsed, BallRenderers, BallRendererClass);                     // 0x145427ac0
+	ResizeReplayRendererPool<AActor>(GetWorld(), NumBeaconRenderersUsed, BeaconRenderers, BeaconRendererClass);               // 0x145427ac0
 	NumPlayerRenderersUsed = 0;
 	NumSpectatorRenderersUsed = 0;
 	NumBallRenderersUsed = 0;
+	NumBeaconRenderersUsed = 0;
 
-	TickRecording(DeltaTime); // 0x145482110[22284]
+	TickRecording(DeltaTime); // 0x14550ee90
 
 	FReplayFrame Frame;
 	for (UReplayBuffer* Replay : PlaybackReplays)
 	{
-		Replay->TickPlayback(DeltaTime); // inlined 0x145488810[22284]
-		if (Replay->GetFrameAtTimestamp(Replay->PlaybackTimestamp, Frame, Replay->PlaybackOptions.bInterpolate)) // 0x1454f6f30, +0x308
+		Replay->TickPlayback(DeltaTime); // 0x145515d00
+		if (Replay->GetFrameAtTimestamp(Replay->PlaybackTimestamp, Frame, Replay->PlaybackOptions.bInterpolate)) // 0x1454f6f30, +0x1D8, +0x308
 		{
-			ApplyFrame(Frame, Replay->PlaybackOptions); // 0x145483e50[22284], +0x2F0
+			ApplyFrame(Frame, Replay->PlaybackOptions); // 0x145511960, +0x2F0
 		}
 	}
 }
@@ -497,11 +514,160 @@ void UA2ReplaySystem::TickRecording(float DeltaTime)
 	RecordingFrame.Spectators.Empty(RecordingFrame.Spectators.Num());
 	RecordingFrame.Balls.Empty(RecordingFrame.Balls.Num());
 }
-// 0x145483e50[22284]
+// CL 31419 0x145511960 (0x145483e50[22284])
 void UA2ReplaySystem::ApplyFrame(const FReplayFrame& Frame, const FReplayPlaybackOptions& Options)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	int32 NumPlayers = Frame.Players.Num();
+	const int32 NumSpectators = Options.bShowSpectators ? Frame.Spectators.Num() : 0;
+
+	// CL 31419: with bShowBalls, the frame's balls are split into beacons (Type 9) and ordinary balls (0x141101bc0 adds, 0x70-byte copies).
+	TArray<FReplayBall> Beacons;
+	TArray<FReplayBall> Balls;
+	for (const FReplayBall& Ball : Frame.Balls)
+	{
+		if (Options.bShowBalls)
+		{
+			if (Ball.Type == 9)
+			{
+				Beacons.Add(Ball);
+			}
+			else
+			{
+				Balls.Add(Ball);
+			}
+		}
+	}
+
+	if (NumPlayers > 1000 || NumSpectators > 1000)
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("MORE THAN 1000 players in current frame. Something probably went wrong and this count is incorrect."));
+		return;
+	}
+
+	for (int32 NameIndex = 0; NameIndex < Options.HiddenPlayerNames.Num(); ++NameIndex)
+	{
+		const FString& HiddenName = Options.HiddenPlayerNames[NameIndex];
+		// inlined FString::operator== (Stricmp 0x141004a60); the first match subtracts one player
+		const FReplayPlayer* Hidden = Frame.Players.FindByPredicate([&HiddenName](const FReplayPlayer& Player) { return Player.PlayerName == HiddenName; });
+		if (Hidden != nullptr)
+		{
+			--NumPlayers;
+		}
+	}
+
+	ResizeReplayRendererPool<APlayerRenderer>(GetWorld(), FMath::Max(NumPlayerRenderersUsed + NumPlayers, PlayerRenderers.Num()), PlayerRenderers, PlayerRendererClass); // 0x1454e2910
+	ResizeReplayRendererPool<ASpectatorRenderer>(GetWorld(), FMath::Max(NumSpectatorRenderersUsed + NumSpectators, SpectatorRenderers.Num()), SpectatorRenderers, SpectatorRendererClass); // 0x1454e2af0
+	ResizeReplayRendererPool<AActor>(GetWorld(), FMath::Max(NumBallRenderersUsed + Balls.Num(), BallRenderers.Num()), BallRenderers, BallRendererClass); // 0x145427ac0
+	ResizeReplayRendererPool<AActor>(GetWorld(), FMath::Max(NumBeaconRenderersUsed + Beacons.Num(), BeaconRenderers.Num()), BeaconRenderers, BeaconRendererClass); // 0x145427ac0
+
+	// Shipping walks the first NumPlayers entries of Frame.Players (NumPlayers already has the hidden ones subtracted).
+	int32 NumSkipped = 0;
+	for (int32 PlayerIndex = 0; PlayerIndex < NumPlayers; ++PlayerIndex)
+	{
+		const FReplayPlayer& Player = Frame.Players[PlayerIndex];
+		const bool bHidden = Options.HiddenPlayerNames.ContainsByPredicate([&Player](const FString& Name) { return Name == Player.PlayerName; });
+		if (bHidden)
+		{
+			++NumSkipped;
+			continue;
+		}
+
+		// The three locals are default-constructed inline.
+		FReplicatedFrequentData Data;
+		FReplicatedClimbingData ClimbData;
+		FA2PlayerCosmeticsFragment Cosmetics;
+		BuildRendererState(Player, Data, ClimbData, Cosmetics); // 0x145517710
+		if (Options.bClearCosmetics || Options.bColorsFromPlayerName) // +0x20 / +0x21
+		{
+			Cosmetics.CosmeticMeshMetadataName = FName(""); // ANSI "" 0x1473e7c90, FName_Ansi 0x141149d20
+			Cosmetics.CosmeticMaterialMetadata.BaseColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // xmmword 0x147408c50
+			Cosmetics.CosmeticMaterialMetadata.MaskColor1 = FLinearColor(1.f, 1.f, 1.f, 1.f);
+			Cosmetics.CosmeticMaterialMetadata.MaskColor2 = FLinearColor(1.f, 1.f, 1.f, 1.f);
+			Cosmetics.CosmeticMaterialMetadata.MaskColor3 = FLinearColor(1.f, 1.f, 1.f, 1.f);
+			Cosmetics.CosmeticMaterialMetadata.MaskAtlasUVOffsets = FVector2D(0.0, 0.0);
+			Cosmetics.CosmeticMaterialMetadata.LogoAtlasUVOffsets = FVector2D(0.0, 0.0);
+			Cosmetics.TeamIndex = -1; // byte 0xFF
+			Cosmetics.PartyId = 0;
+			Cosmetics.EquippedItems.Empty(); // 0x140ffe440
+			Cosmetics.EquippedItems.Init(NAME_None, 24); // 24 adds (0x140fdca10)
+			Cosmetics.EquippedItems[8] = FName("ColorPresetDefault");
+			Cosmetics.RoleColor = FColor::White; // dword 0x147408cec
+			Cosmetics.timestamp.seconds = 1;
+		}
+		if (Options.bColorsFromPlayerName) // +0x21
+		{
+			// Inlined FCrc::StrCrc32 (table 0x1495ccb50, 4 byte steps per TCHAR) over *PlayerName picks one of the default colour presets.
+			const uint32 Crc = FCrc::StrCrc32(*Player.PlayerName);
+			const int32 Hash = (int32)Crc;
+			Cosmetics.EquippedItems[8] = DefaultColorPresets[FMath::Abs(Hash) % DefaultColorPresets.Num()]; // +0x1B0 / +0x1B8
+			Cosmetics.timestamp.seconds = Hash;
+		}
+		// Shipping re-reads the pool slot for each call (PlayerRenderers[+0xE8 + index - skipped]).
+		if (PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->isLocalPlayer) // +0x4B0
+		{
+			++Cosmetics.timestamp.seconds;
+		}
+		PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->PushReplicatedState(Data, ClimbData, Cosmetics); // 0x1454ae320
+		PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->UpdateFloorPlane();                             // 0x1454ca910
+		PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->SetNameTag(Player.PlayerName);                  // 0x1454d5b60 (FString by value)
+	}
+
+	for (int32 SpectatorIndex = 0; SpectatorIndex < NumSpectators; ++SpectatorIndex)
+	{
+		ASpectatorRenderer* Renderer = SpectatorRenderers[SpectatorIndex + NumSpectatorRenderersUsed];
+		const FReplaySpectator& Spectator = Frame.Spectators[SpectatorIndex];
+		FReplicatedTransformData Data;
+		Data.position = Spectator.Transform.Position;
+		// FQuat::Rotator 0x1410ad8b0, FRotator::Quaternion 0x1410a9780, then CompressQuat 0x145327f80
+		Data.rotation.CompressedValue = ABallSimManager::CompressQuat(Spectator.Transform.Rotation.Rotator().Quaternion());
+		Renderer->SetSpectatorTransform(Data);            // 0x145523d40
+		Renderer->SetSpectatorName(Spectator.PlayerName); // 0x14554da10
+	}
+
+	for (int32 BallIndex = 0; BallIndex < Balls.Num(); ++BallIndex)
+	{
+		AActor* BallRenderer = BallRenderers[BallIndex + NumBallRenderersUsed];
+		const FReplayBall& Ball = Balls[BallIndex];
+		BallRenderer->SetActorLocationAndRotation(Ball.Transform.Position, Ball.Transform.Rotation, false, nullptr, ETeleportType::None); // 0x14350ccc0
+		BallRenderer->SetActorScale3D(FVector(Ball.Size * BallRendererScale)); // 0x14350da80
+		TArray<UStaticMeshComponent*> Meshes;
+		BallRenderer->GetComponents<UStaticMeshComponent>(Meshes); // 0x142d8f800
+		for (UStaticMeshComponent* Mesh : Meshes)
+		{
+			if (Mesh->GetFName().ToString().Equals(TEXT("Outline"), ESearchCase::IgnoreCase)) // 0x14115cf10, Stricmp 0x141004ab0
+			{
+				Mesh->SetVisibility(Options.bShowBallOutlines, true); // +0x23, 0x1437e13f0
+			}
+		}
+	}
+
+	for (int32 BeaconIndex = 0; BeaconIndex < Beacons.Num(); ++BeaconIndex)
+	{
+		AActor* BeaconRenderer = BeaconRenderers[BeaconIndex + NumBeaconRenderersUsed];
+		const FReplayBall& Beacon = Beacons[BeaconIndex];
+		BeaconRenderer->SetActorLocationAndRotation(Beacon.Transform.Position, Beacon.Transform.Rotation, false, nullptr, ETeleportType::None);
+		BeaconRenderer->SetActorScale3D(FVector(Beacon.Size * BallRendererScale));
+		// The owned component set (+0x228) is copied (0x1412e0150) and every static mesh gets Color1 (sRGB table 0x1495cbde0) as its emissive colour.
+		const TSet<UActorComponent*> Components = BeaconRenderer->GetComponents();
+		for (UActorComponent* Component : Components)
+		{
+			if (UStaticMeshComponent* Mesh = Cast<UStaticMeshComponent>(Component))
+			{
+				const FLinearColor Emissive(Beacon.Color1);
+				Mesh->SetVectorParameterValueOnMaterials(FName("Emissive Color"), FVector(Emissive.R, Emissive.G, Emissive.B)); // 0x143799610
+			}
+		}
+	}
+
+	NumPlayerRenderersUsed += NumPlayers;
+	NumSpectatorRenderersUsed += NumSpectators;
+	NumBallRenderersUsed += Balls.Num();
+	NumBeaconRenderersUsed += Beacons.Num();
+
+	if (Frame.WorldTime != 0.f) // +0x48
+	{
+		GReplayServerTimeMs = Frame.WorldTime;
+	}
 }
 // CL 31419 0x145517710 (callers: ApplyFrame 0x145511960, UInstantReplaySubsystem::Tick 0x145514ea0). Inverse of the recording fills
 // FReplayPlayer::SetFromReplicatedData / SetFromCosmetics. Rotations are packed with CompressQuat 0x145327f80. Not written (stay default):
@@ -852,102 +1018,6 @@ void UA2ReplaySystem::RecordTeam2Score(int32 Score)
 		Spectator.Transform.Rotation = Transform.rotation.Quaternion(); // 0x1410a9780
 		return Spectator;
 	}
-// 0x145483e50[22284]
-void UA2ReplaySystem::ApplyFrame(const FReplayFrame& Frame, const FReplayPlaybackOptions& Options)
-{
-	int32 NumPlayers = Frame.Players.Num();
-	const int32 NumSpectators = Options.bShowSpectators ? Frame.Spectators.Num() : 0;
-	const int32 NumBalls = Options.bShowBalls ? Frame.Balls.Num() : 0;
-	if (NumPlayers > 1000 || NumSpectators > 1000)
-	{
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("MORE THAN 1000 players in current frame. Something probably went wrong and this count is incorrect.")); // A2ReplaySystem.cpp:147
-		return;
-	}
-
-	for (int32 NameIndex = 0; NameIndex < Options.HiddenPlayerNames.Num(); ++NameIndex)
-	{
-		const FString& HiddenName = Options.HiddenPlayerNames[NameIndex];
-		// Verified (bin1 #10, rule 3a): inlined FString::operator== (Stricmp call 0x145483f27[22284]; Num compare, Num+OtherNum == 1, else Stricmp 0x141004a60 == 0),
-		// first match wins, a found name subtracts one player.
-		const FReplayPlayer* Hidden = Frame.Players.FindByPredicate([&HiddenName](const FReplayPlayer& Player) { return Player.PlayerName == HiddenName; });
-		if (Hidden != nullptr)
-		{
-			--NumPlayers;
-		}
-	}
-
-	ResizeReplayRendererPool<APlayerRenderer>(GetWorld(), FMath::Max(NumPlayerRenderersUsed + NumPlayers, PlayerRenderers.Num()), PlayerRenderers, PlayerRendererClass);
-	ResizeReplayRendererPool<ASpectatorRenderer>(GetWorld(), FMath::Max(NumSpectatorRenderersUsed + NumSpectators, SpectatorRenderers.Num()), SpectatorRenderers, SpectatorRendererClass);
-	ResizeReplayRendererPool<AActor>(GetWorld(), FMath::Max(NumBallRenderersUsed + NumBalls, BallRenderers.Num()), BallRenderers, BallRendererClass);
-
-	// Shipping walks the first NumPlayers entries of Frame.Players (NumPlayers already has the hidden ones subtracted).
-	int32 NumSkipped = 0;
-	for (int32 PlayerIndex = 0; PlayerIndex < NumPlayers; ++PlayerIndex)
-	{
-		const FReplayPlayer& Player = Frame.Players[PlayerIndex];
-		// Verified (bin1 #10, rule 3a): same inlined FString::operator== (Stricmp call 0x145484090[22284]) over HiddenPlayerNames, match -> skip count + 1.
-		const bool bHidden = Options.HiddenPlayerNames.ContainsByPredicate([&Player](const FString& Name) { return Name == Player.PlayerName; });
-		if (bHidden)
-		{
-			++NumSkipped;
-		}
-		else
-		{
-			// Both locals are default-constructed inline (FReplicatedFrequentData 0x145326c80 / FA2PlayerCosmeticsFragment 0x1452ec720[22284] bodies).
-			FReplicatedFrequentData Data;
-			FA2PlayerCosmeticsFragment Cosmetics;
-			BuildRendererState(Player, Data, Cosmetics); // 0x14548be10[22284]
-			if (Options.bClearCosmetics) // +0x20
-			{
-				Cosmetics.CosmeticMeshMetadataName = FName(""); // ANSI "" 0x1473e7c90, FName_Ansi 0x141149d20
-				Cosmetics.CosmeticMaterialMetadata.BaseColor = FLinearColor(1.f, 1.f, 1.f, 1.f); // xmmword 0x147408c50
-				Cosmetics.CosmeticMaterialMetadata.MaskColor1 = FLinearColor(1.f, 1.f, 1.f, 1.f);
-				Cosmetics.CosmeticMaterialMetadata.MaskColor2 = FLinearColor(1.f, 1.f, 1.f, 1.f);
-				Cosmetics.CosmeticMaterialMetadata.MaskColor3 = FLinearColor(1.f, 1.f, 1.f, 1.f);
-				Cosmetics.CosmeticMaterialMetadata.MaskAtlasUVOffsets = FVector2D(0.0, 0.0); // 16-byte zero store at fragment +0x60
-			}
-			else if (Options.bColorsFromPlayerName) // +0x21
-			{
-				Cosmetics.CosmeticMeshMetadataName = FName("");
-				// Inlined FCrc::StrCrc32 (table 0x1495ccb50, 4 byte steps per TCHAR) over *PlayerName, then
-				// FLinearColor::MakeRandomSeededColor 0x1410a1f20 with seeds Crc, Crc+1, Crc+2, Crc+3.
-				const uint32 Crc = FCrc::StrCrc32(*Player.PlayerName);
-				Cosmetics.CosmeticMaterialMetadata.BaseColor = FLinearColor::MakeRandomSeededColor(Crc);
-				Cosmetics.CosmeticMaterialMetadata.MaskColor1 = FLinearColor::MakeRandomSeededColor(Crc + 1);
-				Cosmetics.CosmeticMaterialMetadata.MaskColor2 = FLinearColor::MakeRandomSeededColor(Crc + 2);
-				Cosmetics.CosmeticMaterialMetadata.MaskColor3 = FLinearColor::MakeRandomSeededColor(Crc + 3);
-				Cosmetics.CosmeticMaterialMetadata.MaskAtlasUVOffsets = FVector2D(0.0, 0.0);
-			}
-			// Shipping re-reads the pool slot for each call (PlayerRenderers[+0xC8 + index - skipped]).
-			PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->PushReplicatedState(Data, Cosmetics); // 0x1454152f0[22284]
-			PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->UpdateFloorPlane();                  // 0x1454364e0[22284]
-			PlayerRenderers[NumPlayerRenderersUsed + PlayerIndex - NumSkipped]->SetNameTag(Player.PlayerName);       // 0x145440d50[22284] (FString by value)
-		}
-	}
-
-	for (int32 SpectatorIndex = 0; SpectatorIndex < NumSpectators; ++SpectatorIndex)
-	{
-		ASpectatorRenderer* Renderer = SpectatorRenderers[SpectatorIndex + NumSpectatorRenderersUsed];
-		const FReplaySpectator& Spectator = Frame.Spectators[SpectatorIndex];
-		FReplicatedTransformData Data;
-		Data.position = Spectator.Transform.Position;
-		Data.rotation = Spectator.Transform.Rotation.Rotator(); // 0x1410ad8b0
-		Renderer->SetSpectatorTransform(Data);               // 0x14549e4d0[22284]
-		Renderer->SetSpectatorName(Spectator.PlayerName);    // 0x1454c7350[22284]
-	}
-
-	for (int32 BallIndex = 0; BallIndex < NumBalls; ++BallIndex)
-	{
-		AActor* BallRenderer = BallRenderers[BallIndex + NumBallRenderersUsed];
-		const FReplayBall& Ball = Frame.Balls[BallIndex];
-		BallRenderer->SetActorLocationAndRotation(Ball.Transform.Position, Ball.Transform.Rotation, false, nullptr, ETeleportType::None); // 0x14350ccc0
-		BallRenderer->SetActorScale3D(FVector(Ball.Size * BallRendererScale)); // 0x14350da80
-	}
-
-	NumPlayerRenderersUsed += NumPlayers;
-	NumSpectatorRenderersUsed += NumSpectators;
-	NumBallRenderersUsed += NumBalls;
-}
 // 0x14548be10[22284] (callers: ApplyFrame 0x1454842aa[22284], UInstantReplaySubsystem::Tick 0x1454880d1[22284]). Inverse of the recording fills
 // FReplayPlayer::SetFromReplicatedData 0x1455114b0 / SetFromCosmetics 0x145482f80[22284]. Not written (stay default): timestamps, ping, CommsData,
 // lowerBodyColliding, slide brake/paddling, bCanHoldBall, tackleGeneration, headToFloorDistance, CurrentBigChinDistance, boostPercentage;

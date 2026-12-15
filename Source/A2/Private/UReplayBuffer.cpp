@@ -1233,10 +1233,16 @@ namespace
 }
 
 // 0x14546d5e0[22284]
+// CL 31419 0x1454fba40
 bool UReplayBuffer::LoadFromFile(const FString& Path, bool bLoadIntoMemory, float MinFrameInterval)
 {
-	UE_LOG(LogA2ReplaySystem, Log, TEXT("Loading replay from %s"), *Path); // :422, record 0x14856b6d8[22284]
+	UE_LOG(LogA2ReplaySystem, Log, TEXT("Loading replay from %s"), *Path); // ReplayBuffer.cpp:682
 	Buffer.Empty(); // 0x140fdd050
+	if (!FPlatformFileManager::Get().GetPlatformFile().FileExists(*Path)) // 0x141026010 / 0x14102acc0, vtable +0x78
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("File does not exist: %s"), *Path); // ReplayBuffer.cpp:689
+		return false;
+	}
 	FString ResolvedPath = Path;
 	DecompressReplayFileIfNeeded(Path, ResolvedPath); // 0x1454f31b0 (keeps Path when not compressed)
 	FileName = ResolvedPath; // +0x1F0
@@ -1252,99 +1258,153 @@ bool UReplayBuffer::LoadFromFile(const FString& Path, bool bLoadIntoMemory, floa
 		FileReader.Reset(IFileManager::Get().CreateFileReader(*ResolvedPath, 0)); // vtable +0x18
 		FileReader->Precache(0, FileReader->TotalSize()); // vtable +0x1D8 / +0x30 (no null check in shipping)
 	}
-	BuildFrameIndex(MinFrameInterval); // 0x145473160[22284] (result ignored)
+	BuildFrameIndex(MinFrameInterval); // 0x145501ae0 (result ignored)
+	// TODO(ida31419 stub): 0x1454eae90 then rebuilds the replayed net var state from the net var frames (NetVarChangePositionList;
+	// "Total time" / "Removal time" / "Add time" logs, ReplayBuffer.cpp:410-412). Net var frames are not recorded by this reconstruction
+	// (see UA2ReplaySystem::Tick). CODE_DEVIATIONS D-31419-STUBS.
 	return true;
 }
 
-// 0x145473160[22284] (ReplayBuffer.cpp:454-524). Scans the frame headers (uint16 size, uint8 version, int64 ticks): every frame at least
-// MinFrameInterval seconds after the previous indexed one gets its position and timestamp indexed; then the start / end times.
+// CL 31419 0x1454f7410 (ReplayBuffer.cpp:132): the version byte of the frame at Offset (header: uint16 size, uint8 version); the reader is
+// left at Offset. Name INFERRED.
+uint8 UReplayBuffer::ReadFrameVersion(uint32 Offset)
+{
+	uint8 Version = 0;
+	if (bIsInMemory) // +0x2E9
+	{
+		MemoryReader.Seek(Offset + 2);
+		MemoryReader << Version;
+		MemoryReader.Seek(Offset);
+		return Version;
+	}
+	if (FileReader)
+	{
+		FileReader->Seek(Offset + 2); // vtable +0x1A0
+		*FileReader << Version;
+		FileReader->Seek(Offset);
+		return Version;
+	}
+	UE_LOG(LogA2ReplaySystem, Error, TEXT("Tried to get type of frame without valid reader"));
+	return Version;
+}
+
+// CL 31419 0x145501ae0 (0x145473160[22284]). Scans the frame headers: player frames (version < 0x80) get their position and timestamp
+// indexed when at least MinFrameInterval seconds after the previous indexed one; net var frames (version >= 0x80, int32 size at +3) go to
+// NetVarChangePositionList. In memory, frames newer than version 11 carry an int32 size at +3 (before the ticks); the file reader path
+// still reads the uint16 size (shipping). The start / end times are the first and last ticks read; playback starts at the start.
 bool UReplayBuffer::BuildFrameIndex(float MinFrameInterval)
 {
 	if (bIsInMemory && Buffer.Num() == 0)
 	{
 		return false;
 	}
-	FReplayFrame Frame;
-	uint32 FirstPosition = 0;
-	if (!DecodeFrameAtPosition(FirstPosition, Frame)) // 0x145505560
+	StartTimestamp = FDateTime(0); // +0x1E0
+	auto IndexFrame = [this, MinFrameInterval](uint32 Offset, int64 Ticks)
 	{
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to read last frame in replay")); // :454, record 0x14856b728[22284]
-		return false;
-	}
-	StartTimestamp = Frame.Time; // +0x1E0
-	// NOTE: shipping `continue`s on a skipped frame WITHOUT advancing the offset (the same frame is read again forever); every
-	// caller passes 0 or the system's +0x7C interval. Kept as shipping.
-	const int64 MinTicks = (MinFrameInterval != 0.0f) ? (int64)FMath::FloorToDouble(10000000.0 / MinFrameInterval + 0.5) : 0;
+		if (StartTimestamp.GetTicks() == 0)
+		{
+			StartTimestamp = FDateTime(Ticks);
+		}
+		EndTimestamp = FDateTime(Ticks); // +0x1E8
+		if (MinFrameInterval != 0.0f && FrameTimestampList.Num() > 0
+			&& Ticks - FrameTimestampList.Last().GetTicks() < (int64)FMath::FloorToDouble(10000000.0 / MinFrameInterval + 0.5))
+		{
+			return;
+		}
+		FramePositionList.Add(Offset);              // +0x48
+		FrameTimestampList.Add(FDateTime(Ticks)); // +0x38
+	};
+
 	uint32 Offset = 0;
 	if (bIsInMemory)
 	{
-		if (Buffer.Num() != 0)
+		while (Offset < (uint32)Buffer.Num())
 		{
-			do
+			const uint8 Version = ReadFrameVersion(Offset);
+			if (Version >= 0x80)
 			{
-				uint16 FrameSize = 0;
-				int64 Ticks = 0;
-				MemoryReader.Seek(Offset);     // +0x110
-				MemoryReader << FrameSize;
-				MemoryReader.Seek(Offset + 3); // skip the version byte
-				MemoryReader << Ticks;
-				if (FrameSize == 0)
+				int32 Size = 0;
+				MemoryReader.Seek(Offset + 3);
+				MemoryReader << Size;
+				if (Size == 0)
 				{
 					break;
 				}
-				if (MinFrameInterval != 0.0f && FrameTimestampList.Num() > 0 && Ticks - FrameTimestampList.Last().GetTicks() < MinTicks)
-				{
-					continue;
-				}
-				FramePositionList.Add(Offset);
-				FrameTimestampList.Add(FDateTime(Ticks));
-				Offset += FrameSize;
+				NetVarChangePositionList.Add(Offset); // +0x58
+				Offset += Size;
+				continue;
 			}
-			while (Offset < (uint32)Buffer.Num());
+			uint32 FrameSize = 0;
+			if (ReadFrameVersion(Offset) > 11)
+			{
+				int32 Size = 0;
+				MemoryReader.Seek(Offset + 3);
+				MemoryReader << Size;
+				if (Size == 0)
+				{
+					break;
+				}
+				FrameSize = (uint32)Size;
+			}
+			else
+			{
+				uint16 Size = 0;
+				MemoryReader.Seek(Offset);
+				MemoryReader << Size;
+				if (Size == 0)
+				{
+					break;
+				}
+				FrameSize = Size;
+				MemoryReader.Seek(Offset + 3);
+			}
+			int64 Ticks = 0;
+			MemoryReader << Ticks;
+			IndexFrame(Offset, Ticks);
+			Offset += FrameSize;
 		}
 	}
 	else if (FileReader)
 	{
 		while (!FileReader->AtEnd()) // vtable +0x38
 		{
-			if ((int64)Offset >= FileReader->TotalSize())
+			if ((int64)Offset >= FileReader->TotalSize()) // vtable +0x30
 			{
 				break;
 			}
-			uint16 FrameSize = 0;
-			int64 Ticks = 0;
-			FileReader->Seek(Offset); // vtable +0x1A0
-			*FileReader << FrameSize;
-			if ((int64)Offset + 3 >= FileReader->TotalSize())
+			const uint8 Version = ReadFrameVersion(Offset);
+			if (Version >= 0x80)
 			{
-				break;
-			}
-			FileReader->Seek(Offset + 3);
-			*FileReader << Ticks;
-			if (FrameSize == 0)
-			{
-				break;
-			}
-			if (MinFrameInterval != 0.0f && FrameTimestampList.Num() > 0 && Ticks - FrameTimestampList.Last().GetTicks() < MinTicks)
-			{
+				int32 Size = 0;
+				FileReader->Seek(Offset + 3);
+				*FileReader << Size;
+				if (Size == 0)
+				{
+					break;
+				}
+				NetVarChangePositionList.Add(Offset);
+				FileReader->Seek(Offset);
+				Offset += Size;
 				continue;
 			}
-			FramePositionList.Add(Offset);
-			FrameTimestampList.Add(FDateTime(Ticks));
+			uint16 FrameSize = 0;
+			FileReader->Seek(Offset);
+			*FileReader << FrameSize;
+			if (FrameSize == 0 || (int64)Offset + 3 >= FileReader->TotalSize())
+			{
+				break;
+			}
+			int64 Ticks = 0;
+			FileReader->Seek(Offset + 3);
+			*FileReader << Ticks;
+			IndexFrame(Offset, Ticks);
 			Offset += FrameSize;
 		}
 	}
 	else
 	{
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Tried to read from file, but no file reader available")); // :520, record 0x14856b798[22284]
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Tried to read from file, but no file reader available")); // ReplayBuffer.cpp:860
 	}
-	// Shipping decodes the last frame through the list element itself, so that element is advanced to the next frame's offset.
-	if (FramePositionList.Num() == 0 || !DecodeFrameAtPosition(FramePositionList.Last(), Frame))
-	{
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to read last frame in replay")); // :524, record 0x14856b7b8[22284]
-		return false;
-	}
-	EndTimestamp = Frame.Time;           // +0x1E8
-	PlaybackTimestamp = StartTimestamp;  // +0x1D8
+	PlaybackTimestamp = StartTimestamp; // +0x1D8
 	return true;
 }

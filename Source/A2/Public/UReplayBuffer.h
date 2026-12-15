@@ -45,6 +45,8 @@ struct FReplayPlaybackOptions
 	int32 Unknown1C = 0;                // +0x1C (zeroed by the ctor; no reader found yet)
 	bool bClearCosmetics = false;       // +0x20 (ApplyFrame: clears the cosmetic name, zeroes 4 colours)
 	bool bColorsFromPlayerName = false; // +0x21 (ApplyFrame: 4 colours derived from the CRC of PlayerName)
+	bool Unknown22 = false;             // +0x22 (CL 31419 ctor 0x14538cbd0 zeroes it; no reader found yet)
+	bool bShowBallOutlines = false;     // +0x23 (CL 31419 ApplyFrame 0x145511960: visibility of each ball renderer's "Outline" mesh). Name INFERRED.
 };
 
 // shipping size 0x320
@@ -131,8 +133,11 @@ public:
 private:
 	/** 0x145505560 (ReplayBuffer.cpp:10-50): deserializes the frame at Position (in/out: advanced to the next frame). */
 	bool DecodeFrameAtPosition(uint32& Position, FReplayFrame& OutFrame);
-	/** 0x145473160[22284]: builds FramePositionList / FrameTimestampList and the start / end timestamps. Name inferred. */
+	/** CL 31419 0x145501ae0 (0x145473160[22284]): builds FramePositionList / FrameTimestampList / NetVarChangePositionList and the start /
+	 *  end timestamps. Name inferred. */
 	bool BuildFrameIndex(float MinFrameInterval);
+	/** CL 31419 0x1454f7410: the version byte of the frame at Offset (player frames < 0x80, net var frames >= 0x80). Name INFERRED. */
+	uint8 ReadFrameVersion(uint32 Offset);
 	/** 0x1454fac70: interpolates A towards B by Alpha IN PLACE (A is modified) and returns a copy of A. */
 	static FReplayFrame InterpolateFrames(FReplayFrame& A, const FReplayFrame& B, float Alpha);
 };

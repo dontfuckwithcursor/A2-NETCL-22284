@@ -71,6 +71,8 @@ public:
 	TSubclassOf<APlayerRenderer> PlayerRendererClass; // shipping +0x60
 	TSubclassOf<ASpectatorRenderer> SpectatorRendererClass; // shipping +0x68
 	TSubclassOf<AActor> BallRendererClass; // shipping +0x70
+	TSubclassOf<AActor> BeaconRendererClass; // CL 31419 +0x80 (OnWorldBeginPlay 0x1455010f0: settings +0x50 BeaconRendererBP)
+	bool bTickStarted = false; // CL 31419 +0x60 (Tick 0x145514bf0 runs its first-tick block while clear, then sets it). Name INFERRED.
 	bool bInitialized = false;     // +0x78 (Initialize 0x1454fa1a0 sets it)
 	float Unknown7C = 0.f; // +0x7C min frame interval (seconds); (ctor 0): LoadReplay 0x14546dce0[22284] / the replay window pass it to UReplayBuffer::LoadFromFile
 	float ReplayFileSaveRate = 0.f; // +0x80 (OnWorldBeginPlay: 1 / UA2GameUserSettings::ReplayFileSaveInterval; not set by the ctor)
@@ -89,6 +91,7 @@ public:
 	int32 NumPlayerRenderersUsed = 0; // shipping +0xC8
 	int32 NumSpectatorRenderersUsed = 0; // shipping +0xCC
 	int32 NumBallRenderersUsed = 0; // shipping +0xD0
+	int32 NumBeaconRenderersUsed = 0; // CL 31419 +0xF4 (ball frames of Type 9 go to BeaconRenderers)
 
 	bool bLogRecordingStart = true; // +0xD4 (ctor 1; StartRecordingToFile logs "Starting replay recording" when set)
 	TArray<FString> UnknownD8;      // +0xD8 (OnWorldBeginPlay assigns the TArray<FString> returned by 0x1454f93d0; role not decoded)

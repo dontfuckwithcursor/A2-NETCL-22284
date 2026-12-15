@@ -42,10 +42,16 @@
 #include "Engine/World.h"
 #include "GameFramework/GameStateBase.h"
 
-// CL 31419 0x1453fb190 first returns the replay playback override (TOptional<float> 0x149d7b2a4 / set flag 0x149d7b2a8, written only by the
-// replay frame reader 0x145511960, which is not reconstructed); without it the value is the server time below.
+TOptional<float> GReplayServerTimeMs;
+
+// CL 31419 0x1453fb190 first returns the replay playback override (TOptional<float> 0x149d7b2a4 / set flag 0x149d7b2a8, written only by
+// UA2ReplaySystem::ApplyFrame 0x145511960); without it the value is the server time below.
 double UGameTimeComponent::GetServerTimeMs() const
 {
+	if (GReplayServerTimeMs.IsSet())
+	{
+		return GReplayServerTimeMs.GetValue();
+	}
 	return (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0);
 }
 double UGameTimeComponent::GetElapsedGameMs() const

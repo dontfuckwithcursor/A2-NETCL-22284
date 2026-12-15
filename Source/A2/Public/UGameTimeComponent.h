@@ -11,6 +11,10 @@
 
 class ULuauVM;
 
+/** Shipping globals 0x149d7b2a4 (value) / 0x149d7b2a8 (set flag): the replayed server time (ms), written by UA2ReplaySystem::ApplyFrame
+ *  0x145511960 from FReplayFrame::WorldTime and returned by GetServerTimeMs while set. Name INFERRED. */
+extern A2_API TOptional<float> GReplayServerTimeMs;
+
 // shipping size 0x550
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API UGameTimeComponent : public ULuauBehavior, public ILuauPlugin, public IImGuiDebuggable
