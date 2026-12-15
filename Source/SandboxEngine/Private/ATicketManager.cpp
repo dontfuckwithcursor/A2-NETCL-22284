@@ -100,6 +100,7 @@
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Components/SceneComponent.h"
+#include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -246,6 +247,27 @@ void ATicketManager::InitializeFromModuleSlot()
 		ModuleSlot->CallWhenModuleStateReady([this](UModuleState* State) { OnModuleStateReady(State); });
 	}
 }
+// 0x1447c38f0 (callers: KickOutLocalPlayerIfNotOnAllowList 0x1447ca680, the team-colors lambda 0x1447adb60). Name INFERRED.
+// The first ticket-holder component (GetComponentsByInterface 0x1434f7f30) of the first local player controller's pawn (+0x2E0).
+static TScriptInterface<ITicketHolder> GetLocalTicketHolder(UWorld* World)
+{
+	APlayerController* PC = World->GetFirstPlayerController(); // 0x144027dc0
+	if (PC == nullptr)
+	{
+		return TScriptInterface<ITicketHolder>();
+	}
+	APawn* Pawn = PC->GetPawn();
+	if (Pawn == nullptr)
+	{
+		return TScriptInterface<ITicketHolder>();
+	}
+	TArray<UActorComponent*> Holders = Pawn->GetComponentsByInterface(UTicketHolder::StaticClass());
+	if (Holders.Num() <= 0)
+	{
+		return TScriptInterface<ITicketHolder>();
+	}
+	return TScriptInterface<ITicketHolder>(Holders[0]); // interface query 0x14138fc60
+}
 // Body of the ModuleState-ready lambda 0x1447acd50 (captures this; State = the lambda argument). Name INFERRED.
 void ATicketManager::OnModuleStateReady(UModuleState* State)
 {
@@ -287,28 +309,22 @@ void ATicketManager::OnModuleStateReady(UModuleState* State)
 	}
 	GetWorld(); // 0x1447acd50: shipping calls GetWorld here and discards the result
 
-	// instance vtable 0x148050B50[22284], Execute 0x14471f780[22284] -> 0x144719910[22284]
+	// AddLambda 0x144786fd0 on State +0x780, handle at +0x2D0; Execute body 0x1447adb60. CL 31419: the local holder is the pawn's
+	// ticket-holder component, gated on its game-mode slot (slot 27) instead of VerifiedTicketHolders; the slot event moved to AModuleSlot.
 	TeamColorsChangedHandle = State->OnTeamColorsChanged.AddLambda([this](const TArray<FTeamColor>& Colors)
 	{
-		APlayerController* PC = GetWorld()->GetFirstPlayerController();
-		if (PC != nullptr && PC->GetPawn() != nullptr) // PC +0x2D8
+		TScriptInterface<ITicketHolder> Holder = GetLocalTicketHolder(GetWorld()); // 0x1447c38f0
+		if (Holder.GetObject() != nullptr && Holder.GetInterface() != nullptr && Holder->I_GetGameModeSlot() == ModuleSlot) // slot 27, +0x340
 		{
-			TScriptInterface<ITicketHolder> Holder(PC->GetPawn()); // interface query 0x14138fc60
-			if (Holder.GetInterface() != nullptr && VerifiedTicketHolders.Contains(Holder))
+			const int8 Team = Holder->I_GetPawnTeamIndex(); // slot 11
+			if (Team != -1)
 			{
-				const int8 Team = Holder->GetTicketTeamIndex();
-				if (Team != -1)
-				{
-					Holder->SetTicketTeamColor(Colors[Team], Team); // slot 15
-				}
+				Holder->I_SetColorAndTeamIndex(Colors[Team], Team); // slot 16
 			}
 		}
-		if (ModuleSlot != nullptr)
-		{
-			ModuleSlot->OnTeamColorsChangedModuleSlotEvent(Colors); // UHT event caller 0x14469E000[22284]
-		}
 	});
-	OnRep_TeamColors(); // 0x1447d0740
+	OnRep_TeamColors(); // inlined 0x1447d0740 body
+	State->OnTeamDisplayStringsChanged.Broadcast(State->TeamDisplayStringValues); // +0x838 with +0x270 (inline broadcast)
 }
 // 0x1447db440 (callers: OnRep_Whitelist impl 0x1447d0b10 tail call, lambda 0x1447acd50). Name INFERRED.
 void ATicketManager::BroadcastWhitelistChanged()
@@ -316,30 +332,7 @@ void ATicketManager::BroadcastWhitelistChanged()
 	if (ModuleSlot != nullptr && ModuleSlot->ModuleState != nullptr) // +0x340, slot +0x318
 	{
 		ModuleSlot->ModuleState->OnWhitelistChanged.Broadcast(bUseTeam0Whitelist, bUseTeam1Whitelist, WhitelistStrings); // State +0x820
-		CheckLocalPawnWhitelist(); // 0x1447ca680
-	}
-}
-// 0x144726DB0[22284] (caller: BroadcastWhitelistChanged). Name INFERRED. Pushes the local pawn out when it holds a ticket for this slot but
-// is not on the team whitelist.
-void ATicketManager::CheckLocalPawnWhitelist()
-{
-	APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	if (PC == nullptr || PC->GetPawn() == nullptr) // PC +0x2D8
-	{
-		return;
-	}
-	TScriptInterface<ITicketHolder> Holder(PC->GetPawn()); // interface query 0x14138fc60
-	if (Holder.GetInterface() == nullptr || (uint8)Holder->GetTicketTeamIndex() == 0xFF)
-	{
-		return;
-	}
-	// slot 20 first; case-insensitive compare 0x141004a60 (both empty also counts as equal)
-	if (Holder->GetTicketSlotID().Equals(SlotID, ESearchCase::IgnoreCase)
-		&& !CheckWhitelist(Holder->GetTicketTeamIndex(), Holder->GetTicketHolderName()))
-	{
-		Holder->SetTicketCollisionType(FName("OverlapAllDynamic")); // slot 32
-		Holder->DisableTicketHolderGrabbing(5.0f);                  // slot 33
-		Holder->SetTicketHolderVelocity(Holder->GetTicketHolderGravityDirection() * -2000.0, false); // slots 34, 35
+		KickOutLocalPlayerIfNotOnAllowList(); // 0x1447ca680
 	}
 }
 // slot 62, 0x1447c3720 (registration order as shipping). Slot 84 0x1447341c0 is the UHT-generated ValidateGeneratedRepEnums.
@@ -383,11 +376,11 @@ void ATicketManager::AlertAllTicketHolders()
 	}
 	for (const TScriptInterface<ITicketHolder>& Holder : TicketHolders)
 	{
-		if (Holder->GetArenaSignUpAlertReceived())
+		if (Holder->I_GetbArenaSignUpAlertReceived())
 		{
 			continue;
 		}
-		if ((float)Holder->GetCurrentTicket() <= RequiredTicket)
+		if ((float)Holder->I_GetPawnCurrentTicket() <= RequiredTicket)
 		{
 			for (ATicketManager* Other : GetTicketManagers(GetWorld())) // 0x1447c39f0 (copy, freed after the loop)
 			{
@@ -396,7 +389,7 @@ void ATicketManager::AlertAllTicketHolders()
 					Other->HandleClearTeam(Holder, false, false, false, true);
 				}
 			}
-			Holder->SetArenaSignUpAlertReceived(true);
+			Holder->I_SetbArenaSignUpAlertReceived(true);
 		}
 	}
 }
@@ -428,11 +421,9 @@ void ATicketManager::CheckTicketSuccess(TScriptInterface<ITicketHolder> Pawn, in
 	{
 		return;
 	}
-	Pawn->SetTicketTeamIndex((uint8)TeamIndex);
-	Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, Slot, bSilent);
-	Pawn->Client_StartVerifiedTimer();
-	Pawn->Client_SetQueueTimer(false);
-	AddToVerifiedTicketHolders(Pawn);
+	Pawn->I_SetPawnTeamIndex((int8)TeamIndex);
+	Pawn->I_Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, Slot, bSilent); // slot 6
+	AddToVerifiedTicketHolders(Pawn); // 0x1447af1a0
 }
 
 // native thunk 0x144734a70
@@ -489,7 +480,7 @@ void ATicketManager::EmitStatEventForAllPlayers(const FString& String, int32 I)
 	// impl 0x1447b5410
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		Holder->Client_EmitStatEvent(String, I);
+		Holder->I_Client_EmitStatEvent(String, I);
 	}
 }
 
@@ -499,9 +490,9 @@ void ATicketManager::EmitStatEventForAllPlayersOnTeam(int32 TeamIndex, const FSt
 	// impl 0x1447b54a0
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		if (Holder->GetTicketTeamIndex() == TeamIndex)
+		if (Holder->I_GetPawnTeamIndex() == TeamIndex)
 		{
-			Holder->Client_EmitStatEvent(String, I);
+			Holder->I_Client_EmitStatEvent(String, I);
 		}
 	}
 }
@@ -509,61 +500,44 @@ void ATicketManager::EmitStatEventForAllPlayersOnTeam(int32 TeamIndex, const FSt
 // native thunk 0x144734f20
 void ATicketManager::GenerateTeamDisplayStrings()
 {
-	// impl 0x1447c0b90. FText::GetEmpty 0x141062670, FromString 0x141060380, Format 0x14105f190, AsNumber 0x141055c40, ToString 0x141062260.
+	// CL 31419 impl 0x1447c0b90. FText::GetEmpty 0x141062670, FromString 0x141060380, Format 0x14105f190, AsNumber 0x141055c40, ToString 0x141062260,
+	// EqualTo 0x14105d900. CL 31419 dropped the per-player (Ready)/(Waiting) status of CL 22284; a team with no players lists "empty\n".
+	const TArray<FText> OldDisplayStrings = TeamDisplayStrings; // +0x3A8
 	TeamDisplayStrings.Empty();
 	TArray<TScriptInterface<ITicketHolder>> TeamHolders;
-	for (int32 TeamIndex = 0; TeamIndex < TeamSizes.Num(); ++TeamIndex)
+	for (int32 TeamIndex = 0; TeamIndex < TeamSizes.Num(); ++TeamIndex) // +0x3D0
 	{
 		TeamHolders.Empty();
 		FText TeamText = FText::GetEmpty();
-		for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
+		for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders) // +0x390
 		{
-			if (Holder.GetInterface() != nullptr && Holder->GetTicketTeamIndex() == TeamIndex)
+			if (Holder.GetObject() != nullptr && Holder.GetInterface() != nullptr && Holder->I_GetPawnTeamIndex() == TeamIndex) // slot 11
 			{
 				TeamHolders.Add(Holder);
 			}
 		}
-		if (TeamHolders.Num() == 0)
-		{
-			TeamText = FText::FromString(FString("empty"));
-			TeamDisplayStrings.Add(TeamText);
-			continue;
-		}
 
 		FText PlayersText = FText::GetEmpty();
-		TeamText = PlayersText;
-		for (const TScriptInterface<ITicketHolder>& Holder : TeamHolders)
+		if (TeamHolders.Num() == 0)
 		{
-			if (Holder.GetInterface() == nullptr)
+			PlayersText = FText::FromString(FString("empty\n")); // ANSI 0x14811c638
+		}
+		else
+		{
+			for (const TScriptInterface<ITicketHolder>& Holder : TeamHolders)
 			{
-				continue;
-			}
-			FText Line = FText::GetEmpty();
-			FText Status = FText::GetEmpty(); // computed but unused in shipping
-			if ((float)Holder->GetCurrentTicket() <= RequiredTicket && (uint8)Holder->GetTicketTeamIndex() == 0xFF)
-			{
-				Status = FText::FromString(FString("(Ready)"));
-				if (Holder->GetTicketWasWaiting()) // slot 21
+				if (Holder.GetObject() == nullptr || Holder.GetInterface() == nullptr)
 				{
-					Holder->SetTicketWasWaiting(false); // slot 16
+					continue;
 				}
+				FText Line = FText::GetEmpty();
+				Line = FText::Format(FText::FromString(FString(TEXT("{0}{1}\n"))), PlayersText, FText::FromString(Holder->I_GetStoredName())); // slot 21
+				PlayersText = Line;
 			}
-			else if ((uint8)Holder->GetTicketTeamIndex() == 0xFF)
-			{
-				Status = FText::FromString(FString("(Waiting)"));
-				Holder->SetTicketWasWaiting(true);
-			}
-			else
-			{
-				Status = FText::FromString(FString("")); // ANSI "" 0x1473e7c90 (lea at 0x144720bb2[22284]) via FString(const ANSICHAR*)
-				Holder->SetTicketWasWaiting(false);
-			}
-			Line = FText::Format(FText::FromString(FString(TEXT("{0}{1}\n"))), PlayersText, FText::FromString(Holder->GetTicketHolderName()));
-			PlayersText = Line;
 		}
 		TeamText = FText::Format(FText::FromString(FString(TEXT("{0}[{1}: ({2} / {3})]"))), PlayersText, FText::FromString(FString("Total")),
 			FText::AsNumber(TeamHolders.Num()),
-			(TeamIndex < 0 || TeamIndex >= MaxTeamSizes.Num()) ? FText::FromString(FString("?")) : FText::AsNumber(MaxTeamSizes[TeamIndex]));
+			(TeamIndex < 0 || TeamIndex >= MaxTeamSizes.Num()) ? FText::FromString(FString(TEXT("?"))) : FText::AsNumber(MaxTeamSizes[TeamIndex]));
 		TeamDisplayStrings.Add(TeamText);
 	}
 
@@ -572,12 +546,22 @@ void ATicketManager::GenerateTeamDisplayStrings()
 	{
 		DisplayValues.Add(FName(FString::FromInt(Index)), TeamDisplayStrings[Index].ToString()); // FName(len, chars) 0x141149ae0
 	}
-	// (mc helper #56) ModuleState (no null check) +0x28 root ref FindChild 0x1446401D0[22284], moved into a string map view (0x1446C2950[22284]; the
-	// optional is not tested, as shipping), then the inlined set: record node, Values = DisplayValues (0x140fe73b0), MakeNode 0x14475ba40,
-	// store replace 0x1446f9fa0 (bRemoveMissing true, empty exclude set).
-	TNetVarMapView<FString> View;
-	{ TOptional<FNetVarRef> Child = ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamDisplayStrings")); View.Ref = Child.IsSet() ? FNetVarRef(Child.GetValue()) : FNetVarRef(); }
-	View.SetValues(DisplayValues);
+	// The module state is only written when a team's text differs from the previous one (or a team was added).
+	for (int32 Index = 0; Index < TeamDisplayStrings.Num(); ++Index)
+	{
+		if (Index >= 0 && Index < OldDisplayStrings.Num() && TeamDisplayStrings[Index].EqualTo(OldDisplayStrings[Index]))
+		{
+			continue;
+		}
+		// (mc helper #56) ModuleState (no null check) +0x28 root ref FindChild 0x1446401D0[22284], moved into a string map view (0x1446C2950[22284]; the
+		// optional is not tested, as shipping), then the inlined set: record node, Values = DisplayValues (0x140fe73b0), MakeNode 0x14475ba40,
+		// store replace 0x1446f9fa0 (bRemoveMissing true, empty exclude set).
+		TNetVarMapView<FString> View;
+		{ TOptional<FNetVarRef> Child = ModuleSlot->ModuleState->RootRef.FindChild(FName("TeamDisplayStrings")); View.Ref = Child.IsSet() ? FNetVarRef(Child.GetValue()) : FNetVarRef(); }
+		View.SetValues(DisplayValues);
+		MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, TeamDisplayStrings, this); // 0x141e31d10, rep index 19
+		break;
+	}
 }
 
 // native thunk 0x144734f40
@@ -610,7 +594,7 @@ bool ATicketManager::GiveAndCheckTicket(TScriptInterface<ITicketHolder> Pawn, in
 		}
 	}
 
-	if (!CheckWhitelist(TeamIndex, Pawn->GetTicketHolderName()))
+	if (!CheckWhitelist(TeamIndex, Pawn->I_GetStoredName()))
 	{
 		return false;
 	}
@@ -623,14 +607,14 @@ bool ATicketManager::GiveAndCheckTicket(TScriptInterface<ITicketHolder> Pawn, in
 	if (VerifiedTicketHolders.Contains(Pawn) || TeamSizes[TeamIndex] >= MaxTeamSizes[TeamIndex] || (float)Ticket > RequiredTicket)
 	{
 		// Already verified: switch team if the target team has room.
-		if (VerifiedTicketHolders.Contains(Pawn) && TeamSizes[TeamIndex] < MaxTeamSizes[TeamIndex] && Pawn->GetTicketTeamIndex() != TeamIndex)
+		if (VerifiedTicketHolders.Contains(Pawn) && TeamSizes[TeamIndex] < MaxTeamSizes[TeamIndex] && Pawn->I_GetPawnTeamIndex() != TeamIndex)
 		{
 			if (AModuleSlot* OwnerSlot = Cast<AModuleSlot>(GetOwner()))
 			{
 				VerifiedTicketHolders.Remove(Pawn);
-				Pawn->SetTicketTeamIndex((uint8)TeamIndex);
-				Pawn->SetTicketModuleSlot(OwnerSlot);
-				Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bIsSilent);
+				Pawn->I_SetPawnTeamIndex((int8)TeamIndex);
+				Pawn->I_SetGameModeSlot(OwnerSlot);
+				Pawn->I_Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bIsSilent);
 				AddToVerifiedTicketHolders(Pawn);
 				bResult = true;
 			}
@@ -642,10 +626,10 @@ bool ATicketManager::GiveAndCheckTicket(TScriptInterface<ITicketHolder> Pawn, in
 		if (AModuleSlot* OwnerSlot = Cast<AModuleSlot>(GetOwner()))
 		{
 			AddToTicketHolders(Pawn);
-			Pawn->SetTicketModuleSlot(OwnerSlot);
-			Pawn->SetCurrentTicket((int32)CurrentTicket);
-			Pawn->SetTicketTeamIndex((uint8)TeamIndex);
-			Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bIsSilent);
+			Pawn->I_SetGameModeSlot(OwnerSlot);
+			Pawn->I_SetPawnCurrentTicket((int32)CurrentTicket);
+			Pawn->I_SetPawnTeamIndex((int8)TeamIndex);
+			Pawn->I_Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bIsSilent);
 			AddToVerifiedTicketHolders(Pawn);
 			CurrentTicket = CurrentTicket + 1.0f;
 			bResult = true;
@@ -671,17 +655,17 @@ bool ATicketManager::CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 Tea
 	}
 
 	if (VerifiedTicketHolders.Contains(Pawn) || TeamSizes[TeamIndex] >= MaxTeamSizes[TeamIndex]
-		|| (float)Pawn->GetCurrentTicket() > RequiredTicket || Pawn->GetCurrentTicket() == -1)
+		|| (float)Pawn->I_GetPawnCurrentTicket() > RequiredTicket || Pawn->I_GetPawnCurrentTicket() == -1)
 	{
 		// Already verified: switch team if the target team has room.
-		if (VerifiedTicketHolders.Contains(Pawn) && TeamSizes[TeamIndex] < MaxTeamSizes[TeamIndex] && Pawn->GetTicketTeamIndex() != TeamIndex)
+		if (VerifiedTicketHolders.Contains(Pawn) && TeamSizes[TeamIndex] < MaxTeamSizes[TeamIndex] && Pawn->I_GetPawnTeamIndex() != TeamIndex)
 		{
 			if (AModuleSlot* OwnerSlot = Cast<AModuleSlot>(GetOwner()))
 			{
 				VerifiedTicketHolders.Remove(Pawn);
-				Pawn->SetTicketTeamIndex((uint8)TeamIndex);
-				Pawn->SetTicketModuleSlot(OwnerSlot);
-				Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
+				Pawn->I_SetPawnTeamIndex((int8)TeamIndex);
+				Pawn->I_SetGameModeSlot(OwnerSlot);
+				Pawn->I_Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
 				AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260[22284]
 				UpdateTeamSizes();                // impl 0x1447dadd0
 				bResult = true;
@@ -693,9 +677,9 @@ bool ATicketManager::CheckTicket(TScriptInterface<ITicketHolder> Pawn, int32 Tea
 		bTicketGiven = true; // +0x400, stored before the owner cast
 		if (AModuleSlot* OwnerSlot = Cast<AModuleSlot>(GetOwner()))
 		{
-			Pawn->SetTicketTeamIndex((uint8)TeamIndex);
-			Pawn->SetTicketModuleSlot(OwnerSlot);
-			Pawn->Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
+			Pawn->I_SetPawnTeamIndex((int8)TeamIndex);
+			Pawn->I_SetGameModeSlot(OwnerSlot);
+			Pawn->I_Client_TicketCheckSuccess((int32)CurrentTicket, TeamColors[TeamIndex], (int8)TeamIndex, OwnerSlot, bSilent);
 			AddToVerifiedTicketHolders(Pawn); // impl 0x14471A260[22284]
 			bResult = true;
 		}
@@ -724,11 +708,11 @@ bool ATicketManager::GiveTicket(TScriptInterface<ITicketHolder> Pawn, bool bSile
 	{
 		return false;
 	}
-	Pawn->SetCurrentTicket((int32)CurrentTicket);
-	Pawn->Client_TicketGiveSuccess((int32)CurrentTicket, bSilent);
+	Pawn->I_SetPawnCurrentTicket((int32)CurrentTicket);
+	Pawn->I_Client_TicketGiveSuccess((int32)CurrentTicket, bSilent);
 	AddToTicketHolders(Pawn);
 	CurrentTicket = CurrentTicket + 1.0f;
-	if ((float)Pawn->GetCurrentTicket() == RequiredTicket)
+	if ((float)Pawn->I_GetPawnCurrentTicket() == RequiredTicket)
 	{
 		AlertAllTicketHolders();
 	}
@@ -742,7 +726,7 @@ bool ATicketManager::HandleClearTeam(TScriptInterface<ITicketHolder> Pawn, bool 
 	// impl 0x1447c5bb0
 	if (bResetCurrentTicket)
 	{
-		Pawn->SetCurrentTicket(-1);
+		Pawn->I_SetPawnCurrentTicket(-1);
 	}
 
 	bool bRemoved = false;
@@ -769,24 +753,39 @@ bool ATicketManager::HandleClearTeam(TScriptInterface<ITicketHolder> Pawn, bool 
 		}
 	}
 
-	Pawn->SetTicketTeamIndex(0xFF);
+	Pawn->I_SetPawnTeamIndex(-1);
 	if (!bPawnBeingDestroyed)
 	{
-		Pawn->Client_TeamClearSuccess(bResetCurrentTicket, bRemoved && !bSilent, bResetPawnCollision);
+		Pawn->I_Client_TeamClearSuccess(bResetCurrentTicket, bRemoved && !bSilent, bResetPawnCollision);
 	}
 	return bRemoved;
 }
 
-// native thunk 0x144735530
+// native thunk 0x144735530 (tail jump), impl 0x1447ca680
 void ATicketManager::KickOutLocalPlayerIfNotOnAllowList()
 {
-	// TODO: reconstruct from IDA
+	TScriptInterface<ITicketHolder> Holder = GetLocalTicketHolder(GetWorld()); // 0x1447c38f0
+	if (Holder.GetObject() == nullptr || Holder.GetInterface() == nullptr || (uint8)Holder->I_GetPawnTeamIndex() == 0xFF // slot 11
+		|| Holder->I_GetGameModeSlot() != ModuleSlot // slot 27, +0x340
+		|| CheckWhitelist(Holder->I_GetPawnTeamIndex(), Holder->I_GetStoredName())) // 0x1447b2310; slot 21 is evaluated before slot 11
+	{
+		return;
+	}
+	Holder->I_SetGravityEnabled(false);                                // slot 20
+	Holder->I_AddThrusterDisablingComponent(ModuleSlot->Root);         // slot 19, slot +0x390
+	Holder->I_SetIgnoreActorWhileMoving(ModuleSlot, true);             // slot 18
+	Holder->I_DisableGrabbingFor(5.0f);                                // slot 30
+	Holder->I_HandleRestrictedMovementOfPlayer(Holder->I_GetHeadCollision()->GetComponentLocation(), 1250.0f, ModuleSlot, true, 0.0f); // slots 22, 35
 }
 
-// native thunk 0x144735550
+// native thunk 0x144735550, impl 0x1447ca840. Same push as KickOutLocalPlayerIfNotOnAllowList, without the checks (no null checks).
 void ATicketManager::KickOutSpecificPlayer(const TScriptInterface<ITicketHolder>& Pawn)
 {
-	// TODO: reconstruct from IDA
+	Pawn->I_SetGravityEnabled(false);                                  // slot 20
+	Pawn->I_AddThrusterDisablingComponent(ModuleSlot->Root);           // slot 19, slot +0x390
+	Pawn->I_SetIgnoreActorWhileMoving(ModuleSlot, true);               // slot 18
+	Pawn->I_DisableGrabbingFor(5.0f);                                  // slot 30
+	Pawn->I_HandleRestrictedMovementOfPlayer(Pawn->I_GetHeadCollision()->GetComponentLocation(), 1250.0f, ModuleSlot, true, 0.0f); // slots 22, 35
 }
 
 // native thunk 0x1447355f0
@@ -953,7 +952,7 @@ void ATicketManager::SetQuestCompletedForAllPlayers(const FString& String)
 	// impl 0x1447d5600
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		Holder->Client_SetQuestCompleted(String);
+		Holder->I_Client_SetQuestCompleted(String);
 	}
 }
 
@@ -963,9 +962,9 @@ void ATicketManager::SetQuestCompletedForAllPlayersOnTeam(int32 TeamIndex, const
 	// impl 0x1447d5680
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		if (Holder->GetTicketTeamIndex() == TeamIndex)
+		if (Holder->I_GetPawnTeamIndex() == TeamIndex)
 		{
-			Holder->Client_SetQuestCompleted(String);
+			Holder->I_Client_SetQuestCompleted(String);
 		}
 	}
 }
@@ -1028,13 +1027,13 @@ void ATicketManager::ShuffleTeams()
 		const TScriptInterface<ITicketHolder>& Holder = VerifiedTicketHolders[Index];
 		if ((float)Index >= (float)VerifiedTicketHolders.Num() * 0.5f)
 		{
-			Holder->Client_TicketCheckSuccess(Holder->GetCurrentTicket(), TeamColors[1], 1, Holder->GetTicketModuleSlot(), false); // slot 25
-			Holder->SetTicketTeamIndex(1);
+			Holder->I_Client_TicketCheckSuccess(Holder->I_GetPawnCurrentTicket(), TeamColors[1], 1, Holder->I_GetGameModeSlot(), false); // slots 6, 13, 27
+			Holder->I_SetPawnTeamIndex(1);
 		}
 		else
 		{
-			Holder->Client_TicketCheckSuccess(Holder->GetCurrentTicket(), TeamColors[0], 0, Holder->GetTicketModuleSlot(), false);
-			Holder->SetTicketTeamIndex(0);
+			Holder->I_Client_TicketCheckSuccess(Holder->I_GetPawnCurrentTicket(), TeamColors[0], 0, Holder->I_GetGameModeSlot(), false);
+			Holder->I_SetPawnTeamIndex(0);
 		}
 	}
 	UpdateTeamSizes(); // 0x1447dadd0
@@ -1057,9 +1056,9 @@ void ATicketManager::UpdateTeamSizes()
 	}
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		if (Holder.GetInterface() != nullptr && (uint8)Holder->GetTicketTeamIndex() != 0xFF)
+		if (Holder.GetInterface() != nullptr && (uint8)Holder->I_GetPawnTeamIndex() != 0xFF)
 		{
-			const int32 Team = Holder->GetTicketTeamIndex();
+			const int32 Team = Holder->I_GetPawnTeamIndex();
 			if (Team >= 0 && Team < Counts.Num())
 			{
 				++Counts[Team];
@@ -1168,13 +1167,13 @@ void ATicketManager::UpdateTeamColorPriority(const TArray<int32>& OldTeamSizes)
 	FTeamColor Away = TeamColors[1];
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		if (Holder.GetObject() == nullptr || Holder.GetInterface() == nullptr || (uint8)Holder->GetTicketTeamIndex() == 0xFF)
+		if (Holder.GetObject() == nullptr || Holder.GetInterface() == nullptr || (uint8)Holder->I_GetPawnTeamIndex() == 0xFF)
 		{
 			continue;
 		}
-		if (bHome && Holder->GetTicketTeamIndex() == 0)
+		if (bHome && Holder->I_GetPawnTeamIndex() == 0)
 		{
-			const FTeamColor Preferred = Holder->GetTicketPreferredTeam(); // slot 11
+			const FTeamColor Preferred = Holder->I_GetPawnPreferredTeam(); // slot 12
 			if (!Preferred.TeamRowId.IsNone())
 			{
 				Home = Preferred;
@@ -1182,9 +1181,9 @@ void ATicketManager::UpdateTeamColorPriority(const TArray<int32>& OldTeamSizes)
 			}
 			continue;
 		}
-		if (bAway && Holder->GetTicketTeamIndex() == 1)
+		if (bAway && Holder->I_GetPawnTeamIndex() == 1)
 		{
-			const FTeamColor Preferred = Holder->GetTicketPreferredTeam();
+			const FTeamColor Preferred = Holder->I_GetPawnPreferredTeam();
 			if (!Preferred.TeamRowId.IsNone())
 			{
 				Away = Preferred;

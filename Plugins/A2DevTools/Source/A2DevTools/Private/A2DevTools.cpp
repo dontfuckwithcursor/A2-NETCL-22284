@@ -27,6 +27,9 @@
 #include "ASpectatorCameraManagerPawn.h"
 #include "ASpectatorRenderer.h"
 #include "UCameraLoader.h"
+#include "ATicketManager.h"
+#include "AModuleSlot.h"
+#include "UA2PlayerTeamComponent.h"
 #include "LuauBinding.h"
 #include "lua.h"
 #include "UA2ReplaySystem.h"
@@ -325,6 +328,68 @@ static FAutoConsoleCommand GA2ReplayFileCommand(TEXT("A2.ReplayFile"), TEXT("sta
 			{
 				UE_LOG(LogTemp, Warning, TEXT("A2ReplayFile:   ball renderer %s loc=%s"), *GetNameSafe(Ball), Ball ? *Ball->GetActorLocation().ToString() : TEXT("-"));
 			}
+		}
+	}
+}));
+
+// Tooling: "A2.Ticket list" logs the PIE ticket managers; "A2.Ticket join <index> <team>" gives the local pawn's team component a ticket
+// on that manager (GiveAndCheckTicket) and logs the result; "A2.Ticket clear <index>" clears its team (HandleClearTeam).
+static FAutoConsoleCommand GA2TicketCommand(TEXT("A2.Ticket"), TEXT("Exercise the ticket managers with the local pawn"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		if (Context.WorldType != EWorldType::PIE || World == nullptr || World->GetNetMode() == NM_Client)
+		{
+			continue;
+		}
+		AVRPawn* LocalPawn = nullptr;
+		for (TActorIterator<AVRPawn> It(World); It; ++It)
+		{
+			if (It->IsLocallyControlled())
+			{
+				LocalPawn = *It;
+				break;
+			}
+		}
+		TArray<ATicketManager*> Managers;
+		for (TActorIterator<ATicketManager> It(World); It; ++It)
+		{
+			Managers.Add(*It);
+		}
+		auto Dump = [](int32 Index, ATicketManager* Manager)
+		{
+			FString Teams;
+			for (const FText& Text : Manager->TeamDisplayStrings)
+			{
+				Teams += Text.ToString().Replace(TEXT("\n"), TEXT(" | ")) + TEXT(" || ");
+			}
+			UE_LOG(LogTemp, Warning, TEXT("A2Ticket: [%d] %s slot=%s verified=%d teams=%d display=%s"), Index, *Manager->GetName(), *Manager->SlotID,
+				Manager->VerifiedTicketHolders.Num(), Manager->TeamSizes.Num(), *Teams);
+		};
+		const int32 Index = Args.Num() > 1 ? FCString::Atoi(*Args[1]) : -1;
+		if (Args.Num() > 0 && Args[0] == TEXT("list"))
+		{
+			for (int32 I = 0; I < Managers.Num(); ++I)
+			{
+				Dump(I, Managers[I]);
+			}
+		}
+		else if (Managers.IsValidIndex(Index) && LocalPawn != nullptr && LocalPawn->TeamComponent != nullptr)
+		{
+			const TScriptInterface<ITicketHolder> Holder(LocalPawn->TeamComponent);
+			if (Args[0] == TEXT("join") && Args.Num() > 2)
+			{
+				const bool bResult = Managers[Index]->GiveAndCheckTicket(Holder, FCString::Atoi(*Args[2]), false, false);
+				UE_LOG(LogTemp, Warning, TEXT("A2Ticket: join -> %d team=%d ticket=%d slot=%s"), (int32)bResult, (int32)Holder->I_GetPawnTeamIndex(),
+					Holder->I_GetPawnCurrentTicket(), *GetNameSafe(Holder->I_GetGameModeSlot()));
+			}
+			else if (Args[0] == TEXT("clear"))
+			{
+				const bool bResult = Managers[Index]->HandleClearTeam(Holder, true, false, false, true);
+				UE_LOG(LogTemp, Warning, TEXT("A2Ticket: clear -> %d team=%d ticket=%d"), (int32)bResult, (int32)Holder->I_GetPawnTeamIndex(), Holder->I_GetPawnCurrentTicket());
+			}
+			Dump(Index, Managers[Index]);
 		}
 	}
 }));

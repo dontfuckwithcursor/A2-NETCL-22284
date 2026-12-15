@@ -1,4 +1,6 @@
 #include "AA2GameModeReplicatedPlayers.h"
+#include "AVRPawn.h"
+#include "UA2PawnNetInputComponent.h"
 #include "Net/UnrealNetwork.h"
 #include "Net/Iris/ReplicationSystem/ReplicationSystemUtil.h"
 #include "Net/Iris/ReplicationSystem/ActorReplicationBridge.h"
@@ -36,9 +38,19 @@ void AA2GameModeReplicatedPlayers::GetLifetimeReplicatedProps(TArray<FLifetimePr
 	DOREPLIFETIME(AA2GameModeReplicatedPlayers, PlayerInputs);
 }
 
-// native thunk 0x145329a60
+// native thunk 0x145329a60, impl 0x1454cb530: feeds each replicated input to the matching player's net input buffer.
 void AA2GameModeReplicatedPlayers::OnRep_Inputs()
 {
-	// TODO: reconstruct from IDA
+	const int32 Num = FMath::Min(PlayerIndices.Num(), PlayerInputs.Num()); // +0x2B0, +0x2C0
+	for (int32 Index = 0; Index < Num; ++Index)
+	{
+		FBallSimPlayerInputs Input = PlayerInputs[Index]; // 0x168-byte copy
+		AVRPawn* Pawn = AVRPawn::GetPlayerByID(GetWorld(), PlayerIndices[Index]); // 0x1434fbf50, 0x1455b26f0
+		if (IsValid(Pawn) && IsValid(Pawn->NetInputComponent)) // +0x1668
+		{
+			bool bReplacedReal = false;
+			Pawn->NetInputComponent->AddInput(Input, false, bReplacedReal); // 0x1454eaa60
+		}
+	}
 }
 

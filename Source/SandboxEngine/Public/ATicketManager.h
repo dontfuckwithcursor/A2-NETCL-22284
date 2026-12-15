@@ -31,8 +31,8 @@ class SANDBOXENGINE_API ATicketManager : public AActor, public ILuauPlugin, publ
 	GENERATED_BODY()
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTicketAction, TScriptInterface<ITicketHolder>, Pawn);
-	FDelegateHandle TeamSizesChangedHandle;  // shipping +0x2C0 (UModuleState::OnTeamSizesUpdated AddLambda in 0x1447acd50; Remove in EndPlay)
-	FDelegateHandle TeamColorsChangedHandle; // shipping +0x2C8 (UModuleState::OnTeamColorsChanged AddLambda in 0x1447acd50; Remove in EndPlay)
+	FDelegateHandle TeamSizesChangedHandle;  // shipping +0x2C0[22284], +0x2C8 in CL 31419 (UModuleState::OnTeamSizesUpdated AddLambda in 0x1447acd50; Remove in EndPlay)
+	FDelegateHandle TeamColorsChangedHandle; // shipping +0x2C8[22284], +0x2D0 in CL 31419 (UModuleState::OnTeamColorsChanged AddLambda in 0x1447acd50; Remove in EndPlay)
 	UPROPERTY()
 	TArray<TScriptInterface<ITicketHolder>> LocalCachedVerifiedTicketHolders; // 0x02D8
 	UPROPERTY()
@@ -197,8 +197,6 @@ private:
 	void OnModuleStateReady(UModuleState* State);
 	// 0x14472C610[22284]: OnRep_Whitelist's target. Name INFERRED.
 	void BroadcastWhitelistChanged();
-	// 0x144726DB0[22284]: called at the end of BroadcastWhitelistChanged. Name INFERRED.
-	void CheckLocalPawnWhitelist();
 	// 0x144728CB0[22284]: UpdateTeamSizes and the UModuleState::OnTeamSizesUpdated handler (0x144719140[22284]). Name INFERRED.
 	void ApplyTeamSizes(const TArray<int32>& NewTeamSizes, TArray<int32> NewMaxTeamSizes);
 	// 0x1447dab10: called by ApplyTeamSizes. Name INFERRED.

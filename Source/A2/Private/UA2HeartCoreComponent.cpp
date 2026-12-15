@@ -173,10 +173,23 @@ void UA2HeartCoreComponent::TickComponent(float DeltaTime, ELevelTick TickType, 
 		}
 	}
 }
-// native thunk 0x14531db60
+static float GetBallRadiusForSize(int32 Size);
+
+// native thunk 0x14531db60, impl 0x145572af0. The first bounce after the heart ball is thrown unbinds this handler, restores the
+// ball's radius for its type and, unless it is a heart ball (type 1), asks the server to stop heart ball grabbing.
 void UA2HeartCoreComponent::OnBounceLocal(const FHitResult& ImpactResult, const FVector& ImpactVelocity)
 {
-	// TODO: reconstruct from IDA
+	if (!IsValid(OwningPawn) || OwningPawn->HeartBall == nullptr) // +0x280, pawn +0x1B98
+	{
+		return;
+	}
+	ADiscEntity* HeartBall = OwningPawn->HeartBall;
+	HeartBall->MovementComponent->OnBounce.RemoveDynamic(this, &UA2HeartCoreComponent::OnBounceLocal); // +0x568 -> +0x5C8
+	HeartBall->SetRadius(GetBallRadiusForSize(HeartBall->HeartballType)); // 0x1453facf0(+0x3B4), 0x145420610
+	if (HeartBall->HeartballType != 1)
+	{
+		OwningPawn->Server_DisableHeartballGrabbing(); // 0x1453a5b40
+	}
 }
 
 // native thunk 0x14531e560, impl 0x14557a9b0

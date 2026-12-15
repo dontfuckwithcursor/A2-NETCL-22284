@@ -29,6 +29,7 @@
 #include "AObjectPoolingManager.h"
 #include "ATicketManager.h"
 #include "AVRPawn.h"
+#include "UA2PlayerTeamComponent.h"
 #include "Engine/World.h"
 
 // 0x1455201a0 (ictor 0x1453743a0; ULuauBehavior default ctor 0x144748860)
@@ -120,7 +121,9 @@ namespace
 			const TScriptInterface<ITicketHolder>& Holder = TicketManager->VerifiedTicketHolders.Last();
 			if (Holder.GetObject() != nullptr && Holder.GetInterface() != nullptr)
 			{
-				return Cast<AVRPawn>(Holder.GetInterface()->_getUObject());
+				// CL 31419: the holder is the pawn's UA2PlayerTeamComponent; its Pawn (+0x130).
+				const UA2PlayerTeamComponent* TeamComponent = Cast<UA2PlayerTeamComponent>(Holder.GetInterface()->_getUObject());
+				return IsValid(TeamComponent) && IsValid(TeamComponent->Pawn) ? TeamComponent->Pawn.Get() : nullptr;
 			}
 		}
 		return nullptr;

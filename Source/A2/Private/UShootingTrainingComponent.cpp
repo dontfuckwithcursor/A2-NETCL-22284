@@ -30,6 +30,7 @@
 #include "ATicketManager.h"
 #include "UTicketHolder.h"
 #include "AVRPawn.h"
+#include "UA2PlayerTeamComponent.h"
 #include "Engine/World.h"
 
 // native thunk 0x145397200
@@ -57,9 +58,11 @@ AVRPawn* UShootingTrainingComponent::GetRelevantPawn()
 		const TScriptInterface<ITicketHolder>& LastHolder = Holders.Last();
 		if (LastHolder.GetObject() && LastHolder.GetInterface())
 		{
-			if (AVRPawn* Pawn = Cast<AVRPawn>(LastHolder.GetInterface()->_getUObject()))
+			// CL 31419 (0x14552e930): the holder is the pawn's UA2PlayerTeamComponent; its Pawn (+0x130) is returned when valid.
+			const UA2PlayerTeamComponent* TeamComponent = Cast<UA2PlayerTeamComponent>(LastHolder.GetInterface()->_getUObject());
+			if (IsValid(TeamComponent) && IsValid(TeamComponent->Pawn))
 			{
-				return Pawn;
+				return TeamComponent->Pawn;
 			}
 		}
 	}
@@ -95,29 +98,7 @@ void UShootingTrainingComponent::LuaEnable()
 // impl 0x14553d0f0
 void UShootingTrainingComponent::PlayerHasJoined()
 {
-	if (!Slot)
-	{
-		GetSlot();
-	}
-	if (!Slot || !Slot->TicketManager)
-	{
-		Player = nullptr;
-		return;
-	}
-	const TArray<TScriptInterface<ITicketHolder>>& Holders = Slot->TicketManager->VerifiedTicketHolders;
-	if (Holders.Num() != 0)
-	{
-		const TScriptInterface<ITicketHolder>& LastHolder = Holders.Last();
-		if (LastHolder.GetObject() && LastHolder.GetInterface())
-		{
-			if (AVRPawn* Pawn = Cast<AVRPawn>(LastHolder.GetInterface()->_getUObject()))
-			{
-				Player = Pawn;
-				return;
-			}
-		}
-	}
-	// Shipping keeps the current Player otherwise.
+	Player = GetRelevantPawn(); // CL 31419: 0x14552e930, stored at +0x468
 }
 
 // native thunk 0x1453765d0

@@ -15,7 +15,6 @@
 // +0x1000 SetWorldLocation 0x1437e1670). The rollback half is not modelled; only SetActorLocation is called here.
 // TODO(ida31419 0x144758170): Client_TicketCheckSuccess calls this on GameModeSlot->LoadedGameMode (+0x440) when set: it flags every
 // object of the loaded gamemode (+0x2E0 array, index +0x20C) in a replication table. Not modelled.
-// TODO(ida31419 vtable_c0): the ITicketHolder overrides (I-vtable at +0xB0) are not reconstructed yet.
 #include "UA2PlayerTeamComponent.h"
 #include "A2Log.h"
 #include "Net/UnrealNetwork.h"
@@ -697,4 +696,150 @@ void UA2PlayerTeamComponent::SetPawnCurrentTicket(int32 CurrentTicket)
 void UA2PlayerTeamComponent::SetPawnTeamIndex_Blueprint(const int32 NewTeamIndex)
 {
 	Server_SetPawnTeamIndex((int8)NewTeamIndex);
+}
+
+// ITicketHolder overrides. The Client_* slots inline this component's UHT RPC callers (ProcessEvent on the I_ object adjusted by -0xB0);
+// the pawn forwarders read Pawn (+0x130) unchecked, as shipping.
+void UA2PlayerTeamComponent::I_Client_SendVoipAssociations(const TArray<TScriptInterface<ITicketHolder>>& SameTeamPawns, const TArray<TScriptInterface<ITicketHolder>>& OtherTeamPawns)
+{
+	Client_SendVoipAssociations(SameTeamPawns, OtherTeamPawns); // slot 2 0x14532c9c0
+}
+void UA2PlayerTeamComponent::I_Client_TicketGiveSuccess(int32 CurrentTicket, bool bSilent)
+{
+	Client_TicketGiveSuccess(CurrentTicket, bSilent); // slot 3 0x14532cd70
+}
+void UA2PlayerTeamComponent::I_Client_TicketGiveFailure()
+{
+	Client_TicketGiveFailure(); // slot 4 0x14532cd00
+}
+void UA2PlayerTeamComponent::I_Client_UpdateTeamColors(const FTeamColor& TeamColor, int8 TeamIndex)
+{
+	Client_UpdateTeamColors(TeamColor, TeamIndex); // slot 5 0x14532cde0
+}
+void UA2PlayerTeamComponent::I_Client_TicketCheckSuccess(int32 CurrentTicket, const FTeamColor& TeamColor, int8 TeamIndex, AModuleSlot* Slot, bool bSilent)
+{
+	Client_TicketCheckSuccess(CurrentTicket, TeamColor, TeamIndex, Slot, bSilent); // slot 6 0x14532cbf0
+}
+void UA2PlayerTeamComponent::I_Client_TicketCheckFailure(int8 TeamIndex, const FString& TeamChangeSlotID, AModuleSlot* Slot)
+{
+	Client_TicketCheckFailure(TeamIndex, TeamChangeSlotID, Slot); // slot 7 0x14532cb10
+}
+void UA2PlayerTeamComponent::I_Client_SetQuestCompleted(const FString& String)
+{
+	Pawn->Client_SetQuestCompleted(String); // slot 8 0x14532ca70 -> pawn RPC caller 0x1453a4c60
+}
+void UA2PlayerTeamComponent::I_Client_EmitStatEvent(const FString& String, int32 I)
+{
+	Pawn->Client_EmitStatEvent(String, I); // slot 9 0x14532c8f0 -> pawn RPC caller 0x1453a4880
+}
+void UA2PlayerTeamComponent::I_ClearTeam()
+{
+	ClearTeam(); // slot 10 0x14532c8c0 -> 0x1453beff0
+}
+int8 UA2PlayerTeamComponent::I_GetPawnTeamIndex() const
+{
+	return GetPawnTeamIndex(); // slot 11 0x14532d0b0 -> 0x1453c74d0
+}
+FTeamColor UA2PlayerTeamComponent::I_GetPawnPreferredTeam() const
+{
+	return GetPawnPreferredTeam(); // slot 12 0x14532d060 -> 0x1453c7390
+}
+int32 UA2PlayerTeamComponent::I_GetPawnCurrentTicket() const
+{
+	return PawnCurrentTicket; // slot 13 0x143391cc0 (+0x1A8)
+}
+void UA2PlayerTeamComponent::I_SetPawnCurrentTicket(int32 CurrentTicket)
+{
+	SetPawnCurrentTicket(CurrentTicket); // slot 14 0x14532d380 -> 0x1453cdcc0
+}
+void UA2PlayerTeamComponent::I_SetPawnTeamIndex(int8 TeamIndex)
+{
+	// slot 15 0x14532d3b0: a direct store, not the server RPC.
+	CurrentPawnTeamIndex = TeamIndex; // +0x190
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerTeamComponent, CurrentPawnTeamIndex, this); // 0x141e31d10, rep index 3
+}
+void UA2PlayerTeamComponent::I_SetColorAndTeamIndex(const FTeamColor& TeamColor, int8 TeamIndex)
+{
+	SetColorAndTeamIndex(TeamColor, TeamIndex); // slot 16 0x14532d270 -> 0x1453cd890
+}
+void UA2PlayerTeamComponent::I_SetIgnoreComponentWhileMoving(UPrimitiveComponent* Component, bool bShouldIgnore)
+{
+	Pawn->SetIgnoreComponentWhileMoving(Component, bShouldIgnore); // slot 17 0x14532d350 -> 0x1455c6400
+}
+void UA2PlayerTeamComponent::I_SetIgnoreActorWhileMoving(AActor* Actor, bool bShouldIgnore)
+{
+	Pawn->SetIgnoreActorWhileMoving(Actor, bShouldIgnore); // slot 18 0x14532d320 -> 0x1455c6370
+}
+void UA2PlayerTeamComponent::I_AddThrusterDisablingComponent(USceneComponent* Component)
+{
+	Pawn->BoostComponent->AddThrusterDisablingComponent(Component); // slot 19 0x14532c850, pawn +0x1948 -> 0x145562910
+}
+void UA2PlayerTeamComponent::I_SetGravityEnabled(bool bEnabled)
+{
+	Pawn->GravityComponent->SetGravityEnabled(bEnabled); // slot 20 0x14532d2e0, pawn +0x1A20 -> 0x1453cd920
+}
+FString UA2PlayerTeamComponent::I_GetStoredName() const
+{
+	return Pawn->GetStoredName(); // slot 21 0x14532d100 -> 0x1455b3790
+}
+USphereComponent* UA2PlayerTeamComponent::I_GetHeadCollision() const
+{
+	return Pawn->rootCollision; // slot 22 0x14532cfa0, pawn +0x1958
+}
+FString UA2PlayerTeamComponent::I_SlotID() const
+{
+	return SlotID; // slot 23 0x14532d480 (+0x198)
+}
+void UA2PlayerTeamComponent::I_SetbArenaSignUpAlertReceived(bool bReceived)
+{
+	bArenaSignUpAlertReceived = bReceived; // slot 24 0x1448c0d20 (+0x148)
+}
+bool UA2PlayerTeamComponent::I_GetbArenaSignUpAlertReceived() const
+{
+	return bArenaSignUpAlertReceived; // slot 25 0x141fb8390
+}
+TArray<ATeamChangeActor*> UA2PlayerTeamComponent::I_GetTeamChangeComponents() const
+{
+	return TArray<ATeamChangeActor*>(TeamChangeComponents); // slot 26 0x14532d160 (copy of +0x180)
+}
+AModuleSlot* UA2PlayerTeamComponent::I_GetGameModeSlot() const
+{
+	return GameModeSlot; // slot 27 0x142f9a390 (+0x138)
+}
+void UA2PlayerTeamComponent::I_SetGameModeSlot(AModuleSlot* Slot)
+{
+	GameModeSlot = Slot; // slot 28 0x14532d2a0
+	MARK_PROPERTY_DIRTY_FROM_NAME(UA2PlayerTeamComponent, GameModeSlot, this); // 0x141e31d10, rep index 2
+}
+void UA2PlayerTeamComponent::I_ChangeCollisionType(FName CollisionType)
+{
+	Pawn->ChangeCollisionType(CollisionType); // slot 29 0x14532c890 -> 0x1455a9b00
+}
+void UA2PlayerTeamComponent::I_DisableGrabbingFor(float Time)
+{
+	Pawn->DisableGrabbingFor(Time); // slot 30 0x14532cec0 -> 0x1455ae820
+}
+FVector UA2PlayerTeamComponent::I_GetGravityDirection() const
+{
+	return Pawn->GetGravityDirection(); // slot 31 0x14532cf40, pawn vtable +0x788
+}
+void UA2PlayerTeamComponent::I_SetVelocity(const FVector& Velocity, bool bIgnoreLimit)
+{
+	Pawn->SetVelocity(Velocity, bIgnoreLimit); // slot 32 0x14532d3f0 -> 0x1455c6870
+}
+void UA2PlayerTeamComponent::I_AddImpulse(const FVector& Impulse, bool bAddToPushOffMomentum)
+{
+	Pawn->AddImpulse(Impulse, bAddToPushOffMomentum); // slot 33 0x14532c810 -> 0x1455a4ae0
+}
+void UA2PlayerTeamComponent::I_Client_TeamClearSuccess(bool bResetCurrentTicket, bool bFireSuccessEvent, bool bResetCollisionType)
+{
+	Client_TeamClearSuccess(bResetCurrentTicket, bFireSuccessEvent, bResetCollisionType); // slot 34 0x14532caa0
+}
+void UA2PlayerTeamComponent::I_HandleRestrictedMovementOfPlayer(const FVector& NewDestination, const float NewMoveSpeed, AModuleSlot* Slot, const bool bKingsCourtKickout, const float NewHoldTimeSeconds)
+{
+	HandleRestrictedMovementOfPlayer(NewDestination, NewMoveSpeed, Slot, bKingsCourtKickout, NewHoldTimeSeconds); // slot 35 0x14532d230 -> 0x1453c7ce0
+}
+void UA2PlayerTeamComponent::I_Client_HandleRestrictedMovementOfPlayer(const FVector& NewDestination, const float NewMoveSpeed, AModuleSlot* Slot, const bool bKingsCourtKickout, const float NewHoldTimeSeconds)
+{
+	Client_HandleRestrictedMovementOfPlayer(NewDestination, NewMoveSpeed, Slot, bKingsCourtKickout, NewHoldTimeSeconds); // slot 36 0x14532c920
 }

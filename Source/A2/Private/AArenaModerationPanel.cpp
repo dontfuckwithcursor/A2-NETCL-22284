@@ -19,6 +19,7 @@
 #include "UPrefabComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "UA2PlayerTeamComponent.h"
 #include "AVRPawn.h"
 #include "UTicketHolder.h"
 #include "UModerationPanelWidget.h"
@@ -63,8 +64,11 @@ void AArenaModerationPanel::UpdateVerifiedTicketHolders(const TArray<TScriptInte
 	PlayerNameList.Empty();
 	for (const TScriptInterface<ITicketHolder>& Holder : VerifiedTicketHolders)
 	{
-		AVRPawn* Pawn = Cast<AVRPawn>(Holder.GetObject());
-		if (Pawn && Pawn->GetPlayerState())
+		// CL 31419: the holder is the pawn's UA2PlayerTeamComponent (Cast via _getUObject), its Pawn +0x130, PlayerState +0x2C0.
+		const UA2PlayerTeamComponent* TeamComponent = Holder.GetObject() != nullptr && Holder.GetInterface() != nullptr
+			? Cast<UA2PlayerTeamComponent>(Holder.GetInterface()->_getUObject()) : nullptr;
+		AVRPawn* Pawn = TeamComponent != nullptr ? TeamComponent->Pawn.Get() : nullptr;
+		if (IsValid(Pawn) && Pawn->GetPlayerState())
 		{
 			PawnList.Add(Pawn);
 			PlayerNameList.Add(Pawn->GetPlayerState()->GetPlayerName());

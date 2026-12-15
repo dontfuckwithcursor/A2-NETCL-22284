@@ -95,7 +95,7 @@ ATicketManager* UTicketManagerSpawnerComponent::GetSpawnedTicketManager()
 	return SpawnedTicketManager;
 }
 
-// native thunk 0x1453aa8c0 -> vtable slot 210 0x1454545b0 (virtual in shipping; the UFUNCTION declaration is kept as reflected).
+// native thunk 0x1453aa8c0 -> vtable slot 211 (+0x698) 0x145443610 (virtual in shipping; the UFUNCTION declaration is kept as reflected).
 void UTicketManagerSpawnerComponent::KillTicketManager()
 {
 	if (SpawnedTicketManager != nullptr) // +0x480
@@ -105,7 +105,7 @@ void UTicketManagerSpawnerComponent::KillTicketManager()
 	}
 }
 
-// native thunk 0x1453af7d0 -> vtable slot 209 0x1453c3c80[22284] (virtual in shipping, maps passed by value). This class's slot body only
+// native thunk 0x1453af7d0 -> vtable slot 210 (+0x690) 0x1454545b0 (virtual in shipping, maps passed by value). This class's slot body only
 // destroys its two by-value map arguments; there is no other code.
 void UTicketManagerSpawnerComponent::SpawnTicketManager(const TMap<FName, float>& NewMaximumTeamSizes, const TMap<FName, float>& NewTeamColors)
 {
@@ -161,7 +161,7 @@ void UTicketManagerSpawnerComponent::LuauSlot200_BindGameData()
 		ColorsView.Ref = MoveTemp(TeamColors.GetValue());
 	}
 	const TMap<FName, float> Colors = TeamColors.IsSet() ? ColorsView.GetValues() : TMap<FName, float>();
-	SpawnTicketManager(Sizes, Colors); // vtable +0x688 (slot 209), maps copied (0x144fb3590[22284])
+	SpawnTicketManager(Sizes, Colors); // vtable +0x690 (slot 210), maps copied (0x142faf1c0)
 }
 
 // slot 201, shared empty body 0x140faad80: shipping overrides ULuauBehavior's unbind with nothing (no Super call).
@@ -449,7 +449,7 @@ bool UTicketManagerSpawnerComponent::RunTicketManagerTests(ATicketManager* Manag
 	for (AVRPawn* AIPawn : AIPawns)
 	{
 		ITicketHolder* Holder = AIPawn; // null-checked upcast (+0x348)
-		if (Holder->GetCurrentTicket() != -1 && Holder->GetTicketTeamIndex() != -1) // interface slots 12 / 10
+		if (Holder->I_GetPawnCurrentTicket() != -1 && Holder->I_GetPawnTeamIndex() != -1) // interface slots 13 / 11
 		{
 			++NumWithTicketAndTeam;
 		}

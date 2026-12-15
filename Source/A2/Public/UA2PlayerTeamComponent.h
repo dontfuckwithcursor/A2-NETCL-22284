@@ -138,4 +138,41 @@ public:
 	void TeamClearSuccess();
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void TicketCheckSuccess();
+
+	// ITicketHolder (CL 31419 I-vtable 0x148563f58 at +0xB0; slot bodies 0x14532c810..0x14532d480, 0x143391cc0, 0x1448c0d20, 0x141fb8390, 0x142f9a390).
+	virtual void I_Client_SendVoipAssociations(const TArray<TScriptInterface<ITicketHolder>>& SameTeamPawns, const TArray<TScriptInterface<ITicketHolder>>& OtherTeamPawns) override;
+	virtual void I_Client_TicketGiveSuccess(int32 CurrentTicket, bool bSilent) override;
+	virtual void I_Client_TicketGiveFailure() override;
+	virtual void I_Client_UpdateTeamColors(const FTeamColor& TeamColor, int8 TeamIndex) override;
+	virtual void I_Client_TicketCheckSuccess(int32 CurrentTicket, const FTeamColor& TeamColor, int8 TeamIndex, AModuleSlot* Slot, bool bSilent) override;
+	virtual void I_Client_TicketCheckFailure(int8 TeamIndex, const FString& TeamChangeSlotID, AModuleSlot* Slot) override;
+	virtual void I_Client_SetQuestCompleted(const FString& String) override;
+	virtual void I_Client_EmitStatEvent(const FString& String, int32 I) override;
+	virtual void I_ClearTeam() override;
+	virtual int8 I_GetPawnTeamIndex() const override;
+	virtual FTeamColor I_GetPawnPreferredTeam() const override;
+	virtual int32 I_GetPawnCurrentTicket() const override;
+	virtual void I_SetPawnCurrentTicket(int32 CurrentTicket) override;
+	virtual void I_SetPawnTeamIndex(int8 TeamIndex) override;
+	virtual void I_SetColorAndTeamIndex(const FTeamColor& TeamColor, int8 TeamIndex) override;
+	virtual void I_SetIgnoreComponentWhileMoving(UPrimitiveComponent* Component, bool bShouldIgnore) override;
+	virtual void I_SetIgnoreActorWhileMoving(AActor* Actor, bool bShouldIgnore) override;
+	virtual void I_AddThrusterDisablingComponent(USceneComponent* Component) override;
+	virtual void I_SetGravityEnabled(bool bEnabled) override;
+	virtual FString I_GetStoredName() const override;
+	virtual USphereComponent* I_GetHeadCollision() const override;
+	virtual FString I_SlotID() const override;
+	virtual void I_SetbArenaSignUpAlertReceived(bool bReceived) override;
+	virtual bool I_GetbArenaSignUpAlertReceived() const override;
+	virtual TArray<ATeamChangeActor*> I_GetTeamChangeComponents() const override;
+	virtual AModuleSlot* I_GetGameModeSlot() const override;
+	virtual void I_SetGameModeSlot(AModuleSlot* Slot) override;
+	virtual void I_ChangeCollisionType(FName CollisionType) override;
+	virtual void I_DisableGrabbingFor(float Time) override;
+	virtual FVector I_GetGravityDirection() const override;
+	virtual void I_SetVelocity(const FVector& Velocity, bool bIgnoreLimit) override;
+	virtual void I_AddImpulse(const FVector& Impulse, bool bAddToPushOffMomentum) override;
+	virtual void I_Client_TeamClearSuccess(bool bResetCurrentTicket, bool bFireSuccessEvent, bool bResetCollisionType) override;
+	virtual void I_HandleRestrictedMovementOfPlayer(const FVector& NewDestination, const float NewMoveSpeed, AModuleSlot* Slot, const bool bKingsCourtKickout, const float NewHoldTimeSeconds) override;
+	virtual void I_Client_HandleRestrictedMovementOfPlayer(const FVector& NewDestination, const float NewMoveSpeed, AModuleSlot* Slot, const bool bKingsCourtKickout, const float NewHoldTimeSeconds) override;
 };
