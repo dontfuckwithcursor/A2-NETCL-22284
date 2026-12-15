@@ -27,6 +27,19 @@ Earlier project overrides that are now DROPPED, because shipping covers them:
 - GameDefaultMap=Station_Prime: shipping is /Game/EntryLevel. EditorStartupMap is Station_Prime_P in shipping too.
 - The AndroidFileServer block: shipping has its own.
 
+## A2.uproject plugin list (vs the shipped `C:/RE/A2_31419/Extracted/A2/A2.uproject`)
+`Iris` is enabled as shipped (the 31419 game replicates through Iris: `net.Iris.UseIrisReplication=1`, `A2IrisSpherePrioritizer`). Before 2026-12-15 it was missing, so PIE ran classic replication. Every other difference:
+| plugin | shipping | A2Project | why |
+|---|---|---|---|
+| BugSplat | enabled | absent | crash upload must stay off; nothing may leave this PC (see Bugsplat below) |
+| OculusPlatform, VivoxCore (plugin entry), OpenXR | enabled | absent | Meta platform / voice / OpenXR runtime not used by the editor reconstruction; `OculusXR` and `SharedPlugins/VivoxCore` sources stand in where code needs them |
+| Simplygon, MetaXRHaptics | enabled | absent | stood in by `Plugins/A2Stubs` modules (`SimplygonUObjects`, `MetaXRHaptics`) so cooked references resolve |
+| MassAI, StateTree, StructUtils | enabled | absent | not required to build or load the 31419 game modules; MassEntity / MassGameplay are enabled as shipped |
+| WinDualShock, GPULightmass, ModelingToolsEditorMode, AutomationDriverTests, FunctionalTestingEditor | enabled | absent | platform-input and editor-tool plugins with no game code dependency |
+| WwiseNiagara | disabled | absent | same effect |
+| EnhancedInput, OnlineSubsystem, OnlineSubsystemUtils, XRBase | (engine defaults) | listed explicitly | modular editor build needs them named |
+| A2Stubs, AxImGui, ImGui, OculusUtils | absent | enabled | reconstruction-side modules (stand-ins and the ImGui overlay) |
+
 ## Editor-only project files (not in shipping)
 - DefaultEditorPerProjectUserSettings.ini: Live Coding off (bEnabled=False, Startup=Manual). Live Coding locks the module DLLs and stops the team's command-line builds.
 

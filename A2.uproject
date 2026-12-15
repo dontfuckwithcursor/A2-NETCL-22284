@@ -69,6 +69,10 @@
 			"Enabled": true
 		},
 		{
+			"Name": "Iris",
+			"Enabled": true
+		},
+		{
 			"Name": "MassEntity",
 			"Enabled": true
 		},
