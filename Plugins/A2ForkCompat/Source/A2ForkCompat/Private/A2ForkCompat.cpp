@@ -11,6 +11,7 @@
 // never writes its value. Only if the cooked data marks it zero (zero mask) does the loader zero
 // ElementSize bytes at its offset. For those properties the offset points at a harmless editor-only field
 // (e.g. UMaterial::EditorX). Without one, the property is left non-zeroable.
+#include "Engine/BlueprintGeneratedClass.h"
 #include "Modules/ModuleManager.h"
 #include "UObject/UnrealType.h"
 #include "UObject/Class.h"
@@ -245,11 +246,20 @@ public:
 		{
 			for (UPackage* Package : Context.LoadedPackages)
 			{
-				ForEachObjectWithPackage(Package, [](UObject* Object)
+				// Cooked prefab blueprints (D-31419-PREFAB-GC): their generated class is the asset but is not RF_Standalone, while the cooked
+				// package's editor metadata is, so the editor GC can purge the class and leave a "fully loaded" package behind that
+				// UObjectLibrary::LoadBlueprintsFromPath (USandboxEngine::LoadPrefabCollections) then skips. Keep these classes like the
+				// editor keeps a UBlueprint.
+				const bool bCookedPrefab = Package != nullptr && Package->GetName().StartsWith(TEXT("/Game/A2/Prefabs/")); // all of Content/ is cooked
+				ForEachObjectWithPackage(Package, [bCookedPrefab, Package](UObject* Object)
 				{
 					if (UClass* Class = Cast<UClass>(Object))
 					{
 						RepairClassReplicationData(Class);
+						if (bCookedPrefab && Class->GetOuter() == Package && Cast<UBlueprintGeneratedClass>(Class) != nullptr)
+						{
+							Class->SetFlags(RF_Standalone);
+						}
 					}
 					return true;
 				}, false);

@@ -25,6 +25,10 @@
 #include "UA2OutOfBoundsComponent.h"
 #include "AVRPlayerController.h"
 #include "AA2TowBot.h"
+#include "ULoadedGameMode.h"
+#include "UPrefabComponent.h"
+#include "USandboxEngine.h"
+#include "UObjectPrefabDefinition.h"
 
 // Tooling: "A2.PIE" starts a Play-In-Editor session from the console / -ExecCmds (headless PIE smoke tests).
 static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
@@ -140,6 +144,66 @@ static FAutoConsoleCommand GA2OOBTestCommand(TEXT("A2.OOBTest"), TEXT("Drive the
 			UE_LOG(LogTemp, Warning, TEXT("A2OOB: %s %s mode=%d zone=%d tick=%d duration=%.2f hold=%.2f towbot=%s"), bStart ? TEXT("start") : TEXT("check"),
 				*Pawn->GetName(), (int32)OOB->OutOfBoundsMode, (int32)OOB->ActiveZoneType, (int32)OOB->IsComponentTickEnabled(),
 				OOB->OutOfBoundsDuration, OOB->SummonTowBotDuration, *GetNameSafe(OOB->GetTowBot()));
+		}
+	}
+}));
+
+// Tooling: "A2.GamemodeDump <SlotID>" logs the prefabs a loaded gamemode spawned (actor class and object id).
+static FAutoConsoleCommand GA2GamemodeDumpCommand(TEXT("A2.GamemodeDump"), TEXT("Log the spawned prefabs of the gamemode attached to a slot"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	for (TObjectIterator<ULoadedGameMode> It; It; ++It)
+	{
+		ULoadedGameMode* Gamemode = *It;
+		if (Args.Num() == 0 || Gamemode->SlotIDString != Args[0] || Gamemode->GetWorld() == nullptr || Gamemode->GetWorld()->WorldType != EWorldType::PIE)
+		{
+			continue;
+		}
+		for (UPrefabComponent* Prefab : Gamemode->loadedPrefabs)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2GMDump: %s %s %s"), *Gamemode->SlotIDString, Prefab ? *GetNameSafe(Prefab->GetOwner()) : TEXT("null"),
+				Prefab ? *Prefab->NetworkGUId.ID.ToString(EGuidFormats::DigitsWithHyphens) : TEXT("-"));
+		}
+	}
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		if (Context.WorldType != EWorldType::PIE || Context.World() == nullptr)
+		{
+			continue;
+		}
+		for (TActorIterator<AActor> It(Context.World()); It; ++It)
+		{
+			const FString ClassName = It->GetClass()->GetName();
+			if (Args.Num() > 1 && ClassName.Contains(Args[1]))
+			{
+				UPrefabComponent* Prefab = It->FindComponentByClass<UPrefabComponent>();
+				UE_LOG(LogTemp, Warning, TEXT("A2GMDump: actor %s class %s prefab=%d gm=%s"), *It->GetName(), *ClassName, Prefab != nullptr,
+					Prefab ? *GetNameSafe(Prefab->Gamemode) : TEXT("-"));
+			}
+		}
+	}
+}));
+
+// Tooling: "A2.PrefabType <UniqueID>..." logs how each prefab type resolves in the PIE sandbox engine.
+static FAutoConsoleCommand GA2PrefabTypeCommand(TEXT("A2.PrefabType"), TEXT("Log the prefab definitions of the given unique ids"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		if (Context.WorldType != EWorldType::PIE || Context.World() == nullptr)
+		{
+			continue;
+		}
+		USandboxEngine* Engine = Context.World()->GetSubsystem<USandboxEngine>();
+		if (Engine == nullptr)
+		{
+			continue;
+		}
+		UE_LOG(LogTemp, Warning, TEXT("A2Prefab: %d types, authority=%d"), Engine->prefabTypes.Num(), (int32)Engine->isAuthority);
+		for (const FString& Arg : Args)
+		{
+			const TObjectPtr<UObjectPrefabDefinition>* Definition = Engine->prefabTypes.Find(FName(*Arg));
+			UClass* Class = Definition && *Definition ? (*Definition)->Blueprint.Get() : nullptr;
+			UE_LOG(LogTemp, Warning, TEXT("A2Prefab: %s def=%s class=%s actor=%d"), *Arg, Definition ? *GetPathNameSafe(*Definition) : TEXT("none"),
+				*GetPathNameSafe(Class), Class ? (int32)Class->IsChildOf(AActor::StaticClass()) : -1);
 		}
 	}
 }));
