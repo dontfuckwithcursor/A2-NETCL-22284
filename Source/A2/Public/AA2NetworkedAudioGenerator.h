@@ -8,6 +8,14 @@
 
 class UAkAudioEvent;
 
+/** Non-reflected value of AA2NetworkedAudioGenerator::RandomPickHistory: the last two indices handed out for one array (both -1 when new).
+ *  Name INFERRED. */
+struct FA2RandomPickHistory
+{
+	int32 Last = -1;       // +0x0
+	int32 SecondLast = -1; // +0x4
+};
+
 // shipping size 0x320
 UCLASS(Blueprintable, BlueprintType, Config=Engine)
 class A2_API AA2NetworkedAudioGenerator : public AActor
@@ -29,7 +37,7 @@ public:
 	virtual void BeginPlay() override; // slot 114, 0x1453ea0e0
 
 	// Non-reflected (shipping offsets, ctor 0x1453dfa60)
-	TSet<int32> Unknown2C0; // shipping +0x2C0..+0x30F: a default-constructed TSet (MaxBits 128 at +0x2EC, FirstFree -1 at +0x2F0); element type unknown
+	TMap<const void*, FA2RandomPickHistory> RandomPickHistory; // shipping +0x2C0..+0x30F, keyed by &RandomSoundsArray (timer lambda 0x145407d10). Name INFERRED.
 	class UA2SoundComponent* NetworkedSound = nullptr; // shipping +0x310 (default subobject "NetworkedSound0", the root component)
 	FTimerHandle RandomSoundTimerHandle; // shipping +0x318 (Server_Enable/DisableRandomSoundTimer)
 
