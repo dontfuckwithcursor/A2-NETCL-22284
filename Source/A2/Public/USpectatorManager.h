@@ -19,6 +19,8 @@ class A2_API USpectatorManager : public UWorldSubsystem
 public:
 	UPROPERTY(EditAnywhere, Transient, Category="A2")
 	TArray<TObjectPtr<ASpectatorCameraManagerPawn>> SpectatorCameraManagerPawns; // 0x0030
+	// slot 88, 0x145533380 (no Super call): bHideSpectators = false.
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	bool bHideSpectators = false; // shipping +0x40 (non-reflected; SetHideSpectators 0x14554d200)
 	DECLARE_MULTICAST_DELEGATE(FOnHideSpectatorsChanged);
 	FOnHideSpectatorsChanged OnHideSpectatorsChanged; // shipping +0x48 (non-reflected). Name INFERRED.

@@ -25,6 +25,12 @@
 #include "AVRPlayerController.h"
 #include "AA2GameModeBase.h"
 #include "Camera/CameraComponent.h"
+
+// slot 88, 0x145533380
+void USpectatorManager::Initialize(FSubsystemCollectionBase& Collection)
+{
+	bHideSpectators = false; // +0x40
+}
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #include "GameFramework/GameUserSettings.h"

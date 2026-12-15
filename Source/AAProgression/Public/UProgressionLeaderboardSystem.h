@@ -27,4 +27,7 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void OnCompletion(const FGuid& QuestID, const FString& PlayerName, const FTimespan& Duration); // thunk 0x144718dd0
+
+	// slot 91, 0x14470d930: off clients, the replicated leaderboard actor is spawned at the origin.
+	virtual void OnWorldBeginPlay(UWorld& InWorld) override;
 };
