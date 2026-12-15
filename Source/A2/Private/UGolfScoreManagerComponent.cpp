@@ -2,6 +2,13 @@
 #include "UGolfScoreManagerComponent.h"
 #include "Serialization/MemoryWriter.h"
 
+// ctor 0x1453e36c0 (Super = ULuauBehavior 0x144748860)
+UGolfScoreManagerComponent::UGolfScoreManagerComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false;     // +0x42 &= 0xFD
+	ComponentName = FString("golfScoreManager");   // +0x368
+}
+
 // 0x1453e5b70
 FArchive& operator<<(FArchive& Ar, FGolfPlayerScores& Entry)
 {

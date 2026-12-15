@@ -21,6 +21,8 @@ public:
 	UPROPERTY(Instanced)
 	TObjectPtr<UMetaXRHapticsPlayerComponent> RightHaptics; // 0x00B0
 
+	UA2HapticsComponent(); // 0x14555e760
+
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void Play(EPlayerHand Hand, UMetaXRHapticClip* HapticClip); // thunk 0x14531e400
 

@@ -15,6 +15,7 @@ class A2_API UGolfScoreboardComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UGolfScoreboardComponent(); // 0x1453e37a0
 	UPROPERTY()
 	int32 HoleNumber = 0; // 0x0450
 	UPROPERTY(BlueprintReadWrite, Instanced, Category="A2")

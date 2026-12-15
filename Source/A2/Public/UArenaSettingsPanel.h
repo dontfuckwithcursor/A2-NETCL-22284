@@ -45,17 +45,17 @@ public:
 	UPROPERTY(BlueprintReadOnly, Transient, Instanced, Category="A2")
 	TObjectPtr<UCheckBox> UseClosedTeamVOIPCheckbox; // 0x0340
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 HomeTeamSize = 0; // 0x0348
+	int32 HomeTeamSize = 3; // 0x0348 (ctor 0x145355fc0)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 AwayTeamSize = 0; // 0x034C
+	int32 AwayTeamSize = 3; // 0x034C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 GameTimeMinutes = 0; // 0x0350
+	int32 GameTimeMinutes = 5; // 0x0350
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	int32 GameTimeSeconds = 0; // 0x0354
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	int32 BestOfRounds = 0; // 0x0358
+	int32 BestOfRounds = 1; // 0x0358
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	bool bLosingTeamEjected = false; // 0x035C
+	bool bLosingTeamEjected = true; // 0x035C
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	bool bTeamsShuffleAfterRound = false; // 0x035D
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
@@ -65,7 +65,7 @@ public:
 	UPROPERTY()
 	TObjectPtr<AModuleSlot> ModuleSlot; // 0x0360
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
-	FString SlotID; // 0x0368
+	FString SlotID = TEXT("Default"); // 0x0368
 	// non-reflected, shipping +0x378..+0x397: config.allowArenaSettingsPanel bool subscription made by GetModuleSlot (0x14556edc0). Name INFERRED.
 	FNetVarSubscriptionHandle AllowArenaSettingsPanelSubscription;
 	// 0x1455949c0 (non-reflected; name from the subscription's debug string): OnArenaSettingsChanged.Broadcast(bAllowed)

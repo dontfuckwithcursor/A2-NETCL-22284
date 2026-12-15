@@ -12,6 +12,7 @@ ALevelEditorGizmoParent::ALevelEditorGizmoParent()
 {
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = true;
+	IsEnabled = true; // +0x2C8 = 1
 }
 // native thunk 0x1453851b0
 void ALevelEditorGizmoParent::RegisterMeshes(UActorComponent* ActorComponent, const TArray<UStaticMeshComponent*>& X)

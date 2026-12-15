@@ -14,4 +14,5 @@ class A2_API AA2FreezeVolume : public APainCausingVolume
 	GENERATED_BODY()
 
 public:
+	AA2FreezeVolume(); // 0x14542a510
 };

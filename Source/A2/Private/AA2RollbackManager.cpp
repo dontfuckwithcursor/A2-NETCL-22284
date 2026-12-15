@@ -2,6 +2,16 @@
 #include "UOfflineBallSimSubsystem.h"
 #include "Engine/World.h"
 
+// ctor 0x1454e4840. Also writes the non-reflected byte +0x2A0 = 1 (use not traced; not modelled).
+AA2RollbackManager::AA2RollbackManager()
+{
+	PrimaryActorTick.bCanEverTick = false; // +0x3A &= 0xFD
+	bReplicates = true;                    // +0x67 |= 8
+	bAlwaysRelevant = true;                // +0x64 |= 8
+	bRollbackActive = false;               // +0x2A1
+	bRunsLocalSimulation = false;          // +0x2A2
+}
+
 // CL 31419 BeginPlay override (bp1.c)
 void AA2RollbackManager::BeginPlay()
 {

@@ -17,6 +17,7 @@ class A2_API UA2PawnNetInputComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UA2PawnNetInputComponent(); // 0x1454e5fa0
 	UPROPERTY(Transient)
 	TObjectPtr<ABallSimManager> BallSimManager; // 0x00A8
 	UPROPERTY(Transient)

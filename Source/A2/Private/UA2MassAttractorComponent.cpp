@@ -1,5 +1,18 @@
 #include "UA2MassAttractorComponent.h"
 
+// ctor 0x145462500
+UA2MassAttractorComponent::UA2MassAttractorComponent()
+{
+	bInstant = true;                         // +0xA9
+	PrimaryComponentTick.bCanEverTick = true; // +0x42 |= 2
+	BaseVelocity = 100.f;                    // +0x1C0
+	Duration = 1.f;                          // +0x1C4
+	EffectDistance = 1000.f;                 // +0x1C8 (qword 0x447A0000 also clears Timer +0x1CC)
+	Timer = 0.f;
+	bTriggered = false;                      // +0x1D0
+	SetIsReplicatedByDefault(true);          // 0x1437183b0
+}
+
 // native thunk 0x145493d20
 // TODO(ida31419 stub): impl 0x14546b180. Owner's UA2MassEnergyStorageComponent (FindComponentByClass, vslot +0x6F0) gate (AVRPawn: a
 // pawn-side energy reading 0x14556ca00 at +0x1948 compared with 0x1473e991c; otherwise storage +0xA8/+0xAC), then the A2 Mass

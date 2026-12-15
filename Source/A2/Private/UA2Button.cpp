@@ -6,6 +6,24 @@
 #include "UA2ButtonSlot.h"
 #include "Widgets/Input/SButton.h"
 #include "Widgets/SNullWidget.h"
+#include "Styling/DefaultStyleCache.h"
+
+// ctor 0x14555a180 (Super = UContentWidget 0x1432130b0)
+UA2Button::UA2Button(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	IsSelected = false;              // +0x5A5/+0x5A6 = 0
+	UseSelectedColorForContents = false;
+	WidgetStyle = UE::Slate::Private::FDefaultStyleCache::GetRuntime().GetButtonStyle(); // 0x1414b99b0 -> 0x141497760
+	ColorAndOpacity = FLinearColor::White;  // +0x580
+	BackgroundColor = FLinearColor::White;  // +0x590
+	ClickMethod = EButtonClickMethod::DownAndUp; // +0x5A0/+0x5A1 = 0
+	TouchMethod = EButtonTouchMethod::DownAndUp;
+	PressMethod = EButtonPressMethod::DownAndUp; // +0x5A2 (zero-initialised; not written)
+	IsFocusable = true;              // +0x5A3 = 1, +0x5A4 = 0
+	UseHoverStyle = false;
+	SelectedBackgroundColor = FLinearColor(0.f, 0.6938719749450684f, 1.f, 1.f); // +0x5A8 (0x148685010)
+}
 
 // native thunk 0x145598cd0
 bool UA2Button::GetIsSelected() const

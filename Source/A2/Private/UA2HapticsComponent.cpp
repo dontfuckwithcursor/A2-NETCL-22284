@@ -1,6 +1,16 @@
 #include "UA2HapticsComponent.h"
 #include "UMetaXRHapticsPlayerComponent.h"
 
+// ctor 0x14555e760
+UA2HapticsComponent::UA2HapticsComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // +0x42 &= 0xFD
+	LeftHaptics = CreateDefaultSubobject<UMetaXRHapticsPlayerComponent>(TEXT("LeftHaptics"));   // +0xA8
+	LeftHaptics->SetController(EMetaXRHapticController::Left);   // 0x144ae7780
+	RightHaptics = CreateDefaultSubobject<UMetaXRHapticsPlayerComponent>(TEXT("RightHaptics")); // +0xB0
+	RightHaptics->SetController(EMetaXRHapticController::Right);
+}
+
 // native thunk 0x14531e400
 void UA2HapticsComponent::Play(EPlayerHand Hand, UMetaXRHapticClip* HapticClip)
 {

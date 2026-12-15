@@ -1,6 +1,14 @@
 #include "UA2CTFParticipantComponent.h"
 #include "AA2CTFBase.h"
 #include "ACTFBall.h"
+
+// ctor 0x145465d10
+UA2CTFParticipantComponent::UA2CTFParticipantComponent()
+{
+	SetIsReplicatedByDefault(true);                // 0x1437183b0
+	PrimaryComponentTick.bCanEverTick = false;     // +0x42 &= 0xF9
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+}
 #include "AVRPawn.h"
 #include "UA2PlayerTeamComponent.h"
 #include "UGrabComponent.h"

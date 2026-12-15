@@ -1,6 +1,15 @@
 #include "ALuauPointLight.h"
 #include "Components/PointLightComponent.h"
 
+// ctor 0x14551f3b0: the APointLight pattern (ALight's LightComponent0 subobject becomes a UPointLightComponent)
+ALuauPointLight::ALuauPointLight(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer.SetDefaultSubobjectClass<UPointLightComponent>(TEXT("LightComponent0")))
+{
+	PointLightComponent = CastChecked<UPointLightComponent>(GetLightComponent()); // +0x2B0 = ALight +0x2A0
+	PointLightComponent->Mobility = EComponentMobility::Stationary;              // +0x197 = 1
+	RootComponent = PointLightComponent;                                           // +0x1B0
+}
+
 TArray<ALuauPointLight*> ALuauPointLight::SpawnedLights;
 
 // native thunk 0x145384850

@@ -2,6 +2,15 @@
 #include "UA2MassMinableSystem.h"
 #include "Engine/World.h"
 
+// ctor 0x145462410
+AA2MassMinableReplicator::AA2MassMinableReplicator(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	bReplicates = true;     // +0x67 |= 8
+	ForceNetRelevant();     // 0x1434f5750
+	bAlwaysRelevant = true; // +0x64 |= 8
+}
+
 // CL 31419 BeginPlay override (bp1.c): clients route minable broadcasts through this replicator.
 void AA2MassMinableReplicator::BeginPlay()
 {

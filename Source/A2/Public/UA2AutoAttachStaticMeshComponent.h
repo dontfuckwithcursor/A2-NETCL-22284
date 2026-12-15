@@ -16,6 +16,7 @@ class A2_API UA2AutoAttachStaticMeshComponent : public UStaticMeshComponent
 	GENERATED_BODY()
 
 public:
+	UA2AutoAttachStaticMeshComponent(const FObjectInitializer& ObjectInitializer); // 0x14530e230
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	uint8 bAutoManageAttachment : 1; // 0x05F0
 	UPROPERTY(VisibleInstanceOnly, BlueprintReadWrite, Category="A2")

@@ -9,6 +9,13 @@
 #include "Net/UnrealNetwork.h"
 #include "UA2AnimationSubsystem.h"
 
+// ctor 0x1454e5fa0 (member defaults are the header initialisers)
+UA2PawnNetInputComponent::UA2PawnNetInputComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // +0x42 &= 0xFD
+	SetIsReplicatedByDefault(true);           // 0x1437183b0
+}
+
 namespace A2BallSim
 {
 	FBallSimPlayerInputs DefaultInput(); // ABallSimManagerSimulate.cpp (0x145326be0 ctor + identity rotations)

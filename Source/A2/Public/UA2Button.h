@@ -19,6 +19,7 @@ class A2_API UA2Button : public UContentWidget
 	GENERATED_BODY()
 
 public:
+	UA2Button(const FObjectInitializer& ObjectInitializer); // 0x14555a180
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FButtonStyle WidgetStyle; // 0x0190
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")

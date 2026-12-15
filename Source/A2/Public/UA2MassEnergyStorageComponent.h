@@ -15,6 +15,7 @@ class A2_API UA2MassEnergyStorageComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UA2MassEnergyStorageComponent(); // 0x1454625a0
 	UPROPERTY(EditAnywhere, Category="A2")
 	uint32 MaxEnergy = 0; // 0x00A8
 	UPROPERTY(EditAnywhere, ReplicatedUsing=OnRep_Energy, Category="A2")

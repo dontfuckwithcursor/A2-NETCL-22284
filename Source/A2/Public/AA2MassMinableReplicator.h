@@ -16,6 +16,7 @@ class A2_API AA2MassMinableReplicator : public AActor
 	GENERATED_BODY()
 
 public:
+	AA2MassMinableReplicator(const FObjectInitializer& ObjectInitializer); // 0x145462410
 
 	UFUNCTION(NetMulticast, Reliable)
 	void Broadcast_CreateNode(uint64 ID, const FVector& Position, int32 Amount); // thunk 0x145493d40

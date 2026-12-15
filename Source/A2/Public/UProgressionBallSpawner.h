@@ -15,6 +15,7 @@ class A2_API UProgressionBallSpawner : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UProgressionBallSpawner(); // 0x1454e6320
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FDespawnBallDelegate);
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FSpawnBallDelegate);
 	UPROPERTY(BlueprintAssignable)

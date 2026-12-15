@@ -2,6 +2,16 @@
 #include "Net/UnrealNetwork.h"
 #include "Components/TextRenderComponent.h"
 
+// ctor 0x1454625a0
+UA2MassEnergyStorageComponent::UA2MassEnergyStorageComponent()
+{
+	PrimaryComponentTick.bCanEverTick = false; // +0x42 &= 0xFD
+	MaxEnergy = 100;                         // +0xA8 (qword 0x64 also clears Energy +0xAC)
+	Energy = 0;
+	CollectRange = 200.f;                    // +0xB0
+	SetIsReplicatedByDefault(true);          // 0x1437183b0
+}
+
 void UA2MassEnergyStorageComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);

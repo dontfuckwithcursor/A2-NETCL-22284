@@ -17,4 +17,6 @@ class SANDBOXENGINE_API AStaticMeshesPreviewActor : public AActor
 public:
 	UPROPERTY()
 	TArray<TObjectPtr<UStaticMeshComponent>> PreviewComponents; // 0x02A0
+
+	AStaticMeshesPreviewActor(); // 0x1447a26e0
 };

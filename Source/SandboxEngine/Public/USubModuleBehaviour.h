@@ -14,6 +14,7 @@ class SANDBOXENGINE_API USubModuleBehaviour : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	USubModuleBehaviour(); // 0x144748d00
 	UPROPERTY()
 	int32 SubModuleIndex = 0; // 0x0450
 	// slot 192, 0x144760600 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).

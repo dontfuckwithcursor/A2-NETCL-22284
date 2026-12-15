@@ -25,6 +25,7 @@ class A2_API UGolfScoreManagerComponent : public ULuauBehavior
 	GENERATED_BODY()
 
 public:
+	UGolfScoreManagerComponent(); // 0x1453e36c0
 	UPROPERTY()
 	TArray<TObjectPtr<UGolfScoreboardComponent>> ScoreboardComponents; // 0x0450
 	TArray<FGolfPlayerScores> PlayerScores; // +0x460 (CL 31419, non-reflected)

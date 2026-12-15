@@ -19,6 +19,7 @@ class A2_API UA2CTFParticipantComponent : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UA2CTFParticipantComponent(); // 0x145465d10
 	UPROPERTY()
 	TObjectPtr<AVRPawn> Pawn; // 0x00A8
 	UPROPERTY(Replicated)

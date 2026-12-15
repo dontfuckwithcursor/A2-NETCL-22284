@@ -18,6 +18,8 @@ class A2_API ALuauPointLight : public ALight
 public:
 	UPROPERTY(Instanced)
 	TObjectPtr<UPointLightComponent> PointLightComponent; // 0x02B0
+
+	ALuauPointLight(const FObjectInitializer& ObjectInitializer); // 0x14551f3b0
 	UPROPERTY()
 	FVector Position; // 0x02B8
 	UPROPERTY()

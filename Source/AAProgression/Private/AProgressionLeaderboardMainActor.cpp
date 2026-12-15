@@ -3,6 +3,13 @@
 #include "UProgressionLeaderboardSystem.h"
 #include "Engine/World.h"
 
+// ctor 0x144702f20
+AProgressionLeaderboardMainActor::AProgressionLeaderboardMainActor(const FObjectInitializer& ObjectInitializer)
+	: Super(ObjectInitializer)
+{
+	PrimaryActorTick.bCanEverTick = true; // +0x3A |= 2
+}
+
 void AProgressionLeaderboardMainActor::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);

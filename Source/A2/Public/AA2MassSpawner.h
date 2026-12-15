@@ -25,4 +25,6 @@ public:
 	FA2MassMeshDef FloatingMesh; // 0x02C8
 	UPROPERTY(EditAnywhere, Category="A2")
 	FA2MassMeshDef RefinedMesh; // 0x02D8
+
+	AA2MassSpawner(const FObjectInitializer& ObjectInitializer); // 0x145462480
 };

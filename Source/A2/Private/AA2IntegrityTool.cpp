@@ -1,4 +1,21 @@
 #include "AA2IntegrityTool.h"
+#include "Components/SceneCaptureComponent2D.h"
+
+// ctor 0x14555c1e0
+AA2IntegrityTool::AA2IntegrityTool()
+{
+	AutoCaptureTimer = -1.f;  // +0x2D8 = 0xBF800000
+	AutoCaptureDelay = 0.25f; // +0x2DC = 0x3E800000
+	SceneComponent = CreateDefaultSubobject<USceneComponent>(TEXT("SceneComponent")); // +0x2C8
+	SceneComponent->SetMobility(EComponentMobility::Movable); // vtable +0x5A8, edx = 2
+	SetRootComponent(SceneComponent);                         // 0x143510cc0
+	SceneCaptureComponent2D = CreateDefaultSubobject<USceneCaptureComponent2D>(TEXT("SceneCaptureComponent")); // +0x2D0
+	SceneCaptureComponent2D->SetupAttachment(RootComponent);  // 0x1437e2330
+	PrimaryActorTick.bCanEverTick = true;                     // +0x3A |= 6
+	PrimaryActorTick.bStartWithTickEnabled = true;
+	bReplicates = true;                                       // +0x67 |= 8
+	bAlwaysRelevant = true;                                   // +0x64 |= 8
+}
 #include "AVRPawn.h"
 
 // slot 114, shipping 0x145563420 (AActor::BeginPlay is called directly: AA2WieldableToolBase has no override)

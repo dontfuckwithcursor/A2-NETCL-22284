@@ -67,7 +67,7 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UScoreboardChildWidget>> ChildWidgets; // 0x0380
 	UPROPERTY(BlueprintReadOnly, Category="A2")
-	bool bShouldRepaint = false; // 0x0390
+	bool bShouldRepaint = true; // 0x0390 (ctor 0x14539a650)
 
 	UFUNCTION(BlueprintImplementableEvent, Category="A2")
 	void AwayTeamScored();

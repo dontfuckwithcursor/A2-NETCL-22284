@@ -18,6 +18,7 @@ class A2_API UA2ButtonSlot : public UPanelSlot
 	GENERATED_BODY()
 
 public:
+	UA2ButtonSlot(const FObjectInitializer& ObjectInitializer); // 0x14320ac10 (folds with UButtonSlot's ctor)
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")
 	FMargin Padding; // 0x0038
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="A2")

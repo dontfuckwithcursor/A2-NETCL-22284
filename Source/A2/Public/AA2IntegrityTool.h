@@ -58,6 +58,7 @@ public:
 	UFUNCTION()
 	void UpdatePlayersIfWidgetShown(const TArray<FA2SettingsAndSafetyPlayerEntry>& SettingsAndSafetyPlayerEntries); // thunk 0x145324340
 
+	AA2IntegrityTool(); // 0x14555c1e0 (AA2WieldableToolBase's ctor inlined)
 	virtual void BeginPlay() override; // slot 114, 0x145563420
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14556a640
 };

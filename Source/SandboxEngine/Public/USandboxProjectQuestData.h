@@ -17,7 +17,7 @@ class SANDBOXENGINE_API USandboxProjectQuestData : public USandboxProjectData
 
 public:
 	UPROPERTY()
-	uint32 QuestEncodingVersion = 0; // 0x0160
+	uint32 QuestEncodingVersion = 1; // 0x0160 (ctor 0x144730cd0)
 	UPROPERTY()
 	uint32 QuestVersion = 0; // 0x0164
 	UPROPERTY()

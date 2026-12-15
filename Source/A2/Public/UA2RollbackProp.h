@@ -17,6 +17,7 @@ class A2_API UA2RollbackProp : public UActorComponent
 	GENERATED_BODY()
 
 public:
+	UA2RollbackProp(); // 0x14551fac0
 	UPROPERTY(Transient)
 	bool bNeedsRollbackResim = false; // 0x00A8
 	UPROPERTY(Transient)

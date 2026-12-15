@@ -18,6 +18,7 @@ public:
 	UPROPERTY(Transient)
 	TObjectPtr<UOfflineBallSimSubsystem> OfflineBallSimSubsystem; // 0x02A8
 
+	AA2RollbackManager(); // 0x1454e4840
 	virtual void BeginPlay() override; // CL 31419 shipping override
 
 	/** CL 31419 shipping +0x2A1 (non-reflected, name INFERRED): cleared by BeginPlay. */

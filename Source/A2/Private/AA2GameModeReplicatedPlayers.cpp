@@ -7,6 +7,14 @@
 #include "Iris/ReplicationSystem/ReplicationSystem.h"
 #include "Iris/ReplicationSystem/Filtering/NetObjectFilter.h"
 
+// ctor 0x1454a57d0
+AA2GameModeReplicatedPlayers::AA2GameModeReplicatedPlayers()
+{
+	bReplicates = true;                    // +0x67 |= 8
+	bAlwaysRelevant = true;                // +0x64 |= 8
+	PrimaryActorTick.bCanEverTick = false; // +0x3A &= 0xFD
+}
+
 // CL 31419 BeginPlay override (bp1.c): the actor starts in an Iris exclusion group that disallows replication to every connection.
 // As in shipping, Super::BeginPlay runs only when the actor has a replication bridge.
 void AA2GameModeReplicatedPlayers::BeginPlay()

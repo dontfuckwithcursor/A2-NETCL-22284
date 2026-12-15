@@ -19,6 +19,7 @@ public:
 	UPROPERTY(ReplicatedUsing=OnRep_Inputs)
 	TArray<FBallSimPlayerInputs> PlayerInputs; // 0x02B8
 
+	AA2GameModeReplicatedPlayers(); // 0x1454a57d0
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION()
