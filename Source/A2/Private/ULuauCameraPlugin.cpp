@@ -10,6 +10,9 @@
 #include "USpectatorCamera.h"
 #include "ULuauScriptRunner.h"
 #include "LuauBinding.h"
+#include "LuauTypes.h"
+#include "UA2ReplaySystem.h"
+#include "lualib.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
 #include "lua.h"
@@ -86,6 +89,56 @@ namespace
 		else
 		{
 			lua_pushnil(L);
+		}
+		return 1;
+	}
+
+	// CL 31419 0x14551c750 (sendMessage(camera, message)): hands the message to the camera's script (UCameraLoader 0x14554c460).
+	int SendMessage(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		UActorComponent* Camera = Cast<UActorComponent>(LuauBinding::ToObject(L, -2)); // 0x14551df90
+		if (Camera == nullptr)
+		{
+			luaL_error(L, "Camera must not be nil"); // 0x1446993b0 (does not return)
+		}
+		const FLuaRef Message = FLuaRef::FromStack(L, -1); // 0x144673b80
+		if (Plugin->CameraLoader != nullptr) // +0xB0
+		{
+			Plugin->CameraLoader->SendMessageToCamera(Camera, Message);
+		}
+		return 0;
+	}
+
+	// CL 31419 0x14551c880 -> 0x1455229f0 (getGameData): the live frame (UA2ReplaySystem 0x1454f6d70) as a ReplayFrame. Shipping fills
+	// the plugin's frame at +0xD0 and pushes a copy; the frame is local here.
+	int GetGameData(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		FReplayFrame Frame;
+		if (UA2ReplaySystem* ReplaySystem = Plugin->GetWorld()->GetSubsystem<UA2ReplaySystem>()) // 0x1453d78b0
+		{
+			ReplaySystem->GetLiveFrame(Frame);
+		}
+		LuauBinding::PushStruct(L, FReplayFrame::StaticStruct(), &Frame); // 0x1446846e0
+		return 1;
+	}
+
+	// CL 31419 0x14551c8e0 -> 0x1455215a0 (getAllGameData): the live frame and the current frame of every playing replay
+	// (0x1454f7550, live and playback) as an array of ReplayFrame. Shipping keeps the array at +0x120; it is local here.
+	int GetAllGameData(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		TArray<FReplayFrame> Frames;
+		if (UA2ReplaySystem* ReplaySystem = Plugin->GetWorld()->GetSubsystem<UA2ReplaySystem>())
+		{
+			ReplaySystem->GetAllFrames(Frames, true, true);
+		}
+		lua_createtable(L, Frames.Num(), 0); // Array<ReplayFrame> (0x14467b270 type, slot 7 push)
+		for (int32 Index = 0; Index < Frames.Num(); ++Index)
+		{
+			LuauBinding::PushStruct(L, FReplayFrame::StaticStruct(), &Frames[Index]);
+			lua_rawseti(L, -2, Index + 1);
 		}
 		return 1;
 	}
@@ -184,12 +237,20 @@ void ULuauCameraPlugin::PreScriptLoad(ScriptInfo& Context)
 		CallTransitionHandler(*EndEnv, "onTransitionEnd", Transition);
 	});
 
-	// The camera API closures (upvalue 1 = this plugin). TODO(ida31419 stub): sendMessage 0x14551c750, getGameData 0x14551c880,
-	// getAllGameData 0x14551c8e0, the Replay table (load, loadSubsampled, unloadAll, listAll, getByIndex, unloadByIndex, listLoaded,
+	// The camera API closures (upvalue 1 = this plugin). TODO(ida31419 stub): the Replay table (load, loadSubsampled, unloadAll, listAll, getByIndex, unloadByIndex, listLoaded,
 	// startRecording, stopRecording) and the World table (drawLine, drawPoint, drawTriangle, clear, clearAll, clearLights, spawnPointLight)
 	// are not reconstructed yet. CODE_DEVIATIONS D-31419-STUBS.
 	lua_pushlightuserdata(L, this);
 	lua_pushcclosure(L, &GetCameraById, "getCameraById", 1); // 0x14551c6f0
 	lua_setfield(L, -2, "getCameraById");
+	lua_pushlightuserdata(L, this);
+	lua_pushcclosure(L, &SendMessage, "sendMessage", 1);
+	lua_setfield(L, -2, "sendMessage");
+	lua_pushlightuserdata(L, this);
+	lua_pushcclosure(L, &GetGameData, "getGameData", 1);
+	lua_setfield(L, -2, "getGameData");
+	lua_pushlightuserdata(L, this);
+	lua_pushcclosure(L, &GetAllGameData, "getAllGameData", 1);
+	lua_setfield(L, -2, "getAllGameData");
 	lua_pop(L, 1);
 }

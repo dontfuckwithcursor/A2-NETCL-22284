@@ -25,6 +25,7 @@ class UA2GameUserSettings;
 class UDirectoryWatcher;
 class ULuauScriptRunner;
 struct lua_State;
+struct FLuaRef;
 
 // The keybinding part of a loaded camera (0x58 bytes; copy ctor 0x14551f9b0, dtor 0x145361ef0). Names INFERRED.
 struct FCameraLoaderKeybinding
@@ -88,6 +89,9 @@ public:
 	void ReloadCameras();
 	// Read by ULuauCameraPlugin (PreScriptLoad, getCameraById), which reads +0xA8 directly in shipping.
 	TArray<FCameraLoaderEntry>& GetLoadedCameras() { return LoadedCameras; }
+	// 0x14554c460: calls onMessageReceived(Message) in the script of every loaded camera whose component is Camera (the camera API's
+	// sendMessage). Name INFERRED.
+	void SendMessageToCamera(UActorComponent* Camera, const FLuaRef& Message);
 
 protected:
 	// non-reflected (shipping offsets).

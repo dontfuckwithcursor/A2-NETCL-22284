@@ -81,6 +81,7 @@
 #include "UImGuiManager.h"
 #include "ULuauScriptRunner.h"
 #include "LuauBinding.h"
+#include "LuauTypes.h"
 #include "Misc/FileHelper.h"
 #include "HAL/FileManager.h"
 #include "Serialization/JsonSerializer.h"
@@ -1338,5 +1339,32 @@ void UCameraLoader::DrawSettingsWindow()
 	{
 		GameUserSettings->EnableVoip = bEnableVoip;
 		// TODO(vivox 0x1454339d0[22284]): GetGameInstance()->GetSubsystem<UA2VOIPSubsystem>() -> VivoxCore IClient SetMuted(!EnableVoip).
+	}
+}
+
+// 0x14554c460
+void UCameraLoader::SendMessageToCamera(UActorComponent* Camera, const FLuaRef& Message)
+{
+	for (FCameraLoaderEntry& Entry : LoadedCameras) // +0xA8, stride 0x78
+	{
+		if (Entry.Component != Camera || Entry.L == nullptr || Entry.EnvRef == -1) // +0x60
+		{
+			continue;
+		}
+		lua_State* L = Entry.L;
+		const int Top = lua_gettop(L);
+		lua_getref(L, Entry.EnvRef);
+		lua_getfield(L, -1, "onMessageReceived");
+		const bool bIsFunction = lua_type(L, -1) == LUA_TFUNCTION;
+		const FLuaRef Handler = bIsFunction ? FLuaRef::FromStack(L, -1) : FLuaRef();
+		lua_settop(L, Top);
+		if (bIsFunction)
+		{
+			LuauBinding::CallRefWith(Handler, TEXT("Send Message"), [&Message](lua_State* Thread) // 0x14554c73a
+			{
+				Message.Push(Thread);
+				return 1;
+			});
+		}
 	}
 }

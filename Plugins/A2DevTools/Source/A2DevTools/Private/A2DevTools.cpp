@@ -26,6 +26,8 @@
 #include "AVRPlayerController.h"
 #include "ASpectatorCameraManagerPawn.h"
 #include "ASpectatorRenderer.h"
+#include "UCameraLoader.h"
+#include "USpectatorCamera.h"
 #include "AA2TowBot.h"
 #include "ULoadedGameMode.h"
 #include "UPrefabComponent.h"
@@ -151,7 +153,7 @@ static FAutoConsoleCommand GA2OOBTestCommand(TEXT("A2.OOBTest"), TEXT("Drive the
 }));
 
 // Tooling: "A2.Spectate start" switches the local PIE player to the spectator pawn (the server RPC the spectator UI sends);
-// "A2.Spectate check" logs the spectator pawns and renderers.
+// "A2.Spectate check" logs the spectator pawns and renderers; "A2.Spectate camera <id>" activates a loaded camera script.
 static FAutoConsoleCommand GA2SpectateCommand(TEXT("A2.Spectate"), TEXT("Switch the local PIE player to spectator, or log the spectator actors"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
 {
 	const bool bStart = Args.Num() > 0 && Args[0] == TEXT("start");
@@ -160,6 +162,26 @@ static FAutoConsoleCommand GA2SpectateCommand(TEXT("A2.Spectate"), TEXT("Switch 
 		UWorld* World = Context.World();
 		if (World == nullptr || Context.WorldType != EWorldType::PIE)
 		{
+			continue;
+		}
+		if (Args.Num() > 1 && Args[0] == TEXT("camera"))
+		{
+			for (TActorIterator<ASpectatorCameraManagerPawn> It(World); It; ++It)
+			{
+				UCameraLoader* Loader = It->FindComponentByClass<UCameraLoader>();
+				if (Loader == nullptr)
+				{
+					continue;
+				}
+				for (FCameraLoaderEntry& Entry : Loader->GetLoadedCameras())
+				{
+					if (Entry.Binding.Name == Args[1])
+					{
+						UE_LOG(LogTemp, Warning, TEXT("A2Spectate: camera %s"), *Entry.Binding.Name);
+						It->SetActiveCamera(Cast<USpectatorCamera>(Entry.Component), Entry.Binding.Name, 0.5f, 0.5f, 0.5f, World);
+					}
+				}
+			}
 			continue;
 		}
 		if (bStart)
