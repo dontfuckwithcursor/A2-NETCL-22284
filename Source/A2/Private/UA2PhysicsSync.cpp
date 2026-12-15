@@ -940,32 +940,10 @@ void UA2PhysicsSync::OnRep_Data()
 	SyncMode = 0;
 }
 
-// native thunk 0x145329aa0, impl 0x14556b920
+// native thunk 0x145329aa0: in CL 31419 it jumps straight to 0x145483c30 (SendDataIfChanged)
 void UA2PhysicsSync::SendLatestData()
 {
-	if (!propMovement->bSimulationEnabled && !PhysicsSyncRepData.simulationEnabled)
-	{
-		const FVector Location = propMovement->UpdatedComponent->GetComponentLocation();
-		if (FMath::Abs(Location.X - PhysicsSyncRepData.position.X) <= 0.01099999994039536
-			&& FMath::Abs(Location.Y - PhysicsSyncRepData.position.Y) <= 0.01099999994039536
-			&& FMath::Abs(Location.Z - PhysicsSyncRepData.position.Z) <= 0.01099999994039536)
-		{
-			return;
-		}
-	}
-
-	UWorld* World = GetWorld();
-	if (World && World->GetNetMode() == NM_Client)
-	{
-		if (AVRPawn* LocalPawn = AVRPawn::GetLocalInstanceWithWorld(GetWorld()))
-		{
-			LocalPawn->Server_SendPhysicsPropData(GetOwner(), BuildLatestData());
-		}
-	}
-	else
-	{
-		ApplyServerData(BuildLatestData());
-	}
+	SendDataIfChanged();
 }
 
 // native thunk 0x145329ac0

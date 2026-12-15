@@ -89,6 +89,7 @@
 #include "UA2ReplaySystem.h"
 #include "UGrabbableComponent.h"
 #include "UGrabComponent.h"
+#include "URollbackGrabberRef.h"
 #include "UPropMovementComponent.h"
 #include "A2NetVarUtils.h"
 #include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
@@ -423,19 +424,17 @@ void ADiscEntity::ForceUpdate()
 	}
 }
 
-// 0x1454abf30[22284] (UGrabbableComponent helper, non-UFUNCTION): the grabbing hand lets go (ReleaseGrabbed 0x1455cd890, bStartingNewGrab = true),
-// the grabbing pawn's controller plays the grabber's force-release haptic on that hand (APlayerController::PlayHapticEffect 0x143D8CAE0[22284]) and
-// the pawn gets GripBroken; then the grabbable is marked frozen (+0x263, push-model rep index 19).
+// CL 31419 0x14556b920 (UGrabbableComponent helper, non-UFUNCTION; name INFERRED): both grabbers let go (GrabberRef +0x280 first,
+// 0x14552c920; then Grabber +0x278, ForceRelease 0x1455b0c50), then the grabbable is marked frozen (+0x273, push-model rep index 18).
 static void FreezeGrabbable(UGrabbableComponent* Grabbable)
 {
-	if (UGrabComponent* Grabber = Grabbable->Grabber) // +0x268
+	if (Grabbable->GrabberRef != nullptr)
 	{
-		Grabber->ReleaseGrabbed(true);
-		if (AVRPlayerController* Controller = Grabber->Pawn->vrController) // +0xC8 -> +0x1C30
-		{
-			Controller->PlayHapticEffect(Grabber->hapticForceRelease, Grabber->isLeftHand ? EControllerHand::Left : EControllerHand::Right); // +0xE0, +0xEC
-			Grabber->Pawn->GripBroken(Grabber->isLeftHand);
-		}
+		Grabbable->GrabberRef->ForceRelease(true);
+	}
+	if (Grabbable->Grabber != nullptr)
+	{
+		Grabbable->Grabber->ForceRelease(true, true);
 	}
 	Grabbable->bIsFrozen = true;
 	MARK_PROPERTY_DIRTY_FROM_NAME(UGrabbableComponent, bIsFrozen, Grabbable);
@@ -444,36 +443,38 @@ static void FreezeGrabbable(UGrabbableComponent* Grabbable)
 // impl 0x1453f9240
 void ADiscEntity::Freeze(bool hideOutline, bool freezeGrabbable)
 {
-	if (!IsValidLowLevel())
+	if (!IsValid(this)) // 0x1413935b0
 	{
 		return;
 	}
-	LastFrozenTime = (int32)GetWorld()->TimeSeconds;
-	if (physicsSync)
+	LastFrozenTime = (int32)GetWorld()->TimeSeconds; // +0x4CC
+	MovementComponent->bSimulationEnabled = false; // +0x568 -> +0x25C bit 2
+	MovementComponent->bShouldUpdate = false;      // +0x122
+	if (bIsHeartBall) // +0x5BC
 	{
-		physicsSync->SetOwnershipData(nullptr, false, false, physicsSync->PhysicsSyncRepData.timestamp);
-		physicsSync->SendLatestData(); // thunk 0x145329aa0
+		SetActorHiddenInGame(true); // vtable +0x360
+		bOutlineVisible = false;    // +0x305
 	}
-	MovementComponent->bSimulationEnabled = false;
-	MovementComponent->bShouldUpdate = false;
-	if (bIsHeartBall)
+	GetWorld(); // 0x1434fbf50, result unused in shipping
+	MovementComponent->Velocity = FVector::ZeroVector; // +0xC0
+	if (freezeGrabbable)
 	{
-		SetHidden(true);
-		SetVisibilityOfDiscComponents(false);
-		SetActorEnableCollision(false);
+		FreezeGrabbable(NewGrabbableComponent); // +0x588, 0x14556b920
 	}
-	MovementComponent->Velocity = FVector::ZeroVector;
-	FreezeGrabbable(NewGrabbableComponent); // 0x1454abf30[22284]
-	bIsFrozen = hideOutline;
-	if (hideOutline)
+	if (physicsSync != nullptr) // +0x598
 	{
-		if (ballSoundComponent)
-		{
-			ballSoundComponent->Stop();
-		}
+		physicsSync->SetOwnershipData(nullptr, false, false, physicsSync->PhysicsSyncRepData.timestamp); // 0x145484cd0
+		physicsSync->OnServerReclaimOwnership.Broadcast(); // +0x188, 0x14322ca20
+		physicsSync->SendDataIfChanged(); // 0x145483c30
+	}
+	bIsFrozen = hideOutline; // +0x301
+	MARK_PROPERTY_DIRTY_FROM_NAME(ADiscEntity, bIsFrozen, this); // rep index 10
+	if (bIsFrozen)
+	{
+		StopBallSound(); // inlined: ballSoundComponent (+0x580) vtable +0x618 Stop
 		LastFrozenTime = (int32)GetWorld()->TimeSeconds;
 	}
-	SetTrailVisibility(!bIsFrozen);
+	SetTrailVisibility(!bIsFrozen); // 0x1454174a0
 }
 
 // native thunk 0x14536a050 (dispatches through the IA2CosmeticInterface vtable)
@@ -1019,4 +1020,64 @@ void ADiscEntity::UpdateBallSpeedRTPC()
 	}
 	bBallSpeedRTPCAtRest = bAtRest;
 	ballSoundComponent->SetRTPCValue(nullptr, bAtRest ? 0.f : Speed, 0, FString(TEXT("RTPC_Ball_Speed"))); // +0x580, 0x1452af420
+}
+
+// IA2PoolingInterface slot 2, 0x145401ec0 (adjustor -0x2D0)
+void ADiscEntity::OnPoolObjectCreated()
+{
+	Freeze(true, true); // 0x1453f9240
+	SetIsPooled(true);  // inlined: +0x3F5 = 1, rep index 15 (0x141e31d10), then tail jmp OnRep_IsPooled 0x145407f60
+}
+
+// IA2PoolingInterface slot 3, 0x145407a00 (adjustor -0x2D0)
+void ADiscEntity::OnPoolObjectRequested(const FVector& Location, const FRotator& Rotation)
+{
+	if (physicsSync != nullptr) // +0x598
+	{
+		physicsSync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds); // 0x145484cd0, World +0x6C0
+	}
+	SetActorLocationAndRotation(Location, Rotation, false, nullptr, ETeleportType::TeleportPhysics); // 0x14350ce60
+	SetActorEnableCollision(true); // 0x14350c900
+	EnterAllOneillGravityVolumes(); // 0x1453ef490
+	SetActorTickEnabled(true); // vtable +0x480
+	SetIsPooled(false); // inlined: +0x3F5 = 0, rep index 15, OnRep_IsPooled 0x145407f60
+	SetActorHiddenInGame(false); // vtable +0x360
+	OnOutOfPool(); // tail jmp 0x1453690a0 (ProcessEvent of FName 0x149d76a58)
+}
+
+// IA2PoolingInterface slot 4, 0x145407b10 (adjustor -0x2D0)
+void ADiscEntity::OnPoolObjectReturned()
+{
+	SetActorEnableCollision(false); // 0x14350c900
+	if (physicsSync != nullptr) // +0x598
+	{
+		physicsSync->SetOwnershipData(nullptr, false, false, GetWorld()->TimeSeconds); // 0x145484cd0
+	}
+	Freeze(true, true); // 0x1453f9240
+	MovementComponent->bSimulationEnabled = false; // +0x568 -> +0x25C bit 2
+	MovementComponent->bShouldUpdate = false;      // +0x122
+	if (bIsHeartBall) // +0x5BC
+	{
+		SetActorHiddenInGame(true); // vtable +0x360
+		bOutlineVisible = false;    // +0x305
+	}
+	GetWorld(); // 0x1434fbf50, result unused in shipping
+	StopBallSound(); // inlined: ballSoundComponent (+0x580) vtable +0x618 Stop
+	EnterAllOneillGravityVolumes(); // 0x1453ef490
+	ModuleSlot = nullptr; // +0x3A0
+	MARK_PROPERTY_DIRTY_FROM_NAME(ADiscEntity, ModuleSlot, this); // rep index 14
+	bIsHeartBall = false; // +0x5BC
+	MARK_PROPERTY_DIRTY_FROM_NAME(ADiscEntity, bIsHeartBall, this); // rep index 21
+	bIsPersonalBall = false; // +0x302
+	MARK_PROPERTY_DIRTY_FROM_NAME(ADiscEntity, bIsPersonalBall, this); // rep index 11
+	if (IsValid(PlayerWhoSpawnedThisBall)) // +0x490
+	{
+		PlayerWhoSpawnedThisBall->SetReplicatedPersonalBall(nullptr); // 0x1455c6810
+	}
+	PlayerWhoSpawnedThisBall = nullptr;
+	MARK_PROPERTY_DIRTY_FROM_NAME(ADiscEntity, PlayerWhoSpawnedThisBall, this); // rep index 19
+	SetIsPooled(true); // inlined: +0x3F5 = 1, rep index 15, OnRep_IsPooled 0x145407f60
+	OnBackInPool(); // 0x145369060 (ProcessEvent of FName 0x149d76a50)
+	SetActorLocationAndRotation(FVector(-10000000.0, -10000000.0, -10000000.0), FRotator::ZeroRotator, false, nullptr, ETeleportType::TeleportPhysics); // 0x14350ce60; rotation 0x1495cc3f8
+	SetActorHiddenInGame(true); // tail jmp vtable +0x360
 }

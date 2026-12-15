@@ -263,6 +263,10 @@ public:
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual bool IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const override;
+	// IA2PoolingInterface (sub-vtable 0x1485c7108 at +0x2D0; names INFERRED)
+	virtual void OnPoolObjectCreated() override;                                                     // slot 2, 0x145401ec0
+	virtual void OnPoolObjectRequested(const FVector& Location, const FRotator& Rotation) override; // slot 3, 0x145407a00
+	virtual void OnPoolObjectReturned() override;                                                    // slot 4, 0x145407b10
 
 	// shipping 0x14536b1f0[22284] (no UFUNCTION): stops the movement simulation (inverse of ForceUpdate); hides a heart ball.
 	void DisableSimulation();

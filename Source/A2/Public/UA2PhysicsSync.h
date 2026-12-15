@@ -25,7 +25,7 @@ class A2_API UA2PhysicsSync : public UActorComponent
 	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
 	friend class AVRPawn; // Theo-approved: AVRPawn RPCs call OnRep_Data / ApplyServerData (shipping 0x145483b50, 0x145503050[22284])
 	friend class UGrabComponent; // Theo-approved: UGrabComponent calls IsOwningActor (0x14547ce20) and the claim 0x145448600[22284]
-	friend class ADiscEntity; // ADiscEntity::Freeze (0x1453f9240) calls SendLatestData after SetOwnershipData
+	friend class ADiscEntity; // ADiscEntity::Freeze (0x1453f9240) calls SendDataIfChanged (0x145483c30) after SetOwnershipData
 	friend class UPropMovementManagerComponent; // Theo-approved: UpdatePriorityProps (shipping 0x145493320) calls HasLocalAuthority 0x145430a70[22284]
 public:
 	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnServerReclaimOwnership);

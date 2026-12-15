@@ -28,6 +28,7 @@ class AA2ProgressionButtonActor;
 class AA2RedCoinActor;
 class AA2RedCoinTimedQuestActor;
 class AActor;
+class IA2PoolingInterface;
 class AAxPlayerState;
 class AAxWidgetView;
 class ACTFBall;
@@ -1286,6 +1287,9 @@ struct A2_API FA2ObjectPool
 {
 	GENERATED_BODY()
 
+	// Native members (not reflected). Names INFERRED from UGenericPoolingManager 0x14557cf30 / 0x145579c00 / 0x145578db0.
+	TArray<TScriptInterface<IA2PoolingInterface>> ObjectsInUse;  // 0x0000: handed out by RequestObjectAtLocation
+	TArray<TScriptInterface<IA2PoolingInterface>> PooledObjects; // 0x0010: ready to be handed out
 };
 
 // size 0x98
