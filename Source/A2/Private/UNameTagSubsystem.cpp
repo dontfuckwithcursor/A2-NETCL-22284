@@ -86,6 +86,13 @@ void UNameTagSubsystem::Tick(float DeltaTime)
 {
 	GetWorld(); // 0x143f71200, result unused in shipping
 	Super::Tick(DeltaTime);
+#if WITH_EDITOR
+	// CODE_DEVIATIONS D-31419-DEDICATED-NAMETAGS: an in-editor dedicated server has no view; its controllers destroy vrCamera in BeginPlay.
+	if (GetWorld()->GetNetMode() == NM_DedicatedServer)
+	{
+		return;
+	}
+#endif
 	APlayerController* PlayerController = GetWorld()->GetFirstPlayerController(); // 0x144027dc0
 	if (PlayerController == nullptr)
 	{

@@ -17,6 +17,7 @@
 #include "AVRPawn.h"
 #include "UA2RollbackPlayer.h"
 #include "AAxGameState.h"
+#include "UA2PlayerEntity.h"
 #include "UVRPawnTickPool.h"
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
@@ -33,12 +34,12 @@ static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In
 }));
 
 // Tooling: "A2.PIE2" starts a two-player listen-server Play-In-Editor session in one process (headless multiplayer smoke tests).
-static FAutoConsoleCommand GA2Pie2Command(TEXT("A2.PIE2"), TEXT("Request a two-player listen-server Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
+static FAutoConsoleCommand GA2Pie2Command(TEXT("A2.PIE2"), TEXT("Request a two-client Play In Editor session against an in-process dedicated server"), FConsoleCommandDelegate::CreateLambda([]()
 {
 	if (GEditor)
 	{
 		ULevelEditorPlaySettings* Settings = DuplicateObject<ULevelEditorPlaySettings>(GetDefault<ULevelEditorPlaySettings>(), GetTransientPackage());
-		Settings->SetPlayNetMode(EPlayNetMode::PIE_ListenServer);
+		Settings->SetPlayNetMode(EPlayNetMode::PIE_Client);
 		Settings->SetPlayNumberOfClients(2);
 		Settings->SetRunUnderOneProcess(true);
 		FRequestPlaySessionParams Params;
@@ -98,6 +99,11 @@ static FAutoConsoleCommand GA2PawnDumpCommand(TEXT("A2.PawnDump"), TEXT("Log the
 				(int32)World->GetNetMode(), *Pawn->GetName(), (int32)Pawn->GetLocalRole(), Pawn->IsLocallyControlled(), Pawn->IsActorTickEnabled(),
 				*GetNameSafe(Pawn->GetController()), *Pawn->GetActorLocation().ToString(),
 				Rollback ? *Rollback->State.Position.ToString() : TEXT("none"));
+			if (const UA2PlayerEntity* Entity = Pawn->entity)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("A2PawnDump:   entity reproot=%s ts=%d"), *FVector(Entity->FrequentDataReplicationOnly.root.position).ToString(),
+					Entity->FrequentDataReplicationOnly.timestamp.seconds);
+			}
 		}
 	}
 }));

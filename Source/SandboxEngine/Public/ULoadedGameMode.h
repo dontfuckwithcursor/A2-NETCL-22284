@@ -101,6 +101,8 @@ public:
 
 	// slot 22, 0x1446cb180[22284]
 	virtual void BeginDestroy() override;
+	/** vtable slot 49: the shared `mov rax, [rcx+0x68]; ret` body 0x142ab3c70, i.e. the World member (the object itself lives in the transient package). */
+	virtual UWorld* GetWorld() const override { return World; }
 	// 0x1446f1500[22284] (BeginDestroy while loaded; also UGamemodesManager::RemoveSlot 0x144777950): slot state 8, clears IsLoaded / +0x11D,
 	// despawns every "objects" child, drops this listener's subscriptions (when attached), slot state 1. Name INFERRED.
 	void UnloadGamemode();
