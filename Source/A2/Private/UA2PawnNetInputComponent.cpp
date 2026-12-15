@@ -124,8 +124,41 @@ void UA2PawnNetInputComponent::OnRep_LatestInput()
 // native thunk 0x14532a150
 void UA2PawnNetInputComponent::Server_NewSubmitInputs_Implementation(const TArray<FRollbackPlayerInputs>& Inputs)
 {
-	// TODO(ida31419 stub): impl 0x14550f5d0 is the NewInputBuffer twin of Server_SubmitInputs (AA2RollbackManager player rollback, not
-	// reconstructed). CODE_DEVIATIONS D-31419-STUBS.
+	// impl 0x14550f5d0: the NewInputBuffer twin of Server_SubmitInputs.
+	if (!IsValid(Pawn)) // +0x2C0
+	{
+		return;
+	}
+	for (int32 Index = 0; Index < Inputs.Num(); ++Index)
+	{
+		FRollbackPlayerInputs Input = Inputs[Index]; // 0x1D0-byte copy
+		if (Index != Inputs.Num() - 1)
+		{
+			Input.bMissedInputCaughtInBuffer = true; // +0x04; shipping also bumps an engine counter (0x1436917e0)
+		}
+		Input.Quantize(); // inlined 0x14550ed10
+		bool bReplacedReal = false;
+		AddNewInput(Input, false, bReplacedReal); // 0x1454fc7d0
+		if (!bReplacedReal && RemainingTimeWarmup <= RemainingTimeReportTimer) // +0xD4, +0xF8
+		{
+			WorstRemainingTimes.Add((float)((double)(Input.CommandFrame - RollbackManager->Frame - 1) * 0.011112)); // +0xE8, +0xB0 -> +0x2B8
+		}
+	}
+	if (NewInputBuffer.Num() <= 0) // +0x2B0
+	{
+		return;
+	}
+	const FRollbackPlayerInputs& Newest = NewInputBuffer.Last();
+	if (Newest.CommandFrame == NewLatestInput.CommandFrame) // +0x430
+	{
+		return;
+	}
+	NewLatestInput = Newest;
+	// TODO(ida31419 0x14550f9b6): shipping then walks RollbackManager's simulation map (+0x2C0, TMap<int32, simulation>, 0xA8-byte
+	// elements, players TArray<UA2RollbackPlayer*> at element +0x80) for the simulation holding Pawn->RollbackPlayerComponent and sends
+	// NewLatestInput as FFastRollbackPlayerInputs to every other player in it (Client_NewSendOtherPlayerInputs 0x145327cb0, PlayerIndex
+	// +0x16FB). That map is filled only from the replicated CurrentRollbackSimulationOutline (0x145519e90, client side), which no 31419
+	// code writes, so on the server it is always empty and the relay never runs. The map itself is not reconstructed.
 }
 
 // native thunk 0x14532a860
