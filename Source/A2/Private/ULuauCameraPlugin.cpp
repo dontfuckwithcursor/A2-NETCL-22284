@@ -12,6 +12,9 @@
 #include "LuauBinding.h"
 #include "LuauTypes.h"
 #include "UA2ReplaySystem.h"
+#include "ALuauPointLight.h"
+#include "Components/LineBatchComponent.h"
+#include "Components/PointLightComponent.h"
 #include "lualib.h"
 #include "Components/SceneComponent.h"
 #include "Engine/World.h"
@@ -108,6 +111,142 @@ namespace
 			Plugin->CameraLoader->SendMessageToCamera(Camera, Message);
 		}
 		return 0;
+	}
+
+	// The World table (camera script debug drawing on the world's persistent line batcher, UWorld +0x48, and point lights).
+	ULineBatchComponent* GetWorldLineBatcher(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		return Plugin->GetWorld()->PersistentLineBatcher;
+	}
+
+	FVector CheckWorldVector(lua_State* L, int Index)
+	{
+		FVector Value = FVector::ZeroVector;
+		LuauBinding::ToVector(L, Index, Value); // 0x144698a50
+		return Value;
+	}
+
+	// CL 31419 0x14551bcd0: drawLine(startPos, endPos, r, g, b, thickness, lifetime)
+	int WorldDrawLine(lua_State* L)
+	{
+		lua_checkstack(L, 7); // 0x144699420
+		const FVector Start = CheckWorldVector(L, -7);
+		const FVector End = CheckWorldVector(L, -6);
+		const float R = (float)luaL_checknumber(L, -5); // 0x144699390
+		const float G = (float)luaL_checknumber(L, -4);
+		const float B = (float)luaL_checknumber(L, -3);
+		const float Thickness = (float)luaL_checknumber(L, -2);
+		const float LifeTime = (float)luaL_checknumber(L, -1);
+		GetWorldLineBatcher(L)->DrawLine(Start, End, FLinearColor(R, G, B, 1.f), 0, Thickness, LifeTime, 0); // vtable +0xA08
+		return 0;
+	}
+
+	// CL 31419 0x14551be60: drawPoint(position, r, g, b, pointSize, lifetime)
+	int WorldDrawPoint(lua_State* L)
+	{
+		lua_checkstack(L, 6);
+		const FVector Position = CheckWorldVector(L, -6);
+		const float R = (float)luaL_checknumber(L, -5);
+		const float G = (float)luaL_checknumber(L, -4);
+		const float B = (float)luaL_checknumber(L, -3);
+		const float PointSize = (float)luaL_checknumber(L, -2);
+		const float LifeTime = (float)luaL_checknumber(L, -1);
+		GetWorldLineBatcher(L)->DrawPoint(Position, FLinearColor(R, G, B, 1.f), PointSize, 0, LifeTime, 0); // vtable +0xA10
+		return 0;
+	}
+
+	// CL 31419 0x14551bfe0 -> 0x145521360: drawTriangle(point1, point2, point3, color, lifetime) as a one-triangle mesh. Shipping
+	// truncates each colour component to a byte (no 0-1 scaling), so the documented 0-1 colours come out (nearly) black.
+	int WorldDrawTriangle(lua_State* L)
+	{
+		lua_checkstack(L, 5);
+		const FVector Point1 = CheckWorldVector(L, -5);
+		const FVector Point2 = CheckWorldVector(L, -4);
+		const FVector Point3 = CheckWorldVector(L, -3);
+		const FVector ColorValue = CheckWorldVector(L, -2);
+		const float LifeTime = (float)luaL_checknumber(L, -1);
+		const FColor Color((uint8)(int32)ColorValue.X, (uint8)(int32)ColorValue.Y, (uint8)(int32)ColorValue.Z, 255);
+		TArray<int32> Indices;
+		Indices.SetNumUninitialized(3); // 0x140fdc4b0
+		Indices[0] = 0;
+		Indices[1] = 1;
+		Indices[2] = 2;
+		TArray<FVector> Verts;
+		Verts.SetNumUninitialized(3); // 0x1411af040
+		Verts[0] = Point1;
+		Verts[1] = Point2;
+		Verts[2] = Point3;
+		GetWorldLineBatcher(L)->DrawMesh(Verts, Indices, Color, 0, LifeTime, 0); // 0x14377dac0
+		return 0;
+	}
+
+	// The lights spawned by spawnPointLight (ALuauPointLight::SpawnedLights, 0x149d78830) are destroyed (Destroy 0x1434eda20).
+	void DestroySpawnedLights()
+	{
+		for (ALuauPointLight* Light : ALuauPointLight::SpawnedLights)
+		{
+			Light->Destroy(false, true);
+		}
+		ALuauPointLight::SpawnedLights.Empty(); // Num = 0, then free (0x140fc5c50) when allocated
+	}
+
+	// CL 31419 0x14551bff0: clear() flushes the lines and points (0x143780250).
+	int WorldClear(lua_State* L)
+	{
+		GetWorldLineBatcher(L)->Flush();
+		return 0;
+	}
+
+	// CL 31419 0x14551c150: clearAll() flushes and destroys the spawned lights.
+	int WorldClearAll(lua_State* L)
+	{
+		GetWorldLineBatcher(L)->Flush();
+		DestroySpawnedLights();
+		return 0;
+	}
+
+	// CL 31419 0x14551c200: clearLights()
+	int WorldClearLights(lua_State* L)
+	{
+		DestroySpawnedLights();
+		return 0;
+	}
+
+	// CL 31419 0x14551c280 -> 0x145521d60: spawnPointLight(position, intensity, color, radius) spawns a movable ALuauPointLight; nil
+	// without a world.
+	int WorldSpawnPointLight(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		lua_checkstack(L, 4);
+		const FVector Position = CheckWorldVector(L, -4);
+		const float Intensity = (float)luaL_checknumber(L, -3);
+		const FVector ColorValue = CheckWorldVector(L, -2);
+		const float Radius = (float)luaL_checknumber(L, -1);
+		UWorld* World = Plugin->GetWorld();
+		if (World == nullptr)
+		{
+			lua_pushnil(L);
+			return 1;
+		}
+		const FTransform SpawnTransform(FRotator::ZeroRotator, Position); // 0x1410a9780
+		ALuauPointLight* Light = World->SpawnActor<ALuauPointLight>(ALuauPointLight::StaticClass(), SpawnTransform, FActorSpawnParameters()); // 0x143aaa9a0
+		Light->SetMobility(EComponentMobility::Movable); // 0x143acfa80
+		if (Light->PointLightComponent != nullptr) // +0x2B0
+		{
+			Light->PointLightComponent->SetIntensity(Intensity); // 0x143797290
+		}
+		if (Light->PointLightComponent != nullptr)
+		{
+			Light->PointLightComponent->SetLightColor(FLinearColor(ColorValue), true); // 0x14108b0a0, 0x143797820
+		}
+		if (Light->PointLightComponent != nullptr)
+		{
+			Light->PointLightComponent->SetAttenuationRadius(Radius); // 0x143795da0
+		}
+		ALuauPointLight::SpawnedLights.Add(Light);
+		LuauBinding::PushObject(L, Light); // 0x144684700
+		return 1;
 	}
 
 	// CL 31419 0x14551c880 -> 0x1455229f0 (getGameData): the live frame (UA2ReplaySystem 0x1454f6d70) as a ReplayFrame. Shipping fills
@@ -238,8 +377,7 @@ void ULuauCameraPlugin::PreScriptLoad(ScriptInfo& Context)
 	});
 
 	// The camera API closures (upvalue 1 = this plugin). TODO(ida31419 stub): the Replay table (load, loadSubsampled, unloadAll, listAll, getByIndex, unloadByIndex, listLoaded,
-	// startRecording, stopRecording) and the World table (drawLine, drawPoint, drawTriangle, clear, clearAll, clearLights, spawnPointLight)
-	// are not reconstructed yet. CODE_DEVIATIONS D-31419-STUBS.
+	// startRecording, stopRecording) is not reconstructed yet. CODE_DEVIATIONS D-31419-STUBS.
 	lua_pushlightuserdata(L, this);
 	lua_pushcclosure(L, &GetCameraById, "getCameraById", 1); // 0x14551c6f0
 	lua_setfield(L, -2, "getCameraById");
@@ -252,5 +390,23 @@ void ULuauCameraPlugin::PreScriptLoad(ScriptInfo& Context)
 	lua_pushlightuserdata(L, this);
 	lua_pushcclosure(L, &GetAllGameData, "getAllGameData", 1);
 	lua_setfield(L, -2, "getAllGameData");
+	lua_createtable(L, 0, 7);
+	static const struct { const char* Name; lua_CFunction Function; } WorldFunctions[] =
+	{
+		{ "drawLine", &WorldDrawLine },
+		{ "drawPoint", &WorldDrawPoint },
+		{ "drawTriangle", &WorldDrawTriangle },
+		{ "clear", &WorldClear },
+		{ "clearAll", &WorldClearAll },
+		{ "clearLights", &WorldClearLights },
+		{ "spawnPointLight", &WorldSpawnPointLight },
+	};
+	for (const auto& Function : WorldFunctions)
+	{
+		lua_pushlightuserdata(L, this);
+		lua_pushcclosure(L, Function.Function, Function.Name, 1);
+		lua_setfield(L, -2, Function.Name);
+	}
+	lua_setfield(L, -2, "World");
 	lua_pop(L, 1);
 }
