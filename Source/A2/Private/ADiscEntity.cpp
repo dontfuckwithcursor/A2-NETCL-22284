@@ -90,6 +90,8 @@
 #include "UGrabbableComponent.h"
 #include "UGrabComponent.h"
 #include "URollbackGrabberRef.h"
+#include "UA2AudioSubsystem.h"
+#include "AA2PhysicsSyncHelper.h"
 #include "UPropMovementComponent.h"
 #include "A2NetVarUtils.h"
 #include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
@@ -217,6 +219,11 @@ void ADiscEntity::BeginPlay()
 {
 	Super::BeginPlay();
 
+	if (ballSoundComponent != nullptr) // +0x580
+	{
+		ballSoundComponent->PostAkEvent(ballMovementSFXLoop, 0, nullptr, nullptr); // +0x478, vtable +0x600
+	}
+
 	if (MovementComponent && sphereComponent)
 	{
 		const float Radius = sphereComponent->GetScaledSphereRadius();
@@ -238,7 +245,14 @@ void ADiscEntity::BeginPlay()
 	// lambda vtable 0x148659b20 (ExecuteIfSafe 0x14536F150[22284]): OnGoToSleep (+0x2F8) broadcast when the physics sync falls asleep
 	PhysicsSyncDelegateHandle = physicsSync->OnGoToSleepNative.AddLambda([this]() { OnGoToSleep.Broadcast(); });
 
-	MovementComponent->EffectiveRadius = sphereComponent->GetScaledSphereRadius();
+	// CL 31419: heart and personal balls on the server return to their spawner once asleep for the physics sync's timeout
+	// (+0x1B0, delegate instance vtable 0x1477342c0 -> 0x1454089e0).
+	if (!(GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client) && (bIsHeartBall || bIsPersonalBall) && physicsSync != nullptr)
+	{
+		physicsSync->OnSleepTimeoutNative.BindUObject(this, &ADiscEntity::OnSleepDestroy);
+	}
+
+	StartingRadius = MovementComponent->EffectiveRadius; // +0x550 <- +0x5B0
 
 	UMaterialParameterCollectionInstance* GlobalBallData = GetWorld()->GetParameterCollectionInstance(paramCollection);
 	float BallCount = 0.f;
@@ -258,17 +272,10 @@ void ADiscEntity::BeginPlay()
 	TArray<UActorComponent*> OutlineComponents = GetComponentsByTag(UStaticMeshComponent::StaticClass(), FName(TEXT("Outline")));
 	outlineComponent = OutlineComponents.Num() > 0 ? Cast<UStaticMeshComponent>(OutlineComponents[0]) : nullptr;
 
-	// 0x145363570[22284]..0x145363610[22284]: world -> UNetVarsManager (0x1446c4960[22284]) -> netVarSystem (+0x58) -> root (0x1411a14a0); the object
-	// config.ballSettings (0x145358380[22284], FNames 0x149d70ad8 / 0x149C54A38[22284]) gets a plain subscription bound to OnBallSettingsChanged
-	// (0x145358c30[22284], through SubscriptionManager +0x30); the handle goes to +0x388, then the callback runs once.
-	{
-		UNetVarSystem* NetVarSystem = UNetVarsManager::Get(GetWorld())->netVarSystem;
-		static const FName NAME_Config(TEXT("config"));
-		static const FName NAME_BallSettings(TEXT("ballSettings"));
-		const FNetVarRef BallSettings = FNetVarRef::FindOrAddObject(NetVarSystem->GetRootRef(), NAME_Config, NAME_BallSettings);
-		BallSettingsSubscription = NetVarSystem->SubscriptionManager->Subscribe(BallSettings, this, &ADiscEntity::OnBallSettingsChanged);
-		OnBallSettingsChanged();
-	}
+	// CL 31419 subscribes OnBallSettingsChanged (0x14540c8a0) through the NetConfig block of UAAConfig (0x1453d79b0 -> +0x50; list +0x148,
+	// 0x1452fecc0 / 0x145305b20) under the delegate name "ADiscEntity::PlayerConfigNetVarsChanged", runs it once, and keeps the handle at
+	// +0x410..+0x420. The UA2Config shim has no live subscriptions (CODE_DEVIATIONS D-31419-CONFIG): only the initial run happens here.
+	OnBallSettingsChanged();
 
 	UA2LODComponent* FoundLOD = FindComponentByClass<UA2LODComponent>();
 	if (LODComponent != FoundLOD)
@@ -295,6 +302,7 @@ void ADiscEntity::BeginPlay()
 		}
 	}
 
+	CalculatedScale = MovementComponent->EffectiveRadius * 0.02f; // +0x308
 	BallIndex = GDiscEntityBallIndexCounter++;
 }
 // vtable slot 115, shipping 0x1453f7860
@@ -309,13 +317,15 @@ void ADiscEntity::EndPlay(const EEndPlayReason::Type EndPlayReason)
 	{
 		physicsSync->OnGoToSleepNative.Remove(PhysicsSyncDelegateHandle); // 0x140ffde10
 	}
-
-	Super::EndPlay(EndPlayReason);
-
-	if (EndPlayReason != EEndPlayReason::Quit)
+	if (physicsSync->OnSleepTimeoutNative.IsBound()) // +0x1B0 (physicsSync unchecked in shipping)
 	{
-		A2UnsubscribeNetVar(this, BallSettingsSubscription); // registry Unregister 0x1446f83f0 on the +0x388 handle
+		physicsSync->OnSleepTimeoutNative.Unbind();
 	}
+
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+
+	// CL 31419: unless quitting, the UAAConfig subscription entry (+0x410 / +0x418 / +0x41C) is released here; the shim keeps none
+	// (CODE_DEVIATIONS D-31419-CONFIG).
 
 	if (UA2ReplaySystem* ReplaySystem = GetWorld()->GetSubsystem<UA2ReplaySystem>()) // 0x1453d78b0
 	{
@@ -424,6 +434,14 @@ void ADiscEntity::ForceUpdate()
 	}
 }
 
+// AA2PhysicsSyncHelper 0x1454d62c0 (non-reflected; file helper here as in UA2PhysicsSync.cpp, which inlines the same body)
+static void SetPhysicsSyncHelperSimulationEnabled(AA2PhysicsSyncHelper* Helper, bool bEnabled)
+{
+	Helper->PropMovement->bSimulationEnabled = bEnabled;
+	Helper->PropMovement->bShouldUpdate = bEnabled;
+	Helper->SphereComp->SetActive(bEnabled, false);
+	Helper->PropMovement->SetComponentTickEnabled(bEnabled);
+}
 // CL 31419 0x14556b920 (UGrabbableComponent helper, non-UFUNCTION; name INFERRED): both grabbers let go (GrabberRef +0x280 first,
 // 0x14552c920; then Grabber +0x278, ForceRelease 0x1455b0c50), then the grabbable is marked frozen (+0x273, push-model rep index 18).
 static void FreezeGrabbable(UGrabbableComponent* Grabbable)
@@ -453,7 +471,7 @@ void ADiscEntity::Freeze(bool hideOutline, bool freezeGrabbable)
 	if (bIsHeartBall) // +0x5BC
 	{
 		SetActorHiddenInGame(true); // vtable +0x360
-		bOutlineVisible = false;    // +0x305
+		SetVisibilityOfDiscComponents(false); // inlined 0x144a32730: +0x305
 	}
 	GetWorld(); // 0x1434fbf50, result unused in shipping
 	MovementComponent->Velocity = FVector::ZeroVector; // +0xC0
@@ -625,15 +643,31 @@ void ADiscEntity::OnRep_IsFrozen()
 // impl 0x145407f60
 void ADiscEntity::OnRep_IsPooled()
 {
-	if (bIsPooled)
+	// CL 31419 body
+	if (bIsPooled) // +0x3F5
 	{
-		MovementComponent->bSimulationEnabled = false;
-		MovementComponent->bShouldUpdate = false;
-		if (bIsHeartBall)
+		MovementComponent->bSimulationEnabled = false; // +0x568 -> +0x25C bit 2
+		MovementComponent->bShouldUpdate = false;      // +0x122
+		if (bIsHeartBall) // +0x5BC
 		{
-			SetHidden(true);
-			SetVisibilityOfDiscComponents(false);
-			SetActorEnableCollision(false);
+			SetActorHiddenInGame(true); // vtable +0x360
+			SetVisibilityOfDiscComponents(false); // inlined 0x144a32730: +0x305
+		}
+		GetWorld(); // 0x1434fbf50, result unused in shipping
+		SetVisibilityOfDiscComponents(false);
+		SetActorHiddenInGame(true);
+		ToggleSphereMeshBatching(false); // 0x1453694e0 (event FName 0x149d76aa8)
+		if (physicsSync != nullptr) // +0x598
+		{
+			physicsSync->SetComponentTickEnabled(false); // vtable +0x3D8
+			if (AA2PhysicsSyncHelper* Helper = physicsSync->physicsSyncHelper) // +0x1D8
+			{
+				SetPhysicsSyncHelperSimulationEnabled(Helper, false); // 0x1454d62c0
+			}
+		}
+		if (UA2AudioSubsystem* Audio = GetWorld()->GetSubsystem<UA2AudioSubsystem>()) // 0x1453d7830
+		{
+			Audio->UnregisterSoundComponent(ballSoundComponent); // +0x580, tail jmp 0x14545b190
 		}
 	}
 	else
@@ -642,8 +676,22 @@ void ADiscEntity::OnRep_IsPooled()
 		MovementComponent->bShouldUpdate = true;
 		if (bIsHeartBall)
 		{
-			SetHidden(false);
-			SetActorEnableCollision(true);
+			SetActorHiddenInGame(false);
+		}
+		GetWorld(); // 0x1434fbf50, result unused in shipping
+		SetActorHiddenInGame(false);
+		ToggleSphereMeshBatching(true);
+		if (physicsSync != nullptr)
+		{
+			physicsSync->SetComponentTickEnabled(true);
+			if (AA2PhysicsSyncHelper* Helper = physicsSync->physicsSyncHelper)
+			{
+				SetPhysicsSyncHelperSimulationEnabled(Helper, true);
+			}
+		}
+		if (UA2AudioSubsystem* Audio = GetWorld()->GetSubsystem<UA2AudioSubsystem>())
+		{
+			Audio->RegisterSoundComponent(ballSoundComponent); // tail jmp 0x14544bfd0
 		}
 	}
 }
@@ -932,9 +980,8 @@ void ADiscEntity::OnBallSettingsChanged()
 	GrabOverride4FC = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::brakeStrengthWhileHolding));         // +0x5AC
 	GrabOverride508 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::thrusterBeginStrengthWhileHolding)); // +0x5B8
 	GrabOverride504 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::pushOffClampDeltaMulti));            // +0x5B4
-	GrabOverride4F8 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::ballHolderTerminalVelocity));        // +0x4F8
-	MovementComponent->MaxSpeed = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::maxSpeed));              // +0x4C8 -> +0x12C
-	MovementComponent->GlobalGravityScale = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::gravityScale)); // +0x4C8 -> +0x564
+	GrabOverride4F8 = *reinterpret_cast<const float*>(UA2Config::GetConfigValuePtr(this, A2ConfigKeys::ballHolderTerminalVelocity));        // +0x5A8
+	// CL 31419 0x14540c8a0 stops here: the CL 22284 maxSpeed / gravityScale writes to MovementComponent are gone.
 }
 // native thunk 0x14536c860
 void ADiscEntity::UpdateBallSettings(const FBallSettings& NewSettings)
@@ -1059,7 +1106,7 @@ void ADiscEntity::OnPoolObjectReturned()
 	if (bIsHeartBall) // +0x5BC
 	{
 		SetActorHiddenInGame(true); // vtable +0x360
-		bOutlineVisible = false;    // +0x305
+		SetVisibilityOfDiscComponents(false); // inlined 0x144a32730: +0x305
 	}
 	GetWorld(); // 0x1434fbf50, result unused in shipping
 	StopBallSound(); // inlined: ballSoundComponent (+0x580) vtable +0x618 Stop
@@ -1080,4 +1127,49 @@ void ADiscEntity::OnPoolObjectReturned()
 	OnBackInPool(); // 0x145369060 (ProcessEvent of FName 0x149d76a50)
 	SetActorLocationAndRotation(FVector(-10000000.0, -10000000.0, -10000000.0), FRotator::ZeroRotator, false, nullptr, ETeleportType::TeleportPhysics); // 0x14350ce60; rotation 0x1495cc3f8
 	SetActorHiddenInGame(true); // tail jmp vtable +0x360
+}
+
+// CL 31419 0x1454089e0 (non-reflected; name from its log text): bound to physicsSync->OnSleepTimeoutNative by BeginPlay.
+void ADiscEntity::OnSleepDestroy()
+{
+	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client)
+	{
+		UE_LOG(LogTemp, Error, TEXT("ADiscEntity::OnSleepDestroy() is being called without world authority!")); // LOGREC 0x148657058
+		return;
+	}
+	if (PlayerWhoSpawnedThisBall != nullptr) // +0x490
+	{
+		if (bIsHeartBall) // +0x5BC
+		{
+			return;
+		}
+		// still within 60 m of the player who spawned it
+		if (FVector::DistSquared(PlayerWhoSpawnedThisBall->GetActorLocation(), GetActorLocation()) <= 36000000.0) // 0x14865a088
+		{
+			return;
+		}
+	}
+	if (bIsFrozen) // +0x301
+	{
+		return;
+	}
+	if (Spawner == nullptr) // +0x3A8
+	{
+		if (IsValid(this))
+		{
+			Destroy(false, true); // 0x1434eda20
+		}
+		return;
+	}
+	if (bIsHeartBall)
+	{
+		Spawner->ResetHeartBall_Server_Implementation(); // tail jmp 0x145414180
+		return;
+	}
+	if (bIsPersonalBall) // +0x302
+	{
+		Spawner->KillPersonalBallUsingDisc(this); // tail jmp 0x1453fde10
+		return;
+	}
+	Spawner->DestroyBall(this); // inlined 0x1453f3700
 }

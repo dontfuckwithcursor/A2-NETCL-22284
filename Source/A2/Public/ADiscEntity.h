@@ -281,6 +281,8 @@ public:
 	void StopBallSound();
 	// shipping 0x145368b90[22284]: calls AOneillGravityActor::OnEnterGravityVolume(this) on every AOneillGravityActor in the world.
 	void EnterAllOneillGravityVolumes();
+	// CL 31419 0x1454089e0 (name from its log text): sleep-timeout handler bound to physicsSync->OnSleepTimeoutNative in BeginPlay.
+	void OnSleepDestroy();
 
 	// shipping 0x145373ae0[22284] (UA2ReplaySystem::TickRecording record filter; name inferred): IsValid(this), MovementComponent set,
 	// not hidden, not pooled.
