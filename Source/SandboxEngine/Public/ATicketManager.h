@@ -199,6 +199,12 @@ private:
 	void BroadcastWhitelistChanged();
 	// 0x144728CB0[22284]: UpdateTeamSizes and the UModuleState::OnTeamSizesUpdated handler (0x144719140[22284]). Name INFERRED.
 	void ApplyTeamSizes(const TArray<int32>& NewTeamSizes, TArray<int32> NewMaxTeamSizes);
+public: // called by ULoadedGameMode::SpawnTicketManager
+	// CL 31419 0x1447af3e0 (caller 0x1447c76e0). Name INFERRED. MaxTeamSizes = NewMaxTeamSizes; RequiredTicket grows by the change in the summed sizes.
+	void SetMaxTeamSizes(const TArray<int32>& NewMaxTeamSizes);
+	// CL 31419 0x1447c76e0 (caller ULoadedGameMode::SpawnTicketManager 0x14477df70). Name INFERRED.
+	void InitializeTeamSizes(const TArray<int32>& NewMaxTeamSizes);
+private:
 	// 0x1447dab10: called by ApplyTeamSizes. Name INFERRED.
 	void UpdateTeamColorPriority(const TArray<int32>& OldTeamSizes);
 };

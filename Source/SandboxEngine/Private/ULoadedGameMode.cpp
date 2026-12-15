@@ -51,6 +51,9 @@
 #include "UModuleState.h"
 #include "UModuleStateLuaAPI.h"
 #include "GameFramework/Actor.h"
+#include "ATicketManager.h"
+#include "NetVarMapView.h"
+#include "Net/Core/PushModel/PushModel.h"
 
 // native thunk 0x144786310
 void ULoadedGameMode::EnterImportanceVolume()
@@ -249,6 +252,44 @@ void ULoadedGameMode::OnProjectChanged()
 	}
 }
 
+// 0x14477df70. Name INFERRED.
+void ULoadedGameMode::SpawnTicketManager(const TMap<FName, float>& MaxTeamSizesConfig)
+{
+	if (SpawnedTicketManager != nullptr) // +0x70
+	{
+		return;
+	}
+	// shipping also builds an FActorSpawnParameters (Owner = slot, AlwaysSpawn) that is never used
+	UWorld* CurrentWorld = GetWorld(); // vtable +0x188
+	USceneComponent* SlotRoot = AttachedSlot->GetRootComponent(); // +0x390 -> +0x1B0
+	ATicketManager* Manager = CurrentWorld->SpawnActorDeferred<ATicketManager>(ATicketManager::StaticClass(),
+		SlotRoot != nullptr ? SlotRoot->GetComponentTransform() : FTransform::Identity, AttachedSlot, nullptr,
+		ESpawnActorCollisionHandlingMethod::AlwaysSpawn); // 0x143aaa9a0, deferred
+	if (Manager == nullptr)
+	{
+		return;
+	}
+	Manager->AttachToActor(AttachedSlot, FAttachmentTransformRules::KeepWorldTransform); // 0x1434e8360, rules 0x149653b00
+	SpawnedTicketManager = Manager;
+	SpawnedTicketManager->ModuleSlot = AttachedSlot; // +0x340
+	MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, ModuleSlot, SpawnedTicketManager); // 0x141e31d10, rep index 14
+	SlotRoot = AttachedSlot->GetRootComponent();
+	Manager->FinishSpawning(SlotRoot != nullptr ? SlotRoot->GetComponentTransform() : FTransform::Identity); // 0x1434f2b00
+
+	TArray<float> Values;
+	MaxTeamSizesConfig.GenerateValueArray(Values); // 0x14473a450
+	TArray<int32> Sizes;
+	for (float Value : Values)
+	{
+		Sizes.Add((int32)Value);
+	}
+	AttachedSlot->ModuleState->OnTicketManagerSpawned.Broadcast(SpawnedTicketManager); // slot +0x318, State +0x7C0 (inline broadcast)
+	SpawnedTicketManager->MaxTeamSizes.Empty(); // +0x3D8
+	SpawnedTicketManager->InitializeTeamSizes(Sizes); // 0x1447c76e0
+	GetWorld(); // shipping calls GetWorld here and discards the result
+	AttachedSlot->TicketManager = SpawnedTicketManager; // +0x438
+}
+
 // 0x1446eff30[22284]
 void ULoadedGameMode::OnRunningChanged()
 {
@@ -260,6 +301,27 @@ void ULoadedGameMode::OnRunningChanged()
 	const TArray<TObjectPtr<UPrefabComponent>> Prefabs = loadedPrefabs;
 	if (bRunning)
 	{
+		// CL 31419 gamemode start 0x144751be0, first block (the rest of that function is not transcribed, CODE_DEVIATIONS
+		// D-31419-GAMEMODE-START): with config TicketManagerSettings.MaxTeamSizes set, a server spawns the ticket manager.
+		if (ModuleState.IsValid()) // +0x2AC, 0x1413a27e0
+		{
+			UModuleState* State = ModuleState.Get();
+			TOptional<FNetVarRef> Settings = State->ConfigRef.FindLeaf(FName(TEXT("TicketManagerSettings"))); // +0xE8, 0x1446b9ff0
+			if (Settings.IsSet())
+			{
+				TOptional<FNetVarRef> MaxSizes = Settings.GetValue().FindLeaf(FName(TEXT("MaxTeamSizes")));
+				if (MaxSizes.IsSet())
+				{
+					UWorld* CurrentWorld = GetWorld(); // vtable +0x188
+					if (CurrentWorld == nullptr || CurrentWorld->GetNetMode() != NM_Client)
+					{
+						TNetVarMapView<float> View; // 0x14471f050
+						View.Ref = MoveTemp(MaxSizes.GetValue()); // 0x1446c8270
+						SpawnTicketManager(View.GetValues()); // 0x144761e60, 0x14477df70
+					}
+				}
+			}
+		}
 		// 0x1446cb2c0[22284] (the TicketManagerSettings / MaxTeamSizes push to the module state is done by UModuleState::InitNetVars here)
 		// all prefabs' data first (+0x290 pass, +0x2A8 pass), then every script's BeginPlay
 		for (UPrefabComponent* Prefab : Prefabs)

@@ -131,6 +131,13 @@ public:
 	uint8 Pad1C1[0x07] = {};                // +0x1C1
 	// +0x1C8 the batch being built (BeginBatch 0x144638ca0 creates it; Commit 0x1446716c0[22284] takes it; destroyed with 0x1446500a0[22284] by the dtor).
 	TUniquePtr<FNetVarBatch> CurrentBatch;  // +0x1C8
+	// (CL 31419) +0x210 the batches a nested BeginBatch 0x1446d1cf0 interrupted (pushed when bInBatch is already set), restored one by one
+	// by EndBatch 0x1446df5f0. Name INFERRED.
+	TArray<TUniquePtr<FNetVarBatch>> BatchStack;
+	// (CL 31419) +0x40F0 the finished batches (EndBatch 0x1446df5f0: one TSharedPtr each, MakeShared controller 0x18) waiting for the
+	// outermost EndBatch, which sends them all in order. The 31419 layout of this class is not transcribed (the offset asserts above are
+	// 22284-era and compiled out in editor builds); kept next to the batch members. Name INFERRED.
+	TArray<TSharedPtr<TUniquePtr<FNetVarBatch>, ESPMode::ThreadSafe>> FinishedBatches;
 	uint64 Unknown1D0 = 0;                  // +0x1D0 copied into each new batch's +0x00 (0x1446566b4[22284]). NOTE: zeroed by the ctor; no writer identified
 
 	// (bin0 helper #14) 0x144654780[22284]: applies one batch of NetVars operations (kinds 0/1/2, see FNetVarOp) when bIsReady, validating first that
@@ -143,9 +150,13 @@ public:
 	// (bin0 helper #14) 0x144638ca0: bInBatch = 1; CurrentBatch = a new batch {Unknown1D0, BatchId from FGuid::NewGuid() 0x1410fb490:
 	// (uint64(A) << 32) | B} (the previous one is destroyed). Name INFERRED.
 	void BeginBatch();
+	// (CL 31419) 0x1446df5f0 (this, ret): takes CurrentBatch, queues it on FinishedBatches, applies it here when this is the server; then
+	// restores the interrupted batch from BatchStack, or (outermost) clears bInBatch and sends every queued batch in order (endpoint slot
+	// +0x18). Returns the batch's first 16 bytes. Name INFERRED.
+	FNetVarBatchKey EndBatch();
 	// (bin0 helper #14) 0x1446716c0[22284] (this, ret): the LOCAL COMMIT. Returns {0, 0} unless bIsReady. BeginBatch, then per registered store
-	// (InstanceStores) the change collection 0x144657620[22284] on a temp root ref; then takes CurrentBatch (bInBatch = 0), applies it here when this
-	// is the server (U_Interface byte +0x38) and hands it to Endpoint->SendBatch (vslot 14). Returns the batch's first 16 bytes. Callers include
+	// (InstanceStores) the change collection 0x144657620[22284] on a temp root ref; then EndBatch 0x1446df5f0 (CL 31419 Commit 0x1446eb5e0; in
+	// 22284 the batch was applied and sent right here). Returns the batch's first 16 bytes. Callers include
 	// 0x14465d760[22284], 0x1446d9f20, 0x1446e5630, 0x14466aa70[22284], 0x1446e1af0[22284], 0x1453aa6e0[22284], 0x1454cab20[22284]. Name INFERRED.
 	FNetVarBatchKey Commit();
 	// (bin0 helper #14 / mc helper #39) 0x144657620[22284] (this, &Id): per-store STRUCTURAL change collection, called by Commit 0x1446717a7[22284] /

@@ -1108,6 +1108,34 @@ void ATicketManager::ApplyTeamSizes(const TArray<int32>& NewTeamSizes, TArray<in
 		}
 	}
 }
+// 0x1447af3e0. Name INFERRED.
+void ATicketManager::SetMaxTeamSizes(const TArray<int32>& NewMaxTeamSizes)
+{
+	int32 OldTotal = 0;
+	for (int32 Size : MaxTeamSizes) // +0x3D8
+	{
+		OldTotal += Size;
+	}
+	int32 NewTotal = 0;
+	for (int32 Size : NewMaxTeamSizes)
+	{
+		NewTotal += Size;
+	}
+	MaxTeamSizes = NewMaxTeamSizes;
+	RequiredTicket += (float)(NewTotal - OldTotal); // +0x378
+	MARK_PROPERTY_DIRTY_FROM_NAME(ATicketManager, RequiredTicket, this); // 0x141e31d10, rep index 16 (tail jump)
+}
+// 0x1447c76e0. Name INFERRED.
+void ATicketManager::InitializeTeamSizes(const TArray<int32>& NewMaxTeamSizes)
+{
+	if (MaxTeamSizes != NewMaxTeamSizes) // Num, then memcmp 0x14726a003
+	{
+		SetMaxTeamSizes(NewMaxTeamSizes); // 0x1447af3e0
+	}
+	UpdateTeamSizes();            // 0x1447dadd0
+	GenerateTeamDisplayStrings(); // 0x1447c0b90
+	bTicketManagerInitialized = true; // +0x328
+}
 // 0x1447dab10 (caller: ApplyTeamSizes). Name INFERRED. When a team goes from empty to occupied (or the other team empties), the
 // first verified holder of that team with a preferred team row decides its team's colors.
 void ATicketManager::UpdateTeamColorPriority(const TArray<int32>& OldTeamSizes)

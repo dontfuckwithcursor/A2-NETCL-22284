@@ -106,6 +106,8 @@ public:
 	// 0x1446f1500[22284] (BeginDestroy while loaded; also UGamemodesManager::RemoveSlot 0x144777950): slot state 8, clears IsLoaded / +0x11D,
 	// despawns every "objects" child, drops this listener's subscriptions (when attached), slot state 1. Name INFERRED.
 	void UnloadGamemode();
+	// CL 31419 0x14477df70 (caller: the gamemode start 0x144751be0). Name INFERRED. Spawns this gamemode's ticket manager on the attached slot once.
+	void SpawnTicketManager(const TMap<FName, float>& MaxTeamSizesConfig);
 	// shipping +0x328 (non-reflected): set at the end of AttachToSlot 0x1446ee2e0[22284], gates the UnregisterAll in UnloadGamemode. Name INFERRED.
 	bool bAttachedToSlot = false;
 };

@@ -551,9 +551,13 @@ void UNetVarSystem::BeginDestroy()
 	Super::BeginDestroy(); // 0x14138a8e0[22284]
 }
 
-// 0x144638ca0 (bin0 helper #14, pedis)
+// 0x1446d1cf0 (CL 31419; 0x144638ca0 in 22284): a batch begun inside another one pushes the open batch (+0x208) on BatchStack (+0x210).
 void UNetVarSystem::BeginBatch()
 {
+	if (bInBatch) // +0x200
+	{
+		BatchStack.Add(MoveTemp(CurrentBatch)); // 0x140fc53b0 growth; +0x208 nulled
+	}
 	bInBatch = true;
 	const FGuid Guid = FGuid::NewGuid(); // 0x1410fb490
 	const uint64 BatchId = (uint64(Guid.A) << 32) | uint64(Guid.B);
@@ -567,7 +571,7 @@ FNetVarBatchKey UNetVarSystem::Commit()
 	{
 		return FNetVarBatchKey();
 	}
-	BeginBatch(); // 0x144638ca0
+	BeginBatch(); // 0x1446d1cf0
 	for (FNetVarStore* Store : InstanceStores)
 	{
 		// Same temp root ref as the ctor's: node {1, 0} of the store, registered through RefTracker 0x1446cc3a0, released by 0x1446f1400.
@@ -576,14 +580,34 @@ FNetVarBatchKey UNetVarSystem::Commit()
 		Root.Unknown41 = 1; // word 0x0100 at ref +0x40
 		CollectChanges(Root.Id); // 0x144657620[22284] (rdx = &Root + 0x20, 0x1446717a0[22284])
 	}
-	TUniquePtr<FNetVarBatch> Batch = MoveTemp(CurrentBatch);
-	bInBatch = false;
+	return EndBatch(); // 0x1446df5f0 (CL 31419 Commit 0x1446eb5e0)
+}
+
+// 0x1446df5f0 (CL 31419). The server applies each batch as it ends, but batches are only sent once the outermost one ends, in the order
+// they ended: a commit made while a batch is being applied (subscriptions fired by ApplyMessages' FlushDirty) is sent after that batch.
+FNetVarBatchKey UNetVarSystem::EndBatch()
+{
+	TUniquePtr<FNetVarBatch> Batch = MoveTemp(CurrentBatch); // +0x208
 	const FNetVarBatchKey Key{ Batch->Unknown00, Batch->BatchId }; // 16-byte copy (no null check)
+	TSharedPtr<TUniquePtr<FNetVarBatch>, ESPMode::ThreadSafe> Finished = MakeShared<TUniquePtr<FNetVarBatch>, ESPMode::ThreadSafe>(MoveTemp(Batch));
+	FinishedBatches.Add(Finished); // +0x40F0 (0x140fc56d0 growth)
 	if (bIsServer) // U_Interface_NetVarSystem +0x38
 	{
-		ApplyMessages(Batch); // 0x144654780[22284]
+		ApplyMessages(*Finished); // 0x1446cf860
 	}
-	Endpoint->SendBatch(MoveTemp(Batch)); // vslot 14 (+0x70)
+	if (BatchStack.Num() != 0) // +0x218
+	{
+		CurrentBatch = BatchStack.Pop(); // the element is nulled, removed (0x1446caac0) and the array shrunk (0x140fc5bc0)
+	}
+	else
+	{
+		bInBatch = false; // +0x200
+		TArray<TSharedPtr<TUniquePtr<FNetVarBatch>, ESPMode::ThreadSafe>> ToSend = MoveTemp(FinishedBatches);
+		for (const TSharedPtr<TUniquePtr<FNetVarBatch>, ESPMode::ThreadSafe>& Item : ToSend)
+		{
+			Endpoint->SendBatch(MoveTemp(*Item)); // +0x4140, vtable +0x18 in 31419 (vslot 14 in 22284)
+		}
+	}
 	return Key;
 }
 
@@ -665,7 +689,7 @@ FNetVarBatchKey UNetVarSystem::CommitRef(const FNetVarRef& Ref)
 	{
 		return FNetVarBatchKey();
 	}
-	BeginBatch(); // 0x144638ca0
+	BeginBatch(); // 0x1446d1cf0
 	for (FNetVarStore* Store : InstanceStores)
 	{
 		const FNetVarId RootId(Store, FNetVarLocalId(1, 0));
@@ -673,16 +697,8 @@ FNetVarBatchKey UNetVarSystem::CommitRef(const FNetVarRef& Ref)
 		Root.Unknown41 = 1;
 		CollectChanges(Root.Id); // 0x144657620[22284] (rdx = &Root + 0x20, 0x1446717a0[22284])
 	}
-	CollectValueUpdates(Ref.Id); // 0x1446719e0[22284] (Ref +0x20)
-	TUniquePtr<FNetVarBatch> Batch = MoveTemp(CurrentBatch);
-	bInBatch = false;
-	const FNetVarBatchKey Key{ Batch->Unknown00, Batch->BatchId };
-	if (bIsServer)
-	{
-		ApplyMessages(Batch); // 0x144654780[22284]
-	}
-	Endpoint->SendBatch(MoveTemp(Batch)); // vslot 14 (+0x70)
-	return Key;
+	CollectValueUpdates(Ref.Id); // 0x1446eb6f0 (Ref +0x20)
+	return EndBatch(); // 0x1446df5f0
 }
 
 // 0x1446719e0[22284] (mc helper #48; decomp scratchpad\mc48\k1.c:879). Shipping emits the body twice, once per value of bIsServer (+0x38, read on
@@ -702,7 +718,7 @@ void UNetVarSystem::CollectValueUpdates(const FNetVarId& Id)
 	const bool bWasInBatch = bInBatch; // +0x1C0
 	if (!bWasInBatch)
 	{
-		BeginBatch(); // 0x144638ca0
+		BeginBatch(); // 0x1446d1cf0
 	}
 	TArray<FNetVarPendingReplacement> Replacements;
 	Record->IsObject();                                        // vslot 2, result unused
@@ -726,13 +742,7 @@ void UNetVarSystem::CollectValueUpdates(const FNetVarId& Id)
 	}
 	if (!bWasInBatch)
 	{
-		bInBatch = false;
-		TUniquePtr<FNetVarBatch> Batch = MoveTemp(CurrentBatch);
-		if (bIsServer) // U_Interface_NetVarSystem +0x38
-		{
-			ApplyMessages(Batch); // 0x144654780[22284]
-		}
-		Endpoint->SendBatch(MoveTemp(Batch)); // vslot 14 (+0x70)
+		EndBatch(); // 0x1446df5f0 (31419 0x1446ebc5b), key discarded
 	}
 }
 
