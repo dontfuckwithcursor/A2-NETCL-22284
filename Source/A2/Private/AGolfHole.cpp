@@ -39,9 +39,10 @@ AGolfHole::AGolfHole(const FObjectInitializer& ObjectInitializer)
 	ParScore = 3;
 	PlayerCount = 0;
 
-	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
-	StartPlayingTrigger = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Starter Playing Trigger"));
-	StartPlayingTrigger->SetupAttachment(RootComponent);
+	RootScene = CreateDefaultSubobject<USceneComponent>(TEXT("RootScene")); // +0x2B0 (0x14542dad0)
+	SetRootComponent(RootScene); // 0x143510cc0
+	StartPlayingTrigger = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Starter Playing Trigger")); // +0x2B8
+	StartPlayingTrigger->SetupAttachment(RootScene);
 	StartPlayingTrigger->SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn")), true);
 }
 // CL 31419: AGolfHole no longer overrides PostInitializeComponents (slot 164 = AActor 0x143501260); the StartPlayingTrigger

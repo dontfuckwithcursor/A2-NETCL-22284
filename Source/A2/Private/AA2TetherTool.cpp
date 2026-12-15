@@ -23,6 +23,7 @@
 // NOTE:   0x145585300, AttachTether 0x1454a6c10[22284], ReleaseTether 0x1454c13c0[22284], ApplyTetherForce 0x1454ce130[22284], SetAdjustedMaxDistance 0x1454c7460[22284],
 // NOTE:   UpdateTracePreview 0x145569c60. Log category byte_1496D89F8 = LogTemp (Warning).
 #include "AA2TetherTool.h"
+#include "UA2SoundComponent.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "UGrabbableComponent.h"
@@ -58,6 +59,9 @@ AA2TetherTool::AA2TetherTool(const FObjectInitializer& ObjectInitializer)
 	TetherTracePreviewComponent = CreateDefaultSubobject<USceneComponent>(TEXT("TetherTracePreviewComponent"));
 	TetherTracePreviewComponent->SetupAttachment(RootComponent);
 	TetherTracePreviewComponent->SetHiddenInGame(true);
+
+	SoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("Sound")); // +0x348 (CL 31419)
+	SoundComponent->SetupAttachment(RootComponent); // 0x1437e2330
 }
 // vtable slot 62, shipping 0x14556e5d0
 void AA2TetherTool::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const

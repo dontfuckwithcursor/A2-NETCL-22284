@@ -26,6 +26,7 @@
 #include "UClientProgression.h"
 #include "Engine/World.h"
 #include "Components/BoxComponent.h"
+#include "UA2TouchInteractableVolumeComponent.h"
 
 // shipping 0x1454e3e20 (ictor 0x1453330a0). Default ctor: AActor::AActor() 0x1434e0cc0 is called with `this` only.
 AA2ProgressionButtonActor::AA2ProgressionButtonActor()
@@ -45,8 +46,9 @@ AA2ProgressionButtonActor::AA2ProgressionButtonActor()
 	ButtonBoxComponent->SetCollisionProfileName(FName(TEXT("OverlapOnlyPawn"))); // vslot 231 (+0x738), bUpdateOverlaps = true
 	ButtonBoxComponent->SetGenerateOverlapEvents(false);                       // 0x143796f90, edx = 0
 
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ProgressionButtonSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("ProgressionButtonSound"));
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): ProgressionButtonSoundComponent->SetupAttachment(RootComponent);
+	// CL 31419: the 22284 "ProgressionButtonSound" component is gone; a touch volume takes its place.
+	TouchInteractableVolume = CreateDefaultSubobject<UA2TouchInteractableVolumeComponent>(TEXT("TouchInteractableVolume")); // +0x2E0
+	TouchInteractableVolume->SetupAttachment(RootComponent); // 0x1437e2330
 }
 // native thunk 0x145335440, impl 0x1454fdb80
 void AA2ProgressionButtonActor::OnLocalButtonBeginOverlap(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor, UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)

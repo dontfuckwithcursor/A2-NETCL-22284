@@ -60,7 +60,8 @@ AA2TimedQuestActor::AA2TimedQuestActor(const FObjectInitializer& ObjectInitializ
 	GlyphMeshComponent->SetupAttachment(RootComponent);
 	GlyphMeshComponent->QuestProgressComponent = QuestProgressComponent;
 
-	bReplicates = true;
+	CosmeticLoadout = CreateDefaultSubobject<UA2CosmeticLoadout>(TEXT("CosmeticLoadout")); // +0x2C8 (CL 31419)
+	// (the CL 31419 ctor does not touch bReplicates)
 }
 // slot 114, 0x1454ed2e0
 void AA2TimedQuestActor::BeginPlay()

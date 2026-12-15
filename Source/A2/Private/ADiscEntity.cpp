@@ -178,7 +178,7 @@ ADiscEntity::ADiscEntity()
 		UE_LOG(LogTemp, Error, TEXT("LODComponent Was null in constructor!"));
 	}
 
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): CosmeticLoadout = CreateDefaultSubobject<UA2CosmeticLoadout>(TEXT("CosmeticLoadout"));
+	// (CL 31419 ctor 0x1453e0680 creates no CosmeticLoadout subobject; the 22284 one is gone)
 
 	ballSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("BallSoundComponent"));
 	ballSoundComponent->SetupAttachment(sphereComponent);

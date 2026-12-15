@@ -23,6 +23,8 @@ AA2ProgressionButtonGlyphActor::AA2ProgressionButtonGlyphActor()
 	GlyphMeshComponent->SetCastShadow(false);                                 // 0x143796320 (+0x25C bit 7)
 	GlyphMeshComponent->SetGenerateOverlapEvents(false);                      // 0x143796f90
 	GlyphMeshComponent->LDMaxDrawDistance = 10000.0f;                         // +0x24C = 0x461C4000
+
+	CosmeticLoadout = CreateDefaultSubobject<UA2CosmeticLoadout>(TEXT("CosmeticLoadout")); // +0x2F8 (CL 31419)
 }
 // native thunk 0x144bfed90
 UA2CosmeticLoadout* AA2ProgressionButtonGlyphActor::GetCosmeticLoadout() const

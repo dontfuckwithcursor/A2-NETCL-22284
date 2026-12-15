@@ -16,6 +16,7 @@
 // NOTE: UpdateTicketHoldersList gets the PawnList member itself (raw-pointer view via ToRawPtrTArrayUnsafe + const_cast), as in shipping.
 // NOTE: left: ctor/BeginPlay/Tick (no virtuals decomp for this class yet).
 #include "AArenaModerationPanel.h"
+#include "UA2TouchInteractableVolumeComponent.h"
 #include "UPrefabComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -103,6 +104,8 @@ AArenaModerationPanel::AArenaModerationPanel()
 	LoadingBar->SetupAttachment(RootComponent);
 	WidgetComponent = CreateDefaultSubobject<UWidgetComponent>(TEXT("WidgetComponent")); // +0x328
 	WidgetComponent->SetupAttachment(RootComponent);
+	TouchInteractableVolume = CreateDefaultSubobject<UA2TouchInteractableVolumeComponent>(TEXT("TouchInteractableVolume")); // +0x358 (CL 31419)
+	TouchInteractableVolume->SetupAttachment(RootComponent); // 0x1437e2330
 	PrimaryActorTick.bCanEverTick = true; // +0x3A = (+0x3A & 0xF9) | 2
 	PrimaryActorTick.bStartWithTickEnabled = false;
 }
