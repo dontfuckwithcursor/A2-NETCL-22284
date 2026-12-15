@@ -38,6 +38,7 @@ public:
 	UPROPERTY(Instanced)
 	TObjectPtr<ULuauScriptComponent> luauComp; // 0x0358
 
+	virtual void BeginPlay() override; // 0x1447afca0
 	// slot 158, 0x1447d7670 (no Super call in shipping)
 	virtual void Tick(float DeltaSeconds) override;
 };

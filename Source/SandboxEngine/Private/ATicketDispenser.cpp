@@ -4,6 +4,7 @@
 // NOTE: Done: Tick (slot 158, 0x1447d7670). No native UFUNCTIONs.
 #include "ATicketDispenser.h"
 #include "Components/StaticMeshComponent.h"
+#include "UPrefabComponent.h"
 
 // slot 158, 0x1447d7670: spins the ticket visual while rotateTicket is set. Shipping does not call AActor::Tick.
 void ATicketDispenser::Tick(float DeltaSeconds)
@@ -24,4 +25,11 @@ void ATicketDispenser::Tick(float DeltaSeconds)
 ATicketDispenser::ATicketDispenser()
 {
 	PrimaryActorTick.bCanEverTick = true; // byte +0x3A |= 2
+}
+
+// 0x1447afca0
+void ATicketDispenser::BeginPlay()
+{
+	Super::BeginPlay(); // 0x1434e8890
+	objectPrefabComponent = FindComponentByClass<UPrefabComponent>(); // vtable +0x6F0 with UPrefabComponent::StaticClass(); +0x2C8
 }
