@@ -84,7 +84,7 @@ public:
 	virtual void BeginPlay() override;                                                   // 0x1453ec720
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;             // 0x1453f7ed0
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override; // 0x14541de40
-	virtual void SpawnBall(bool CanSpawnMany, const FVector& OverrideSpawnLocation) override; // slot 210, 0x1453c1d00[22284]
+	virtual void SpawnBall(bool CanSpawnMany, const FVector& OverrideSpawnLocation) override; // slot 211 in CL 31419 (thunk 0x14535e560 calls vtable +0x698), 0x1454189e0; CL 22284 slot 210 0x1453c1d00
 
 protected:
 	// non-reflected (shipping +0x728..+0x760), defaults from the ctor 0x14535b5d0

@@ -7,6 +7,8 @@
 #include "UGolfScoreboardWidget.generated.h"
 
 class UGolfScoreboardEntry;
+class UPanelSlot;
+struct FGolfPlayerScores;
 class UTextBlock;
 class UVerticalBox;
 
@@ -41,4 +43,14 @@ public:
 	TObjectPtr<UVerticalBox> ThisHoleList; // 0x0330
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<UVerticalBox> NotThisHoleList; // 0x0338
+
+	// Non-reflected (shipping 0x340..0x3E0): player id -> the slot of that player's entry in ThisHoleList / NotThisHoleList. Names INFERRED.
+	TMap<int32, UPanelSlot*> ThisHoleSlots;    // +0x340
+	TMap<int32, UPanelSlot*> NotThisHoleSlots; // +0x390
+
+	// 0x1455753b0 (UGolfScoreManagerComponent 0x145408fb0): one entry per player, in ThisHoleList when the player is on HoleNumber, else in
+	// NotThisHoleList; entries of players no longer listed are removed. Name INFERRED.
+	void UpdateScores(const TArray<FGolfPlayerScores>& PlayerScores, int32 HoleNumber);
+	// 0x145584240 (UGolfScoreManagerComponent 0x1454072c0): Par1..ParN set from Pars when 1 <= N <= 9. Name INFERRED.
+	void SetPars(TArray<int32> Pars);
 };

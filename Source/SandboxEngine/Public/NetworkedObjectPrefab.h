@@ -94,6 +94,9 @@ struct FNetworkedObjectPrefabData
 
 	FName PrefabType;                          // +0x00 FName of the "prefabType" string child (FName(Len, Data, FNAME_Add) 0x141149ae0)
 	uint64 Unknown08;                          // +0x08 copied by 0x1446bebc0[22284], zeroed by 0x1447474b0, not written by the decoder; use unknown
+	// TODO(ida31419 0x1447c1f80): CL 31419 stores an FGuid here (FGuid::Parse 0x1410fbde0 of the "idx" child, zero on failure) and the Luau
+	// components build their net event prefix as Guid.ToString(EGuidFormats::DigitsWithHyphens) (0x1410e9f00, e.g. UEventComponent slot 200
+	// 0x1453e9170). Still the CL 22284 string here; client and server both use it, so the event names agree within this build.
 	FString Idx;                               // +0x10 "idx" string: the prefab's id. Luau components prefix their net event names with it
 	FString Name;                              // +0x20 "name" (ImGui "Name")
 	FVector Position;                          // +0x30 "position" (ImGui "Position")

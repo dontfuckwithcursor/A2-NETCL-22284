@@ -37,4 +37,8 @@ public:
 	TObjectPtr<UTextBlock> Hole9; // 0x0328
 	UPROPERTY(Transient, Instanced)
 	TObjectPtr<UTextBlock> Total; // 0x0330
+
+	// 0x145583760 (UGolfScoreboardWidget 0x1455753b0): the name, one text per hole score and the total; a list whose last score is above
+	// 255 holds times (see UGolfScoreManagerComponent::OnPlayerScoreSeconds) shown as seconds. Name INFERRED.
+	void UpdateScores(FString Name, const TArray<int32>& Scores);
 };

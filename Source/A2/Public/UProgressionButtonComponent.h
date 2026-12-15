@@ -30,4 +30,6 @@ public:
 	virtual FLuauBehaviorMigrations LuauSlot191_GetMigrations() override;
 	// slot 192, 0x1454f8ca0 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
 	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
+	// slot 197, 0x145500080: Super, then OnServerDataChanged (+0x460) broadcast.
+	virtual void LuauSlot197_OnServerDataChanged() override;
 };

@@ -25,6 +25,13 @@ namespace RedCoinTimedQuest
 	TArray<uint8> LuauGuid(const FGuid& Guid);
 }
 
+// slot 197, 0x145500080
+void UProgressionButtonComponent::LuauSlot197_OnServerDataChanged()
+{
+	Super::LuauSlot197_OnServerDataChanged(); // 0x1447718a0
+	OnServerDataChanged.Broadcast(); // +0x460, 0x14322ca20
+}
+
 // native thunk 0x14538e440, impl 0x1454ff340
 void UProgressionButtonComponent::OnPressed()
 {

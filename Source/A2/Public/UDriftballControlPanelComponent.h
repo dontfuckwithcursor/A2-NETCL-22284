@@ -35,4 +35,7 @@ public:
 	void RestartButtonEmitNetEvent(); // thunk 0x145371fc0
 	UFUNCTION()
 	void RestartButtonOverlappedOnServer(); // thunk 0x145371fe0
+
+	// slot 200, 0x1453e8ef0: Super, then the two server listeners (prefab Idx + event suffix) for the restart and practice buttons.
+	virtual void LuauSlot200_BindGameData() override;
 };

@@ -128,6 +128,7 @@ public:
 	// slot 200 0x145391570[22284]: widget Setup, the three byte fields of gameData (layoutSettings / sharedStyles / tableData) subscribed and
 	// applied, the serverData copyFrom / copyId mirror registry, the widget cull distance, a redraw.
 	virtual void LuauSlot200_BindGameData() override;
+	virtual void LuauSlot201_UnbindNetVars() override; // slot 201, 0x1453efb00
 	virtual bool LuauSlot193_UpgradeObjectData(int32 NewVersion, FNetworkedObject* ObjectData, USandboxEngine* SandboxEngine) override; // slot 193, 0x145401ab0
 	virtual void LuauSlot198_BindServerData() override;                                                 // slot 198, 0x1453c0f40[22284]
 	virtual void LuauSlot204_BuildDefaults(FNetworkedObject* Defaults) override;                        // slot 204, 0x1453a6990[22284] (no Super call)

@@ -29,6 +29,7 @@ public:
 	UPROPERTY()
 	TArray<TObjectPtr<UGolfScoreboardComponent>> ScoreboardComponents; // 0x0450
 	TArray<FGolfPlayerScores> PlayerScores; // +0x460 (CL 31419, non-reflected)
+	TArray<FGolfPlayerScores> ReceivedPlayerScores; // +0x470 (CL 31419, non-reflected): game data "playerScores" as last read by OnPlayerScoresChanged. Name INFERRED.
 
 	UFUNCTION()
 	void MakeSurePlayerExists(int32 PlayerID, const FString& PlayerName); // thunk 0x14537a5b0
@@ -46,6 +47,15 @@ public:
 	void SetParValues(const TArray<int32>& ParValues); // thunk 0x14537ba80
 	// slot 192, 0x1453fac70 (CL 31419): registers the networked UPROPERTYs below with the class registry (FLuauBehaviorNetworkedProperties).
 	virtual void LuauSlot192_RegisterNetworkedProperties(FLuauBehaviorNetworkedProperties& Out) override;
+
+	virtual void LuauSlot200_BindGameData() override;                                       // slot 200, 0x1453e95f0
+	virtual void LuauSlot201_UnbindNetVars() override;                                      // slot 201, 0x1453efd10
+	virtual void LuauSlot203_ApplyDefaults(FNetworkedObject* Defaults, FNetworkedObject* Properties) override; // slot 203, 0x1453fe960
+
+	// 0x145408fb0: game data "playerScores" changed; the scores go to every scoreboard's widget. Name INFERRED.
+	void OnPlayerScoresChanged(const TArray<uint8>& Bytes);
+	// 0x1454072c0: game data "parData" changed; the pars go to every scoreboard's widget. Name INFERRED.
+	void OnParDataChanged(const TArray<uint8>& Bytes);
 
 	// 0x145421c30 (every mutator ends with it): PlayerScores serialized (FMemoryWriter, 0x1453d9230) into game data "playerScores". Name INFERRED.
 	void PushPlayerScores();

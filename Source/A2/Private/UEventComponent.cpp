@@ -152,6 +152,13 @@ void UEventComponent::LuauSlot200_BindGameData()
 	NetEventsManager->AddListener<uint64>(this, &UEventComponent::HandleMulticast, Prefix + TEXT("_EventComponent_Multicast")); // 0x1453e1ec0[22284]
 }
 
+// slot 201, 0x1453efb60: the net event listeners bound by slot 200 are removed, then Super.
+void UEventComponent::LuauSlot201_UnbindNetVars()
+{
+	GetWorld()->GetSubsystem<UNetEventsManager>()->RemoveObjectListeners(this); // +0xA0 / 0x14370bda0, 0x14473bc00, 0x1446f85d0
+	Super::LuauSlot201_UnbindNetVars(); // 0x1447534f0
+}
+
 void UEventComponent::HandleServerData(TArray<uint8> Data)
 {
 	ServerEventData.Broadcast(EventDataToLuaRef(GetWorld(), Data)); // +0x460

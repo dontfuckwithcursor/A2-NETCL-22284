@@ -33,4 +33,9 @@ public:
 
 	UFUNCTION()
 	void GetTicketManager(); // thunk 0x145357630
+
+	virtual void LuauSlot199_OnPrefabEvent() override;   // slot 199, 0x14540df20
+	virtual void LuauSlot201_UnbindNetVars() override;   // slot 201, 0x1453ef9b0
+	// shipping +0x478 (non-reflected): the binding on Slot->ModuleState->OnTicketManagerSpawned (UModuleState +0x7C0). Name INFERRED.
+	FDelegateHandle TicketManagerSpawnedHandle;
 };

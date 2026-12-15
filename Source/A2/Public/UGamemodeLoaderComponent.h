@@ -15,4 +15,5 @@ class A2_API UGamemodeLoaderComponent : public ULuauBehavior
 
 public:
 	UGamemodeLoaderComponent(); // ctor 0x1453e3400
+	virtual FLuauBehaviorTypeDefinitions LuauSlot205_GetLuauTypeDefinitions() override; // slot 205, 0x1453709a0
 };

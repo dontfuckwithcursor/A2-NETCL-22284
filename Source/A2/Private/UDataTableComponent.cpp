@@ -65,6 +65,7 @@
 #include "NetworkedVariable.h"
 #include "U_Interface_NetVarSystem.h"
 #include "UNetVarSystem.h"
+#include "UNetVarsManager.h"
 #include "Engine/World.h"
 
 namespace DataTableBytes
@@ -573,6 +574,19 @@ void UDataTableComponent::LuauSlot204_BuildDefaults(FNetworkedObject* Defaults)
 		// (styles / cells blobs carry no version byte: 0x1453d9090 / 0x145361920 serialize the count straight away; "AAAAAA==" = no entries)
 		DataTableBytes::SerializeCells(Writer, NoCells);
 		AddBytes("default__tableData", Bytes);
+	}
+}
+
+// slot 201, 0x1453efb00: Super, then every subscription of this component is dropped.
+void UDataTableComponent::LuauSlot201_UnbindNetVars()
+{
+	Super::LuauSlot201_UnbindNetVars(); // 0x1447534f0
+	if (GetWorld() != nullptr) // vtable +0x188
+	{
+		if (UNetVarSystem* System = UNetVarsManager::Get(GetWorld())->netVarSystem) // 0x1446e0de0, +0x58
+		{
+			System->SubscriptionRegistry->UnregisterAll(this); // +0x80, 0x1446f7fe0
+		}
 	}
 }
 
