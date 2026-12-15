@@ -181,9 +181,9 @@ FReplaySpectator MakeReplaySpectator(const FReplicatedTransformData& Transform, 
 // global 0x149d7c3e0
 UA2ReplaySystem* UA2ReplaySystem::Instance = nullptr;
 // 0x1454e57f0. Shipping inlines it in UA2ReplaySystem::Tick, UReplayBuffer::GetFrameAtTimestampCopy / GetFrameAtTimeSecondsCopy
-// and UInstantReplaySubsystem 0x145502150 (word 0x0A00 = {Interpolated 0, ReplayVersion 10}).
+// and UInstantReplaySubsystem. CL 31419 stores the word 0x0C00 = {Interpolated 0, ReplayVersion 12} (10 in CL 22284).
 FReplayFrame::FReplayFrame()
-	: ReplayVersion(10)
+	: ReplayVersion(12)
 	, GameVersion(FNetworkVersion::GetNetworkCompatibleChangelist()) // 0x14111c080
 {
 }

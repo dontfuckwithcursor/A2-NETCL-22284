@@ -2,13 +2,10 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145371030); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453d73a0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145427ef0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454e57f0): cited-game function CHANGED since CL 22284 (0x145454e10); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454e58c0): cited-game function CHANGED since CL 22284 (0x145454e60); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145455230); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145455300); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454e7aa0): cited-game function CHANGED since CL 22284 (0x145457110); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145457960); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145464400); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454f6de0): cited-game function CHANGED since CL 22284 (0x145465770); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454f6e90): cited-game function CHANGED since CL 22284 (0x145465af0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1454f7390): cited-game function CHANGED since CL 22284 (0x145466000); re-reconstruct from the 31419 binary
@@ -314,7 +311,7 @@ void SerializeReplayTeamColor(FArchive& Ar, FReplayTeamColor& TeamColor, uint8 R
 	}
 }
 
-// 0x145478020[22284] (FReplayPlayer.cpp). Transforms are serialized as raw 0x40-byte blocks (Ar.Serialize).
+// 0x145505c90 (FReplayPlayer.cpp). Transforms are serialized as raw 0x40-byte blocks (Ar.Serialize).
 void SerializeReplayPlayer(FArchive& Ar, FReplayPlayer& Player, uint8 ReplayVersion)
 {
 	switch (ReplayVersion)
@@ -325,19 +322,19 @@ void SerializeReplayPlayer(FArchive& Ar, FReplayPlayer& Player, uint8 ReplayVers
 	{
 		if (ReplayVersion == 1)
 		{
-			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :116
+			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :143
 			Ar << Player.PlayerId;
-			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :118
+			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :145
 			Player.PlayerName = FString("REPLAY");
 			bool bUnusedBool = false;
 			Ar << bUnusedBool;
-			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :122
+			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :149
 			uint8 UnusedByte;
 			Ar << UnusedByte;
-			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :125
+			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :152
 			Ar.Seek(Ar.Tell() + 10);
 			Ar.Serialize(&Player.Root, sizeof(FReplayTransform));
-			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :128
+			UE_LOG(LogA2ReplaySystem, Log, TEXT("POS: %lld"), Ar.Tell()); // :155
 		}
 		else
 		{
@@ -455,13 +452,67 @@ void SerializeReplayPlayer(FArchive& Ar, FReplayPlayer& Player, uint8 ReplayVers
 		Ar << Player.RoleColor;
 		SerializeReplayTeamColor(Ar, Player.PlayerColor, ReplayVersion);
 		break;
+	case 11:
+	case 12:
+	{
+		Ar << Player.PlayerId;
+		Ar << Player.PlayerName;
+		Ar << Player.bIsLocalPlayer;
+		Ar.Serialize(&Player.Root, sizeof(FReplayTransform));
+		Ar.Serialize(&Player.Head, sizeof(FReplayTransform));
+		Ar.Serialize(&Player.LeftHand, sizeof(FReplayTransform));
+		Ar.Serialize(&Player.RightHand, sizeof(FReplayTransform));
+		Ar << Player.Velocity;
+		Ar << Player.bLeftThrusterActive;
+		Ar << Player.bRightThrusterActive;
+		Ar << Player.bIsBraking;
+		Ar << Player.bIsBigBoosting;
+		Ar << Player.TeamIndex;
+		Ar << Player.bLeftClimbing;
+		Ar << Player.bRightClimbing;
+		Ar << Player.bLeftColliding;
+		Ar << Player.bRightColliding;
+		Ar << Player.bLeftSliding;
+		Ar << Player.bRightSliding;
+		Ar << Player.LocalClimbOffset;
+		Ar << Player.GrabbedByAnotherPlayerCounter;
+		Ar << Player.LeftHandPoseBits;
+		Ar << Player.RightHandPoseBits;
+		Ar << Player.CosmeticMeshMetadataName;
+		SerializeReplayCosmeticMaterialMetadata(Ar, Player.CosmeticMaterialMetadata, ReplayVersion); // 0x145505c30
+		Ar << Player.RoleColor;
+		// The team colour, inlined: the names go through a string both ways (ToString 0x14115cf10, FName 0x141149ae0).
+		Ar << Player.PlayerColor.Primary;
+		Ar << Player.PlayerColor.Secondary;
+		Ar << Player.PlayerColor.TeamLogoIndex;
+		FString TeamNameString = Player.PlayerColor.TeamName.ToString();
+		Ar << TeamNameString;
+		Player.PlayerColor.TeamName = FName(TeamNameString.Len(), TeamNameString.GetCharArray().GetData(), FNAME_Add);
+		FString TeamRowIdString = Player.PlayerColor.TeamRowId.ToString();
+		Ar << TeamRowIdString;
+		Player.PlayerColor.TeamRowId = FName(TeamRowIdString.Len(), TeamRowIdString.GetCharArray().GetData(), FNAME_Add);
+		Ar << Player.PartyId;
+		// The equipped items as strings (TArray<FString> operator<< 0x140fe4910), rebuilt as names.
+		TArray<FString> EquippedItemStrings;
+		for (const FName& Item : Player.EquippedItems)
+		{
+			EquippedItemStrings.Add(Item.ToString());
+		}
+		Ar << EquippedItemStrings;
+		Player.EquippedItems.Reset();
+		for (const FString& Item : EquippedItemStrings)
+		{
+			Player.EquippedItems.Add(FName(Item.Len(), Item.GetCharArray().GetData(), FNAME_Add));
+		}
+		break;
+	}
 	default:
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Unknown replay version (FReplayPlayer)")); // FReplayPlayer.cpp:399, record 0x14856bf70[22284]
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Unknown replay version (FReplayPlayer)")); // FReplayPlayer.cpp:481, record 0x148679b10
 		break;
 	}
 }
 
-// Inlined into 0x1454e7aa0 (FReplaySpectator.cpp)
+// 0x1455091d0 (FReplaySpectator.cpp; inlined into the frame serializer in CL 22284)
 void SerializeReplaySpectator(FArchive& Ar, FReplaySpectator& Spectator, uint8 ReplayVersion)
 {
 	switch (ReplayVersion)
@@ -472,6 +523,8 @@ void SerializeReplaySpectator(FArchive& Ar, FReplaySpectator& Spectator, uint8 R
 	case 8:
 	case 9:
 	case 10:
+	case 11:
+	case 12:
 		Ar << Spectator.PlayerId;
 		Ar << Spectator.PlayerName;
 		Ar << Spectator.bIsLocalPlayer;
@@ -479,12 +532,12 @@ void SerializeReplaySpectator(FArchive& Ar, FReplaySpectator& Spectator, uint8 R
 		Ar.Serialize(&Spectator.Transform, sizeof(FReplayTransform));
 		break;
 	default:
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Unknown replay version (FReplaySpectator)")); // FReplaySpectator.cpp:63, record 0x14856c120[22284]
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Unknown replay version (FReplaySpectator)")); // FReplaySpectator.cpp:66, record 0x148679cc0
 		break;
 	}
 }
 
-// 0x145477ca0[22284] (FReplayBall.cpp). Note: this one logs to LogTemp (0x1497f2c88), not LogA2ReplaySystem.
+// 0x145505900 (FReplayBall.cpp). Note: this one logs to LogTemp (0x1497f2c88), not LogA2ReplaySystem.
 void SerializeReplayBall(FArchive& Ar, FReplayBall& Ball, uint8 ReplayVersion)
 {
 	switch (ReplayVersion)
@@ -515,6 +568,8 @@ void SerializeReplayBall(FArchive& Ar, FReplayBall& Ball, uint8 ReplayVersion)
 		break;
 	case 9:
 	case 10:
+	case 11:
+	case 12:
 		Ar << Ball.Transform.Position;
 		Ar << Ball.Transform.Rotation;
 		Ar << Ball.Velocity;
@@ -526,17 +581,180 @@ void SerializeReplayBall(FArchive& Ar, FReplayBall& Ball, uint8 ReplayVersion)
 		Ar << Ball.Color2;
 		break;
 	default:
-		UE_LOG(LogTemp, Error, TEXT("Unknown replay version (FReplayBall)")); // FReplayBall.cpp:57, record 0x14856bad0[22284]
+		UE_LOG(LogTemp, Error, TEXT("Unknown replay version (FReplayBall)")); // FReplayBall.cpp:60, record 0x1486795d0
 		break;
 	}
 }
 
-// 0x1454e7aa0 (FReplayFrame.cpp)
+// Player, spectator and ball counts (one byte each) followed by the elements.
+static void SerializeReplayFramePlayers(FArchive& Ar, FReplayFrame& Frame)
+{
+	uint8 NumPlayers = (uint8)Frame.Players.Num();
+	Ar << NumPlayers;
+	Frame.Players.SetNum(NumPlayers); // 0x145511140
+	for (int32 Index = 0; Index < NumPlayers; ++Index)
+	{
+		SerializeReplayPlayer(Ar, Frame.Players[Index], Frame.ReplayVersion); // 0x145505c90
+	}
+}
+
+static void SerializeReplayFrameSpectators(FArchive& Ar, FReplayFrame& Frame)
+{
+	uint8 NumSpectators = (uint8)Frame.Spectators.Num();
+	Ar << NumSpectators;
+	Frame.Spectators.SetNum(NumSpectators); // 0x1455111f0
+	for (int32 Index = 0; Index < NumSpectators; ++Index)
+	{
+		SerializeReplaySpectator(Ar, Frame.Spectators[Index], Frame.ReplayVersion); // 0x1455091d0
+	}
+}
+
+static void SerializeReplayFrameBalls(FArchive& Ar, FReplayFrame& Frame)
+{
+	uint8 NumBalls = (uint8)Frame.Balls.Num();
+	Ar << NumBalls;
+	Frame.Balls.SetNum(NumBalls); // 0x145511040
+	for (int32 Index = 0; Index < NumBalls; ++Index)
+	{
+		SerializeReplayBall(Ar, Frame.Balls[Index], Frame.ReplayVersion); // 0x145505900
+	}
+}
+
+// 0x1454e7aa0 (FReplayFrame.cpp). Each frame starts with its size (uint16, patched after saving) and the version. CL 31419 writes
+// version 12, which also carries a 32-bit size after the version; the game state of versions 2-10 is read and dropped.
 FArchive& operator<<(FArchive& Ar, FReplayFrame& Frame)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	static std::decay_t<FArchive&> Stub{}; return Stub;
+	if (Ar.IsLoading() && Ar.AtEnd())
+	{
+		Frame.ReplayVersion = 0;
+		return Ar;
+	}
+
+	uint16 FrameSize = 0;
+	const int64 StartPosition = Ar.Tell();
+	if (StartPosition == -1)
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to get current position in archive")); // :36, record 0x148679700
+		return Ar;
+	}
+
+	Ar << FrameSize; // a placeholder when saving, patched below
+	if (FrameSize == 0 && Ar.IsLoading())
+	{
+		Frame.ReplayVersion = 0;
+		return Ar;
+	}
+
+	Ar << Frame.ReplayVersion;
+	switch (Frame.ReplayVersion)
+	{
+	case 1:
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Trying to read unsupported replay file version")); // :51, record 0x148679770
+		Frame.ReplayVersion = 0;
+		break;
+	case 2:
+	{
+		Ar << Frame.Time; // 0x141215dd0
+		FReplayGameState GameState; // 0x1454e8700, not kept
+		Ar << GameState;
+		Frame.GameVersion = 0;
+		SerializeReplayFramePlayers(Ar, Frame);
+		uint8 NumBalls = (uint8)Frame.Balls.Num();
+		Ar << NumBalls;
+		Frame.Balls.SetNum(NumBalls);
+		for (int32 Index = 0; Index < NumBalls; ++Index)
+		{
+			FReplayBall& Ball = Frame.Balls[Index];
+			Ar << Ball.Transform.Position; // 0x14108ceb0
+			Ar << Ball.Transform.Rotation; // 0x141302df0
+		}
+		break;
+	}
+	case 3:
+	case 4:
+	{
+		Ar << Frame.Time;
+		FReplayGameState GameState;
+		Ar << GameState;
+		Ar << Frame.GameVersion;
+		SerializeReplayFramePlayers(Ar, Frame);
+		SerializeReplayFrameBalls(Ar, Frame);
+		break;
+	}
+	case 5:
+	case 6:
+	case 7:
+	case 8:
+	case 9:
+	case 10:
+	{
+		Ar << Frame.Time;
+		FReplayGameState GameState;
+		Ar << GameState;
+		Ar << Frame.GameVersion;
+		SerializeReplayFramePlayers(Ar, Frame);
+		SerializeReplayFrameSpectators(Ar, Frame);
+		SerializeReplayFrameBalls(Ar, Frame);
+		break;
+	}
+	case 11:
+		Ar << Frame.Time;
+		Ar << Frame.GameVersion;
+		SerializeReplayFramePlayers(Ar, Frame);
+		SerializeReplayFrameSpectators(Ar, Frame);
+		SerializeReplayFrameBalls(Ar, Frame);
+		Ar << Frame.WorldTime;
+		break;
+	case 12:
+	{
+		int32 FullFrameSize = 0; // the 32-bit size, after the uint16 size and the version
+		Ar << FullFrameSize;
+		Ar << Frame.Time;
+		Ar << Frame.GameVersion;
+		SerializeReplayFramePlayers(Ar, Frame);
+		SerializeReplayFrameSpectators(Ar, Frame);
+		SerializeReplayFrameBalls(Ar, Frame);
+		Ar << Frame.WorldTime;
+		if (Ar.IsSaving())
+		{
+			const int64 EndPosition = Ar.Tell();
+			Ar.Seek(StartPosition + 3);
+			FullFrameSize = (int32)EndPosition - (int32)StartPosition;
+			Ar << FullFrameSize;
+			Ar.Seek(EndPosition);
+		}
+		break;
+	}
+	default:
+		if (Frame.ReplayVersion >= 0x80)
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Trying to read net var frame as replay frame: %d"), Frame.ReplayVersion); // :271, record 0x1486797f0
+		}
+		else
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Trying to read unsupported replay file version: %d"), Frame.ReplayVersion); // :275, record 0x148679878
+		}
+		Frame.ReplayVersion = 0;
+		break;
+	}
+
+	if (Ar.IsSaving())
+	{
+		const int64 EndPosition = Ar.Tell();
+		Ar.Seek(StartPosition);
+		FrameSize = (uint16)((uint16)EndPosition - (uint16)StartPosition);
+		Ar << FrameSize;
+		Ar.Seek(EndPosition);
+	}
+	else
+	{
+		const int32 ReadSize = (int32)(Ar.Tell() - StartPosition);
+		if (ReadSize != FrameSize)
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("Frame size mismatch, expected %d, got %d"), (int32)FrameSize, ReadSize); // :299, record 0x148679908
+		}
+	}
+	return Ar;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -718,11 +936,23 @@ void UReplayBuffer::TickPlayback(float DeltaTime)
 	}
 }
 
-// 0x145464400[22284]
+// CL 31419: inlined into UInstantReplaySubsystem::StartInstantReplay 0x145512b80 (ReplayBuffer.cpp:938); 0x145464400[22284].
 void UReplayBuffer::CopyFrom(const UReplayBuffer* Source)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (Source->bIsInMemory) // +0x2E9
+	{
+		bIsInMemory = true;
+		// Shipping builds a temporary copy of each array, then move-assigns it. Only Buffer (+0x68) and FramePositionList (+0x48) are
+		// copied: FrameTimestampList (+0x38) and NetVarChangePositionList (+0x58) are not (shipping behaviour; see UInstantReplaySubsystem.cpp).
+		Buffer = TArray<uint8>(Source->Buffer);
+		FramePositionList = TArray<uint32>(Source->FramePositionList);
+		StartTimestamp = Source->StartTimestamp; // +0x1E0
+		EndTimestamp = Source->EndTimestamp;     // +0x1E8
+	}
+	else
+	{
+		UE_LOG(LogA2ReplaySystem, Error, TEXT("Cannot copy from a file-based replay")); // ReplayBuffer.cpp:938, record 0x1486793a0
+	}
 }
 
 // 0x145505560 (ReplayBuffer.cpp:10-50). Position is in/out: on success it becomes the offset of the next frame.
@@ -1118,196 +1348,3 @@ bool UReplayBuffer::BuildFrameIndex(float MinFrameInterval)
 	PlaybackTimestamp = StartTimestamp;  // +0x1D8
 	return true;
 }
-
-
-#if 0 // CL 22284 reference (stubbed): these bodies did not compile against the CL 31419 layout
-// 0x1455114b0 (called from UA2PlayerEntity 0x145427ef0[22284]). Transforms from FReplicatedFrequentData; the head keeps the root position
-// and rotates by root * hmd (VectorQuaternionMultiply2 with Quat1 = root.rotation.Quaternion(), Quat2 = hmdRotation.Quaternion()).
-// Not copied: ping, CommsData, isShielding/isStunned, lowerBodyColliding, slide brake/paddling, bCanHoldBall, tackleGeneration,
-// headToFloorDistance, CurrentBigChinDistance, climbingActor, boostPercentage.
-void FReplayPlayer::SetFromReplicatedData(const FA2PlayerReplicatedDataFragment& Fragment)
-{
-	const FReplicatedFrequentData& Data = Fragment.FrequentData;
-	Root = FReplayTransform(Data.root);                                                         // +0x20
-	Head.Position = Data.root.position;                                                          // +0x60
-	Head.Rotation = Data.root.rotation.Quaternion() * Data.hmdRotation.Quaternion();             // +0x80
-	LeftHand = FReplayTransform(Data.leftHand);                                                  // +0xA0
-	RightHand = FReplayTransform(Data.rightHand);                                                // +0xE0
-	Velocity = Data.baseVelocity;                                                                // +0x120
-	bLeftThrusterActive = Data.leftThrusterActive;
-	bRightThrusterActive = Data.rightThrusterActive;
-	bIsBraking = Data.isBraking;
-	bIsBigBoosting = Data.isBigBoosting;
-	bLeftClimbing = Data.leftClimbing;
-	bRightClimbing = Data.rightClimbing;
-	bLeftColliding = Data.leftColliding;
-	bRightColliding = Data.rightColliding;
-	bLeftSliding = Data.leftSliding;
-	bRightSliding = Data.rightSliding;
-	LeftHandPoseBits = Data.leftHandPose;
-	RightHandPoseBits = Data.rightHandPose;
-	LocalClimbOffset = Data.localClimbOffset;                                                    // +0x168
-}
-// 0x145464400[22284]
-void UReplayBuffer::CopyFrom(const UReplayBuffer* Source)
-{
-	if (Source->bIsInMemory)
-	{
-		bIsInMemory = true;
-		// Shipping builds a temporary copy of each array, then move-assigns it. FrameTimestampList (+0x38) is NOT copied in shipping.
-		// NOTE (shipping behavior): so GetFrameAtTimestamp on the copy always returns false (0x145465bf5[22284]), and the instant replay
-		// (UInstantReplaySubsystem, the only caller) draws nothing. Reproduced on purpose; see UInstantReplaySubsystem.cpp.
-		Buffer = TArray<uint8>(Source->Buffer);
-		FramePositionList = TArray<uint32>(Source->FramePositionList);
-		KeyframeIndexList = TArray<uint32>(Source->KeyframeIndexList);
-		StartTimestamp = Source->StartTimestamp;
-		EndTimestamp = Source->EndTimestamp;
-	}
-	else
-	{
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Cannot copy from a file-based replay")); // ReplayBuffer.cpp:604, record 0x14856b870[22284]
-	}
-}
-
-// 0x1454e7aa0 (FReplayFrame.cpp)
-FArchive& operator<<(FArchive& Ar, FReplayFrame& Frame)
-{
-	if (Ar.IsLoading() && Ar.AtEnd())
-	{
-		Frame.ReplayVersion = 0;
-		return Ar;
-	}
-
-	uint16 FrameSize = 0;
-	const int64 StartPosition = Ar.Tell();
-	if (StartPosition == -1)
-	{
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Failed to get current position in archive")); // :36, record 0x14856bc00[22284]
-		return Ar;
-	}
-
-	Ar << FrameSize; // a placeholder when saving, patched below
-	if (FrameSize == 0 && Ar.IsLoading())
-	{
-		Frame.ReplayVersion = 0;
-		return Ar;
-	}
-
-	Ar << Frame.ReplayVersion;
-	switch (Frame.ReplayVersion)
-	{
-	case 1:
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Trying to read unsupported replay file version")); // :51, record 0x14856bcd0[22284]
-		Frame.ReplayVersion = 0;
-		break;
-	case 2:
-	{
-		Ar << Frame.Time; // 0x141215dd0
-		Ar << Frame.GameState;
-		Frame.GameVersion = 0;
-		uint8 NumPlayers = (uint8)Frame.Players.Num();
-		Ar << NumPlayers;
-		Frame.Players.SetNum(NumPlayers); // 0x145511140
-		for (int32 Index = 0; Index < NumPlayers; ++Index)
-		{
-			SerializeReplayPlayer(Ar, Frame.Players[Index], Frame.ReplayVersion);
-		}
-		uint8 NumBalls = (uint8)Frame.Balls.Num();
-		Ar << NumBalls;
-		Frame.Balls.SetNum(NumBalls); // 0x145483550[22284]
-		for (int32 Index = 0; Index < NumBalls; ++Index)
-		{
-			FReplayBall& Ball = Frame.Balls[Index];
-			Ar << Ball.Transform.Position;
-			Ar << Ball.Transform.Rotation;
-		}
-		break;
-	}
-	case 3:
-	case 4:
-	{
-		Ar << Frame.Time;
-		Ar << Frame.GameState;
-		Ar << Frame.GameVersion;
-		uint8 NumPlayers = (uint8)Frame.Players.Num();
-		Ar << NumPlayers;
-		Frame.Players.SetNum(NumPlayers);
-		for (int32 Index = 0; Index < NumPlayers; ++Index)
-		{
-			SerializeReplayPlayer(Ar, Frame.Players[Index], Frame.ReplayVersion);
-		}
-		uint8 NumBalls = (uint8)Frame.Balls.Num();
-		Ar << NumBalls;
-		Frame.Balls.SetNum(NumBalls);
-		for (int32 Index = 0; Index < NumBalls; ++Index)
-		{
-			SerializeReplayBall(Ar, Frame.Balls[Index], Frame.ReplayVersion);
-		}
-		break;
-	}
-	case 5:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 10:
-	{
-		Ar << Frame.Time;
-		Ar << Frame.GameState;
-		Ar << Frame.GameVersion;
-		uint8 NumPlayers = (uint8)Frame.Players.Num();
-		Ar << NumPlayers;
-		Frame.Players.SetNum(NumPlayers);
-		for (int32 Index = 0; Index < NumPlayers; ++Index)
-		{
-			SerializeReplayPlayer(Ar, Frame.Players[Index], Frame.ReplayVersion);
-		}
-		uint8 NumSpectators = (uint8)Frame.Spectators.Num();
-		Ar << NumSpectators;
-		Frame.Spectators.SetNum(NumSpectators); // 0x1455111f0
-		for (int32 Index = 0; Index < NumSpectators; ++Index)
-		{
-			SerializeReplaySpectator(Ar, Frame.Spectators[Index], Frame.ReplayVersion);
-		}
-		uint8 NumBalls = (uint8)Frame.Balls.Num();
-		Ar << NumBalls;
-		Frame.Balls.SetNum(NumBalls);
-		for (int32 Index = 0; Index < NumBalls; ++Index)
-		{
-			SerializeReplayBall(Ar, Frame.Balls[Index], Frame.ReplayVersion);
-		}
-		break;
-	}
-	default:
-		UE_LOG(LogA2ReplaySystem, Error, TEXT("Trying to read unsupported replay file version")); // :173, record 0x14856bd50[22284]
-		Frame.ReplayVersion = 0;
-		break;
-	}
-
-	if (Ar.IsSaving())
-	{
-		const int64 EndPosition = Ar.Tell();
-		Ar.Seek(StartPosition);
-		FrameSize = (uint16)((uint16)EndPosition - (uint16)StartPosition);
-		Ar << FrameSize;
-		Ar.Seek(EndPosition);
-	}
-	else
-	{
-		const int32 ReadSize = (int32)(Ar.Tell() - StartPosition);
-		if (ReadSize != FrameSize)
-		{
-			UE_LOG(LogA2ReplaySystem, Error, TEXT("Frame size mismatch, expected %d, got %d"), (int32)FrameSize, ReadSize); // :194, record 0x14856bd70[22284]
-			Frame.ReplayVersion = 0;
-		}
-	}
-	return Ar;
-}
-// 0x145455300[22284]: Position = Data.position, Rotation = Data.rotation.Quaternion() (0x1410a9780). Called by ADiscEntity's ball fill
-// 0x145371030[22284]; inlined three times in FReplayPlayer::SetFromReplicatedData 0x1455114b0.
-FReplayTransform::FReplayTransform(const FReplicatedTransformData& Data)
-	: Position(Data.position)
-	, Rotation(Data.rotation.Quaternion())
-{
-}
-#endif // CL 22284 reference (stubbed)

@@ -27,6 +27,8 @@
 #include "ASpectatorCameraManagerPawn.h"
 #include "ASpectatorRenderer.h"
 #include "UCameraLoader.h"
+#include "UA2ReplaySystem.h"
+#include "UReplayBuffer.h"
 #include "USpectatorCamera.h"
 #include "AA2TowBot.h"
 #include "ULoadedGameMode.h"
@@ -209,6 +211,24 @@ static FAutoConsoleCommand GA2SpectateCommand(TEXT("A2.Spectate"), TEXT("Switch 
 				(int32)It->bIsLocalPlayer, *GetNameSafe(It->GetOwner()));
 		}
 		UE_LOG(LogTemp, Warning, TEXT("A2Spectate: VR pawns=%d"), (int32)[World]{ int32 N = 0; for (TActorIterator<AVRPawn> It(World); It; ++It) { ++N; } return N; }());
+	}
+}));
+
+// Tooling: "A2.ReplayCheck" logs the live replay buffer (size, frame count) and decodes its newest frame.
+static FAutoConsoleCommand GA2ReplayCheckCommand(TEXT("A2.ReplayCheck"), TEXT("Log the live replay buffer and decode its newest frame"), FConsoleCommandDelegate::CreateLambda([]()
+{
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		UA2ReplaySystem* ReplaySystem = World != nullptr && Context.WorldType == EWorldType::PIE ? World->GetSubsystem<UA2ReplaySystem>() : nullptr;
+		if (ReplaySystem == nullptr || ReplaySystem->LiveBuffer == nullptr)
+		{
+			continue;
+		}
+		UReplayBuffer* Buffer = ReplaySystem->LiveBuffer;
+		const FReplayFrame Frame = Buffer->GetFrameAtTimestampCopy(Buffer->GetEndTime(), false);
+		UE_LOG(LogTemp, Warning, TEXT("A2ReplayCheck: duration=%.2f newest: version=%d players=%d spectators=%d balls=%d time=%s"),
+			Buffer->GetDurationSeconds(), (int32)Frame.ReplayVersion, Frame.Players.Num(), Frame.Spectators.Num(), Frame.Balls.Num(), *Frame.Time.ToString());
 	}
 }));
 
