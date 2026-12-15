@@ -241,9 +241,21 @@ void UA2PhysicsSync::BeginPlay()
 		PhysicsSyncRepData.position = Owner->GetActorLocation();
 	}
 
-	if (Owner->GetLocalRole() != ROLE_Authority)
+	// CL 31419: a rotation still at the packed identity (function-static 0x14547bf90 = CompressQuat(FQuat::Identity)) takes the
+	// owner's rotation (0x1410ad8b0 / 0x1410a9780, CompressQuat 0x145327f80).
+	static const uint32 PackedIdentity = ABallSimManager::CompressQuat(FQuat::Identity);
+	if (PhysicsSyncRepData.rotation.CompressedValue == PackedIdentity) // +0x108
 	{
-		OnRep_Data();
+		PhysicsSyncRepData.rotation.CompressedValue = ABallSimManager::CompressQuat(Owner->GetActorRotation().Quaternion());
+	}
+
+	if (Owner->GetLocalRole() == ROLE_Authority)
+	{
+		SendDataIfChanged(); // CL 31419 0x145483c30
+	}
+	else
+	{
+		OnRep_Data(); // 0x14547ee60
 	}
 }
 // vtable slot 119, shipping 0x145477380

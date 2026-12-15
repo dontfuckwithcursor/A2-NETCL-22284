@@ -112,6 +112,9 @@ public:
 
 	UPROPERTY()
 	TObjectPtr<UA2GameUserSettings> GameUserSettings; // 0x01E0
+	// CL 31419 +0x1B0 (non-reflected): row names of the ColorPreset items in the "BundleDefaultInventory" bundle; rebuilt by
+	// CacheDefaultColorPresets 0x1454f69c0 from OnWorldBeginPlay. Name INFERRED.
+	TArray<FName> DefaultColorPresets;
 
 	/** The single live instance (global 0x149d7c3e0, set by Initialize; read by 0x1454f3410). */
 	static UA2ReplaySystem* Instance;
@@ -119,6 +122,8 @@ public:
 	// USubsystem / UWorldSubsystem overrides
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override; // 0x1454fa1a0
 	virtual void OnWorldBeginPlay(UWorld& InWorld) override;                  // 0x1455010f0
+	/** CL 31419 0x1454f69c0 (name INFERRED): fills DefaultColorPresets from the item catalog. */
+	void CacheDefaultColorPresets();
 
 	/** 0x14547b2b0[22284]: RecordedBalls.Add(Ball). Name inferred. */
 	void RegisterBall(ADiscEntity* Ball);

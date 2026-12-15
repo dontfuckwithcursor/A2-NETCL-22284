@@ -84,7 +84,9 @@
 #include "ASpectatorCameraManagerPawn.h"
 #include "GameFramework/PlayerState.h"
 #include "UA2GameUserSettings.h"
-#include "UA2FeatureFlagSubsystem.h"
+#include "UA2FeatureFlagSubsystem.h"
+#include "UA2GameInstance.h"
+#include "Engine/DataTable.h"
 #include "UReplaySubsystemSettings.h"
 #include "Engine/Engine.h"
 #include "HAL/FileManager.h"
@@ -168,15 +170,15 @@ FReplayFrame::FReplayFrame()
 // 0x1454fa1a0. Shipping does not call Super::Initialize.
 void UA2ReplaySystem::Initialize(FSubsystemCollectionBase& Collection)
 {
-	LiveBuffer = NewObject<UReplayBuffer>(GetTransientPackage()); // 0x1412e75f0 / 0x1454513c0[22284]
-	LiveBuffer->InitInMemory(); // 0x14547ec30[22284]
+	LiveBuffer = NewObject<UReplayBuffer>(this); // CL 31419 0x1454e2630 (outer = this)
+	LiveBuffer->InitInMemory(); // 0x14550bd60
 	bInitialized = true;
 	Instance = this;
 
 	const FString ExePath = FPaths::ConvertRelativePathToFull(FString(FPlatformProcess::ExecutablePath())).Replace(TEXT("/"), TEXT("\\")); // 0x1411650a0 / 0x141113070 / 0x140fdb1c0
 	const FString IconPath = FString::Printf(TEXT("%s,0"), *ExePath);
 	const FString OpenCommand = FString::Printf(TEXT("\"%s\" -LoadReplay=\"%%1\""), *ExePath);
-	if (RegisterFileAssociation(FString(TEXT(".a2replay")), FString(TEXT("Orion Drift Replay")), OpenCommand, IconPath)) // 0x14547b300[22284]
+	if (RegisterFileAssociation(FString(TEXT(".a2replay")), FString(TEXT("Orion Drift Replay")), OpenCommand, IconPath)) // 0x145509860
 	{
 		UE_LOG(LogTemp, Log, TEXT("File association registered successfully.")); // :52, record 0x14856aa50[22284]
 	}
@@ -207,7 +209,8 @@ void UA2ReplaySystem::OnWorldBeginPlay(UWorld& InWorld)
 		ReplayFileSaveRate = 1.0f / GameUserSettings->ReplayFileSaveInterval; // +0x15C
 	}
 
-	bool bLoadedReplay = false;
+	CacheDefaultColorPresets(); // CL 31419 0x1454f69c0
+
 	UA2FeatureFlagSubsystem* FeatureFlags = GEngine->GetEngineSubsystem<UA2FeatureFlagSubsystem>(); // 0x1454254a0
 	if (!FeatureFlags)
 	{
@@ -222,16 +225,42 @@ void UA2ReplaySystem::OnWorldBeginPlay(UWorld& InWorld)
 			const FString ReplayPath = LoadReplayFlag.StringVal;
 			if (!ReplayPath.IsEmpty())
 			{
-				LoadReplay(ReplayPath); // 0x14546dce0[22284]
-				bLoadedReplay = true;
+				LoadReplay(ReplayPath); // inlined in CL 31419 (0x14550147c..0x1455014dc)
 			}
 		}
 	}
+	// CL 31419 no longer starts recording here when bRecordOnStartup is set (the CL 22284 tail is gone from 0x1455010f0).
+}
 
-	// Shipping reads bRecordOnStartup (+0x178) without a null check on GameUserSettings.
-	if (!bLoadedReplay && GameUserSettings->bRecordOnStartup)
+// CL 31419 0x1454f69c0 (only caller OnWorldBeginPlay; name INFERRED). Catalog = the game instance's item catalog (0x14543fdf0).
+// Like shipping, an entry whose catalog row or item metadata does not resolve is dereferenced unchecked.
+void UA2ReplaySystem::CacheDefaultColorPresets()
+{
+	DefaultColorPresets.Reset(); // +0x1B0, Num = 0 keeping the allocation (0x140ffeec0 only when Max != 0)
+	UA2GameInstance* GameInstance = GetWorld() ? Cast<UA2GameInstance>(GetWorld()->GetGameInstance()) : nullptr;
+	UDataTable* CatalogTable = GameInstance ? GameInstance->ItemCatalogMetadataTable.Get() : nullptr;
+	if (CatalogTable == nullptr)
 	{
-		StartRecordingToFile(GetNewReplayFileName()); // 0x145468100[22284] / 0x1447d4940
+		return;
+	}
+	const FA2CatalogItemMetadata* BundleItem = CatalogTable->FindRow<FA2CatalogItemMetadata>(FName(TEXT("BundleDefaultInventory")), TEXT(""), false); // 0x1446b2490
+	if (BundleItem == nullptr)
+	{
+		return;
+	}
+	const FA2OnlineBundleMetadata* Bundle = BundleItem->ItemMetadataHandle.TableRowHandle.GetRow<FA2OnlineBundleMetadata>(TEXT("")); // 0x1454e1680
+	if (Bundle == nullptr)
+	{
+		return;
+	}
+	for (const FA2ItemMetadataTableRowReference& Entry : Bundle->CatalogItems) // +0x58, 0x20-byte entries
+	{
+		const FA2CatalogItemMetadata* CatalogItem = Entry.TableRowHandle.GetRow<FA2CatalogItemMetadata>(TEXT(""));
+		const FA2ItemMetadataBase* Metadata = CatalogItem->ItemMetadataHandle.TableRowHandle.GetRow<FA2ItemMetadataBase>(TEXT("")); // 0x1446b3440
+		if (Metadata->ItemType == EA2ItemType::ColorPreset) // +0x20 == 3
+		{
+			DefaultColorPresets.Add(Entry.TableRowHandle.RowName);
+		}
 	}
 }
 // 0x14547b2b0[22284]
@@ -327,10 +356,10 @@ void UA2ReplaySystem::StopRecordingToFile()
 		NextReplayFileName = GetNewReplayFileName(); // +0x188
 	}
 }
-// 0x14546dce0[22284]
+// 0x14546dce0[22284] (inlined into OnWorldBeginPlay in CL 31419)
 void UA2ReplaySystem::LoadReplay(const FString& Path)
 {
-	UReplayBuffer* Replay = NewObject<UReplayBuffer>(GetTransientPackage());
+	UReplayBuffer* Replay = NewObject<UReplayBuffer>(this); // 0x1454e2630
 	Replay->LoadFromFile(Path, bInitialized, Unknown7C); // 0x14546d5e0[22284] (+0x78, +0x7C)
 	PlaybackReplays.Add(Replay);
 	Replay->bIsPlaying = true; // +0x2EA

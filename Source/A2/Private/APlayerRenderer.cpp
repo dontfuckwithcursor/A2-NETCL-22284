@@ -583,7 +583,7 @@ void APlayerRenderer::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		{
 			if (UNameTagSubsystem* NameTags = World->GetSubsystem<UNameTagSubsystem>()) // 0x145498130
 			{
-				NameTags->UnregisterNameTag(NameTagText); // 0x145404a80[22284]
+				NameTags->UnregisterNameTag(NameTagText); // 0x145492dc0
 			}
 		}
 	}
@@ -593,16 +593,26 @@ void APlayerRenderer::EndPlay(const EEndPlayReason::Type EndPlayReason)
 		AnimationSubsystem->UnregisterInstance(AnimationInstanceId, this); // 0x1453d19f0
 		bNonReflected_941 = false;                                         // +0x941
 	}
-	UA2CharacterSceneManagerComponent::UnregisterCharacterNoManager(this); // 0x145404200[22284]
+	UA2CharacterSceneManagerComponent::UnregisterCharacterNoManager(this); // 0x145492680
 	for (int32 i = 0; i < WearableComponentsPerSlot.Num(); ++i)
 	{
 		// Shipping checks WearableComponentsPerSlot[i] and the matching entry of the array at +0x998 (ItemIdsPerSlot).
 		if (WearableComponentsPerSlot[i] != nullptr && !ItemIdsPerSlot[i].IsNone())
 		{
-			WearableComponentsPerSlot[i]->ClearAnimationAttachment(); // 0x1453e7ac0[22284] (bin1 #13)
+			WearableComponentsPerSlot[i]->ClearAnimationAttachment(); // 0x1454769e0
 			UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(WearableComponentsPerSlot[i]);
 			ItemIdsPerSlot[i] = NAME_None;
 		}
+	}
+	// CL 31419: SetGhostMode(false) inlined (0x1454baf15..0x1454baf65)
+	if (bGhostActive) // +0x998
+	{
+		UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(GhostMeshComponent); // +0x990
+		const FA2ItemChassisMetadata* Chassis = static_cast<const FA2ItemChassisMetadata*>(UA2ItemManager::FindItemMetadata(this, ItemIdsPerSlot[0])); // 0x1446b3000
+		UA2CharacterSceneManagerComponent::RegisterCharacterNoManager(this, Chassis->LODDistances); // 0x145482160, item +0xC0
+		CurrentFadeValue = -1.0f; // +0x9A0
+		SetRendererVisibility(true, 0x3C); // 0x1454d5d40
+		bGhostActive = false;
 	}
 	UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(HeartBallProxy);
 	UA2GameObjectSceneManagerComponent::UnregisterGameObjectNoManager(RightRoller);

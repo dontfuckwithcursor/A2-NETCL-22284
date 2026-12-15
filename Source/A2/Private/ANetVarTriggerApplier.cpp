@@ -27,6 +27,9 @@ void ANetVarTriggerApplier::PostInitializeComponents()
 }
 
 // slot 114, 0x1453eb7e0
+// CL 31419 builds the layer in the UAAConfig block instead (0x1453d79b0 +0x58 -> 0x145304520, priority +0x2F8, the "root" child of the
+// loaded JSON 0x1446e5960 -> 0x1453058a0) and ApplyConfig hands it to 0x1453043e0. UAAConfig layers are not reconstructed
+// (CODE_DEVIATIONS D-31419-CONFIG), so this keeps the CL 22284 NetVars config layer.
 void ANetVarTriggerApplier::BeginPlay()
 {
 	Super::BeginPlay(); // 0x1434e8890

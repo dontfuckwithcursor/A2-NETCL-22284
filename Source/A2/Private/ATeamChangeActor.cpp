@@ -147,8 +147,8 @@ ATeamChangeActor::ATeamChangeActor()
 void ATeamChangeActor::BeginPlay()
 {
 	Super::BeginPlay(); // 0x1434e8890
-	GameInstance = GetWorld() != nullptr ? Cast<UA2GameInstance>(GetWorld()->GetGameInstance()) : nullptr; // +0x2A8, 0x14543fc30
-	if (TeamClearerCollider != nullptr) // +0x300 and every box below it
+	GameInstance = GetWorld() != nullptr ? Cast<UA2GameInstance>(GetWorld()->GetGameInstance()) : nullptr; // +0x2B0
+	if (TeamClearerCollider != nullptr) // +0x308 and every box below it
 	{
 		TeamClearerCollider->OnComponentBeginOverlap.AddUniqueDynamic(this, &ATeamChangeActor::TeamClearerOverlapped);
 		TArray<USceneComponent*> Children;
@@ -161,11 +161,12 @@ void ATeamChangeActor::BeginPlay()
 			}
 		}
 	}
-	if (TeamSwitcherMesh != nullptr) // +0x310
+	if (TeamSwitcherMesh != nullptr) // +0x318
 	{
 		TeamSwitcherMesh->OnComponentBeginOverlap.AddUniqueDynamic(this, &ATeamChangeActor::TeamSwitcherOverlapped);
+		TeamSwitcherMesh->OnComponentEndOverlap.AddUniqueDynamic(this, &ATeamChangeActor::TeamSwitcherEndOverlap); // CL 31419
 	}
-	if (InteriorOverlapCollider != nullptr) // +0x308
+	if (InteriorOverlapCollider != nullptr) // +0x310
 	{
 		InteriorOverlapCollider->OnComponentBeginOverlap.AddUniqueDynamic(this, &ATeamChangeActor::InteriorColliderOverlapped);
 		InteriorOverlapCollider->OnComponentEndOverlap.AddUniqueDynamic(this, &ATeamChangeActor::InteriorColliderEndOverlapped);
