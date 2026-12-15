@@ -243,7 +243,10 @@ FNetworkedObjectPrefabData* FNetworkedObjectPrefab::GetData()
 // 0x1447c1f80 (~0x710 bytes). Reads the cached children directly (no null checks, as shipping).
 void FNetworkedObjectPrefab::DecodeData()
 {
-	Data.Idx = IdxChild->Value; // FString::operator= 0x140fcf060
+	if (!FGuid::Parse(IdxChild->Value, Data.Idx)) // 0x1410fbde0; zero on failure
+	{
+		Data.Idx = FGuid();
+	}
 	Data.PrefabType = FName(PrefabTypeChild->Value.Len(), PrefabTypeChild->Value.GetCharArray().GetData(), FNAME_Add); // 0x141149ae0
 	Data.Name = NameChild->Value;
 	Data.Position = PositionChild->Value;

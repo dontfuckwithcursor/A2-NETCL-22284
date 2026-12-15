@@ -79,7 +79,7 @@ void UTeamChangeComponent::LuauSlot200_BindGameData()
 	UNetEventsManager* NetEventsManager = World != nullptr ? World->GetSubsystem<UNetEventsManager>() : nullptr; // 0x146712e20[22284]
 	if (NetEventsManager != nullptr && TeamChangeActor != nullptr && RootRef.Id.Store != nullptr)
 	{
-		const FString Prefix = GetPrefabNode(RootRef.Id)->GetData()->Idx; // 0x1447236c0[22284], data +0x10
+		const FString Prefix = GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens); // 0x1447236c0[22284], data +0x10
 		NetEventsManager->AddListener<int32>(TeamChangeActor.Get(), &ATeamChangeActor::TeamSwitcherOverlappedOnServer, Prefix + FString("_TeamChangeActor_SwitcherOverlap_OnServer"));
 		NetEventsManager->AddListener<int32>(TeamChangeActor.Get(), &ATeamChangeActor::TeamClearerOverlappedOnServer, Prefix + FString("_TeamChangeActor_ClearerOverlap_OnServer"));
 	}
@@ -123,7 +123,7 @@ void UTeamChangeComponent::HandleFiringClearerOverlapOnServer(int32 PlayerIndex)
 {
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	// <prefab Idx> (+0x260/+0x268 RootRef.Id -> GetData 0x1447236c0[22284], data +0x10) + suffix; SendEvent<int32> 0x145383720[22284]
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_TeamChangeActor_ClearerOverlap_OnServer"), PlayerIndex);
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_TeamChangeActor_ClearerOverlap_OnServer"), PlayerIndex);
 }
 
 // native thunk 0x1453aa360, impl 0x145441940
@@ -131,7 +131,7 @@ void UTeamChangeComponent::HandleFiringSwitcherOverlapOnServer(int32 PlayerIndex
 {
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	// <prefab Idx> (+0x260/+0x268 RootRef.Id -> GetData 0x1447236c0[22284], data +0x10) + suffix; SendEvent<int32> 0x145383720[22284]
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_TeamChangeActor_SwitcherOverlap_OnServer"), PlayerIndex);
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_TeamChangeActor_SwitcherOverlap_OnServer"), PlayerIndex);
 }
 
 // native thunk 0x1453abe30, impl 0x14544a1c0

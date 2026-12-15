@@ -25,7 +25,7 @@ void UDriftballControlPanelComponent::PracticeModeButtonEmitNetEvent()
 	// impl 0x14540de30 (also inlined into ADriftballControlPanel::PracticeButtonOverlapped)
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	const FString EventSuffix = FString("_DriftballControlPanel_PracticeModeButtonHit_OnServer"); // FString_Ansi
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix); // 0x1447236c0[22284], operator+ 0x140fd30a0, 0x14541f9d0
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + EventSuffix); // 0x1447236c0[22284], operator+ 0x140fd30a0, 0x14541f9d0
 }
 
 // native thunk 0x145371fc0
@@ -34,7 +34,7 @@ void UDriftballControlPanelComponent::RestartButtonEmitNetEvent()
 	// (also inlined into ADriftballControlPanel::RestartButtonOverlapped)
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	const FString EventSuffix = FString("_DriftballControlPanel_RestartButtonHit_OnServer"); // FString_Ansi
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix); // 0x1447236c0[22284], operator+ 0x140fd30a0, 0x14541f9d0
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + EventSuffix); // 0x1447236c0[22284], operator+ 0x140fd30a0, 0x14541f9d0
 }
 
 // native thunk 0x145371fe0
@@ -50,9 +50,9 @@ void UDriftballControlPanelComponent::LuauSlot200_BindGameData()
 	Super::LuauSlot200_BindGameData(); // 0x144751f70
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // +0xA0 / 0x14370bda0, 0x14473bc00
 	NetEventsManager->AddServerListener(this, &UDriftballControlPanelComponent::RestartButtonOverlappedOnServer,
-		GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_DriftballControlPanel_RestartButtonHit_OnServer")); // 0x1447c5130, 0x1453d9c40 (0x145408300)
+		GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_DriftballControlPanel_RestartButtonHit_OnServer")); // 0x1447c5130, 0x1453d9c40 (0x145408300)
 	NetEventsManager->AddServerListener(this, &UDriftballControlPanelComponent::PracticeButtonOverlappedOnServer,
-		GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_DriftballControlPanel_PracticeModeButtonHit_OnServer")); // (0x14540de20)
+		GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_DriftballControlPanel_PracticeModeButtonHit_OnServer")); // (0x14540de20)
 }
 
 // ctor 0x1453e2e80 (shipping; ULuauBehavior() 0x144748860 first)

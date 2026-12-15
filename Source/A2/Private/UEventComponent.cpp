@@ -58,7 +58,7 @@ void UEventComponent::EventCompleteWithDiscArgument(ADiscEntity* Disc)
 		// the disc's replicated handle (ReplicationBridge +0x4B0, 0x143eddfc0[22284]), masked to 60 bits, to "<idx>_EventComponent_Multicast"
 		UActorReplicationBridge* Bridge = UE::Net::FReplicationSystemUtil::GetActorReplicationBridge(Disc);
 		const uint64 Handle = Bridge != nullptr ? Bridge->GetReplicatedRefHandle(Disc).GetId() & 0x0FFFFFFFFFFFFFFFull : 0;
-		NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_EventComponent_Multicast"), Handle); // 0x145384750[22284]
+		NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_EventComponent_Multicast"), Handle); // 0x145384750[22284]
 #endif
 	}
 	else if (NetDriver != nullptr && NetDriver->GuidCache.IsValid())
@@ -94,7 +94,7 @@ void UEventComponent::TriggerEventWithInt(int32 IntegerArg)
 		UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 		const FString EventSuffix = FString("_EventComponent_OnServer"); // FString_Ansi
 		// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0); SendEvent<int32> 0x145383720[22284].
-		NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix, IntegerArg);
+		NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + EventSuffix, IntegerArg);
 	}
 }
 
@@ -116,7 +116,7 @@ void UEventComponent::SendLuaData(const FLuaRef& Ref, const TCHAR* Suffix)
 	Ref.Push();
 	LuauBinding::SerializeValue(Ref.L, -1, Data); // 0x14460cd40[22284] into a memory writer
 	lua_pop(Ref.L, 1);
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + FString(Suffix), Data); // 0x1453e4400[22284]
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString(Suffix), Data); // 0x1453e4400[22284]
 }
 
 namespace
@@ -145,7 +145,7 @@ void UEventComponent::LuauSlot200_BindGameData()
 	{
 		return;
 	}
-	const FString Prefix = GetPrefabNode(RootRef.Id)->GetData()->Idx;
+	const FString Prefix = GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens);
 	NetEventsManager->AddServerListener<TArray<uint8>>(this, &UEventComponent::HandleServerData, Prefix + TEXT("_EventComponent_OnServer_Data")); // 0x1453e3070[22284]
 	NetEventsManager->AddListener<TArray<uint8>>(this, &UEventComponent::HandleMulticastData, Prefix + TEXT("_EventComponent_Multicast_Data")); // 0x1453e2110[22284]
 	NetEventsManager->AddServerListener<int32>(this, &UEventComponent::HandleServerEvent, Prefix + TEXT("_EventComponent_OnServer")); // 0x1454392b0

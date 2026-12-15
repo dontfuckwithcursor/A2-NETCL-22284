@@ -128,7 +128,7 @@ void UPhysicalComponent::OverlapBegin(UPrimitiveComponent* OverlappedComponent, 
 				// Clone safety (deviation): shipping has no check; its prefab refs are always bound. Unbound level-placed components skip the send.
 				if (IsNetworkReady())
 				{
-					NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_PhysicalComponent_OnServer"), (int32)Pawn->PlayerIndex);
+					NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_PhysicalComponent_OnServer"), (int32)Pawn->PlayerIndex);
 				}
 			}
 		}
@@ -254,7 +254,7 @@ void UPhysicalComponent::LuauSlot200_BindGameData()
 	Super::LuauSlot200_BindGameData(); // 0x14477d6c0
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	NetEventsManager->AddServerListener<int32>(this, &UPhysicalComponent::HandleOverlapOnServer,
-		GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_PhysicalComponent_OnServer")); // 0x1453828c0[22284]
+		GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_PhysicalComponent_OnServer")); // 0x1453828c0[22284]
 }
 
 // slot 201, 0x1453e9970: drop this object's net-event listeners, then Super.

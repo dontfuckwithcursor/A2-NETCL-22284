@@ -181,7 +181,7 @@ namespace
 		UNetEventsManager* NetEventsManager = World != nullptr ? World->GetSubsystem<UNetEventsManager>() : nullptr; // 0x146712e20[22284]
 		if (NetEventsManager != nullptr && Component->RootRef.Id.Store != nullptr)
 		{
-			NetEventsManager->SendEvent(GetPrefabNode(Component->RootRef.Id)->GetData()->Idx + FString(Suffix), PlayerIndex);
+			NetEventsManager->SendEvent(GetPrefabNode(Component->RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString(Suffix), PlayerIndex);
 		}
 	}
 

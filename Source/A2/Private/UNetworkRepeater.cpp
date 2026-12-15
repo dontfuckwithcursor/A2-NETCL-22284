@@ -27,7 +27,7 @@ void UNetworkRepeater::LuauSlot200_BindGameData()
 {
 	Super::LuauSlot200_BindGameData();
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
-	NetEventsManager->AddServerListener(this, &UNetworkRepeater::HandleServerEvent, GetPrefabNode(RootRef.Id)->GetData()->Idx + FString("_OnServer")); // 0x1447236c0[22284]
+	NetEventsManager->AddServerListener(this, &UNetworkRepeater::HandleServerEvent, GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + FString("_OnServer")); // 0x1447236c0[22284]
 }
 
 // 0x145408300: ProcessMulticastDelegate (0x14322ca20) on +0x478.

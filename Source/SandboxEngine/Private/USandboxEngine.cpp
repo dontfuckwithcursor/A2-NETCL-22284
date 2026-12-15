@@ -693,10 +693,9 @@ AActor* USandboxEngine::SpawnPrefab(const FNetworkedObjectPrefabData& Data, cons
 		Behavior->ModuleSlot = Gamemode->AttachedSlot;     // +0x448
 	}
 	Prefab->ApplyData(Data); // 0x144766410
-	// shipping copies the data's FPrefabComponentID (+0x10) to NetworkGUId (+0xC0); the idx is the decoded GUID string here
-	FGuid::Parse(Data.Idx, Prefab->NetworkGUId.ID);
+	Prefab->NetworkGUId.ID = Data.Idx; // the data's GUID (+0x10) -> NetworkGUId (+0xC0)
 
-	objectMap.Add(Data.Idx, Prefab); // +0x380 (0x141850190); shipping also registers the prefab with the native runtime (0x14477da60)
+	objectMap.Add(Data.Idx.ToString(EGuidFormats::DigitsWithHyphens), Prefab); // +0x380 (0x141850190); shipping also registers the prefab with the native runtime (0x14477da60)
 	LODSystem->RegisterPrefab(Prefab); // 0x144775370
 	if (Script != nullptr)
 	{

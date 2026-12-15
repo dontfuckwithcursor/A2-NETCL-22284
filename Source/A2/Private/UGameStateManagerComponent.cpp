@@ -117,9 +117,9 @@ void UGameStateManagerComponent::LuauSlot200_BindGameData()
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	const FString EventSuffix = FString("_GameStateManager_BallHitEvent_Server");
 	// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0), passed by value to AddListener<int32> 0x145381ec0[22284].
-	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::BallHitEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix);
+	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::BallHitEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + EventSuffix);
 	const FString ScraprunSuffix = FString("_GameStateManager_ScraprunEvent_Server"); // 0x14865ad30
-	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::ScraprunEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx + ScraprunSuffix); // 0x1453d9600
+	NetEventsManager->AddListener<int32>(this, &UGameStateManagerComponent::ScraprunEvent_Multicast, GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + ScraprunSuffix); // 0x1453d9600
 }
 // slot 201, 0x14543acd0. The manager is fetched first; the listeners are removed unless the world is a client (no world counts as not a client).
 void UGameStateManagerComponent::LuauSlot201_UnbindNetVars()
@@ -167,7 +167,7 @@ void UGameStateManagerComponent::BallHitEvent_Server(int32 I)
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>();
 	const FString EventSuffix = FString("_GameStateManager_BallHitEvent_Server"); // FString_Ansi
 	// <prefab Idx> (GetData 0x1447236c0[22284], data +0x10) + suffix (operator+ 0x140fd30a0); SendEvent<int32> 0x145383720[22284].
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix, I);
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + EventSuffix, I);
 }
 
 // native thunk 0x1453750b0, impl 0x145438300
@@ -197,7 +197,7 @@ void UGameStateManagerComponent::ScraprunEvent_Server(int32 I)
 {
 	UNetEventsManager* NetEventsManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // 0x14473bc00
 	const FString EventSuffix = FString("_GameStateManager_ScraprunEvent_Server");
-	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx + EventSuffix, I); // 0x1453dafe0
+	NetEventsManager->SendEvent(GetPrefabNode(RootRef.Id)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens) + EventSuffix, I); // 0x1453dafe0
 }
 
 // native thunk 0x145376dc0, impl 0x145453ec0

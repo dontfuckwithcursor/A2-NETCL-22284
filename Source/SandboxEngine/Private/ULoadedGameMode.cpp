@@ -421,7 +421,7 @@ void ULoadedGameMode::OnObjectRemoved(const FNetVarRef& Child)
 	{
 		return;
 	}
-	const FString Idx = static_cast<FNetworkedObjectPrefab*>(Node)->GetData()->Idx;
+	const FString Idx = static_cast<FNetworkedObjectPrefab*>(Node)->GetData()->Idx.ToString(EGuidFormats::DigitsWithHyphens);
 	ObjectPrefabManagerSystem->DespawnPrefab(Idx, this);
 }
 
