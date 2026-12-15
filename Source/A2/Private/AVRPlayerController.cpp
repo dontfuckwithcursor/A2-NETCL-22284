@@ -213,9 +213,13 @@ AVRPlayerController::AVRPlayerController()
 // vtable slot 62, shipping 0x1455102c0[22284]
 void AVRPlayerController::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(AVRPlayerController, MothershipId);
-	DOREPLIFETIME(AVRPlayerController, MothershipToken);
+	// slot 62, 0x1455d3a40
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps); // APlayerController 0x143d156c0
+	FDoRepLifetimeParams Params;
+	Params.Condition = COND_OwnerOnly;
+	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(AVRPlayerController, MothershipId, Params); // 0x144000550
+	DOREPLIFETIME_WITH_PARAMS_FAST(AVRPlayerController, MothershipToken, Params);
 }
 
 // Button-combo matcher used by FVRDevComboListener (shipping 0x14550f150[22284]). Compares the low four bits of the left

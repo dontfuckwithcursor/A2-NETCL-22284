@@ -141,6 +141,7 @@ void UA2PlayerEntity::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutL
 	FDoRepLifetimeParams Params;
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(UA2PlayerEntity, FrequentDataReplicationOnly, Params);
+	DOREPLIFETIME_WITH_PARAMS_FAST(UA2PlayerEntity, ClimbingDataReplicationOnly, Params); // CL 31419 0x1454bd700
 	DOREPLIFETIME_WITH_PARAMS_FAST(UA2PlayerEntity, CosmeticsFragmentReplicationOnly, Params);
 }
 
