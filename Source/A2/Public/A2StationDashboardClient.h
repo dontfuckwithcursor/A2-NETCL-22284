@@ -30,7 +30,12 @@ namespace StationDashboardConstants
 		FString Url;
 		if (!FParse::Value(FCommandLine::Get(), TEXT("DashboardApiUrl="), Url, true))
 		{
+#if WITH_EDITOR
+			// CODE_DEVIATIONS D-31419-DASHBOARD-LOOPBACK: editor builds never contact the publisher's dashboard host by default.
+			Url = TEXT("http://127.0.0.1:78");
+#else
 			Url = TEXT("http://209.126.2.136:78");
+#endif
 		}
 		return Url;
 	}

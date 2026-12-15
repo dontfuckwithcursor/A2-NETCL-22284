@@ -17,6 +17,10 @@
 #include "UObject/UObjectGlobals.h"
 #include "Misc/CoreDelegates.h"
 #include "Components/SceneComponent.h"
+#include "Engine/World.h"
+#include "UObject/UObjectIterator.h"
+#include "UObject/UObjectHash.h"
+#include "UObject/Package.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogA2ForkCompat, Log, All);
 
@@ -165,6 +169,41 @@ void InjectForkProperties(bool bFinal)
 }
 }
 
+namespace
+{
+// Cooked Blueprint classes loaded into the editor keep CLASS_ReplicationDataIsSetUp with empty ClassReps / NetFields, so the
+// net driver builds an empty replication layout for them and asserts as soon as one is replicated (FRepLayout::InitFromClass,
+// RemoteRole index 4 into an empty Parents array). A class that has fewer records than its parent cannot be right: clear the
+// flag and let the engine rebuild them. Parents first. CODE_DEVIATIONS D-31419-COOKED-CLASSREPS.
+void RepairClassReplicationData(UClass* Class)
+{
+	if (Class == nullptr || Class->HasAnyClassFlags(CLASS_Native))
+	{
+		return;
+	}
+	UClass* SuperClass = Class->GetSuperClass();
+	RepairClassReplicationData(SuperClass);
+	if (SuperClass == nullptr || !Class->HasAnyClassFlags(CLASS_ReplicationDataIsSetUp))
+	{
+		return;
+	}
+	SuperClass->SetUpRuntimeReplicationData();
+	if (Class->ClassReps.Num() < SuperClass->ClassReps.Num())
+	{
+		Class->ClassFlags &= ~CLASS_ReplicationDataIsSetUp;
+		Class->SetUpRuntimeReplicationData();
+	}
+}
+
+void RepairAllClassReplicationData()
+{
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		RepairClassReplicationData(*It);
+	}
+}
+}
+
 class FA2ForkCompatModule : public IModuleInterface
 {
 public:
@@ -174,6 +213,32 @@ public:
 		// Retry once all startup modules are in (structs from modules that load later).
 		InjectForkProperties(false);
 		FCoreDelegates::OnAllModuleLoadingPhasesComplete.AddStatic(&InjectForkProperties, true);
+		// Classes come in with the world's packages or later; repair them before any of their actors can be replicated.
+		FWorldDelegates::OnPostWorldInitialization.AddLambda([](UWorld*, const UWorld::InitializationValues) { RepairAllClassReplicationData(); });
+		FCoreUObjectDelegates::OnAssetLoaded.AddLambda([](UObject* Object)
+		{
+			if (UClass* Class = Cast<UClass>(Object))
+			{
+				RepairClassReplicationData(Class);
+			}
+		});
+#if WITH_EDITOR
+		// Packages loaded after a world initialised (the client's map, streamed level instances, classes loaded on demand).
+		FCoreUObjectDelegates::OnEndLoadPackage.AddLambda([](const FEndLoadPackageContext& Context)
+		{
+			for (UPackage* Package : Context.LoadedPackages)
+			{
+				ForEachObjectWithPackage(Package, [](UObject* Object)
+				{
+					if (UClass* Class = Cast<UClass>(Object))
+					{
+						RepairClassReplicationData(Class);
+					}
+					return true;
+				}, false);
+			}
+		});
+#endif
 	}
 };
 IMPLEMENT_MODULE(FA2ForkCompatModule, A2ForkCompat)

@@ -32,13 +32,12 @@
 // (slot 84 0x144717af0, the UHT-generated ValidateGeneratedRepEnums, names it) but shipping never registers it.
 void UA2PlayerQuestComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
-	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(UA2PlayerQuestComponent, QuestProgression);
-	DOREPLIFETIME(UA2PlayerQuestComponent, bIsInitialized);
+	// slot 62, 0x14470a0e0
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps); // UActorComponent 0x14370a370
 	FDoRepLifetimeParams Params;
 	Params.Condition = COND_OwnerOnly;
 	Params.bIsPushBased = true;
+	DOREPLIFETIME_WITH_PARAMS_FAST(UA2PlayerQuestComponent, bIsInitialized, Params); // 0x144000550
 	DOREPLIFETIME_WITH_PARAMS_FAST(UA2PlayerQuestComponent, QuestProgression, Params);
 }
 

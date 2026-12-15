@@ -44,11 +44,7 @@ UGrabbableComponent::UGrabbableComponent()
 void UGrabbableComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
-	DOREPLIFETIME(UGrabbableComponent, bAllowPaddling);
-	DOREPLIFETIME(UGrabbableComponent, bIsFrozen);
-	DOREPLIFETIME(UGrabbableComponent, bDisableGrabbing);
-
-	FDoRepLifetimeParams Params;
+	FDoRepLifetimeParams Params; // 0x14556e950
 	Params.bIsPushBased = true;
 	DOREPLIFETIME_WITH_PARAMS_FAST(UGrabbableComponent, bIsFrozen, Params);
 	DOREPLIFETIME_WITH_PARAMS_FAST(UGrabbableComponent, bDisableGrabbing, Params);

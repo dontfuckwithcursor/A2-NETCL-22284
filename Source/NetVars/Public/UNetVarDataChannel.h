@@ -28,6 +28,8 @@ public:
 	virtual void ReceivedBunch( FInBunch& Bunch ) override;
 	// 0x1446f5ce0: UChannel::Tick, then sends the queued chunks as reliable bunches while the connection is ready.
 	virtual void Tick() override;
+	/** vtable slot 95: the shared `xor al, al; ret` body 0x140faaeb0, so the channel never leaves the connection's tick list. */
+	virtual bool CanStopTicking() const override { return false; }
 
 	// (gm helper #1) 0x144678060[22284]: bound to FNetVarConnection::SendData (BindUObject 0x144c66940). Splits Data into 5000-byte chunks, each
 	// prefixed with an "is last chunk" byte, queues them in PendingSends and deletes Data. Name inferred.

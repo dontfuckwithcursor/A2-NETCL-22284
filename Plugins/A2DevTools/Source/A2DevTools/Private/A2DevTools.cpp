@@ -11,6 +11,16 @@
 #include "Misc/CoreDelegates.h"
 #include "HAL/IConsoleManager.h"
 #include "Editor.h"
+#include "GameFramework/Actor.h"
+#include "Settings/LevelEditorPlaySettings.h"
+#include "EngineUtils.h"
+#include "AVRPawn.h"
+#include "UA2RollbackPlayer.h"
+#include "AAxGameState.h"
+#include "UVRPawnTickPool.h"
+#include "UNetVarsManager.h"
+#include "UNetVarSystem.h"
+#include "Engine/GameInstance.h"
 
 // Tooling: "A2.PIE" starts a Play-In-Editor session from the console / -ExecCmds (headless PIE smoke tests).
 static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
@@ -19,6 +29,76 @@ static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In
 	{
 		FRequestPlaySessionParams Params;
 		GEditor->RequestPlaySession(Params);
+	}
+}));
+
+// Tooling: "A2.PIE2" starts a two-player listen-server Play-In-Editor session in one process (headless multiplayer smoke tests).
+static FAutoConsoleCommand GA2Pie2Command(TEXT("A2.PIE2"), TEXT("Request a two-player listen-server Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
+{
+	if (GEditor)
+	{
+		ULevelEditorPlaySettings* Settings = DuplicateObject<ULevelEditorPlaySettings>(GetDefault<ULevelEditorPlaySettings>(), GetTransientPackage());
+		Settings->SetPlayNetMode(EPlayNetMode::PIE_ListenServer);
+		Settings->SetPlayNumberOfClients(2);
+		Settings->SetRunUnderOneProcess(true);
+		FRequestPlaySessionParams Params;
+		Params.EditorPlaySettings = Settings;
+		GEditor->RequestPlaySession(Params);
+	}
+}));
+
+// Tooling: "A2.RepCheck" logs every loaded actor class whose replication records come out empty (multiplayer diagnostics).
+static FAutoConsoleCommand GA2RepCheckCommand(TEXT("A2.RepCheck"), TEXT("Log actor classes with no replication records"), FConsoleCommandDelegate::CreateLambda([]()
+{
+	int32 Checked = 0;
+	for (TObjectIterator<UClass> It; It; ++It)
+	{
+		UClass* Class = *It;
+		if (!Class->IsChildOf(AActor::StaticClass()) || Class->HasAnyClassFlags(CLASS_Abstract | CLASS_NewerVersionExists))
+		{
+			continue;
+		}
+		++Checked;
+		Class->SetUpRuntimeReplicationData();
+		if (Class->ClassReps.Num() == 0)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2RepCheck: %s has no ClassReps (flags 0x%08x, super %s)"), *Class->GetPathName(), (uint32)Class->ClassFlags,
+				*GetNameSafe(Class->GetSuperClass()));
+		}
+	}
+	UE_LOG(LogTemp, Warning, TEXT("A2RepCheck: checked %d actor classes"), Checked);
+}));
+
+// Tooling: "A2.PawnDump" logs each PIE world's VR pawns (multiplayer movement diagnostics).
+static FAutoConsoleCommand GA2PawnDumpCommand(TEXT("A2.PawnDump"), TEXT("Log the VR pawns of every PIE world"), FConsoleCommandDelegate::CreateLambda([]()
+{
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		if (World == nullptr || Context.WorldType != EWorldType::PIE)
+		{
+			continue;
+		}
+		const AAxGameState* GameState = Cast<AAxGameState>(World->GetGameState());
+		const UVRPawnTickPool* Pool = World->GetSubsystem<UVRPawnTickPool>();
+		const UNetVarsManager* NetVars = World->GetGameInstance() ? World->GetGameInstance()->GetSubsystem<UNetVarsManager>() : nullptr;
+		UE_LOG(LogTemp, Warning, TEXT("A2PawnDump: net=%d gamestate=%s axtick=%d pool=%d worldbegun=%d gsbegun=%d gstick=%d repbegun=%d pending=%d netvarsready=%d synced=%d"),
+			(int32)World->GetNetMode(), *GetNameSafe(World->GetGameState()),
+			GameState ? (int32)GameState->AxTickFunction.IsTickFunctionRegistered() : -1, Pool ? Pool->Entries.Num() : -1,
+			(int32)World->GetBegunPlay(), GameState ? (int32)GameState->HasActorBegunPlay() : -1,
+			GameState ? (int32)GameState->PrimaryActorTick.IsTickFunctionRegistered() : -1,
+			World->GetGameState() ? (int32)World->GetGameState()->HasMatchStarted() : -1,
+			GameState ? (int32)GameState->bWorldReadyPending : -1,
+			(NetVars && NetVars->netVarSystem) ? (int32)NetVars->netVarSystem->bIsReady : -1, NetVars ? (int32)NetVars->IsClientDoneSyncing : -1);
+		for (TActorIterator<AVRPawn> It(World); It; ++It)
+		{
+			AVRPawn* Pawn = *It;
+			const UA2RollbackPlayer* Rollback = Pawn->RollbackPlayerComponent;
+			UE_LOG(LogTemp, Warning, TEXT("A2PawnDump: net=%d %s role=%d local=%d tick=%d ctrl=%s pos=%s rbpos=%s"),
+				(int32)World->GetNetMode(), *Pawn->GetName(), (int32)Pawn->GetLocalRole(), Pawn->IsLocallyControlled(), Pawn->IsActorTickEnabled(),
+				*GetNameSafe(Pawn->GetController()), *Pawn->GetActorLocation().ToString(),
+				Rollback ? *Rollback->State.Position.ToString() : TEXT("none"));
+		}
 	}
 }));
 
