@@ -42,6 +42,53 @@
 #include "UPrefabComponent.h"
 #include "USandboxEngine.h"
 #include "UObjectPrefabDefinition.h"
+#include "AMinimap.h"
+#include "UA2MinimapSubsystem.h"
+
+// Tooling: "A2.MinimapTest start|check" drives the minimap on the standalone PIE world: start = feed the first AMinimap the local pawn's
+// overlap (OnOverlapBegin with the pawn's root); check = log the minimap subsystem entries and the minimap's player renderers.
+static FAutoConsoleCommand GA2MinimapTestCommand(TEXT("A2.MinimapTest"), TEXT("Drive the minimap overlap on the local PIE pawn"), FConsoleCommandWithArgsDelegate::CreateLambda([](const TArray<FString>& Args)
+{
+	const bool bStart = Args.Num() > 0 && Args[0] == TEXT("start");
+	for (const FWorldContext& Context : GEngine->GetWorldContexts())
+	{
+		UWorld* World = Context.World();
+		if (World == nullptr || Context.WorldType != EWorldType::PIE)
+		{
+			continue;
+		}
+		APlayerController* PC = World->GetFirstPlayerController();
+		APawn* Pawn = PC ? PC->GetPawn() : nullptr;
+		TActorIterator<AMinimap> It(World);
+		if (!It || Pawn == nullptr)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2MinimapTest: net=%d no minimap or pawn"), (int32)World->GetNetMode());
+			continue;
+		}
+		AMinimap* Minimap = *It;
+		UA2MinimapSubsystem* Subsystem = World->GetSubsystem<UA2MinimapSubsystem>();
+		if (bStart)
+		{
+			Minimap->OnOverlapBegin(nullptr, Pawn, Cast<UPrimitiveComponent>(Pawn->GetRootComponent()), 0, false, FHitResult());
+		}
+		UE_LOG(LogTemp, Warning, TEXT("A2MinimapTest: net=%d %s %s tick=%d active=%d entries=%d renderers=%d perframe=%d"),
+			(int32)World->GetNetMode(), bStart ? TEXT("start") : TEXT("check"), *Minimap->GetName(), (int32)Minimap->IsActorTickEnabled(),
+			Subsystem ? Subsystem->ActiveMinimaps : -1, Subsystem ? Subsystem->Entries.Num() : -1, Minimap->PlayerRenderers.Num(), Minimap->EntitiesUpdatedPerFrame);
+		if (Subsystem)
+		{
+			for (const FA2MinimapEntry& Entry : Subsystem->Entries)
+			{
+				UE_LOG(LogTemp, Warning, TEXT("A2MinimapTest:   entry %s at %s local=%d party=%d friend=%d"), *Entry.PlayerName,
+					*Entry.Transform.GetTranslation().ToString(), (int32)Entry.bLocalPlayer, (int32)Entry.bParty, (int32)Entry.bFriend);
+			}
+		}
+		for (AActor* Renderer : Minimap->PlayerRenderers)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("A2MinimapTest:   renderer %s at %s (minimap at %s)"), *GetNameSafe(Renderer),
+				Renderer ? *Renderer->GetActorLocation().ToString() : TEXT("-"), *Minimap->GetActorLocation().ToString());
+		}
+	}
+}));
 
 // Tooling: "A2.PIE" starts a Play-In-Editor session from the console / -ExecCmds (headless PIE smoke tests).
 static FAutoConsoleCommand GA2PieCommand(TEXT("A2.PIE"), TEXT("Request a Play In Editor session"), FConsoleCommandDelegate::CreateLambda([]()
