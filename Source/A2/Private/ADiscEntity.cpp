@@ -126,8 +126,8 @@ struct FDiscNavigationRelevanceAccess : public UActorComponent
 };
 ADiscEntity::ADiscEntity()
 {
-	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.bStartWithTickEnabled = true;
+	PrimaryActorTick.bCanEverTick = false;          // CL 31419 0x1453e0680: +0x3A &= ~6
+	PrimaryActorTick.bStartWithTickEnabled = false;
 	bReplicates = true;
 	NetCullDistanceSquared = 10000000000.f;
 	NetUpdateFrequency = 10.f;

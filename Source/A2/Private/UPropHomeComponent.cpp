@@ -47,9 +47,13 @@ namespace
 // 0x145466b00
 UPropHomeComponent::UPropHomeComponent()
 {
-	disablePhysicsOnReset = true;
-	PrimaryComponentTick.bCanEverTick = true;
-	SetIsReplicatedByDefault(true);
+	// CL 31419 ctor 0x145466b00 (no SetIsReplicatedByDefault)
+	bShouldBeTicking = true;        // +0xA8
+	disablePhysicsOnReset = true;   // +0xE0
+	bUseOutOfBoundsTimer = false;   // +0x16C
+	PrimaryComponentTick.bCanEverTick = true;           // +0x42 = (+0x42 & ~4) | 2
+	PrimaryComponentTick.bStartWithTickEnabled = false;
+	PrimaryComponentTick.TickInterval = 1.0f;           // +0x44
 	distanceMode = EPropHomeDistanceMode::FromStart;
 	homePoint = FVector::ZeroVector;
 	homeActor = nullptr;
@@ -62,20 +66,26 @@ UPropHomeComponent::UPropHomeComponent()
 	outOfBoundsTimer = 3.0f;
 	releasedTimer = -1.0f;
 }
-// slot 118, 0x1453df510[22284]
+// slot 118, 0x14546ee20 (CL 31419: clients skip it; rotations are recorded too; the TickInterval store moved to the ctor)
 void UPropHomeComponent::BeginPlay()
 {
 	Super::BeginPlay(); // 0x1436f9ba0
-	startingPoint = GetOwner()->GetActorLocation();
-	if (distanceMode == EPropHomeDistanceMode::FromStaticActor && homeActor.Get())
+	if (GetWorld() != nullptr && GetWorld()->GetNetMode() == NM_Client) // +0xA0 / 0x14370bda0, 0x14402cf90
 	{
-		homePoint = homeActor->GetActorLocation();
+		return;
+	}
+	startingPoint = GetOwner()->GetActorLocation();    // +0xE8 (root +0x200, else ZeroVector)
+	startingRotation = GetOwner()->GetActorRotation(); // +0x100 (root rotation cache 0x1420ce6f0, else ZeroRotator)
+	if (distanceMode == EPropHomeDistanceMode::FromStaticActor && homeActor.Get() != nullptr) // +0xA9, +0x118
+	{
+		homePoint = homeActor.Get()->GetActorLocation();    // +0xB0
+		homeRotation = homeActor.Get()->GetActorRotation(); // +0xC8
 	}
 	else if (distanceMode == EPropHomeDistanceMode::FromStart)
 	{
 		homePoint = startingPoint;
+		homeRotation = startingRotation;
 	}
-	PrimaryComponentTick.TickInterval = 1.0f;
 }
 // slot 121, 0x1453fd440[22284]
 void UPropHomeComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)

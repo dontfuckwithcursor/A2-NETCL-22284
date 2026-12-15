@@ -27,7 +27,7 @@ static_assert(sizeof(UAxBatchRenderingManagerComponent) == 0xC0, "UAxBatchRender
 // 0x1454e6160
 UAxBatchRenderingManagerComponent::UAxBatchRenderingManagerComponent()
 {
-	PrimaryComponentTick.bCanEverTick = true; // +0x42 |= 2
+	PrimaryComponentTick.bCanEverTick = false; // CL 31419 0x1454e6160: +0x42 &= ~2
 }
 
 // slot 118, 0x1454ed780

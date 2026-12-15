@@ -114,7 +114,7 @@ AModuleSlot::AModuleSlot()
 	IsLiveSubModuleSlot = false;                           // word +0x448 = 0
 	IsADependency = false;
 
-	PrimaryActorTick.bCanEverTick = true; // +0x3A |= 2
+	PrimaryActorTick.bCanEverTick = false; // CL 31419 0x144747040: +0x3A &= ~2
 	bReplicates = false;                  // +0x63 &= ~0x08
 
 	Root = CreateDefaultSubobject<USceneComponent>("DefaultSceneRoot");

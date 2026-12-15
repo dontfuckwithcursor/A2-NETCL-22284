@@ -44,7 +44,8 @@ static_assert(sizeof(AGolfCup) == 0x2C0, "AGolfCup shipping size 0x2C0");
 // ctor 0x14542d850
 AGolfCup::AGolfCup()
 {
-	PrimaryActorTick.bCanEverTick = true; // or byte [this+0x3A], 2
+	PrimaryActorTick.bCanEverTick = false;          // CL 31419 0x14542d850: +0x3A &= ~6
+	PrimaryActorTick.bStartWithTickEnabled = false;
 
 	USceneComponent* Root = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(Root);

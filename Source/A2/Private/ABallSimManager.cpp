@@ -91,7 +91,7 @@ ABallSimManager::ABallSimManager()
 	SetRootComponent(Root);
 	bReplicates = true;
 	bAlwaysRelevant = true;
-	PrimaryActorTick.bCanEverTick = true;
+	PrimaryActorTick.bCanEverTick = false; // CL 31419 0x1454e4b40: +0x3A &= ~2 (AAxGameState::TickActor drives Tick, slot 158)
 
 	static ConstructorHelpers::FObjectFinder<UCurveFloat> RestitutionCurve(TEXT("UCurveFloat '/Game/Config/C_PropHitHandSpeedRestitutionCurve'"));
 	if (RestitutionCurve.Succeeded())
