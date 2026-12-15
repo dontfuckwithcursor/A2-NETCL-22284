@@ -37,6 +37,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "AModuleSlot.h"
 #include "UModuleState.h"
+#include "UModuleStateLuaAPI.h"
 #include "NetVarStore.h"
 #include "NetworkedVariable.h"
 #include "UTackleballScoreboardWidget.h"
@@ -259,13 +260,45 @@ void AScoreboard::Tick(float DeltaSeconds)
 		ScoreboardParentWidget->RepaintScoreboard(); // 0x14557cdc0
 	}
 }
-// native thunk 0x145392ac0
-// TODO(ida31419 stub): impl 0x1453f8cf0. Slot->ModuleState (+0x318)->LuaAPI (+0x90)->GetTeamColorsArray (0x1447615f0); team 0 / 1
-// Primary as FLinearColor (channels / 255, A = 255.0f) into FSlateColor for two non-reflected widget setters (0x1455820a0 home,
-// 0x14557fd40 away; not reconstructed), and, while no stored image URL is set (+0x2B0 / +0x2C0 empty), the logo index
-// (SetHome/AwayTeamImageByLogoIndex 0x145582870 / 0x145580520).
+// native thunk 0x145392ac0, impl 0x1453f8cf0
 void AScoreboard::FetchAndSetTeamColorsFromModuleState(const AModuleSlot* Slot) const
 {
+	if (Slot == nullptr || Slot->ModuleState == nullptr || Slot->ModuleState->LuaAPI == nullptr) // +0x318, +0x90
+	{
+		return;
+	}
+	const TArray<FTeamColor> TeamColors = Slot->ModuleState->LuaAPI->GetTeamColorsArray(); // 0x1447615f0
+	// Team colours go to the widget as specified colours: channels / 255, alpha 255.0f as in shipping.
+	if (TeamColors.Num() > 0)
+	{
+		const FTeamColor Home = TeamColors[0];
+		ScoreboardParentWidget->SetHomeColor(FSlateColor(FLinearColor(Home.Primary.R * (1.f / 255.f), Home.Primary.G * (1.f / 255.f), Home.Primary.B * (1.f / 255.f), 255.f))); // +0x308, 0x1455820a0
+		if (StoredHomeTeamImageURL.IsEmpty()) // +0x2B0
+		{
+			const uint8 LogoIndex = (uint8)Home.TeamLogoIndex;
+			ScoreboardParentWidget->HomeTeamLogoIndex = LogoIndex; // +0x2E9
+			if (ScoreboardParentWidget != nullptr)
+			{
+				ScoreboardParentWidget->HomeTeamLogoIndex = LogoIndex;
+				ScoreboardParentWidget->SetHomeTeamImageByLogoIndex(LogoIndex); // 0x145582870
+			}
+		}
+	}
+	if (TeamColors.Num() > 1)
+	{
+		const FTeamColor Away = TeamColors[1];
+		ScoreboardParentWidget->SetAwayColor(FSlateColor(FLinearColor(Away.Primary.R * (1.f / 255.f), Away.Primary.G * (1.f / 255.f), Away.Primary.B * (1.f / 255.f), 255.f))); // 0x14557fd40
+		if (StoredAwayTeamImageURL.IsEmpty()) // +0x2C0
+		{
+			const uint8 LogoIndex = (uint8)Away.TeamLogoIndex;
+			ScoreboardParentWidget->AwayTeamLogoIndex = LogoIndex; // +0x2E8
+			if (ScoreboardParentWidget != nullptr)
+			{
+				ScoreboardParentWidget->AwayTeamLogoIndex = LogoIndex;
+				ScoreboardParentWidget->SetAwayTeamImageByLogoIndex(LogoIndex); // 0x145580520
+			}
+		}
+	}
 }
 
 // native thunk 0x145392b50, impl 0x1453f9d30
