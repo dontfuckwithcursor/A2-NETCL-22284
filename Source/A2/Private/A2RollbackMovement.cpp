@@ -135,6 +135,27 @@ void FA2RollbackGravityMovement::Simulate(double DT, double WorldTime, const FRo
 	UpdateReorientation(State, Config, (float)DT);
 }
 
+// CL 31419 0x14554e3a0 (name INFERRED)
+void FA2RollbackGravityMovement::SetRotationMode(FRollbackPlayerState& State, ERotationMode NewRotationMode, bool bSetAsDefault, bool bSetRotationModeAfterNextTouch)
+{
+	if (State.RotationMode == NewRotationMode) // +0x5AA
+	{
+		return;
+	}
+	if (bSetRotationModeAfterNextTouch)
+	{
+		State.bQueuedToUpdateRotationMode = true; // +0x5FC
+		State.QueuedRotationMode = NewRotationMode; // +0x5AB
+		return;
+	}
+	State.bQueuedToUpdateRotationMode = false;
+	State.RotationMode = NewRotationMode;
+	if (bSetAsDefault)
+	{
+		State.DefaultRotationMode = NewRotationMode; // +0x5AC
+	}
+}
+
 // 0x145548710. The CL 31419 form of the 22284 AVRPawn::UpdateRotation (0x1454FEB70) on the rollback state: the actor rotation is
 // State.Rotation (+0x1F0, written as a quat without the 22284 FRotator round trip), the analog modes have no stick input (MANUAL_ANALOG
 // takes the whole angle, MANUAL_ANALOG_SNAP does nothing) and TOUCH snaps once the slerp alpha reaches 1.

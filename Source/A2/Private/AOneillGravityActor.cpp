@@ -20,6 +20,7 @@
 // NOTE:   OnEnterGravityVolume: a pawn without a GravityComponent falls through to the prop path (shipping control flow kept).
 #include "AOneillGravityActor.h"
 #include "AVRPawn.h"
+#include "UA2RollbackPlayer.h"
 #include "ASpectatorCameraManagerPawn.h"
 #include "UA2GravityComponent.h"
 #include "UPropMovementComponent.h"
@@ -498,9 +499,10 @@ void AOneillGravityActor::SetPawnGravityModifiers(AVRPawn* Pawn, const FA2Gravit
 {
 	Pawn->GravityComponent->SetGravityModifier(GravityModifierName, Gravity);          // +0x1A20, 0x1453cd940
 	Pawn->GravityComponent->SetGravityModifier(OrientationModifierName, Orientation);
-	// TODO(ida31419 0x14554e3a0): CL 31419 inserts, when the byte behind the pawn's non-reflected pointer +0xF28 is set,
-	// 0x14554e3a0(RollbackPlayerComponent(+0x7B0) + 0x1090, RollbackPlayerComponent + 0xB0, RotationMode, 0, true): a rollback-side
-	// rotation-mode set whose types are not reconstructed yet.
+	if (*Pawn->CfgUseRollbackPlayer) // CL 31419: +0xF28
+	{
+		Pawn->RollbackPlayerComponent->GravityMovement.SetRotationMode(Pawn->RollbackPlayerComponent->State, RotationMode, false, true); // 0x14554e3a0
+	}
 	if (Pawn->rotationMode != RotationMode)
 	{
 		Pawn->bQueuedToUpdateRotationMode = true;

@@ -6,7 +6,6 @@
 // TODO(ida31419 0x1453b7e00): owned function CHANGED since CL 22284 (0x14535fca0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453ba870): cited-game function CHANGED since CL 22284 (0x1453644f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453c97e0): cited-game function CHANGED since CL 22284 (0x145373b10); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1453cc2e0): cited-game function CHANGED since CL 22284 (0x145377300); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453cd920): cited-game function CHANGED since CL 22284 (0x145378df0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1453d2ff0): cited-game function CHANGED since CL 22284 (0x14537dd30); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
@@ -19,6 +18,7 @@
 #include "UA2GravityComponent.h"
 #include "A2LuauClasses.h"
 #include "AVRPawn.h"
+#include "UA2RollbackPlayer.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "Net/UnrealNetwork.h"
@@ -151,19 +151,24 @@ FQuat UA2GravityComponent::LuauGetUpRotation()
 // native thunk 0x14531e740, impl 0x1453cc2e0
 void UA2GravityComponent::RemoveGravityModifier(const FString& ownerName)
 {
-	TotalGravity.bInitialized = false; // +0x18D
-	if (GravityModifiers.Remove(ownerName) > 0)
+	if (GravityModifiers.Remove(ownerName) > 0) // 0x144776dc0
 	{
+		TotalGravity.bInitialized = false; // +0x18D (CL 31419: only when something was removed)
 		if (GravityModifiers.Num() == 0)
 		{
-			// Leaving the last gravity zone queues the pawn's default rotation mode (+0xA18) when it differs from the current one.
+			// Leaving the last gravity zone queues the pawn's default rotation mode (+0x9F8) when it differs from the current one
+			// (inlined AVRPawn::ResetRotationMode, rollback state first).
 			if (AVRPawn* Pawn = Cast<AVRPawn>(GetOwner()))
 			{
 				const TEnumAsByte<ERotationMode> DefaultMode = Pawn->defaultRotationMode;
+				if (*Pawn->CfgUseRollbackPlayer) // +0xF28
+				{
+					Pawn->RollbackPlayerComponent->GravityMovement.SetRotationMode(Pawn->RollbackPlayerComponent->State, DefaultMode, false, true); // 0x14554e3a0
+				}
 				if (Pawn->rotationMode != DefaultMode)
 				{
-					Pawn->bQueuedToUpdateRotationMode = true; // +0x1C20
-					Pawn->QueuedRotationMode = DefaultMode;   // +0x1C21
+					Pawn->bQueuedToUpdateRotationMode = true; // +0x16F8
+					Pawn->QueuedRotationMode = DefaultMode;   // +0x16FA
 				}
 			}
 		}

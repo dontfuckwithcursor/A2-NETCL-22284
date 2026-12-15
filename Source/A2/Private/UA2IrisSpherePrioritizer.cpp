@@ -1,8 +1,6 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453703d0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145479970): cited-game function CHANGED since CL 22284 (0x145427660); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145480400): cited-game function CHANGED since CL 22284 (0x1454387b0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1454808d0): cited-game function CHANGED since CL 22284 (0x145438cb0); re-reconstruct from the 31419 binary
 // NOTE: Vtable: UNetObjectPrioritizer slot 89 RemoveConnection (0x145482ca0) and slot 94 Prioritize (0x1454803c0) are overridden.
 // NOTE: done: RemoveConnection (Super, then ConnectionIDToPlayerController.Remove), Prioritize 0x1454803c0 (Super 0x143ea4760[22284], then
 // NOTE:   PrioritizeGameModeSlots 0x145480400 and PrioritizeSpectator 0x1454808d0), GetPawnForConnectionID 0x145479970.
@@ -15,6 +13,7 @@
 #include "ATicketManager.h"
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
+#include "UA2PlayerTeamComponent.h"
 #include "A2ConfigSchema.h"
 #include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "Engine/NetConnection.h"
@@ -76,21 +75,123 @@ AVRPawn* UA2IrisSpherePrioritizer::GetPawnForConnectionID(uint32 ConnectionId)
 }
 
 // 0x145480400: game-mode slot prioritization. Objects owned by players of the viewer's own game-mode slot get priority 1; while the viewer
-// is in a slot with a ticket manager every other owned object is scaled by 0.2, otherwise (viewer within 50000 units of the nearest slot
+// is in a slot with a ticket manager every other owned object is scaled by 0.15 (CL 31419; 0.2 in 22284), otherwise (viewer within 50000 units of the nearest slot
 // with a ticket manager) objects of players in that slot get 1 when the game there is small (sum of MaxTeamSizes <= 8, at least one
-// verified ticket holder) and the rest are scaled by 0.75. Scaled priorities never drop below 0.02.
+// verified ticket holder) and the rest are scaled by 0.75. Scaled priorities never drop below 0.01 (CL 31419; 0.02 in 22284).
 void UA2IrisSpherePrioritizer::PrioritizeStep1(FNetObjectPrioritizationParams& PrioritizationParams)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GA2PrioritizationWorld == nullptr) // 0x149d7b840
+	{
+		return;
+	}
+	AVRPawn* ViewerPawn = GetPawnForConnectionID(PrioritizationParams.ConnectionId); // 0x145479970
+	if (ViewerPawn == nullptr)
+	{
+		return;
+	}
+
+	// nearest game-mode slot with a ticket manager (distance compared as float)
+	AModuleSlot* NearestSlot = nullptr;
+	float NearestDistSquared = 3.4e38f;
+	for (ATicketManager* TicketManager : ATicketManager::GetTicketManagers(GA2PrioritizationWorld)) // 0x1447c39f0
+	{
+		if (TicketManager == nullptr || TicketManager->ModuleSlot == nullptr) // +0x340
+		{
+			continue;
+		}
+		const float DistSquared = (float)FVector::DistSquared(TicketManager->ModuleSlot->GetActorLocation(), ViewerPawn->GetActorLocation());
+		if (DistSquared < NearestDistSquared)
+		{
+			NearestDistSquared = DistSquared;
+			NearestSlot = TicketManager->ModuleSlot;
+		}
+	}
+
+	bool bNearSlot = false;
+	bool bSmallGame = false;
+	if (NearestSlot != nullptr && NearestSlot->TicketManager != nullptr && !(NearestDistSquared > 2500000000.0f)) // +0x438
+	{
+		bNearSlot = true;
+		const ATicketManager* SlotTicketManager = NearestSlot->TicketManager;
+		int32 TotalMaxTeamSize = 0;
+		for (int32 Size : SlotTicketManager->MaxTeamSizes) // +0x3D8
+		{
+			TotalMaxTeamSize += Size;
+		}
+		bSmallGame = TotalMaxTeamSize <= 8 && SlotTicketManager->VerifiedTicketHolders.Num() >= 1; // +0x398
+	}
+
+	// CL 31419: the slot lives on the team component (pawn +0x1A28 -> +0x138)
+	AModuleSlot* ViewerSlot = ViewerPawn->TeamComponent->GameModeSlot;
+	if (ViewerSlot != nullptr && ViewerSlot->TicketManager != nullptr)
+	{
+		for (uint32 Index = 0; Index < PrioritizationParams.ObjectCount; ++Index)
+		{
+			const uint32 ObjectIndex = PrioritizationParams.ObjectIndices[Index];
+			const FObjectLocationInfo& Info = static_cast<const FObjectLocationInfo&>(PrioritizationParams.PrioritizationInfos[ObjectIndex]);
+			AVRPawn* OwnerPawn = GetPawnForConnectionID(GetOwningConnection(Info)); // table +0x68
+			if (OwnerPawn == nullptr || OwnerPawn == ViewerPawn)
+			{
+				continue;
+			}
+			float& Priority = PrioritizationParams.Priorities[ObjectIndex];
+			AModuleSlot* OwnerSlot = OwnerPawn->TeamComponent->GameModeSlot;
+			if (OwnerSlot != nullptr && OwnerSlot == ViewerPawn->TeamComponent->GameModeSlot)
+			{
+				Priority = 1.0f;
+			}
+			else
+			{
+				Priority = FMath::Max(Priority * 0.15f, 0.01f); // 0x1474eac70, 0x1473fedbc
+			}
+		}
+	}
+	else if (bNearSlot)
+	{
+		for (uint32 Index = 0; Index < PrioritizationParams.ObjectCount; ++Index)
+		{
+			const uint32 ObjectIndex = PrioritizationParams.ObjectIndices[Index];
+			const FObjectLocationInfo& Info = static_cast<const FObjectLocationInfo&>(PrioritizationParams.PrioritizationInfos[ObjectIndex]);
+			AVRPawn* OwnerPawn = GetPawnForConnectionID(GetOwningConnection(Info));
+			if (OwnerPawn == nullptr || OwnerPawn == ViewerPawn)
+			{
+				continue;
+			}
+			float& Priority = PrioritizationParams.Priorities[ObjectIndex];
+			AModuleSlot* OwnerSlot = OwnerPawn->TeamComponent->GameModeSlot;
+			if (OwnerSlot != nullptr && OwnerSlot == NearestSlot && bSmallGame)
+			{
+				Priority = 1.0f;
+			}
+			else
+			{
+				Priority = FMath::Max(Priority * 0.75f, 0.01f); // 0x1474eac7c, 0x1473fedbc
+			}
+		}
+	}
 }
 
 // 0x1454808d0: spectators (connections whose controller's pawn is an ASpectatorCameraManagerPawn) get priority 1 for every object, unless
 // config spectator.disableNetworkPrioritization (0x149c55054[22284], read through 0x1453703d0[22284]) is off.
 void UA2IrisSpherePrioritizer::PrioritizeStep2(FNetObjectPrioritizationParams& PrioritizationParams)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (GA2PrioritizationWorld == nullptr || *UA2Config::GetConfigValuePtr(GA2PrioritizationWorld, A2ConfigKeys::disableNetworkPrioritization) == 0) // 0x1452ffb20 +0x130, 0x149d71a88
+	{
+		return;
+	}
+	const TObjectPtr<AVRPlayerController>* PlayerController = ConnectionIDToPlayerController.Find(PrioritizationParams.ConnectionId); // +0xA0
+	if (PlayerController == nullptr)
+	{
+		return;
+	}
+	if (Cast<ASpectatorCameraManagerPawn>((*PlayerController)->GetPawn()) == nullptr) // +0x2E0
+	{
+		return;
+	}
+	for (uint32 Index = 0; Index < PrioritizationParams.ObjectCount; ++Index)
+	{
+		PrioritizationParams.Priorities[PrioritizationParams.ObjectIndices[Index]] = 1.0f;
+	}
 }
 
 

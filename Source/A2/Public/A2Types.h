@@ -1770,6 +1770,9 @@ struct A2_API FA2RollbackGravityMovement : public FA2RollbackMovementBase
 
 	/** vtable slot 2, 0x145550310 */
 	virtual void Simulate(double DT, double WorldTime, const FRollbackPlayerInputs& Input, FRollbackPlayerState& State, const URollbackPlayerConfig* Config) override;
+	/** CL 31419 0x14554e3a0 (name INFERRED): the rollback-state copy of AVRPawn::SetRotationMode; every caller runs it first when
+	 *  the rollback player is on (*CfgUseRollbackPlayer). */
+	void SetRotationMode(FRollbackPlayerState& State, ERotationMode NewRotationMode, bool bSetAsDefault, bool bSetRotationModeAfterNextTouch);
 	/** 0x145548710 (name INFERRED): gravity reorientation by State.RotationMode. */
 	void UpdateReorientation(FRollbackPlayerState& State, const URollbackPlayerConfig* Config, float DT);
 	/** 0x1455559d0 (name INFERRED): MANUAL_HAND_PUSH swing of one hand around Axis; updates its linger state. */

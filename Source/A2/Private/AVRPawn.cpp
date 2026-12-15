@@ -88,7 +88,6 @@
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145352390); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145352bd0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145352c00); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x1453ac9e0): owned function CHANGED since CL 22284 (0x145352ef0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145353660); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x145353680); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x1453536a0); re-reconstruct from the 31419 binary
@@ -5178,6 +5177,8 @@ void AVRPawn::Client_NewSendServerSimResults_Implementation(int32 SimIndex, int3
 	// TODO(ida31419 stub): impl (vtable slot 311) 0x1455ab9e0 forwards to RollbackManager (+0x1660) 0x1455052c0 when SimIndex >= 0: the
 	// simulation keyed by SimIndex (TSet at manager +0x2C0, 0xA8-byte elements) takes BallStates and FastPlayerState when CommandFrame is not
 	// older than its last one. The manager's simulation set is not reconstructed (multiplayer only). CODE_DEVIATIONS D-31419-STUBS.
+	// Dead in CL 31419: the RPC's FName global 0x149d7a4c8 is read only by its static initializer 0x140f13490, so the sending side was
+	// stripped and the server never calls this.
 }
 
 // native thunk 0x1453a8120 -> vtable slot 311 (sub_1454E2FB0)
@@ -6828,6 +6829,7 @@ void AVRPawn::OnRep_CurrentRollbackSimulationOutline()
 {
 	// TODO(ida31419 stub): exec 0x1453ab730 calls 0x1455ba4a0 on RollbackManager (+0x1660) with &CurrentRollbackSimulationOutline (+0x1710).
 	// The manager's simulation set is not reconstructed (multiplayer only). CODE_DEVIATIONS D-31419-STUBS.
+	// Dead in CL 31419: no code writes CurrentRollbackSimulationOutline (see UA2PawnNetInputComponent), so it never replicates a change.
 }
 
 // native thunk 0x1453ab770
@@ -7767,6 +7769,10 @@ void AVRPawn::ResetImpulse()
 // native thunk 0x1453ac9e0 (inline)
 void AVRPawn::ResetRotationMode()
 {
+	if (*CfgUseRollbackPlayer) // CL 31419: +0xF28
+	{
+		RollbackPlayerComponent->GravityMovement.SetRotationMode(RollbackPlayerComponent->State, defaultRotationMode, false, true); // 0x14554e3a0
+	}
 	if (rotationMode != defaultRotationMode)
 	{
 		bQueuedToUpdateRotationMode = true;
@@ -8647,6 +8653,10 @@ void AVRPawn::SetReplicatedPersonalBall(ADiscEntity* Ball)
 // native thunk 0x1453af3d0 (inline)
 void AVRPawn::SetRotationMode(ERotationMode newRotationMode, bool bSetAsDefault, bool bSetRotationModeAfterNextTouch)
 {
+	if (*CfgUseRollbackPlayer) // CL 31419 0x1453a6580: +0xF28
+	{
+		RollbackPlayerComponent->GravityMovement.SetRotationMode(RollbackPlayerComponent->State, newRotationMode, bSetAsDefault, bSetRotationModeAfterNextTouch); // 0x14554e3a0
+	}
 	if (rotationMode != newRotationMode)
 	{
 		if (bSetRotationModeAfterNextTouch)

@@ -7,7 +7,7 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145449020); re-reconstruct from the 31419 binary
 // NOTE: Real vtable 0x148550058 (decomp\virtuals entry is a sibling's). Overrides: Initialize 0x1454c4270, Deinitialize 0x1454b8cb0.
 // NOTE: Handlers: 0x1454cade0 (arena slot events), 0x1454ca790 / 0x1454ca7d0 (NetVars system created / ready), config lambda 0x145422660[22284]
-// NOTE:   (functor vtable 0x148568028[22284]), RefreshFilters 0x145449020[22284].
+// NOTE:   (functor vtable 0x148568028[22284]), RefreshFilters 0x1454dc580 (0x145449020[22284]).
 #include "UA2NetFilteringSubsystem.h"
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
@@ -17,6 +17,7 @@
 #include "AVRPawn.h"
 #include "AVRPlayerController.h"
 #include "AModuleSlot.h"
+#include "UA2PlayerTeamComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/NetConnection.h"
 #include "Kismet/GameplayStatics.h"
@@ -74,7 +75,7 @@ void UA2NetFilteringSubsystem::HandleArenaSlotChanged(AVRPawn* Pawn, const FStri
 {
 	if (bNetFilteringEnabled)
 	{
-		RefreshFilters(); // tail jump 0x145449020[22284]
+		RefreshFilters(); // tail jump 0x1454dc580
 	}
 }
 
@@ -100,11 +101,81 @@ void UA2NetFilteringSubsystem::HandleNetVarSystemReady()
 		});
 }
 
-// 0x145449020[22284]
+// CL 31419 0x1454dc580 (0x145449020[22284]). Each player's pawn is hidden from the connections of players whose game-mode slot (now on
+// the team component, pawn +0x1A28 -> +0x138) has a different SlotID. One bit array is reused for every player (Init(false, 256)).
 void UA2NetFilteringSubsystem::RefreshFilters()
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	TArray<AActor*> Controllers;
+	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AVRPlayerController::StaticClass(), Controllers); // vtable +0x188, 0x143909fa0
+	TBitArray<> Connections;
+	for (int32 Index = 0; Index < Controllers.Num(); ++Index)
+	{
+		APlayerController* Controller = Cast<AVRPlayerController>(Controllers[Index]);
+		if (!Controller || !Controller->GetNetConnection()) // vtable +0x540
+		{
+			continue;
+		}
+		AVRPawn* Pawn = Cast<AVRPawn>(Controller->GetPawn()); // +0x2E0
+		if (!Pawn)
+		{
+			continue;
+		}
+		const uint32 ConnectionId = Controller->GetNetConnection()->GetConnectionId(); // +0x1D54
+		Connections.Init(false, 256);
+#if UE_WITH_IRIS
+		UReplicationSystem* ReplicationSystem = UE::Net::FReplicationSystemUtil::GetReplicationSystem(Controller); // 0x143b77b10
+		UActorReplicationBridge* Bridge = UE::Net::FReplicationSystemUtil::GetActorReplicationBridge(Controller); // 0x143b76710
+		if (!Bridge)
+		{
+			continue;
+		}
+		Bridge->GetReplicatedRefHandle(Controller); // 0x141e79e60 on the controller, result unused
+#endif
+		for (int32 Other = 0; Other < Controllers.Num(); ++Other)
+		{
+			if (Other == Index)
+			{
+				continue;
+			}
+			APlayerController* OtherController = Cast<AVRPlayerController>(Controllers[Other]);
+			if (!OtherController || !OtherController->GetNetConnection())
+			{
+				continue;
+			}
+			const uint32 OtherConnectionId = OtherController->GetNetConnection()->GetConnectionId();
+			if (OtherConnectionId == ConnectionId)
+			{
+				continue;
+			}
+			AVRPawn* OtherPawn = Cast<AVRPawn>(OtherController->GetPawn());
+			if (!OtherPawn)
+			{
+				continue;
+			}
+			const AModuleSlot* Slot = Pawn->TeamComponent->GameModeSlot; // unchecked team component, as shipping
+			const AModuleSlot* OtherSlot = OtherPawn->TeamComponent->GameModeSlot;
+			if (!Slot || !OtherSlot)
+			{
+				continue;
+			}
+			if (!Slot->SlotID.Equals(OtherSlot->SlotID, ESearchCase::IgnoreCase)) // +0x3A0, 0x141004a60
+			{
+				// Shipping inserts a set bit at the other connection's id (TBitArray::Insert, the array grows by one), as written here.
+				Connections.Insert(true, (int32)OtherConnectionId);
+			}
+		}
+#if UE_WITH_IRIS
+		const UE::Net::FNetRefHandle PawnHandle = Bridge->GetReplicatedRefHandle(Pawn); // 0x141e79e60
+		if (bNetFilteringEnabled) // +0x30
+		{
+			ReplicationSystem->SetConnectionFilter(PawnHandle, Connections, UE::Net::ENetFilterStatus::Disallow); // 0x141ea5810
+		}
+		else
+		{
+			ReplicationSystem->SetConnectionFilter(PawnHandle, TBitArray<>(), UE::Net::ENetFilterStatus::Disallow);
+		}
+#endif
+	}
 }
 
 
