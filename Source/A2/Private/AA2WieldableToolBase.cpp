@@ -61,3 +61,13 @@ void AA2WieldableToolBase::TriggerAction(AVRPawn* OwnerPawn, UGrabComponent* InG
 	AA2WieldableToolBase::Multicast_TriggerAction_Implementation(OwnerPawn, InGrabber, ActionState, Hand);
 }
 
+
+// slot 115, 0x14556aa00: a tool still held when it leaves play is released first (vtable slot 229).
+void AA2WieldableToolBase::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	if (bIsGrabbed) // +0x2C0
+	{
+		OnReleased(Grabber); // +0x2B8
+	}
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+}

@@ -21,6 +21,7 @@ public:
 	TObjectPtr<UProgressionLeaderboardSystem> LeaderboardSystem; // 0x0300
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+	virtual void BeginPlay() override; // 0x144707180
 
 	UFUNCTION(BlueprintCallable, Category="A2")
 	void OnRep_Leaderboard(); // thunk 0x1447191f0

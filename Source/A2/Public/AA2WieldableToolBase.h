@@ -29,6 +29,8 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="A2")
 	bool bIsGrabbed = false; // 0x02C0
 
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x14556aa00
+
 	UFUNCTION(BlueprintPure, Category="A2")
 	AVRPawn* GetVRPawn() const; // thunk 0x143313f30
 	UFUNCTION(NetMulticast, Reliable, BlueprintCallable, Category="A2")
