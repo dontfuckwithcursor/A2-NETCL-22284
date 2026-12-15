@@ -27,6 +27,8 @@
 #include "ASpectatorCameraManagerPawn.h"
 #include "ASpectatorRenderer.h"
 #include "UCameraLoader.h"
+#include "LuauBinding.h"
+#include "lua.h"
 #include "UA2ReplaySystem.h"
 #include "UReplayBuffer.h"
 #include "Misc/Paths.h"
@@ -166,6 +168,46 @@ static FAutoConsoleCommand GA2SpectateCommand(TEXT("A2.Spectate"), TEXT("Switch 
 		UWorld* World = Context.World();
 		if (World == nullptr || Context.WorldType != EWorldType::PIE)
 		{
+			continue;
+		}
+		if (Args.Num() > 2 && Args[0] == TEXT("lua"))
+		{
+			// "A2.Spectate lua <camera id> <code>" runs code in that camera script's environment and logs errors.
+			TArray<FString> CodeParts(Args);
+			CodeParts.RemoveAt(0, 2);
+			const FString Code = FString::Join(CodeParts, TEXT(" "));
+			for (TActorIterator<ASpectatorCameraManagerPawn> It(World); It; ++It)
+			{
+				UCameraLoader* Loader = It->FindComponentByClass<UCameraLoader>();
+				if (Loader == nullptr)
+				{
+					continue;
+				}
+				for (FCameraLoaderEntry& Entry : Loader->GetLoadedCameras())
+				{
+					if (Entry.Binding.Name != Args[1] || Entry.L == nullptr)
+					{
+						continue;
+					}
+					lua_State* L = Entry.L;
+					lua_getref(L, Entry.EnvRef);
+					FString Error;
+					if (!LuauBinding::LoadChunk(L, TEXT("A2DevTools"), Code, -1, Error))
+					{
+						UE_LOG(LogTemp, Warning, TEXT("A2SpectateLua: compile error %s"), *Error);
+					}
+					else if (lua_pcall(L, 0, 0, 0) != 0)
+					{
+						UE_LOG(LogTemp, Warning, TEXT("A2SpectateLua: error %s"), UTF8_TO_TCHAR(lua_tostring(L, -1)));
+						lua_pop(L, 1);
+					}
+					else
+					{
+						UE_LOG(LogTemp, Warning, TEXT("A2SpectateLua: ok"));
+					}
+					lua_pop(L, 1);
+				}
+			}
 			continue;
 		}
 		if (Args.Num() > 1 && Args[0] == TEXT("camera"))

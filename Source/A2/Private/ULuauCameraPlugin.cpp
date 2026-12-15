@@ -13,6 +13,10 @@
 #include "LuauTypes.h"
 #include "UA2ReplaySystem.h"
 #include "ALuauPointLight.h"
+#include "Misc/Paths.h"
+#include "Engine/Engine.h"
+#include "UA2GameUserSettings.h"
+#include "UReplayBuffer.h"
 #include "Components/LineBatchComponent.h"
 #include "Components/PointLightComponent.h"
 #include "lualib.h"
@@ -111,6 +115,144 @@ namespace
 			Plugin->CameraLoader->SendMessageToCamera(Camera, Message);
 		}
 		return 0;
+	}
+
+	// The Replay table (replay files and playback for camera scripts). The replay system is the world's (0x1453d78b0).
+	UA2ReplaySystem* GetPluginReplaySystem(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		return Plugin->GetWorld()->GetSubsystem<UA2ReplaySystem>();
+	}
+
+	// Shipping returns string lists through the generic Array-of-String value push (0x144634570 / 0x14466b680, 0x144684980); the Lua
+	// result is the same array of strings (CODE_DEVIATIONS D-31419-LUA-INPUT-UPVALUE).
+	void PushStringArray(lua_State* L, const TArray<FString>& Strings)
+	{
+		lua_createtable(L, Strings.Num(), 0);
+		for (int32 Index = 0; Index < Strings.Num(); ++Index)
+		{
+			lua_pushstring(L, TCHAR_TO_UTF8(*Strings[Index]));
+			lua_rawseti(L, -2, Index + 1);
+		}
+	}
+
+	// CL 31419 0x14551c8f0 -> 0x145522b80: load(name) reads <replay dir>/name into memory and adds it, paused, to the playback replays;
+	// returns the replay, or nil when the file cannot be read.
+	int ReplayLoad(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		const FString Name = UTF8_TO_TCHAR(luaL_checkstring(L, -1)); // 0x144699380, 0x144693320
+		UA2ReplaySystem* ReplaySystem = GetPluginReplaySystem(L);
+		const FString Path = FPaths::Combine(UA2ReplaySystem::GetReplayDirectory(), Name); // 0x1454f9290, 0x141111840
+		UReplayBuffer* Replay = NewObject<UReplayBuffer>(Plugin); // 0x1454e2630
+		if (!Replay->LoadFromFile(Path, true, 0.f)) // 0x1454fba40
+		{
+			lua_pushnil(L);
+			return 1;
+		}
+		ReplaySystem->PlaybackReplays.Add(Replay); // 0x145502100 (sets bIsPlaying)
+		Replay->bIsPlaying = false; // +0x2EA
+		LuauBinding::PushObject(L, Replay); // 0x14551e4a0
+		return 1;
+	}
+
+	// CL 31419 0x14551c950 -> 0x14551e2a0: loadSubsampled(name, minFrameInterval) streams the file (not loaded into memory) indexing
+	// frames at most minFrameInterval apart; the load result is not checked.
+	int ReplayLoadSubsampled(lua_State* L)
+	{
+		ULuauCameraPlugin* Plugin = static_cast<ULuauCameraPlugin*>(lua_touserdata(L, lua_upvalueindex(1)));
+		const FString Name = UTF8_TO_TCHAR(luaL_checkstring(L, -2));
+		const float MinFrameInterval = (float)luaL_checknumber(L, -1);
+		UA2ReplaySystem* ReplaySystem = GetPluginReplaySystem(L);
+		const FString Path = FPaths::Combine(UA2ReplaySystem::GetReplayDirectory(), Name);
+		UReplayBuffer* Replay = NewObject<UReplayBuffer>(Plugin);
+		Replay->LoadFromFile(Path, false, MinFrameInterval);
+		ReplaySystem->PlaybackReplays.Add(Replay);
+		Replay->bIsPlaying = false;
+		LuauBinding::PushObject(L, Replay); // 0x144684700 (nil when it cannot be pushed)
+		return 1;
+	}
+
+	// CL 31419 0x14551c990: unloadAll() empties the playback replays (0x142f39020).
+	int ReplayUnloadAll(lua_State* L)
+	{
+		GetPluginReplaySystem(L)->PlaybackReplays.Empty();
+		return 0;
+	}
+
+	// CL 31419 0x14551b8b0 -> 0x1455211e0: listAll() returns the replay file names (FindReplayFiles 0x1454f93d0).
+	int ReplayListAll(lua_State* L)
+	{
+		PushStringArray(L, UA2ReplaySystem::FindReplayFiles());
+		return 1;
+	}
+
+	// CL 31419 0x14551b8c0: getByIndex(index) returns the playback replay at the 1-based index (a copy of the list, 0x1454f83e0), or nil.
+	int ReplayGetByIndex(lua_State* L)
+	{
+		const int32 Index = (int32)luaL_checknumber(L, -1);
+		const TArray<TObjectPtr<UReplayBuffer>> Replays = GetPluginReplaySystem(L)->PlaybackReplays;
+		if (Index - 1 >= 0 && Index - 1 < Replays.Num())
+		{
+			LuauBinding::PushObject(L, Replays[Index - 1]);
+		}
+		else
+		{
+			lua_pushnil(L);
+		}
+		return 1;
+	}
+
+	// CL 31419 0x14551b9e0: unloadByIndex(index) removes the playback replay at the 1-based index (0x145518590 ignores bad indices).
+	int ReplayUnloadByIndex(lua_State* L)
+	{
+		const int32 Index = (int32)luaL_checknumber(L, -1);
+		UA2ReplaySystem* ReplaySystem = GetPluginReplaySystem(L);
+		if (Index - 1 >= 0 && Index - 1 < ReplaySystem->PlaybackReplays.Num())
+		{
+			ReplaySystem->PlaybackReplays.RemoveAt(Index - 1); // RemoveAt + shrink (0x140fc5bc0)
+		}
+		return 0;
+	}
+
+	// CL 31419 0x14551ba50 -> 0x145520f00: listLoaded() returns each playback replay's file name (+0x1F0, 0x1454f6470).
+	int ReplayListLoaded(lua_State* L)
+	{
+		TArray<FString> Names;
+		for (UReplayBuffer* Replay : GetPluginReplaySystem(L)->PlaybackReplays)
+		{
+			Names.Add(Replay->FileName);
+		}
+		PushStringArray(L, Names);
+		return 1;
+	}
+
+	// CL 31419 0x14551bab0 / 0x14551bbc0: startRecording() / stopRecording() start a new replay file (0x1455132a0) / stop it
+	// (0x145513570) when UA2GameUserSettings::bAllowLuauReplayControl (+0x180, read without a null check) is set; return whether they did.
+	int ReplayStartRecording(lua_State* L)
+	{
+		const UA2GameUserSettings* Settings = Cast<UA2GameUserSettings>(GEngine->GetGameUserSettings()); // 0x143fae800
+		bool bStarted = false;
+		if (Settings->bAllowLuauReplayControl)
+		{
+			GetPluginReplaySystem(L)->RestartRecordingToFile();
+			bStarted = true;
+		}
+		lua_pushboolean(L, bStarted);
+		return 1;
+	}
+
+	int ReplayStopRecording(lua_State* L)
+	{
+		const UA2GameUserSettings* Settings = Cast<UA2GameUserSettings>(GEngine->GetGameUserSettings());
+		bool bStopped = false;
+		if (Settings->bAllowLuauReplayControl)
+		{
+			GetPluginReplaySystem(L)->StopRecordingToFile();
+			bStopped = true;
+		}
+		lua_pushboolean(L, bStopped);
+		return 1;
 	}
 
 	// The World table (camera script debug drawing on the world's persistent line batcher, UWorld +0x48, and point lights).
@@ -376,8 +518,7 @@ void ULuauCameraPlugin::PreScriptLoad(ScriptInfo& Context)
 		CallTransitionHandler(*EndEnv, "onTransitionEnd", Transition);
 	});
 
-	// The camera API closures (upvalue 1 = this plugin). TODO(ida31419 stub): the Replay table (load, loadSubsampled, unloadAll, listAll, getByIndex, unloadByIndex, listLoaded,
-	// startRecording, stopRecording) is not reconstructed yet. CODE_DEVIATIONS D-31419-STUBS.
+	// The camera API closures (upvalue 1 = this plugin).
 	lua_pushlightuserdata(L, this);
 	lua_pushcclosure(L, &GetCameraById, "getCameraById", 1); // 0x14551c6f0
 	lua_setfield(L, -2, "getCameraById");
@@ -390,6 +531,26 @@ void ULuauCameraPlugin::PreScriptLoad(ScriptInfo& Context)
 	lua_pushlightuserdata(L, this);
 	lua_pushcclosure(L, &GetAllGameData, "getAllGameData", 1);
 	lua_setfield(L, -2, "getAllGameData");
+	lua_createtable(L, 0, 9); // 0x144699450
+	static const struct { const char* Name; lua_CFunction Function; } ReplayFunctions[] =
+	{
+		{ "load", &ReplayLoad },
+		{ "loadSubsampled", &ReplayLoadSubsampled },
+		{ "unloadAll", &ReplayUnloadAll },
+		{ "listAll", &ReplayListAll },
+		{ "getByIndex", &ReplayGetByIndex },
+		{ "unloadByIndex", &ReplayUnloadByIndex },
+		{ "listLoaded", &ReplayListLoaded },
+		{ "startRecording", &ReplayStartRecording },
+		{ "stopRecording", &ReplayStopRecording },
+	};
+	for (const auto& Function : ReplayFunctions)
+	{
+		lua_pushlightuserdata(L, this);
+		lua_pushcclosure(L, Function.Function, Function.Name, 1);
+		lua_setfield(L, -2, Function.Name);
+	}
+	lua_setfield(L, -2, "Replay");
 	lua_createtable(L, 0, 7);
 	static const struct { const char* Name; lua_CFunction Function; } WorldFunctions[] =
 	{
