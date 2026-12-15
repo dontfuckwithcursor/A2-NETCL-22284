@@ -203,6 +203,7 @@ class A2_API AVRPawn : public APawn, public ILuauPlugin, public IImGuiDebuggable
 {
 	GENERATED_BODY()
 	friend class ACTFBall; // CL 31419 flag planting (0x145439660 / 0x14544faa0) reads GetFragmentHeadTransWorld (0x1455b1790)
+	friend class AA2TowBot; // CL 31419 TickMatchPlayer (0x145490ff0) reads GetFragmentHeadTransWorld (0x1455b1790) and PawnVelocity (0x1455b3bd0)
 	friend class ABallSimManager; // ball sim frame step (ABallSimManagerSimulate.cpp) reads and writes the movement / ownership state
 	friend class UA2OutOfBoundsComponent; // HandleOutOfBoundsRecovery (0x145485fe0) uses GetFragmentHeadTransWorld (0x1454EA210[22284])
 	friend class UA2PlayerTeamComponent; // CL 31419 team logic (0x1453d1310 / 0x1453c72b0 / 0x1453c74d0) reads GetTeamIndexInternal and the cosmetics fragment

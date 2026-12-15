@@ -1,18 +1,9 @@
 // @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14530a6c0); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): owned function UNMATCHED since CL 22284 (0x14530a750); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145464700): owned function CHANGED since CL 22284 (0x1453d5850); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14546c3a0): owned function CHANGED since CL 22284 (0x1453dd390); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453ed100); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f0420); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f0f80); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14547f8c0): owned function CHANGED since CL 22284 (0x1453f11a0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f49f0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1453f4d80); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x145486850): owned function CHANGED since CL 22284 (0x1453f8db0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145402920); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x14537e4f0): cited-game function CHANGED since CL 22284 (0x1454034e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x145403670); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x145561630): cited-game function CHANGED since CL 22284 (0x14549d2b0); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: first pass. done: ctor (0x145464700, the component setup), IsGrabbed, OnGrabbed (0x1453f0420[22284]), OnReleased (0x1453f0f80[22284]),
@@ -22,6 +13,9 @@
 // NOTE: done (pass 2): ctor defaults, TickScaling 0x14537e4f0, TickMatchPlayer 0x145402920[22284], TickFollowPath 0x145403670[22284], StartScaleOut
 // NOTE: 0x1453f49f0[22284], mesh effects (0x1453d7930 / 0x145561630), out-of-bounds binding 0x1453ed100[22284], SetPathToFollow 0x145473500.
 #include "AA2TowBot.h"
+#include "A2Log.h"
+#include "ABallSimManager.h"
+#include "Net/Core/PushModel/PushModel.h"
 #include "Net/UnrealNetwork.h"
 #include "AVRPawn.h"
 #include "UA2SoundComponent.h"
@@ -43,24 +37,27 @@
 
 AA2TowBot::AA2TowBot()
 {
-	// 0x145464700 tuning defaults
-	MatchPlayerAcceleration = 1000.f;                       // +0x370
-	MatchPlayerCloseAcceleration = 50.f;                    // +0x374
-	MatchPlayerDistanceFromOwner = 60.f;                    // +0x378
-	MatchPlayerRotationInterpolationSpeedInRadians = 1.5707964f; // +0x37C
-	MaxTangentLength = 200.f;                               // +0x398
-	PathDistanceAcceptanceRadius = 20.f;                    // +0x39C (0x41A00000)
-	SplineMovementAcceleration = 200.f;                     // +0x3A0
-	SplineMovementDeceleration = 200.f;                     // +0x3A4
-	SplineMovementMaximumVelocity = 8000.f;                 // +0x3A8
-	SplineMovementRotationInterpolationSpeed = PI;          // +0x3AC
-	ScalingOutThenDestroyDuration = 6.f;                    // +0x3B0
-	ScalingDuration = 0.25f;                                // +0x3C4
-	ScalingInEffect.InitialScale = 50.f;                    // +0x3D0
-	ScalingInEffect.LifeSpan = 0.2f;                        // +0x3D4
-	ScalingOutEffect.InitialScale = 50.f;                   // +0x460
-	ScalingOutEffect.LifeSpan = 0.2f;                       // +0x464
-	ScalingRange = FVector2D(0.0, 0.6000000238418579);      // +0x4F0
+	// 0x145464700 (CL 31419) tuning defaults
+	MatchPlayerAcceleration = 2000.f;                       // +0x3A0
+	MatchPlayerCloseAcceleration = 100.f;                   // +0x3A4
+	MatchPlayerDistanceFromOwner = 50.f;                    // +0x3A8
+	MatchPlayerFacePlayerDistance = 10.f;                   // +0x3AC
+	MatchPlayerRotationInterpolationSpeedInRadians = 1.5707964f; // +0x3B0
+	MaxTangentLength = 200.f;                               // +0x3D0
+	PathDistanceAcceptanceRadius = 20.f;                    // +0x3D4 (0x41A00000)
+	SplineMovementAcceleration = 350.f;                     // +0x3D8
+	SplineMovementDeceleration = 350.f;                     // +0x3DC
+	SplineMovementMaximumVelocity = 8000.f;                 // +0x3E0
+	SplineMovementRotationInterpolationSpeed = PI;          // +0x3E4
+	ScalingOutThenDestroyDuration = 8.f;                    // +0x3E8
+	ScalingDuration = 0.25f;                                // +0x3FC
+	ScalingInEffect.InitialScale = 50.f;                    // +0x400
+	ScalingInEffect.LifeSpan = 0.2f;                        // +0x404
+	ScalingInEffect.MaximumRenderDistanceSquared = 1000000.f; // +0x408
+	ScalingOutEffect.InitialScale = 50.f;                   // +0x490
+	ScalingOutEffect.LifeSpan = 0.2f;                       // +0x494
+	ScalingOutEffect.MaximumRenderDistanceSquared = 1000000.f; // +0x498
+	ScalingRange = FVector2D(0.0, 0.6000000238418579);      // +0x520
 	PrimaryActorTick.bCanEverTick = true;
 	PrimaryActorTick.bStartWithTickEnabled = false;
 	bReplicates = true;
@@ -81,8 +78,7 @@ AA2TowBot::AA2TowBot()
 	GrabbableComponent = CreateDefaultSubobject<UGrabbableComponent>(TEXT("GrabbableComponent"));
 	GrabbableComponent->SetupAttachment(RootComponent);
 	GrabbableComponent->bIsClimbable = true;
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GrabbableComponent->OnGrabbed.AddDynamic(this, &AA2TowBot::OnGrabbed);
-	// TODO(ida31419 line): does not compile against CL 31419 (member/type changed): GrabbableComponent->OnReleased.AddDynamic(this, &AA2TowBot::OnReleased);
+	// CL 31419: the grab / release bindings moved to BeginPlay (OnGrabbedLocally / OnReleasedLocally, locally controlled owner only).
 
 	TowBotSoundComponent = CreateDefaultSubobject<UA2SoundComponent>(TEXT("TowBotSoundComponent"));
 	TowBotSoundComponent->SetupAttachment(RootComponent);
@@ -92,89 +88,113 @@ AA2TowBot::AA2TowBot()
 	ProjectileMovementComponent->ProjectileGravityScale = 0.f;
 	ProjectileMovementComponent->bRotationFollowsVelocity = false;
 }
+// slot 114, 0x14546c3a0 (CL 31419): caches the owning pawn, the locally controlled owner binds the out-of-bounds component and the
+// grab callbacks, and every non-simulated bot drives its own movement (+0x2C0).
 void AA2TowBot::BeginPlay()
 {
-	Super::BeginPlay();
-	AVRPawn* OwnerPawn = Cast<AVRPawn>(GetOwner());
-	if (!IsValid(OwnerPawn))
+	Super::BeginPlay(); // 0x1434e8890
+	OwningVRPawn = Cast<AVRPawn>(GetOwner()); // +0x150 -> +0x2F0
+	if (!IsValid(OwningVRPawn))
 	{
+		UE_LOG(LogA2, Error, TEXT("AA2TowBot::BeginPlay: Invalid owning pawn, cannot function.")); // A2TowBot.cpp:72
 		return;
 	}
-	bPlayedGrabSound = false;
-	AddScalingMeshEffect(ScalingInEffect); // +0x3D0
-	if (OwnerPawn->GetLocalRole() == ROLE_SimulatedProxy)
+	AddScalingMeshEffect(ScalingInEffect); // +0x400, inlined (0x1453d7930 / 0x145561630)
+	if (OwningVRPawn->GetLocalRole() == ROLE_SimulatedProxy) // +0x160
 	{
-		ProjectileMovementComponent->DestroyComponent(false); // UActorComponent slot 139 = DestroyComponent
+		ProjectileMovementComponent->DestroyComponent(false); // +0x358, vtable +0x458
 		return;
 	}
-	if (OwnerPawn->IsLocallyControlled())
+	if (OwningVRPawn->IsLocallyControlled()) // vtable +0x7D8
 	{
-		TowBotSoundComponent->PostAkEvent(ApproachesPlayerAkEvent, 0, FOnAkPostEventCallback());
+		TowBotSoundComponent->PostAkEvent(ApproachesPlayerAkEvent, 0, FOnAkPostEventCallback()); // +0x378, vtable +0x600
 		TowBotSoundComponent->PostAkEvent(StartMovementSFXAkEvent, 0, FOnAkPostEventCallback());
 		TowBotSoundComponent->PostAkEvent(SpawnSFXAkEvent, 0, FOnAkPostEventCallback());
-		if (UA2OutOfBoundsComponent* OutOfBounds = OwnerPawn->OutOfBoundsComponent) // +0x1F90, 0x1453ed100[22284]
+		if (UA2OutOfBoundsComponent* OutOfBounds = OwningVRPawn->OutOfBoundsComponent) // +0x1A38
 		{
-			OutOfBounds->BindTowBot(this);
+			OutOfBounds->BindTowBot(this); // 0x14547bce0
 		}
+		GrabbableComponent->OnGrabbed.AddDynamic(this, &AA2TowBot::OnGrabbedLocally);   // +0x350 -> +0x2C8
+		GrabbableComponent->OnReleased.AddDynamic(this, &AA2TowBot::OnReleasedLocally); // +0x2D8
 	}
-	SetActorTickEnabled(true);
+	bDrivesMovement = true; // +0x2C0
 }
+// slot 158, 0x145486850 (CL 31419): the driving bot runs its movement state; the server publishes the transform in RepTransform and
+// simulated bots ease toward it.
 void AA2TowBot::Tick(float DeltaSeconds)
 {
-	Super::Tick(DeltaSeconds);
-	switch (MovementState)
+	Super::Tick(DeltaSeconds); // 0x143511db0
+	if (bDrivesMovement) // +0x2C0
 	{
-	case 0: TickScaling(DeltaSeconds); TickMatchPlayer(DeltaSeconds); break;
-	case 1: TickMatchPlayer(DeltaSeconds); break;
-	case 2: TickFollowPath(DeltaSeconds); break;
-	case 3: TickScaling(DeltaSeconds); break;
-	default: break;
+		switch (MovementState) // +0x2F8
+		{
+		case 0: TickScaling(DeltaSeconds); TickMatchPlayer(DeltaSeconds); break; // 0x145491850, 0x145490ff0
+		case 1: TickMatchPlayer(DeltaSeconds); break;
+		case 2: TickFollowPath(DeltaSeconds); break; // 0x145491bd0
+		case 3: TickScaling(DeltaSeconds); break;
+		default: break;
+		}
+		TowBotSoundComponent->SetRTPCValue(TowBotSpeedRTPC, SphereComponent->GetComponentVelocity().Size(), 0, FString()); // vtable +0x508, 0x1452af420
 	}
-	TowBotSoundComponent->SetRTPCValue(TowBotSpeedRTPC, SphereComponent->GetComponentVelocity().Size(), 0, FString());
-}
-void AA2TowBot::OnRep_ReplicatedMovement()
-{
-	// The locally controlled owner drives its own tow bot, so replicated movement is ignored for it.
-	if (AVRPawn* Pawn = Cast<AVRPawn>(GetOwner()))
+	if (GetLocalRole() == ROLE_Authority) // +0x160
 	{
-		if (Pawn->IsLocallyControlled()) // APawn slot 251 (+0x7D8)
+		const FVector Location = GetActorLocation();
+		if (RepTransform.position.Equals(Location, 0.1) && GetActorQuat().Equals(RepTransform.rotation.ToQuat(), 0.1)) // 0x145370bd0
 		{
 			return;
 		}
+		RepTransform.position = Location; // +0x2C8
+		RepTransform.rotation.CompressedValue = ABallSimManager::CompressQuat(GetActorRotation().Quaternion()); // +0x2E0, 0x1410a9780, 0x145327f80
+		MARK_PROPERTY_DIRTY_FROM_NAME(AA2TowBot, RepTransform, this); // 0x141e31d10
 	}
-	Super::OnRep_ReplicatedMovement();
+	else if (!bDrivesMovement)
+	{
+		const FVector NewLocation = FMath::VInterpTo(GetActorLocation(), RepTransform.position, DeltaSeconds, 50.f); // 0x1410b4700
+		const FQuat NewRotation = FQuat::Slerp(GetActorQuat(), RepTransform.rotation.ToQuat(), (double)(DeltaSeconds * 10.f)); // 0x1410b1870
+		SetActorLocationAndRotation(NewLocation, NewRotation, false, nullptr, ETeleportType::None); // 0x14350ccc0
+	}
 }
-void AA2TowBot::SetGrabbed(bool bNewGrabbed)
+void AA2TowBot::OnRep_ReplicatedMovement() // 0x14547f8c0 (CL 31419)
+{
+	// The locally controlled owner drives its own tow bot, so replicated movement is ignored for it.
+	if (OwningVRPawn != nullptr && OwningVRPawn->IsLocallyControlled()) // +0x2F0, APawn slot 251 (+0x7D8)
+	{
+		return;
+	}
+	Super::OnRep_ReplicatedMovement(); // 0x143500180
+}
+void AA2TowBot::SetGrabbed(bool bNewGrabbed) // 0x145484280 (CL 31419)
 {
 	if (GetLocalRole() != ROLE_Authority)
 	{
-		Server_SetGrabbed(bNewGrabbed);
+		Server_SetGrabbed(bNewGrabbed); // 0x145352a00
 	}
-	bGrabbed = bNewGrabbed;
+	bGrabbed = bNewGrabbed; // +0x2E8
 	if (bNewGrabbed)
 	{
 		MovementState = 2;
-		GetWorld()->GetTimerManager().ClearTimer(ScaleOutTimerHandle);
-		SphereComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-		OnTowBotGrabbed.Broadcast(this);
-		if (AVRPawn* GrabbingPawn = Cast<AVRPawn>(GetOwner()))
+		GetWorld()->GetTimerManager().ClearTimer(ScaleOutTimerHandle); // +0x3F0
+		OnTowBotGrabbed.Broadcast(this); // +0x2A0
+		if (OwningVRPawn != nullptr) // +0x2F0
 		{
-			SetPathToFollow(GrabbingPawn->OutOfBoundsComponent->RecoveryPath); // 0x145473500 (pawn +0x1F90, component +0x190)
+			SetPathToFollow(OwningVRPawn->OutOfBoundsComponent->RecoveryPath); // 0x145473500 (pawn +0x1A38, component +0x190)
 		}
 		return;
 	}
 
 	MovementState = 1;
-	GetWorld()->GetTimerManager().SetTimer(ScaleOutTimerHandle, this, &AA2TowBot::StartScaleOut, ScalingOutThenDestroyDuration, false, -1.f); // +0x3B8
-	SphereComponent->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
-	if (AVRPawn* OwnerPawn = Cast<AVRPawn>(GetOwner()))
+	GetWorld()->GetTimerManager().SetTimer(ScaleOutTimerHandle, this, &AA2TowBot::StartScaleOut, ScalingOutThenDestroyDuration, false, -1.f); // +0x3F0, +0x3E8
+	if (OwningVRPawn != nullptr && OwningVRPawn->IsLocallyControlled() && !OwningVRPawn->OutOfBoundsComponent->bIsOutOfBounds) // +0x1A38 +0x1A0
 	{
-		if (!OwnerPawn->OutOfBoundsComponent->bIsOutOfBounds && OwnerPawn->IsLocallyControlled()) // +0x1F90 +0x1A0
+		SphereComponent->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName, true); // +0x360, vtable +0x738
+		if (bPlayedGrabSound) // +0x320
 		{
-			TowBotSoundComponent->PostAkEvent(DeliversPlayerAkEvent, 0, FOnAkPostEventCallback());
+			TowBotSoundComponent->PostAkEvent(StopGrabTransitVOAkEvent, 0, FOnAkPostEventCallback()); // +0x318
+			bPlayedGrabSound = false;
 		}
+		TowBotSoundComponent->PostAkEvent(DeliversPlayerAkEvent, 0, FOnAkPostEventCallback()); // +0x308
 	}
-	OnTowBotReleased.Broadcast(this);
+	OnTowBotReleased.Broadcast(this); // +0x2B0
 }
 void AA2TowBot::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
 {
@@ -279,7 +299,11 @@ void AA2TowBot::TickScaling(float DeltaSeconds)
 	}
 	if (MovementState != 3)
 	{
+		// CL 31419 (0x145491850): scaling in done; grabbing is enabled, the sphere overlaps, and the bot scales out unless grabbed in time.
 		MovementState = 1;
+		GrabbableComponent->SetLocalGrabbingDisabled(false); // +0x350, 0x1455830e0
+		SphereComponent->SetCollisionProfileName(TEXT("OverlapAllDynamic"), true); // +0x360, vtable +0x738
+		GetWorld()->GetTimerManager().SetTimer(ScaleOutTimerHandle, this, &AA2TowBot::StartScaleOut, ScalingOutThenDestroyDuration, false, -1.f); // +0x3F0, 0x143fb9430
 		return;
 	}
 	MovementState = 4;
@@ -290,11 +314,41 @@ void AA2TowBot::TickScaling(float DeltaSeconds)
 		Destroy(false, true); // 0x1434eda20
 	}
 }
-// 0x145402920[22284]
+// 0x145490ff0 (CL 31419; 0x145402920[22284]). Unlike CL 22284 the target comes from the head fragment transform, and the bot only turns
+// to face the player inside MatchPlayerFacePlayerDistance; further out it faces along its velocity.
 void AA2TowBot::TickMatchPlayer(float DeltaSeconds)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	if (!IsValid(OwningVRPawn)) // +0x2F0
+	{
+		return;
+	}
+	const FTransform& Head = OwningVRPawn->GetFragmentHeadTransWorld(); // 0x1455b1790
+	const FVector OwnerUp = OwningVRPawn->GetActorUpVector(); // 0x1437cfec0, else FVector::UpVector
+	// face the player: X = -head forward, Z = the owner's up
+	const FQuat FacePlayerRotation = FRotationMatrix::MakeFromXZ(-Head.GetRotation().RotateVector(FVector::ForwardVector), OwnerUp).ToQuat(); // 0x1430c42d0, 0x1410b26e0
+	const FVector TargetLocation = Head.GetTranslation() + Head.GetRotation().RotateVector(FVector::ForwardVector) * MatchPlayerDistanceFromOwner; // +0x3A8
+	const FVector OwnerVelocity = OwningVRPawn->PawnVelocity; // 0x1455b3bd0
+	if (!SmoothedOwnerVelocity.Equals(OwnerVelocity, 1e-4f))
+	{
+		SmoothedOwnerVelocity = FMath::VInterpConstantTo(SmoothedOwnerVelocity, OwnerVelocity, DeltaSeconds, MatchPlayerAcceleration); // +0x3A0, 0x1410b4600
+	}
+	// approach speed: accelerate until the braking distance covers the remaining distance
+	const FVector ToTarget = TargetLocation - GetActorLocation();
+	const float Distance = (float)ToTarget.Size();
+	if (Distance > MatchPlayerSpeed * MatchPlayerSpeed * (0.5f / MatchPlayerCloseAcceleration)) // +0x3A4
+	{
+		MatchPlayerSpeed += MatchPlayerCloseAcceleration * DeltaSeconds;
+	}
+	else
+	{
+		MatchPlayerSpeed = FMath::Max(MatchPlayerSpeed - MatchPlayerCloseAcceleration * DeltaSeconds, 0.f);
+	}
+	const FVector Velocity = ToTarget.GetSafeNormal() * MatchPlayerSpeed + SmoothedOwnerVelocity;
+	ProjectileMovementComponent->SetVelocityInLocalSpace(GetActorTransform().InverseTransformVector(Velocity)); // +0x358, vtable +0x5A8
+	const FQuat TargetRotation = Distance < MatchPlayerFacePlayerDistance // +0x3AC
+		? FacePlayerRotation
+		: FRotationMatrix::MakeFromXZ(Velocity, OwnerUp).ToQuat();
+	SetActorRotation(FMath::QInterpTo(GetActorQuat(), TargetRotation, DeltaSeconds, MatchPlayerRotationInterpolationSpeedInRadians), ETeleportType::None); // +0x3B0, 0x141088300, 0x14350d9f0
 }
 // 0x145403670[22284]
 void AA2TowBot::TickFollowPath(float DeltaSeconds)
@@ -329,7 +383,8 @@ void AA2TowBot::TickFollowPath(float DeltaSeconds)
 	Speed = FMath::Max(FMath::Min(SplineMovementMaximumVelocity, Speed), 0.f); // +0x3A8
 	DistanceAlongPath = DeltaSeconds * Speed + DistanceAlongPath;
 	const FVector Direction = (PathLocation - SphereLocation).GetSafeNormal(1e-8);
-	const FQuat TargetRotation = (AimPoint - SphereLocation).ToOrientationQuat(); // 0x1410b2560
+	// CL 31419 (0x145491bd0): faces the aim point, kept upright to the owner's up vector (0x1437cfec0, 0x1430c42d0, 0x1410b26e0)
+	const FQuat TargetRotation = FRotationMatrix::MakeFromXZ(AimPoint - SphereLocation, OwningVRPawn->GetActorUpVector()).ToQuat();
 	const FQuat CurrentRotation = RootComponent != nullptr ? RootComponent->GetComponentQuat() : FQuat::Identity;
 	SetActorRotation(FMath::QInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, SplineMovementRotationInterpolationSpeed), ETeleportType::None); // +0x3AC
 	ProjectileMovementComponent->SetVelocityInLocalSpace(GetActorTransform().InverseTransformVector(Direction) * Speed);
@@ -338,25 +393,18 @@ void AA2TowBot::TickFollowPath(float DeltaSeconds)
 	{
 		return;
 	}
-	// arrived: the player is delivered back to the station
-	OnTowBotPathCompleted.Broadcast(this); // +0x2B8
-	if (GrabbableComponent != nullptr)
-	{
-		GrabbableComponent->SetGrabbingDisabled(true);
-	}
-	SplineComponent->ClearSplinePoints(true);
-	PathToFollow.Empty();
-	if (GetLocalRole() == ROLE_Authority)
-	{
-		GetWorld()->GetTimerManager().SetTimer(ScaleOutTimerHandle, this, &AA2TowBot::StartScaleOut, ScalingOutThenDestroyDuration, false, -1.f); // +0x3B8
-	}
+	// arrived (CL 31419): grabbing is disabled locally and the path is dropped; no broadcast and no scale-out timer here any more
+	GrabbableComponent->SetLocalGrabbingDisabled(true); // +0x350, 0x1455830e0
+	SplineComponent->ClearSplinePoints(true); // +0x368, 0x1438058b0
+	PathToFollow.Empty(); // +0x3C0
 }
 // 0x1453f49f0[22284]
 void AA2TowBot::StartScaleOut()
 {
 	ScaleTimer = 0.f;  // +0x3C0
 	MovementState = 3; // +0x2CC
-	UAkGameplayStatics::PostEventAtLocation(DeSpawnSFXAkEvent, GetActorLocation(), FRotator::ZeroRotator, this); // +0x2F8
+	UAkGameplayStatics::PostEventAtLocation(DeSpawnSFXAkEvent, GetActorLocation(), FRotator::ZeroRotator, this); // +0x328, 0x1452a8360
+	GrabbableComponent->SetLocalGrabbingDisabled(true); // CL 31419 (0x145483b90): +0x350, 0x1455830e0
 }
 
 #if 0 // CL 31419: the CL 22284 reconstruction below has no 31419 counterpart under the same name

@@ -115,6 +115,7 @@ public:
 	friend class UA2OutOfBoundsComponent; // BindTowBot 0x1453ED100[22284] binds the grab / release events
 
 protected:
+	bool bDrivesMovement = false; // shipping +0x2C0 (CL 31419): set by BeginPlay on every non-simulated bot; Tick runs the movement states only when set
 	bool bPlayedGrabSound = false; // shipping +0x2F0
 	FTowBotEventSignature OnTowBotGrabbed;   // shipping +0x298, broadcast by SetGrabbed(true)
 	FTowBotEventSignature OnTowBotReleased;  // shipping +0x2A8, broadcast by SetGrabbed(false)
