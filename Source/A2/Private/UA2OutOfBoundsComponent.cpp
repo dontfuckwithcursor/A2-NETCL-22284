@@ -112,6 +112,10 @@ void UA2OutOfBoundsComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
 }
 
 // slot 121, 0x14548aa20
+// TODO(ida31419 0x14548aa20): still the CL 22284 logic. CL 31419 restructures the tick: it passes the world time (component +0xA0 world,
+// +0x6C0 TimeSeconds) instead of DeltaTime to 0x145488550 and to the new trail sampler 0x145490740 (next-sample time +0x180, period +0x184),
+// then tail-calls 0x14548fda0, where the recovery input must be held for SummonTowBotDuration (+0xFC; per-input start times +0xF4 / +0xF8)
+// before 0x145485fe0 runs in TowBot mode. The non-reflected layout behind it is not decoded yet.
 void UA2OutOfBoundsComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
