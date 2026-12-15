@@ -59,7 +59,7 @@ AA2TowBot::AA2TowBot()
 	ScalingOutEffect.MaximumRenderDistanceSquared = 1000000.f; // +0x498
 	ScalingRange = FVector2D(0.0, 0.6000000238418579);      // +0x520
 	PrimaryActorTick.bCanEverTick = true;
-	PrimaryActorTick.bStartWithTickEnabled = false;
+	PrimaryActorTick.bStartWithTickEnabled = true; // CL 31419 0x145464700: +0x3A |= 6
 	bReplicates = true;
 	SetReplicatingMovement(true);
 

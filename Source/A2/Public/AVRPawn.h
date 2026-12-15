@@ -963,6 +963,7 @@ public:
 	virtual bool IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const override;
 	virtual void TeleportSucceeded(bool bIsATest) override;
 	virtual void NotifyControllerChanged() override;
+	virtual void PawnClientRestart() override; // slot 250, 0x1455bb3c0
 	virtual bool IsLocallyControlled() const override;
 
 	// TODO(ida31419): CL 31419 moved ITicketHolder from AVRPawn to UA2PlayerTeamComponent (reflection: AVRPawn implements only LuauPlugin@+0x328 and ImGuiDebuggable@+0x330). Reconstruct these slots there from the 31419 binary; the 22284 AVRPawn overrides follow.

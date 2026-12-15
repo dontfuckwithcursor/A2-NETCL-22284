@@ -2329,6 +2329,20 @@ void AVRPawn::TeleportSucceeded(bool bIsATest)
 	}
 	Super::TeleportSucceeded(bIsATest);
 }
+// vtable slot 250, 0x1455bb3c0: a locally controlled pawn re-adopts its net events bridge into the world's manager after a client
+// restart (the same steps as in BeginPlay).
+void AVRPawn::PawnClientRestart()
+{
+	Super::PawnClientRestart(); // 0x143c93200
+	if (IsLocallyControlled()) // vtable +0x7D8
+	{
+		netEventsBridge->myManager = GetWorld()->GetSubsystem<UNetEventsManager>(); // +0x1A78 -> +0xA8, 0x14473bc00
+		netEventsBridge->myManager->AdoptLocalBridge(netEventsBridge); // 0x1446d1f60
+		// bridge +0xB0 = byte +0x4C4 of the game instance's FWorldContext: an engine-fork field this engine does not have
+		// (CODE_DEVIATIONS D-31419-BRIDGE-CONTEXT); 0 here.
+		netEventsBridge->LocalWorldContextByte = 0;
+	}
+}
 // vtable slot 247 (0x1454f3890[22284])
 void AVRPawn::NotifyControllerChanged()
 {
