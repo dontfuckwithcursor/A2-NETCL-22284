@@ -111,10 +111,10 @@ FReplayTransform::FReplayTransform()
 
 // 0x145455300[22284]: Position = Data.position, Rotation = Data.rotation.Quaternion() (0x1410a9780). Called by ADiscEntity's ball fill
 // 0x145371030[22284]; inlined three times in FReplayPlayer::SetFromReplicatedData 0x1455114b0.
-FReplayTransform::FReplayTransform(const FReplicatedTransformData& Data)
+FReplayTransform::FReplayTransform(const FReplicatedTransformData& Data) // CL 31419 0x1454e5da0
+	: Position(Data.position)
+	, Rotation(Data.rotation.ToQuat()) // 0x145370bd0
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
 
 // Inlined in 0x1454e58c0 (+0x140), 0x145455230[22284], 0x145482f80[22284]. TeamName is built from the ANSI literal 0x148035250[22284] "NoPreference"
@@ -156,6 +156,8 @@ FReplayBall::FReplayBall()
 	, Type(0xFF)
 	, Size(1.0f)
 	, Index(-1)
+	, Color1(FColor::White) // CL 31419 0x145511040: dword 0x147408cec (0xFFFFFFFF)
+	, Color2(FColor::White)
 {
 }
 
@@ -195,11 +197,30 @@ FReplayPlayer::FReplayPlayer()
 // headToFloorDistance, CurrentBigChinDistance, climbingActor, boostPercentage.
 void FReplayPlayer::SetFromReplicatedData(const FA2PlayerReplicatedDataFragment& Fragment)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	// CL 31419 0x1455114b0: rotations are decoded with FA2CompressedQuat::ToQuat 0x145370bd0; climbing moved to 0x145510430.
+	const FReplicatedFrequentData& Data = Fragment.FrequentData;
+	Root.Position = Data.root.position;
+	Root.Rotation = Data.root.rotation.ToQuat();
+	Head.Position = Data.root.position;
+	Head.Rotation = Data.root.rotation.ToQuat() * Data.hmdRotation.ToQuat();
+	LeftHand.Position = Data.leftHand.position;
+	LeftHand.Rotation = Data.leftHand.rotation.ToQuat();
+	RightHand.Position = Data.rightHand.position;
+	RightHand.Rotation = Data.rightHand.rotation.ToQuat();
+	Velocity = Data.baseVelocity;
+	bLeftThrusterActive = Data.leftThrusterActive;
+	bRightThrusterActive = Data.rightThrusterActive;
+	bIsBraking = Data.isBraking;
+	bIsBigBoosting = Data.isBigBoosting;
+	bLeftColliding = Data.leftColliding;
+	bRightColliding = Data.rightColliding;
+	bLeftSliding = Data.leftSliding;
+	bRightSliding = Data.rightSliding;
+	LeftHandPoseBits = Data.leftHandPose;
+	RightHandPoseBits = Data.rightHandPose;
 }
 
-// 0x145482f80[22284]. PartyId and EquippedItems are NOT copied by shipping (they stay as they were in the slot).
+// CL 31419 0x145510460 (0x145482f80[22284]). PartyId is NOT copied by shipping (it stays as it was in the slot); EquippedItems is (new in 31419).
 void FReplayPlayer::SetFromCosmetics(const FA2PlayerCosmeticsFragment& Fragment)
 {
 	TeamIndex = Fragment.TeamIndex;                                       // movsx
@@ -212,6 +233,7 @@ void FReplayPlayer::SetFromCosmetics(const FA2PlayerCosmeticsFragment& Fragment)
 	CosmeticMaterialMetadata.MaskColor3 = Fragment.CosmeticMaterialMetadata.MaskColor3;
 	CosmeticMaterialMetadata.MaskAtlasUVOffsets = Fragment.CosmeticMaterialMetadata.MaskAtlasUVOffsets;
 	CosmeticMaterialMetadata.LogoAtlasUVOffsets = Fragment.CosmeticMaterialMetadata.LogoAtlasUVOffsets;
+	EquippedItems = Fragment.EquippedItems; // CL 31419 0x145510460: tail jmp to TArray<FName>::operator= 0x1411c6f80
 }
 
 // 0x145483830[22284]

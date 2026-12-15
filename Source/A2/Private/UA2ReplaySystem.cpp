@@ -75,10 +75,12 @@
 // NOTE: Left: TickRecording's per-entity fills for spectators (0x1454e5ab0/0x145456f60[22284]).
 #include "UA2ReplaySystem.h"
 #include "UReplayBuffer.h"
+#include "GameFramework/GameStateBase.h"
 #include "APlayerRenderer.h"
 #include "ASpectatorRenderer.h"
 #include "A2ReplaySystemLog.h"
 #include "ADiscEntity.h"
+#include "ABallSimManager.h"
 #include "UA2PlayerEntity.h"
 #include "UA2SpectatorEntity.h"
 #include "ASpectatorCameraManagerPawn.h"
@@ -150,12 +152,30 @@ namespace
 }
 namespace
 {
-	// 0x1454e5ab0: FReplaySpectator(const FReplicatedTransformData& Transform, APlayerState* PlayerState).
+	// 0x1454e5ab0: FReplaySpectator(const FReplicatedTransformData& Transform, APlayerState* PlayerState) (FReplaySpectator.cpp).
 FReplaySpectator MakeReplaySpectator(const FReplicatedTransformData& Transform, APlayerState* PlayerState)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
-	return {};
+	FReplaySpectator Spectator;
+	if (PlayerState != nullptr)
+	{
+		if (!PlayerState->IsSpectator()) // +0x2AA bit 1
+		{
+			UE_LOG(LogA2ReplaySystem, Error, TEXT("PlayerState is not a spectator")); // :16, record 0x148679c08
+		}
+		Spectator.PlayerId = PlayerState->GetPlayerId();            // +0x2A4
+		Spectator.PlayerName = PlayerState->GetPlayerName();        // 0x143d69880
+		Spectator.bIsLocalPlayer = PlayerState->HasLocalNetOwner(); // vtable +0x2D0
+		Spectator.Ping = PlayerState->GetCompressedPing();          // +0x2A8
+	}
+	else
+	{
+		Spectator.PlayerId = 0;
+		Spectator.PlayerName = TEXT("Replay");
+		Spectator.bIsLocalPlayer = true;
+		Spectator.Ping = 0;
+	}
+	Spectator.Transform = FReplayTransform(Transform); // inlined 0x1454e5da0 (rotation decode 0x145370bd0)
+	return Spectator;
 }
 }
 // global 0x149d7c3e0
@@ -386,7 +406,7 @@ void UA2ReplaySystem::Tick(float DeltaTime)
 		}
 	}
 }
-// 0x145482110[22284]
+// CL 31419 0x14550ee90 (0x145482110[22284])
 void UA2ReplaySystem::TickRecording(float DeltaTime)
 {
 	FScopeLock Lock(&RecordingLock); // EnterCriticalSection(+0xF0) ... LeaveCriticalSection
@@ -404,7 +424,7 @@ void UA2ReplaySystem::TickRecording(float DeltaTime)
 	{
 		if (IsValid(Player))
 		{
-			Player->FillReplayPlayer(RecordingFrame.Players[NumPlayers++]); // 0x145427ef0[22284]
+			Player->FillReplayPlayer(RecordingFrame.Players[NumPlayers++]); // 0x1454bfd20
 		}
 	}
 	RecordingFrame.Players.SetNum(NumPlayers);
@@ -413,9 +433,9 @@ void UA2ReplaySystem::TickRecording(float DeltaTime)
 	int32 NumBalls = 0;
 	for (ADiscEntity* Ball : RecordedBalls)
 	{
-		if (IsValid(Ball) && Ball->ShouldRecordInReplay()) // 0x145373ae0[22284]
+		if (IsValid(Ball) && Ball->ShouldRecordInReplay()) // 0x1453fd710
 		{
-			Ball->FillReplayBall(RecordingFrame.Balls[NumBalls++]); // 0x145371030[22284]
+			Ball->FillReplayBall(RecordingFrame.Balls[NumBalls++]); // 0x1453fad20
 		}
 	}
 	RecordingFrame.Balls.SetNum(NumBalls);
@@ -433,6 +453,8 @@ void UA2ReplaySystem::TickRecording(float DeltaTime)
 	RecordingFrame.Spectators.SetNum(NumSpectators);
 
 	RecordingFrame.Time = FDateTime::UtcNow(); // 0x1410fb4e0
+	// CL 31419 0x14550ee90: server world time in ms (World +0x160 GameState, vtable +0x720; GameState read without a null check).
+	RecordingFrame.WorldTime = (float)(GetWorld()->GetGameState()->GetServerWorldTimeSeconds() * 1000.0);
 	LiveBuffer->RecordFrame(RecordingFrame); // 0x14551b6c0
 	LiveBuffer->SetPlaybackTimestamp(RecordingFrame.Time, true); // inlined clamp into [Start, End]
 
@@ -481,14 +503,79 @@ void UA2ReplaySystem::ApplyFrame(const FReplayFrame& Frame, const FReplayPlaybac
 	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
 	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
 }
-// 0x14548be10[22284] (callers: ApplyFrame 0x1454842aa[22284], UInstantReplaySubsystem::Tick 0x1454880d1[22284]). Inverse of the recording fills
-// FReplayPlayer::SetFromReplicatedData 0x1455114b0 / SetFromCosmetics 0x145482f80[22284]. Not written (stay default): timestamps, ping, CommsData,
-// lowerBodyColliding, slide brake/paddling, bCanHoldBall, tackleGeneration, headToFloorDistance, CurrentBigChinDistance, boostPercentage;
-// PartyId, EquippedItems, PreferredTeam, CustomTeam.
+// CL 31419 0x145517710 (callers: ApplyFrame 0x145511960, UInstantReplaySubsystem::Tick 0x145514ea0). Inverse of the recording fills
+// FReplayPlayer::SetFromReplicatedData / SetFromCosmetics. Rotations are packed with CompressQuat 0x145327f80. Not written (stay default):
+// ping, CommsData, lowerBodyColliding, slide brake/paddling, bCanHoldBall, tackleGeneration, headToFloorDistance, CurrentBigChinDistance;
+// PartyId, PreferredTeam, CustomTeam. OutClimbData is written field by field (not reset). The cosmetics timestamp carries a content hash
+// (seconds = hash, fractional = 0) so APlayerRenderer re-applies the cosmetics only when they change.
 void UA2ReplaySystem::BuildRendererState(const FReplayPlayer& Player, FReplicatedFrequentData& OutData, FReplicatedClimbingData& OutClimbData, FA2PlayerCosmeticsFragment& OutCosmetics)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	OutData = FReplicatedFrequentData();           // 0x145326c80 into a temp, 0xA0-byte copy
+	OutCosmetics = FA2PlayerCosmeticsFragment();   // 0x1453266e0 into a temp, move-assign (EquippedItems moved, temp freed)
+
+	OutData.root.position = Player.Root.Position;                                                         // +0x08 <- +0x20
+	OutData.root.rotation.CompressedValue = ABallSimManager::CompressQuat(Player.Root.Rotation);           // +0x20 <- +0x40
+	// Inlined VectorQuaternionInverse then VectorQuaternionMultiply2(Quat1 = inverse root, Quat2 = head).
+	OutData.hmdRotation.CompressedValue = ABallSimManager::CompressQuat(Player.Root.Rotation.Inverse() * Player.Head.Rotation); // +0x28
+	OutData.leftHand.position = Player.LeftHand.Position;                                                 // +0x30 <- +0xA0
+	OutData.leftHand.rotation.CompressedValue = ABallSimManager::CompressQuat(Player.LeftHand.Rotation);   // +0x48
+	OutData.rightHand.position = Player.RightHand.Position;                                               // +0x50 <- +0xE0
+	OutData.rightHand.rotation.CompressedValue = ABallSimManager::CompressQuat(Player.RightHand.Rotation); // +0x68
+	OutData.baseVelocity = Player.Velocity;                                                               // +0x70 <- +0x120
+	OutData.leftThrusterActive = Player.bLeftThrusterActive;
+	OutData.rightThrusterActive = Player.bRightThrusterActive;
+	OutData.isShielding = false;                                                                          // word store 0 at +0x8C
+	OutData.isStunned = false;
+	OutData.isBraking = Player.bIsBraking;
+	OutData.isBigBoosting = Player.bIsBigBoosting;
+	OutData.leftColliding = Player.bLeftColliding;
+	OutData.rightColliding = Player.bRightColliding;
+	OutData.leftSliding = Player.bLeftSliding;
+	OutData.rightSliding = Player.bRightSliding;
+	OutData.leftHandPose = Player.LeftHandPoseBits;
+	OutData.rightHandPose = Player.RightHandPoseBits;
+
+	OutClimbData.leftClimbing = Player.bLeftClimbing;
+	OutClimbData.rightClimbing = Player.bRightClimbing;
+	OutClimbData.climbingActor = nullptr;
+	OutClimbData.localClimbOffset = Player.LocalClimbOffset;                                              // +0x10 <- +0x168
+
+	OutCosmetics.TeamIndex = (int8)Player.TeamIndex;                                                      // low byte of +0x13C
+	// FName(int32 Len, const TCHAR*, FNAME_Add) 0x141149ae0 on the raw character array (Len = Num - 1, or 0 when empty).
+	OutCosmetics.CosmeticMeshMetadataName = FName(Player.CosmeticMeshMetadataName.Len(), Player.CosmeticMeshMetadataName.GetCharArray().GetData(), FNAME_Add);
+
+	FA2CosmeticMaterialMetadata Metadata; // 0x1453e1780; only its TeamLogoIndex survives into the output
+	Metadata.BaseColor = Player.CosmeticMaterialMetadata.BaseColor;
+	Metadata.MaskColor1 = Player.CosmeticMaterialMetadata.MaskColor1;
+	Metadata.MaskColor2 = Player.CosmeticMaterialMetadata.MaskColor2;
+	Metadata.MaskColor3 = Player.CosmeticMaterialMetadata.MaskColor3;
+	Metadata.MaskAtlasUVOffsets = Player.CosmeticMaterialMetadata.MaskAtlasUVOffsets;
+	Metadata.LogoAtlasUVOffsets = Player.CosmeticMaterialMetadata.LogoAtlasUVOffsets;
+	OutCosmetics.CosmeticMaterialMetadata = Metadata;
+
+	// Default FTeamColor (inlined: 0xFF61697F / 0xFF050506 / 0 / "NoPreference" 0x1480f9ea8), overwritten by a 0x1C-byte copy of PlayerColor.
+	FTeamColor TeamColor;
+	TeamColor.Primary = Player.PlayerColor.Primary;
+	TeamColor.Secondary = Player.PlayerColor.Secondary;
+	TeamColor.TeamLogoIndex = Player.PlayerColor.TeamLogoIndex;
+	TeamColor.TeamName = Player.PlayerColor.TeamName;
+	TeamColor.TeamRowId = Player.PlayerColor.TeamRowId;
+	OutCosmetics.CurrentTeamColor = TeamColor;                                                            // +0xD0
+
+	OutCosmetics.RoleColor = Player.RoleColor;                                                            // +0xEC <- +0x208
+	OutCosmetics.EquippedItems = Player.EquippedItems;                                                    // +0x88 <- +0x1F8 (0x1411c6f80)
+
+	// Content hash: CRC32 (0x1410dfeb0 through 0x1495ceb50) of the header (+0x00..+0x18) and of the team block (+0x98..+0xF8, shipping
+	// sizes), FName hashes of EquippedItems folded with HashCombineFast, then combined; stored into timestamp.seconds.
+	const uint32 HeaderCrc = FCrc::MemCrc32(&OutCosmetics, STRUCT_OFFSET(FA2PlayerCosmeticsFragment, CosmeticMaterialMetadata), 0);
+	const uint32 TeamCrc = FCrc::MemCrc32(&OutCosmetics.PreferredTeam, sizeof(FA2PlayerCosmeticsFragment) - STRUCT_OFFSET(FA2PlayerCosmeticsFragment, PreferredTeam), 0);
+	uint32 ItemsHash = 0;
+	for (const FName& Item : OutCosmetics.EquippedItems)
+	{
+		ItemsHash = HashCombineFast(ItemsHash, GetTypeHash(Item)); // 0x1411553e0 + Number
+	}
+	OutCosmetics.timestamp.fractional = 0;
+	OutCosmetics.timestamp.seconds = (int32)HashCombineFast(HeaderCrc, HashCombineFast(TeamCrc, ItemsHash));
 }
 // 0x1454f7550
 bool UA2ReplaySystem::GetAllFrames(TArray<FReplayFrame>& OutFrames, bool bLive, bool bPlayback)

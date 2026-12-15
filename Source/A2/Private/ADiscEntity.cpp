@@ -93,6 +93,9 @@
 #include "UA2AudioSubsystem.h"
 #include "AA2PhysicsSyncHelper.h"
 #include "UPropMovementComponent.h"
+#include "ACTFBall.h"
+#include "AA2CTFManager.h"
+#include "ABallSimManager.h"
 #include "A2NetVarUtils.h"
 #include "UA2Config.h" // CL 31419: non-reflected shim over the UAAConfig accessors (deviation D-31419-CONFIG)
 #include "A2ConfigSchema.h"
@@ -338,15 +341,44 @@ bool ADiscEntity::ShouldRecordInReplay() const
 {
 	return IsValid(this) && MovementComponent != nullptr && !IsHidden() && !bIsPooled;
 }
-// shipping 0x145371030[22284]. Builds an FReplicatedTransformData (layout {FVector, FRotator}, as the 0x145455300[22284] argument) from the inlined
-// GetActorLocation()/GetActorRotation() (root component ComponentToWorld + rotation cache 0x1420ce6f0 / FQuat::Rotator 0x1410ad8b0),
-// stores a fresh FReplayBall into ReplayBall, then patches Size/Index/colours in ReplayBall and copies the whole struct out.
-// The fresh ball's Color1/Color2 come from the uninitialized stack (shipping), so without a spawning pawn they are undefined in
-// shipping too; FColor's default ctor leaves them uninitialized here as well.
+// CL 31419 0x1453fad20. Builds an FReplicatedTransformData {position, compressed rotation} from the inlined GetActorLocation() /
+// GetActorRotation() (root ComponentToWorld + rotation cache 0x1420ce6f0 / FQuat::Rotator 0x1410ad8b0, then FRotator::Quaternion
+// 0x1410a9780 and CompressQuat 0x145327f80), stores a fresh FReplayBall (colours FColor::White, 0x147408cec) into ReplayBall, then
+// patches Size/Index/colours in ReplayBall and copies the whole struct out. A CTF flag (inline IsA ACTFBall) records its team as
+// Arena, its team colour as Color1 and packs both teams' points and its state into Color2.
 void ADiscEntity::FillReplayBall(FReplayBall& OutBall)
 {
-	// TODO(ida31419 stub): the CL 22284 body no longer compiles against the CL 31419 layout (kept in the
-	// CL 22284 reference block at the end of this file); reconstruct it from the 31419 binary. CODE_DEVIATIONS D-31419-STUBS.
+	FReplicatedTransformData TransformData;
+	TransformData.position = GetActorLocation();
+	TransformData.rotation.CompressedValue = ABallSimManager::CompressQuat(GetActorRotation().Quaternion());
+
+	FReplayBall NewBall; // Size 1.0f, Index -1, colours white
+	NewBall.Transform = FReplayTransform(TransformData); // 0x1454e5da0
+	NewBall.Velocity = MovementComponent->Velocity;      // +0x568 -> +0xC0
+	NewBall.Arena = 0;
+	NewBall.Type = BallType;                             // +0x3B9
+	ReplayBall = NewBall;                                // +0x4E0
+
+	const float RadiusScale = MovementComponent->EffectiveRadius / StartingRadius; // +0x5B0 / +0x550
+	ReplayBall.Size = (float)(RadiusScale * GetActorScale3D().X); // RootComponent ? ComponentToWorld scale : (1,1,1)
+	ReplayBall.Index = BallIndex;                        // +0x3BC
+	if (PlayerWhoSpawnedThisBall)                        // +0x490
+	{
+		ReplayBall.Color1 = PlayerWhoSpawnedThisBall->GetCosmeticMaterialMetadata().MaskColor1.ToFColorSRGB(); // 0x1455b1110, 0x1410b2050
+		ReplayBall.Color2 = PlayerWhoSpawnedThisBall->GetCosmeticMaterialMetadata().MaskColor2.ToFColorSRGB();
+	}
+	if (ACTFBall* Flag = Cast<ACTFBall>(this))
+	{
+		ReplayBall.Arena = Flag->TeamIndex;   // +0x67C
+		ReplayBall.Color1 = Flag->TeamColor;  // +0x678
+		FColor State;
+		State.B = (uint8)Flag->CTFManager->GetTeamRuntimeFromIndex(1).Points; // +0x668, 0x145440d80
+		State.G = (uint8)Flag->CTFManager->GetTeamRuntimeFromIndex(0).Points;
+		State.R = (uint8)Flag->CurrentState;  // +0x660
+		State.A = 0xFF;
+		ReplayBall.Color2 = State;
+	}
+	OutBall = ReplayBall;
 }
 // vtable slot 160, shipping 0x1453fd630
 bool ADiscEntity::IsNetRelevantFor(const AActor* RealViewer, const AActor* ViewTarget, const FVector& SrcLocation) const

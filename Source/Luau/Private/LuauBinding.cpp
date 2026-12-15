@@ -114,8 +114,16 @@ namespace
 
 	UScriptStruct* ResolveStruct(const LuaStructType& Type)
 	{
-		const FString Path = FindPath(Type.Name220, Type.Name238, TArray<FString>());
-		return Path.IsEmpty() ? nullptr : FindObject<UScriptStruct>(nullptr, *Path);
+		// Either name may be the struct's path: for the replay types Name220 is the F*_LuauAPI class path and Name238 the struct's.
+		for (const FString* Name : {&Type.Name220, &Type.Name238})
+		{
+			const FString Path = FindPath(*Name, FString(), TArray<FString>());
+			if (UScriptStruct* Struct = Path.IsEmpty() ? nullptr : FindObject<UScriptStruct>(nullptr, *Path))
+			{
+				return Struct;
+			}
+		}
+		return nullptr;
 	}
 
 	bool IsWorldParam(const FProperty* Param)

@@ -252,36 +252,59 @@ FA2PlayerCosmeticsFragment& UA2PlayerEntity::GetCosmeticsFragment() const
 	}
 	return View.GetFragmentData<FA2PlayerCosmeticsFragment>();
 }
-// shipping 0x145427ef0[22284]. Two separate entity views are built (one per GetFragmentData: 0x145325100 = FA2PlayerReplicatedDataFragment,
-// 0x145325270 = FA2PlayerStateFragment, via FMassEntityView::GetFragmentPtr 0x144b06c00), with GetCosmeticsFragment 0x145424af0[22284] in between.
+namespace
+{
+// CL 31419 0x145510430 (FReplayPlayer member in shipping; name INFERRED): climbing state from FReplicatedClimbingData.
+void SetReplayPlayerClimbing(FReplayPlayer& Player, const FReplicatedClimbingData& Data)
+{
+	Player.bLeftClimbing = Data.leftClimbing;        // +0x15C
+	Player.bRightClimbing = Data.rightClimbing;      // +0x15D
+	Player.LocalClimbOffset = Data.localClimbOffset; // +0x168
+}
+// CL 31419 0x145501600 (FReplayPlayer member in shipping; name INFERRED): the root, head and hands from the world transforms. The head sits
+// at the root position, rotated by root * hmd (VectorQuaternionMultiply2 with Quat1 = pawn rotation, Quat2 = CurrentHMDRotation.Quaternion()
+// 0x1410a9780).
+void SetReplayPlayerTransforms(FReplayPlayer& Player, const FA2PlayerTransformsFragment& Transforms)
+{
+	Player.Root.Position = Transforms.CurrentPawnTrans.GetTranslation();
+	Player.Root.Rotation = Transforms.CurrentPawnTrans.GetRotation();
+	Player.Head.Position = Transforms.CurrentPawnTrans.GetTranslation();
+	Player.Head.Rotation = Transforms.CurrentPawnTrans.GetRotation() * Transforms.CurrentHMDRotation.Quaternion();
+	Player.LeftHand.Position = Transforms.CurrentLeftHandTrans.GetTranslation();
+	Player.LeftHand.Rotation = Transforms.CurrentLeftHandTrans.GetRotation();
+	Player.RightHand.Position = Transforms.CurrentRightHandTrans.GetTranslation();
+	Player.RightHand.Rotation = Transforms.CurrentRightHandTrans.GetRotation();
+}
+}
+// CL 31419 0x1454bfd20. One entity view per fragment (0x145479450 + FMassEntityView::GetFragmentPtr 0x144b06b00); nothing is written unless the
+// replicated-data, cosmetics and player-state fragments all exist. The transforms fragment (0x1454c0b00) overrides the replicated transforms.
 void UA2PlayerEntity::FillReplayPlayer(FReplayPlayer& OutPlayer) const
 {
-	if (!MassHandle.IsSet())
+	FMassEntityView View;
+	if (!TryGetEntityView(View))
+	{
+		return;
+	}
+	FMassEntityView ReplicatedView;
+	const FA2PlayerReplicatedDataFragment* ReplicatedData = TryGetEntityView(ReplicatedView) ? ReplicatedView.GetFragmentDataPtr<FA2PlayerReplicatedDataFragment>() : nullptr;
+	FMassEntityView CosmeticsView;
+	const FA2PlayerCosmeticsFragment* Cosmetics = TryGetEntityView(CosmeticsView) ? CosmeticsView.GetFragmentDataPtr<FA2PlayerCosmeticsFragment>() : nullptr;
+	FMassEntityView StateView;
+	const FA2PlayerStateFragment* PlayerState = TryGetEntityView(StateView) ? StateView.GetFragmentDataPtr<FA2PlayerStateFragment>() : nullptr;
+	if (ReplicatedData == nullptr || Cosmetics == nullptr || PlayerState == nullptr)
 	{
 		return;
 	}
 
-	FMassEntityView ReplicatedView;
-	UMassEntitySubsystem* MassSubsystem = GetWorld()->GetSubsystem<UMassEntitySubsystem>(); // 0x14521af80
-	if (MassSubsystem && MassHandle.IsSet())
+	OutPlayer.SetFromReplicatedData(*ReplicatedData);             // 0x1455114b0
+	SetReplayPlayerClimbing(OutPlayer, ReplicatedData->ClimbingData); // 0x145510430
+	FMassEntityView TransformsView;
+	if (const FA2PlayerTransformsFragment* Transforms = TryGetEntityView(TransformsView) ? TransformsView.GetFragmentDataPtr<FA2PlayerTransformsFragment>() : nullptr) // 0x1454c0b00
 	{
-		ReplicatedView = FMassEntityView(MassSubsystem->GetEntityManager(), MassHandle); // 0x14521b4c0 / 0x144af2630
+		SetReplayPlayerTransforms(OutPlayer, *Transforms);         // 0x145501600
 	}
-	const FA2PlayerReplicatedDataFragment& ReplicatedData = ReplicatedView.GetFragmentData<FA2PlayerReplicatedDataFragment>();
-
-	const FA2PlayerCosmeticsFragment& Cosmetics = GetCosmeticsFragment();
-
-	FMassEntityView StateView;
-	MassSubsystem = GetWorld()->GetSubsystem<UMassEntitySubsystem>();
-	if (MassSubsystem && MassHandle.IsSet())
-	{
-		StateView = FMassEntityView(MassSubsystem->GetEntityManager(), MassHandle);
-	}
-	const FA2PlayerStateFragment& PlayerState = StateView.GetFragmentData<FA2PlayerStateFragment>();
-
-	OutPlayer.SetFromReplicatedData(ReplicatedData); // 0x1455114b0
-	OutPlayer.SetFromCosmetics(Cosmetics);           // 0x145482f80[22284]
-	OutPlayer.SetFromPlayerState(PlayerState);       // 0x145483830[22284]
+	OutPlayer.SetFromCosmetics(*Cosmetics);                       // 0x145510460
+	OutPlayer.SetFromPlayerState(*PlayerState);                   // 0x145511390
 }
 // shipping 0x14543f960[22284]
 void UA2PlayerEntity::ApplyCosmeticsFragment(const FA2PlayerCosmeticsFragment& Fragment)
