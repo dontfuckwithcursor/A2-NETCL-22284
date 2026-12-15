@@ -60,6 +60,11 @@ public:
 	AModuleSlot* GetModuleSlotFromID(const UObject* WorldContextObject, const FString& ID); // thunk 0x144724330
 
 	virtual void BeginDestroy() override;
+	// 0x144777950 (caller AModuleSlot::EndPlay 0x144758050; name INFERRED): the slot leaves knownSlots; a slot that had loaded leaves its
+	// location bucket and loadedSlots, and its gamemode is unloaded and parked in gamemodesWaitingForSlots for the slot's return.
+	void RemoveSlot(AModuleSlot* Slot);
+	// 0x1447773a0 (name INFERRED): unloads Gamemode (0x144772950) and drops it from loadedGamemodes / loadedGamemodesMap.
+	void UnloadSlotGamemode(ULoadedGameMode* Gamemode);
 	// Loads at most one queued default gamemode per tick (spreads the prefab spawns of a district over frames).
 	virtual void Tick(float DeltaTime) override;
 	TArray<TWeakObjectPtr<AModuleSlot>> PendingDefaultLoads;

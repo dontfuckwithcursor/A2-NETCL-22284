@@ -35,13 +35,13 @@ public:
 	TArray<TWeakObjectPtr<AModuleSlot>> SlotsOnTopOfMe; // 0x02C8
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FOnTeamSizesChangedBlueprint OnTeamSizesChangedBlueprint; // 0x02D8
-	// non-reflected (mc helper #49): handles of the UModuleState native delegates bound by the ModuleState-ready lambda of BeginPlay
-	// (0x144753160 -> 0x14474c930). They fill the shipping gap +0x2E0..+0x2F7 (asserted in AModuleSlot.cpp).
-	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x2E0 (State +0x6E8, Execute 0x1446d2ab0[22284])
-	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x2E8 (State +0x700, Execute 0x1446d2f00[22284])
-	FDelegateHandle TeamColorsChangedHandle;    // shipping +0x2F0 (State +0x6B8, Execute 0x1446d2a90[22284])
 	UPROPERTY(BlueprintAssignable, Category="A2")
 	FOnBallSettingsChanged OnBallSettingsChanged; // 0x02E8
+	// non-reflected (mc helper #49): handles of the UModuleState native delegates bound by the ModuleState-ready lambda of BeginPlay
+	// (0x144753160 -> 0x14474c930). CL 31419 keeps them after OnBallSettingsChanged (gap +0x2F8..+0x30F); EndPlay 0x144758050 resets them.
+	FDelegateHandle TicketManagerSpawnedHandle; // shipping +0x2F8 (State +0x7C0; 22284 +0x2E0, Execute 0x1446d2ab0[22284])
+	FDelegateHandle TicketManagerRemovedHandle; // shipping +0x300 (State +0x7D8; 22284 +0x2E8, Execute 0x1446d2f00[22284])
+	FDelegateHandle TeamColorsChangedHandle;    // shipping +0x308 (State +0x780; 22284 +0x2F0, Execute 0x1446d2a90[22284])
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="A2")
 	bool bShouldLoadOnStart = false; // 0x0310
 	UPROPERTY(BlueprintReadOnly, Category="A2")
@@ -92,6 +92,7 @@ public:
 
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 	virtual void BeginPlay() override; // slot 114, 0x144752730 (mc helper #49)
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override; // slot 115, 0x144758050
 
 	// 0x14475ff20 (mc helper #45, name INFERRED): runs Callback now if ModuleState is set, otherwise queues a copy for BeginPlay.
 	void CallWhenModuleStateReady(TFunction<void(UModuleState*)> Callback);

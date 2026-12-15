@@ -1,4 +1,4 @@
-// @wip NOT COMPLETE: EndPlay slot 115 0x144758050 (prefab ShutdownPrefab loop + UGamemodesManager::RemoveSlot 0x144777950) not reconstructed.
+// @wip (CL 31419 delta; was @reconstructed in CL 22284)
 // TODO(ida31419 0x1446cca10): cited-game function CHANGED since CL 22284 (0x144651ef0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1446ebe30): cited-game function CHANGED since CL 22284 (0x1446720f0); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1446f1700): cited-game function CHANGED since CL 22284 (0x144675a60); re-reconstruct from the 31419 binary
@@ -13,7 +13,6 @@
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446d3c40); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x14475bd80): cited-game function CHANGED since CL 22284 (0x1446d9290); re-reconstruct from the 31419 binary
 // TODO(ida31419 ?): cited-game function UNMATCHED since CL 22284 (0x1446ee2e0); re-reconstruct from the 31419 binary
-// TODO(ida31419 0x144777950): cited-game function CHANGED since CL 22284 (0x1446f5980); re-reconstruct from the 31419 binary
 // TODO(ida31419 0x1447d0740): cited-game function CHANGED since CL 22284 (0x144728b00); re-reconstruct from the 31419 binary
 // TODO(31419 reflection): reflected members/functions changed since CL 22284; header regenerated, check every use and add bodies for new UFUNCTIONs
 // NOTE: done: ctor 0x144747040 (mc #37), GetLifetimeReplicatedProps, GenerateUniqueSlotID, HandleLoadingGamemode, LuauGetTransform,
@@ -38,6 +37,7 @@
 #include "Components/BoxComponent.h"
 #include "UModuleState.h"
 #include "ATicketManager.h"
+#include "UPrefabComponent.h"
 #include "USandboxEngine.h"
 #include "UNetVarsManager.h"
 #include "UNetVarSystem.h"
@@ -194,6 +194,26 @@ void AModuleSlot::PushNetVars()
 	}
 }
 
+// slot 115, 0x144758050
+void AModuleSlot::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	Super::EndPlay(EndPlayReason); // 0x1434f09d0
+	if (LoadedGameMode != nullptr) // +0x440
+	{
+		for (UPrefabComponent* Prefab : LoadedGameMode->loadedPrefabs) // +0x2E0
+		{
+			Prefab->ShutdownPrefab(); // 0x14477f6f0 (its state test and unbind step are inlined here)
+		}
+	}
+	if (bHasModuleSlotLoadedYetOnClient) // +0x311
+	{
+		GetWorld()->GetSubsystem<UGamemodesManager>()->RemoveSlot(this); // 0x14473bb80, 0x144777950
+	}
+	TeamColorsChangedHandle.Reset();    // +0x308
+	TicketManagerRemovedHandle.Reset(); // +0x300
+	TicketManagerSpawnedHandle.Reset(); // +0x2F8
+}
+
 // (mc helper #45) 0x14475ff20 (callers: ATicketManager 0x1447c7530 and others). Name INFERRED. The queue is drained by BeginPlay
 // 0x144752730 (BeginPlay above).
 void AModuleSlot::CallWhenModuleStateReady(TFunction<void(UModuleState*)> Callback)
@@ -216,10 +236,12 @@ void AModuleSlot::UpdateSlotIDFromPosition()
 }
 
 #if !WITH_EDITORONLY_DATA && !WITH_CASE_PRESERVING_NAME
-// static_assert(STRUCT_OFFSET(AModuleSlot, PendingModuleStateCallbacks) == 0x308, "AModuleSlot +0x308 queue (0x14475ff20)");  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
-// static_assert(STRUCT_OFFSET(AModuleSlot, TicketManagerSpawnedHandle) == 0x2E0 && STRUCT_OFFSET(AModuleSlot, TicketManagerRemovedHandle) == 0x2E8  // TODO(31419 layout): 22284 value, not re-derived (class layout changed non-uniformly); re-derive from the 31419 binary and re-enable
-	&& STRUCT_OFFSET(AModuleSlot, TeamColorsChangedHandle) == 0x2F0 && STRUCT_OFFSET(AModuleSlot, bShouldLoadOnStart) == 0x2F8
-	&& STRUCT_OFFSET(AModuleSlot, ModuleState) == 0x300 && STRUCT_OFFSET(AModuleSlot, TicketManager) == 0x438 && sizeof(AModuleSlot) == 0x450,
+// CL 31419 values: reflection (OnBallSettingsChanged 0x2E8, bShouldLoadOnStart 0x310, ModuleState 0x318, LuauTransform 0x330, size 0x450),
+// handles from 0x14474c930 / EndPlay 0x144758050, the queue from 0x14475ff20 (between ModuleState and LuauTransform).
+static_assert(STRUCT_OFFSET(AModuleSlot, PendingModuleStateCallbacks) == 0x320, "AModuleSlot +0x320 queue (0x14475ff20)");
+static_assert(STRUCT_OFFSET(AModuleSlot, TicketManagerSpawnedHandle) == 0x2F8 && STRUCT_OFFSET(AModuleSlot, TicketManagerRemovedHandle) == 0x300
+	&& STRUCT_OFFSET(AModuleSlot, TeamColorsChangedHandle) == 0x308 && STRUCT_OFFSET(AModuleSlot, bShouldLoadOnStart) == 0x310
+	&& STRUCT_OFFSET(AModuleSlot, ModuleState) == 0x318 && STRUCT_OFFSET(AModuleSlot, TicketManager) == 0x438 && sizeof(AModuleSlot) == 0x450,
 	"AModuleSlot BeginPlay handles (0x14474c930)");
 #endif
 

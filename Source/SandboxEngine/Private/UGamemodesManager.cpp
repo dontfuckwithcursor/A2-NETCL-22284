@@ -238,6 +238,47 @@ void UGamemodesManager::OnGamemodeRemoved(const FNetVarRef& Entry)
 	gamemodesWaitingForSlots.Remove(SlotID);
 }
 
+// 0x144777950
+void UGamemodesManager::RemoveSlot(AModuleSlot* Slot)
+{
+	if (!bGamemodesInitialized) // +0xB9
+	{
+		return;
+	}
+	knownSlots.Remove(Slot->SlotID); // +0x68, 0x141073e00
+	// NOTE: shipping then broadcasts the slot on a SandboxEngine native delegate (+0x450, 0x140feb510) and drops SlotID from two lists of
+	// the CL 31419 LOD system (SandboxEngine->LODSystem +0x38 set, and the +0x98 string array of every 0xB0-byte entry at +0x118). Neither
+	// the delegate nor that LOD layout is modelled here (UPrefabLODSystem keeps the CL 22284 layout), so both steps are not performed.
+	if (!Slot->bHasModuleSlotLoadedYetOnClient) // +0x311
+	{
+		return;
+	}
+	const FVector SlotLocation = Slot->GetRootComponent() ? Slot->GetRootComponent()->GetComponentLocation() : FVector::ZeroVector;
+	SlotsByLocation.FindOrAdd(SlotLocation).Remove(Slot); // 0x144739970, RemoveAll inlined
+	if (loadedSlots.Contains(Slot->SlotID)) // +0x2D0, 0x141012b60
+	{
+		ULoadedGameMode* Gamemode = loadedSlots.FindRef(Slot->SlotID)->LoadedGameMode; // entry +0x440
+		loadedSlots.Remove(Slot->SlotID);
+		UnloadSlotGamemode(Gamemode); // 0x1447773a0
+		gamemodesWaitingForSlots.Add(Slot->SlotID, Gamemode); // +0x270, 0x1410b7f80
+		Slot->LoadingState = 0; // +0x2A0
+	}
+}
+
+// 0x1447773a0
+void UGamemodesManager::UnloadSlotGamemode(ULoadedGameMode* Gamemode)
+{
+	if (Gamemode == nullptr)
+	{
+		return;
+	}
+	// NOTE: when Gamemode is in the CL 31419 array at +0x410 (0x18-byte entries, gamemode at +0x10), shipping first hands that entry to the
+	// world subsystem 0x14473bb00 (0x14469bd80). That array and subsystem call are not modelled here.
+	Gamemode->UnloadGamemode(); // 0x144772950
+	loadedGamemodes.Remove(Gamemode); // +0x328, 0x141207070
+	loadedGamemodesMap.Remove(Gamemode->SlotIDString); // +0x348 keyed by the gamemode's slot id (+0x98), 0x141073e00
+}
+
 // native thunk 0x144723bb0
 // impl 0x14474f4a0
 void UGamemodesManager::AddSlot(AModuleSlot* gamemodeSlot)

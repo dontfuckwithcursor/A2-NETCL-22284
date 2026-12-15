@@ -466,7 +466,7 @@ void ULoadedGameMode::UnloadGamemode()
 {
 	if (AttachedSlot != nullptr) // +0x320
 	{
-		AttachedSlot->LoadingState = 8; // slot +0x298
+		AttachedSlot->LoadingState = 6; // slot +0x2A0 (CL 31419 0x144772950 stores 6; 22284 0x1446f1500 stored 8)
 	}
 	// (shipping also builds an FActorSpawnParameters named after GamemodeName (0x144016810) that is never used)
 	IsLoaded = false;        // word +0x11C = 0
